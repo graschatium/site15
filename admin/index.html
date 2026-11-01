@@ -407,11 +407,6 @@
   .live-team p{ font-size:12px; color:var(--ink-dim); line-height:1.65; }
   .live-staff{ color:var(--accent-2); }
   .live-events{ background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:6px; max-height:760px; overflow:auto; }
-  .hw-row{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; }
-  .hw-row + .hw-row{ border-top:1px solid var(--line); }
-  .hw-rank{ width:28px; text-align:center; }
-  .hw-name{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .hw-score{ font-variant-numeric:tabular-nums; color:var(--dim, inherit); }
   .live-event{ padding:11px 12px 11px 14px; border-left:3px solid var(--accent); border-radius:6px; margin:6px; background:var(--void-2); }
   .live-event-head{ display:flex; justify-content:space-between; gap:10px; font-size:12.5px; font-weight:600; }
   .live-event-head time{ font-family:'JetBrains Mono', monospace; font-size:10.5px; color:var(--ink-faint); font-weight:400; white-space:nowrap; }
@@ -1196,16 +1191,14 @@
   async function loadLiveTab(silent) {
     const body = document.getElementById('console-body');
     if (!silent) body.innerHTML = '<div class="center-msg">Connexion aux serveurs…</div>';
-    let servers, events, halloween;
+    let servers, events;
     try {
-      const [s, e, h] = await Promise.all([
+      const [s, e] = await Promise.all([
         apiFetch('/api/admin/live-servers'),
         apiFetch('/api/admin/live-events').catch(() => ({ events: [] })),
-        apiFetch('/api/admin/halloween').catch(() => ({ top: [] })),
       ]);
       servers = s.servers || [];
       events = e.events || [];
-      halloween = h || { top: [] };
     } catch (err) {
       if (!silent) body.innerHTML = `<div class="center-msg">Erreur : ${escapeHtml(err.message)}</div>`;
       return;
@@ -1237,10 +1230,6 @@
         <div>
           <div class="record-block-head"><h2>Évènements du site</h2><span class="count">${events.length}</span></div>
           ${events.length ? `<div class="live-events">${events.map(renderLiveEvent).join('')}</div>` : '<div class="empty-row">Aucun évènement depuis le dernier redémarrage du bot.</div>'}
-          <div class="record-block-head" style="margin-top:18px"><h2>🎃 Halloween — bonbons</h2><span class="count">${halloween.night ? 'Nuit des Morts en cours' : 'top 10'}</span></div>
-          ${(halloween.top || []).length ? `<div class="live-events">${halloween.top.map((p, i) => `
-            <div class="hw-row"><span class="hw-rank">${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'}</span><span class="hw-name">${escapeHtml(p.name)}</span><span class="hw-score">${Number(p.candies) || 0} 🍬</span></div>`).join('')}</div>`
-            : '<div class="empty-row">Pas encore de classement (aucun serveur ouvert ou personne n\'a ramassé de bonbons).</div>'}
         </div>
       </div>`;
     document.getElementById('live-refresh').addEventListener('click', () => loadLiveTab(true));
