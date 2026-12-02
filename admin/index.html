@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Console — SITE-15</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -719,6 +720,31 @@
     .console-header h1{ font-size:22px; }
     .console-header .page-clock{ display:none; }
   }
+
+  /* --- Sanctions --- */
+  .sn-toolbar{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:22px; }
+  .sn-toolbar input[type="search"]{ max-width:300px; }
+  .sn-n{ font-family:'JetBrains Mono', monospace; font-size:10.5px; opacity:.7; margin-left:4px; }
+  .sn-hint{ font-size:12px; color:var(--ink-faint); }
+  .sn-sub{ font-size:11.5px; color:var(--ink-faint); margin-top:3px; }
+  .sn-reason{ max-width:360px; line-height:1.5; }
+  .sn-type{ display:inline-block; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:600; background:rgba(255,255,255,0.05); color:var(--ink-dim); }
+  .sn-type-warn{ background:rgba(240,168,60,0.12); color:var(--warn); }
+  .sn-type-mute{ background:rgba(124,131,255,0.14); color:var(--accent-2); }
+  .sn-type-kick{ background:rgba(240,118,60,0.12); color:#F0763C; }
+  .sn-type-ban{ background:rgba(240,82,90,0.14); color:var(--bad); }
+  .sn-state{ font-family:'JetBrains Mono', monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:.05em; padding:3px 9px; border-radius:999px; border:1px solid currentColor; }
+  .sn-state-active{ color:var(--good); }
+  .sn-state-revoked, .sn-state-archived{ color:var(--ink-faint); }
+  .sn-state-expired, .sn-state-done{ color:var(--ink-dim); }
+  tr.sn-revoked td:not(:last-child), tr.sn-archived td{ opacity:.55; }
+  tr.sn-revoked .sn-reason{ text-decoration:line-through; text-decoration-color:rgba(255,255,255,0.25); }
+  .sn-actions{ white-space:nowrap; text-align:right; }
+  tr.sn-editor:hover{ background:transparent !important; }
+  .sn-edit-box{ padding:18px; border-radius:12px; background:rgba(124,131,255,0.06); border:1px solid rgba(124,131,255,0.2); }
+  .sn-edit-title{ font-size:13.5px; margin-bottom:14px; color:var(--ink-dim); }
+  .sn-edit-title strong{ color:var(--ink); }
+  .sn-edit-actions{ display:flex; gap:8px; }
   @media (prefers-reduced-motion:reduce){
     .console-body, .toast.show{ animation:none; }
   }
@@ -837,7 +863,7 @@
     dossier: { title: 'Dossier', subtitle: "Recherche croisée d'un joueur : rosters, sanctions et absences réunis." },
     rosters: { title: 'Rosters', subtitle: "Effectifs par département, avec la commande de rôle prête à copier." },
     customRosters: { title: 'Rosters manuels', subtitle: 'Compléments des rosters par département (partie de morph, précisions), modifiables case par case.' },
-    sanctions: { title: 'Sanctions', subtitle: 'Historique des sanctions et ajout de nouvelles entrées.' },
+    sanctions: { title: 'Sanctions', subtitle: 'Historique des sanctions : ajout, modification et retrait selon ton grade.' },
     absences: { title: 'Absences', subtitle: 'Déclarations en cours, RP comme Staff, tous serveurs confondus.' },
     animations: { title: 'Animation', subtitle: "Planning des sessions d'animation." },
     applications: { title: 'Candidatures', subtitle: 'Candidatures reçues via les formulaires de recrutement.' },
@@ -2172,6 +2198,21 @@
   // -----------------------------------------------------------------
   const SANCTION_LABELS = { ban: 'Bannissement', mute: 'Mute', kick: 'Expulsion', warn: 'Avertissement' };
 
+  // Sanctions : tout le monde avec l'accès voit et ajoute ; modifier et
+  // retirer demandent le grade « Gérer » (context.canEditSanctions, réglé
+  // dans Système → Permissions). Rien n'est supprimé : une sanction retirée
+  // reste dans l'historique, marquée « Retirée ».
+  let sanctionsFilter = 'all';
+  let sanctionsQuery = '';
+
+  function sanctionState(s) {
+    if (s.archived) return { key: 'archived', label: 'Archivée' };
+    if (s.revoked) return { key: 'revoked', label: 'Retirée' };
+    if (s.expiresAt && s.expiresAt * 1000 < Date.now()) return { key: 'expired', label: 'Expirée' };
+    if ((s.type || '').toLowerCase() === 'kick') return { key: 'done', label: 'Appliquée' };
+    return { key: 'active', label: 'Active' };
+  }
+
   async function loadSanctionsTab() {
     const body = document.getElementById('console-body');
     body.innerHTML = '<div class="center-msg">Chargement des sanctions…</div>';
@@ -2185,31 +2226,21 @@
     }
 
     const sanctions = data.sanctions || [];
+    const canEdit = !!context.canEditSanctions;
+    const counts = { all: sanctions.length, active: 0, revoked: 0 };
+    sanctions.forEach((s) => { const k = sanctionState(s).key; if (k === 'active') counts.active += 1; if (k === 'revoked') counts.revoked += 1; });
 
     body.innerHTML = `
+      <div class="sn-toolbar">
+        <div class="view-toggle" style="margin:0;">
+          ${[['all', 'Toutes'], ['active', 'Actives'], ['revoked', 'Retirées']].map(([k, l]) => `<button class="toggle-btn${sanctionsFilter === k ? ' active' : ''}" data-filter="${k}">${l} <span class="sn-n">${counts[k]}</span></button>`).join('')}
+        </div>
+        <input type="search" id="sn-search" placeholder="Pseudo, raison, modérateur…" value="${escapeHtml(sanctionsQuery)}">
+        ${canEdit ? '' : '<span class="sn-hint">Modifier ou retirer une sanction demande le grade « Gérer » (Permissions).</span>'}
+      </div>
       <div class="record-block">
-        <div class="record-block-head"><h2>Historique</h2><span class="count">${sanctions.length} entrée(s)</span></div>
-        ${
-          sanctions.length
-            ? `<table>
-                <thead><tr><th>Pseudo</th><th>Type</th><th>Raison</th><th>Modérateur</th><th>Date</th></tr></thead>
-                <tbody>
-                  ${sanctions
-                    .map(
-                      (s) => `
-                    <tr>
-                      <td class="mono-cell">${escapeHtml(s.username || s.player || '—')}</td>
-                      <td>${escapeHtml(SANCTION_LABELS[s.type] || s.type || '—')}</td>
-                      <td>${escapeHtml(s.reason || '—')}</td>
-                      <td>${escapeHtml(s.mod || '—')}</td>
-                      <td class="mono-cell">${escapeHtml(s.date || '—')}</td>
-                    </tr>`
-                    )
-                    .join('')}
-                </tbody>
-              </table>`
-            : '<div class="empty-row">Aucune sanction enregistrée.</div>'
-        }
+        <div class="record-block-head"><h2>Historique</h2><span class="count" id="sn-count"></span></div>
+        <div id="sn-table"></div>
       </div>
 
       <div class="subsection">
@@ -2234,6 +2265,111 @@
         </form>
       </div>
     `;
+
+    const typeOptions = (current) => Object.entries(SANCTION_LABELS)
+      .map(([v, l]) => `<option value="${v}"${(current || '').toLowerCase() === v ? ' selected' : ''}>${l}</option>`).join('');
+
+    function renderTable() {
+      const q = sanctionsQuery.trim().toLowerCase();
+      const list = sanctions.filter((s) => {
+        const st = sanctionState(s).key;
+        if (sanctionsFilter === 'active' && st !== 'active') return false;
+        if (sanctionsFilter === 'revoked' && st !== 'revoked') return false;
+        return !q || [s.username, s.player, s.reason, s.mod, s.details].some((v) => String(v || '').toLowerCase().includes(q));
+      });
+      document.getElementById('sn-count').textContent = `${list.length} entrée(s)`;
+      const el = document.getElementById('sn-table');
+      if (!list.length) { el.innerHTML = '<div class="empty-row">Aucune sanction.</div>'; return; }
+      el.innerHTML = `<div class="cr-scroll"><table class="sn-table">
+        <thead><tr><th>Pseudo</th><th>Type</th><th>Raison</th><th>Durée</th><th>Modérateur</th><th>Date</th><th>État</th>${canEdit ? '<th></th>' : ''}</tr></thead>
+        <tbody>${list.map((s) => {
+          const st = sanctionState(s);
+          const type = (s.type || '').toLowerCase();
+          const edited = s.lastEditedBy ? `<div class="sn-sub">modifiée par ${escapeHtml(s.lastEditedBy)}</div>` : '';
+          const revoked = s.revoked ? `<div class="sn-sub">par ${escapeHtml(s.revokedBy || '—')}${s.revokedReason ? ` · ${escapeHtml(s.revokedReason)}` : ''}</div>` : '';
+          return `<tr data-id="${escapeHtml(s.id)}" class="sn-row sn-${st.key}">
+            <td class="mono-cell">${escapeHtml(s.username || s.player || '—')}</td>
+            <td><span class="sn-type sn-type-${escapeHtml(type)}">${escapeHtml(SANCTION_LABELS[type] || s.type || '—')}</span></td>
+            <td class="sn-reason">${escapeHtml(s.reason || '—')}${s.details ? `<div class="sn-sub">${escapeHtml(s.details)}</div>` : ''}${edited}</td>
+            <td class="mono-cell">${escapeHtml(s.duration || '—')}</td>
+            <td>${escapeHtml(s.mod || '—')}</td>
+            <td class="mono-cell">${escapeHtml(s.date || '—')}</td>
+            <td><span class="sn-state sn-state-${st.key}">${st.label}</span>${revoked}</td>
+            ${canEdit ? `<td class="sn-actions">${s.revoked || s.archived ? '' : `<button class="btn ghost small sn-edit">Modifier</button> <button class="btn danger small sn-revoke">Retirer</button>`}</td>` : ''}
+          </tr>`;
+        }).join('')}</tbody></table></div>`;
+
+      if (!canEdit) return;
+      el.querySelectorAll('.sn-edit').forEach((btn) => btn.addEventListener('click', () => {
+        const tr = btn.closest('tr');
+        const s = sanctions.find((x) => x.id === tr.dataset.id);
+        if (tr.nextElementSibling && tr.nextElementSibling.classList.contains('sn-editor')) { tr.nextElementSibling.remove(); return; }
+        el.querySelectorAll('.sn-editor').forEach((x) => x.remove());
+        const ed = document.createElement('tr');
+        ed.className = 'sn-editor';
+        ed.innerHTML = `<td colspan="8"><div class="sn-edit-box">
+          <div class="sn-edit-title">Modifier la sanction de <strong>${escapeHtml(s.username || s.player || '—')}</strong></div>
+          <div class="field-grid">
+            <div class="field-row"><label>Type</label><select class="e-type">${typeOptions(s.type)}</select></div>
+            <div class="field-row"><label>Durée</label><input class="e-duration" type="text" value="${escapeHtml(s.duration && s.duration !== '—' ? s.duration : '')}" placeholder="Ex: 24h, permanent..."></div>
+          </div>
+          <div class="field-row"><label>Raison *</label><textarea class="e-reason" rows="2">${escapeHtml(s.reason || '')}</textarea></div>
+          <div class="field-grid">
+            <div class="field-row"><label>Détails</label><input class="e-details" type="text" value="${escapeHtml(s.details || '')}"></div>
+            <div class="field-row"><label>Motif de la modification</label><input class="e-note" type="text" placeholder="Optionnel, gardé dans l'historique"></div>
+          </div>
+          <div class="sn-edit-actions"><button class="btn small e-save">Enregistrer</button><button class="btn ghost small e-cancel">Annuler</button></div>
+        </div></td>`;
+        tr.after(ed);
+        ed.querySelector('.e-cancel').addEventListener('click', () => ed.remove());
+        ed.querySelector('.e-save').addEventListener('click', async () => {
+          const reason = ed.querySelector('.e-reason').value.trim();
+          if (!reason) { showToast('La raison est obligatoire.', 'error'); return; }
+          try {
+            const { sanction } = await apiFetch(`/api/admin/sanctions/${encodeURIComponent(s.id)}`, {
+              method: 'PATCH',
+              body: JSON.stringify({
+                type: ed.querySelector('.e-type').value,
+                reason,
+                duration: ed.querySelector('.e-duration').value.trim(),
+                details: ed.querySelector('.e-details').value.trim(),
+                editReason: ed.querySelector('.e-note').value.trim(),
+              }),
+            });
+            Object.assign(s, sanction);
+            showToast('Sanction modifiée.', 'success');
+            renderTable();
+          } catch (err) {
+            showToast(`Erreur : ${err.message}`, 'error');
+          }
+        });
+      }));
+      el.querySelectorAll('.sn-revoke').forEach((btn) => btn.addEventListener('click', async () => {
+        const s = sanctions.find((x) => x.id === btn.closest('tr').dataset.id);
+        const label = SANCTION_LABELS[(s.type || '').toLowerCase()] || s.type;
+        const reason = prompt(`Retirer « ${label} » de ${s.username || s.player} ?\nElle restera dans l'historique, marquée « Retirée ».\n\nMotif du retrait (optionnel) :`, '');
+        if (reason === null) return;
+        try {
+          const { sanction } = await apiFetch(`/api/admin/sanctions/${encodeURIComponent(s.id)}/revoke`, {
+            method: 'POST',
+            body: JSON.stringify({ reason: reason.trim() }),
+          });
+          Object.assign(s, sanction);
+          showToast('Sanction retirée.', 'success');
+          renderTable();
+        } catch (err) {
+          showToast(`Erreur : ${err.message}`, 'error');
+        }
+      }));
+    }
+
+    body.querySelectorAll('.toggle-btn[data-filter]').forEach((b) => b.addEventListener('click', () => {
+      sanctionsFilter = b.dataset.filter;
+      body.querySelectorAll('.toggle-btn[data-filter]').forEach((x) => x.classList.toggle('active', x === b));
+      renderTable();
+    }));
+    document.getElementById('sn-search').addEventListener('input', (e) => { sanctionsQuery = e.target.value; renderTable(); });
+    renderTable();
 
     document.getElementById('add-sanction-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -3084,7 +3220,13 @@
                           <option value="edit" ${p.rosters === 'edit' ? 'selected' : ''}>Modification</option>
                         </select>
                       </td>
-                      <td><input type="checkbox" class="perm-check" data-role-id="${escapeHtml(p.roleId)}" data-field="sanctions" ${p.sanctions ? 'checked' : ''}></td>
+                      <td>
+                        <select class="perm-sanctions-select" data-role-id="${escapeHtml(p.roleId)}" title="Gérer = modifier et retirer des sanctions">
+                          <option value="" ${!p.sanctions ? 'selected' : ''}>Aucun</option>
+                          <option value="add" ${p.sanctions === true ? 'selected' : ''}>Voir & ajouter</option>
+                          <option value="manage" ${p.sanctions === 'manage' ? 'selected' : ''}>Gérer & retirer</option>
+                        </select>
+                      </td>
                       <td><input type="checkbox" class="perm-check" data-role-id="${escapeHtml(p.roleId)}" data-field="absences" ${p.absences ? 'checked' : ''}></td>
                       <td><input type="checkbox" class="perm-check" data-role-id="${escapeHtml(p.roleId)}" data-field="animations" ${p.animations ? 'checked' : ''}></td>
                       <td><input type="checkbox" class="perm-check" data-role-id="${escapeHtml(p.roleId)}" data-field="applications" ${p.applications ? 'checked' : ''}></td>
@@ -3128,6 +3270,14 @@
             </select>
           </div>
           <div class="field-row">
+            <label>Sanctions</label>
+            <select id="new-role-sanctions">
+              <option value="">Aucun</option>
+              <option value="add">Voir & ajouter</option>
+              <option value="manage">Gérer & retirer (modifier, retirer)</option>
+            </select>
+          </div>
+          <div class="field-row">
             <label>Portail des formations</label>
             <select id="new-role-portal">
               <option value="">Aucun</option>
@@ -3136,7 +3286,7 @@
             </select>
           </div>
           <div class="field-row" style="display:flex; align-items:center; gap:20px; padding-top:22px; flex-wrap:wrap;">
-            <label style="display:flex; align-items:center; gap:6px; margin:0; text-transform:none; font-family:'Inter',sans-serif; font-size:13px; color:var(--ink);"><input type="checkbox" id="new-role-sanctions"> Sanctions</label>
+            
             <label style="display:flex; align-items:center; gap:6px; margin:0; text-transform:none; font-family:'Inter',sans-serif; font-size:13px; color:var(--ink);"><input type="checkbox" id="new-role-absences"> Absences</label>
             <label style="display:flex; align-items:center; gap:6px; margin:0; text-transform:none; font-family:'Inter',sans-serif; font-size:13px; color:var(--ink);"><input type="checkbox" id="new-role-animations"> Animation</label>
             <label style="display:flex; align-items:center; gap:6px; margin:0; text-transform:none; font-family:'Inter',sans-serif; font-size:13px; color:var(--ink);"><input type="checkbox" id="new-role-applications"> Candidatures</label>
@@ -3150,7 +3300,8 @@
     async function savePermission(roleId, label) {
       const row = body.querySelector(`tr[data-role-id="${roleId}"]`);
       const rosters = row.querySelector('.perm-rosters-select').value || null;
-      const sanctions = row.querySelector('[data-field="sanctions"]').checked;
+      const sv = row.querySelector('.perm-sanctions-select').value;
+      const sanctions = sv === 'manage' ? 'manage' : sv === 'add';
       const absences = row.querySelector('[data-field="absences"]').checked;
       const animations = row.querySelector('[data-field="animations"]').checked;
       const applications = row.querySelector('[data-field="applications"]').checked;
@@ -3194,7 +3345,8 @@
       }
       const label = select.options[select.selectedIndex].text;
       const rosters = document.getElementById('new-role-rosters').value || null;
-      const sanctions = document.getElementById('new-role-sanctions').checked;
+      const sv = document.getElementById('new-role-sanctions').value;
+      const sanctions = sv === 'manage' ? 'manage' : sv === 'add';
       const absences = document.getElementById('new-role-absences').checked;
       const animations = document.getElementById('new-role-animations').checked;
       const applications = document.getElementById('new-role-applications').checked;
