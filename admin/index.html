@@ -362,7 +362,9 @@
   .crd-table .crd-cell.crd-saving{ border-color:var(--accent-2); }
   .crd-table .crd-cell.crd-saved{ border-color:var(--good); }
   .crd-table .crd-cell.crd-error{ border-color:var(--bad); }
-  .crd-auto{ max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .crd-auto, .crd-final-text{ min-width:200px; max-width:380px; white-space:pre-wrap; word-break:break-all; font-family:'JetBrains Mono', monospace; font-size:11.5px; }
+  .crd-final-text{ display:block; margin-bottom:6px; color:var(--text, inherit); }
+  .crd-rank{ font-weight:600; }
   .crd-table tr.crd-done td:first-child{ box-shadow:inset 3px 0 0 var(--accent); }
   .crd-table tr.crd-archived{ opacity:0.5; }
   .crd-table .status-pill{ margin-top:4px; }
@@ -1411,7 +1413,7 @@
 
     container.innerHTML = `
       <table>
-        <thead><tr><th>Nom</th><th>Pseudo</th><th>Grade</th><th>Commande</th><th>Statut</th>${canEdit ? '<th></th>' : ''}</tr></thead>
+        <thead><tr><th>Nom</th><th>Pseudo</th><th>Rôle (grade)</th><th>Commande</th><th>Statut</th>${canEdit ? '<th></th>' : ''}</tr></thead>
         <tbody>
           ${agents
             .map((a) => {
@@ -1426,7 +1428,7 @@
               // a.command (bot), précisions affichées sous le nom.
               const x = a.extras;
               const commandCell = a.command
-                ? `<button class="btn ghost small copy-command-btn" data-command="${escapeHtml(a.command)}" title="${escapeHtml(a.command)}">Copier</button>${x && x.morphParts.length ? ` <span class="cr-extra-tag" title="${escapeHtml(x.morphParts.join(' ; '))}">+ morph</span>` : ''}`
+                ? `<span class="crd-final-text">${escapeHtml(a.command)}</span><button class="btn ghost small copy-command-btn" data-command="${escapeHtml(a.command)}" title="${escapeHtml(a.command)}">Copier</button>${x && x.morphParts.length ? ` <span class="cr-extra-tag" title="${escapeHtml(x.morphParts.join(' ; '))}">+ morph</span>` : ''}`
                 : '<span class="mono-cell">—</span>';
               const extraHtml = x
                 ? `<div class="cr-extra" title="Complété par : ${escapeHtml(x.rosters.join(', '))}">✎ ${x.notes.map((n) => `${escapeHtml(n.label)} : ${escapeHtml(n.value)}`).join(' · ') || escapeHtml(x.rosters.join(', '))}</div>`
@@ -1590,6 +1592,13 @@
     return [agent.command, row && row.cells[1]].filter(Boolean).join(' ; ');
   }
 
+  // Commande finale affichée en entier + bouton copier.
+  function crdFinalHtml(final) {
+    return final
+      ? `<span class="crd-final-text">${escapeHtml(final)}</span><button class="btn ghost small crd-copy" data-command="${escapeHtml(final)}">Copier</button>`
+      : '<span class="mono-cell">—</span>';
+  }
+
   function renderCrDept() {
     const el = document.getElementById('crd-body');
     if (!el || !crDeptData) return;
@@ -1614,7 +1623,7 @@
       ${d.otherRosters.length ? `<p class="cr-meta">Autres rosters libres qui complètent aussi ce département : ${d.otherRosters.map((r) => escapeHtml(r.title)).join(', ')}</p>` : ''}
       ${d.agents.length ? `<div class="cr-scroll"><table class="crd-table">
         <thead><tr>
-          <th>Agent</th><th>Grade</th><th>Commande auto</th><th>Partie de morph</th>
+          <th>Agent</th><th>Rôle (grade)</th><th>Commande auto</th><th>Partie de morph</th>
           ${precisions.map((p, i) => `<th>${edit
             ? `<div class="cr-col-head"><input type="text" class="cr-col-input crd-col" data-index="${i}" maxlength="60" value="${escapeHtml(p)}"><button type="button" class="cr-x crd-del-col" data-index="${i}" title="Supprimer la colonne">×</button></div>`
             : escapeHtml(p)}</th>`).join('')}
@@ -1626,12 +1635,12 @@
           const final = crdFinalCommand(a, row);
           return `<tr class="${a.status === 'archivé' ? 'crd-archived' : ''}${row ? ' crd-done' : ''}" data-username="${escapeHtml(a.username)}">
             <td><div>${escapeHtml(a.name || '—')}</div><div class="mono-cell">${escapeHtml(a.username)}</div>${a.status !== 'actif' ? `<span class="status-pill status-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span>` : ''}</td>
-            <td>${escapeHtml(a.rank || '—')}${a.division ? `<div class="cr-meta" style="margin:2px 0 0;">${escapeHtml(a.division)}</div>` : ''}</td>
-            <td class="mono-cell crd-auto" title="${escapeHtml(a.command)}">${escapeHtml(a.command || '—')}</td>
+            <td><span class="crd-rank">${escapeHtml(a.rank || '—')}</span>${a.division ? `<div class="cr-meta" style="margin:2px 0 0;">${escapeHtml(a.division)}</div>` : ''}</td>
+            <td class="crd-auto">${escapeHtml(a.command || '—')}</td>
             ${cell(a, row, 1)}
             ${precisions.map((_, i) => cell(a, row, i + 2)).join('')}
             ${edit ? '<td></td>' : ''}
-            <td class="crd-final">${final ? `<button class="btn ghost small crd-copy" data-command="${escapeHtml(final)}" title="${escapeHtml(final)}">Copier</button>` : '<span class="mono-cell">—</span>'}</td>
+            <td class="crd-final">${crdFinalHtml(final)}</td>
           </tr>`;
         }).join('') || `<tr><td colspan="${6 + precisions.length}" class="mono-cell">Aucun agent ne correspond.</td></tr>`}</tbody>
       </table></div>` : '<div class="empty-row">Aucun agent dans le roster auto de ce département.</div>'}
@@ -1668,9 +1677,7 @@
         const agent = crDeptData.agents.find((a) => a.username === input.dataset.username);
         const final = crdFinalCommand(agent, row);
         tr.classList.toggle('crd-done', !!row);
-        tr.querySelector('.crd-final').innerHTML = final
-          ? `<button class="btn ghost small crd-copy" data-command="${escapeHtml(final)}" title="${escapeHtml(final)}">Copier</button>`
-          : '<span class="mono-cell">—</span>';
+        tr.querySelector('.crd-final').innerHTML = crdFinalHtml(final);
         const copy = tr.querySelector('.crd-copy');
         if (copy) copy.addEventListener('click', () => navigator.clipboard.writeText(copy.dataset.command).then(() => showToast('Commande copiée.', 'success')));
       } catch (err) {
