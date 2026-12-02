@@ -346,6 +346,14 @@
     font-family:'JetBrains Mono', monospace; background:var(--accent-soft); color:var(--accent);
   }
   .cr-dept-badge.none{ background:var(--panel-raised); color:var(--ink-faint); }
+  .cr-extra{ margin-top:4px; font-size:11.5px; color:var(--accent-2); line-height:1.4; }
+  .cr-extra-tag{
+    display:inline-block; margin-left:4px; padding:2px 7px; border-radius:20px; font-size:10px;
+    font-family:'JetBrains Mono', monospace; background:var(--accent-soft); color:var(--accent);
+  }
+  tr.cr-unmatched td{ background:rgba(240,168,60,0.07); }
+  tr.cr-unmatched td:first-child{ box-shadow:inset 3px 0 0 var(--warn); }
+  .cr-warn{ font-size:12.5px; color:var(--warn); margin:0 0 12px; }
   .subsection h3 .cr-meta{ font-weight:400; margin:0; }
 
   .application-detail{ padding:16px 4px; }
@@ -1372,23 +1380,6 @@
 
     const agents = dept.agents || [];
     const canEdit = dept.level === 'admin';
-    const manualAgents = dept.manualAgents || [];
-    const manualHtml = manualAgents.length
-      ? `<div class="subsection">
-          <h3>Ajouts manuels <span class="cr-meta">· ${manualAgents.length} · modifiables dans l'onglet « Rosters manuels »</span></h3>
-          <table>
-            <thead><tr><th>Nom</th><th>Pseudo</th><th>Grade</th><th>Commande</th><th>Statut</th><th>Roster</th></tr></thead>
-            <tbody>${manualAgents.map((a) => `<tr>
-              <td>${escapeHtml(a.name || '—')}</td>
-              <td class="mono-cell">${escapeHtml(a.username)}</td>
-              <td>${escapeHtml(a.rank || '—')}</td>
-              <td>${a.command ? `<button class="btn ghost small copy-command-btn" data-command="${escapeHtml(a.command)}" title="${escapeHtml(a.command)}">Copier</button>` : '<span class="mono-cell">—</span>'}</td>
-              <td><span class="status-pill status-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span></td>
-              <td>${escapeHtml(a.rosterTitle)}</td>
-            </tr>`).join('')}</tbody>
-          </table>
-        </div>`
-      : '';
     const bindCopy = () => container.querySelectorAll('.copy-command-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
         try {
@@ -1401,8 +1392,7 @@
     });
 
     if (!agents.length) {
-      container.innerHTML = '<div class="empty-row">Aucun agent dans ce département.</div>' + manualHtml;
-      bindCopy();
+      container.innerHTML = '<div class="empty-row">Aucun agent dans ce département.</div>';
       return;
     }
 
@@ -1419,12 +1409,18 @@
                   <option value="archivé"${a.status === 'archivé' ? ' selected' : ''}>Archivé</option>
                 </select>`
                 : `<span class="status-pill status-${a.status || 'actif'}">${escapeHtml(a.status || 'actif')}</span>`;
+              // Compléments des rosters manuels : partie de morph déjà ajoutée à
+              // a.command (bot), précisions affichées sous le nom.
+              const x = a.extras;
               const commandCell = a.command
-                ? `<button class="btn ghost small copy-command-btn" data-command="${escapeHtml(a.command)}" title="${escapeHtml(a.command)}">Copier</button>`
+                ? `<button class="btn ghost small copy-command-btn" data-command="${escapeHtml(a.command)}" title="${escapeHtml(a.command)}">Copier</button>${x && x.morphParts.length ? ` <span class="cr-extra-tag" title="${escapeHtml(x.morphParts.join(' ; '))}">+ morph</span>` : ''}`
                 : '<span class="mono-cell">—</span>';
+              const extraHtml = x
+                ? `<div class="cr-extra" title="Complété par : ${escapeHtml(x.rosters.join(', '))}">✎ ${x.notes.map((n) => `${escapeHtml(n.label)} : ${escapeHtml(n.value)}`).join(' · ') || escapeHtml(x.rosters.join(', '))}</div>`
+                : '';
               return `
             <tr data-agent-id="${escapeHtml(a.id)}">
-              <td>${escapeHtml(a.name || '—')}</td>
+              <td>${escapeHtml(a.name || '—')}${extraHtml}</td>
               <td class="mono-cell">${escapeHtml(a.username || '—')}</td>
               <td>${escapeHtml(a.rank || '—')}</td>
               <td>${commandCell}</td>
@@ -1435,7 +1431,6 @@
             .join('')}
         </tbody>
       </table>
-      ${manualHtml}
     `;
 
     bindCopy();
@@ -1477,7 +1472,17 @@
   // /api/admin/custom-rosters, collection Firestore custom_rosters).
   // Lecture avec un accès rosters, création/modification avec « Modification ».
   // -----------------------------------------------------------------
-  const CR_DEFAULT_COLUMNS = ['Nom', 'Pseudo Roblox', 'Grade', 'Note'];
+  const CR_DEFAULT_COLUMNS = ['Pseudo Roblox', 'Commande', 'Précision'];
+  const CR_PSEUDO_COLS = ['pseudo roblox', 'pseudo', 'roblox', 'username'];
+  const crNorm = (c) => String(c || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  let crAgentUsernames = {}; // deptId -> [pseudos du roster auto]
+  // Ligne d'un roster rattaché sans agent correspondant dans le roster auto (ignorée).
+  function crRowUnmatched(deptId, columns, cells) {
+    if (!deptId) return false;
+    const pi = columns.findIndex((c) => CR_PSEUDO_COLS.includes(crNorm(c)));
+    const pseudo = pi < 0 ? '' : crNorm(cells[pi]);
+    return !!pseudo && !(crAgentUsernames[deptId] || []).includes(pseudo);
+  }
   let crCanEdit = false;
   let crDepts = [];
   const crDeptName = (id) => (crDepts.find((d) => d.deptId === id) || {}).name || id;
@@ -1498,6 +1503,7 @@
     }
     crCanEdit = !!data.canEdit;
     crDepts = data.depts || [];
+    crAgentUsernames = data.agentUsernames || crAgentUsernames;
     const rosters = data.rosters || [];
 
     body.innerHTML = `
@@ -1520,7 +1526,7 @@
       listEl.innerHTML = `<div class="cr-grid">${list.map((r) => `
         <button class="cr-card" data-id="${escapeHtml(r.id)}">
           <span class="cr-card-title">${escapeHtml(r.title)}</span>
-          <span class="cr-dept-badge${r.deptId ? '' : ' none'}">${r.deptId ? `En parallèle de ${escapeHtml(crDeptName(r.deptId))}` : 'Indépendant'}</span>
+          <span class="cr-dept-badge${r.deptId ? '' : ' none'}">${r.deptId ? `Complète ${escapeHtml(crDeptName(r.deptId))}` : 'Indépendant'}</span>
           ${r.description ? `<span class="cr-card-desc">${escapeHtml(r.description)}</span>` : ''}
           <span class="cr-card-meta">${r.rowCount} ligne${r.rowCount > 1 ? 's' : ''} · ${r.columns.length} colonne${r.columns.length > 1 ? 's' : ''} · modifié le ${crDate(r.updatedAt)}${r.updatedByName ? ` par ${escapeHtml(r.updatedByName)}` : ''}</span>
         </button>`).join('')}</div>`;
@@ -1540,7 +1546,8 @@
     const body = document.getElementById('console-body');
     body.innerHTML = '<div class="center-msg">Chargement du roster…</div>';
     try {
-      const { roster } = await apiFetch(`/api/admin/custom-rosters/${encodeURIComponent(id)}`);
+      const { roster, agentUsernames } = await apiFetch(`/api/admin/custom-rosters/${encodeURIComponent(id)}`);
+      if (agentUsernames) crAgentUsernames = agentUsernames;
       renderCustomRosterView(roster);
     } catch (err) {
       body.innerHTML = `<div class="center-msg">Erreur : ${escapeHtml(err.message)}</div>`;
@@ -1561,8 +1568,9 @@
       <div class="record-block">
         <div class="record-block-head"><h2>${escapeHtml(roster.title)}</h2><span class="count">${rows.length}</span></div>
         ${roster.description ? `<p class="cr-desc">${escapeHtml(roster.description)}</p>` : ''}
-        <span class="cr-dept-badge${roster.deptId ? '' : ' none'}">${roster.deptId ? `Complète le roster ${escapeHtml(crDeptName(roster.deptId))} (console et /roster view, /roster find)` : 'Indépendant'}</span>
+        <span class="cr-dept-badge${roster.deptId ? '' : ' none'}">${roster.deptId ? `Complète les agents du roster ${escapeHtml(crDeptName(roster.deptId))} (console, /roster view, /roster find)` : 'Indépendant : ne complète aucun roster'}</span>
         <p class="cr-meta">Créé par ${escapeHtml(roster.createdByName || '—')} le ${crDate(roster.createdAt)} · modifié par ${escapeHtml(roster.updatedByName || '—')} le ${crDate(roster.updatedAt)}</p>
+        ${rows.some((r) => crRowUnmatched(roster.deptId, columns, r.cells)) ? '<p class="cr-warn">Les lignes surlignées ne correspondent à aucun agent du roster auto : elles sont ignorées.</p>' : ''}
         ${rows.length > 8 ? '<input type="search" id="cr-filter" class="cr-filter" placeholder="Filtrer les lignes…">' : ''}
         <div id="cr-table"></div>
       </div>
@@ -1574,7 +1582,7 @@
       document.getElementById('cr-table').innerHTML = rows.length
         ? `<div class="cr-scroll"><table>
             <thead><tr>${columns.map((c) => `<th>${escapeHtml(c || '—')}</th>`).join('')}</tr></thead>
-            <tbody>${visible.map((r) => `<tr>${columns.map((_, i) => `<td>${escapeHtml(r.cells[i] || '—')}</td>`).join('')}</tr>`).join('')
+            <tbody>${visible.map((r) => { const off = crRowUnmatched(roster.deptId, columns, r.cells); return `<tr${off ? ' class="cr-unmatched" title="Aucun agent avec ce pseudo dans le roster auto : ligne ignorée"' : ''}>${columns.map((_, i) => `<td>${escapeHtml(r.cells[i] || '—')}</td>`).join('')}</tr>`; }).join('')
               || `<tr><td colspan="${columns.length}" class="mono-cell">Aucune ligne ne correspond.</td></tr>`}</tbody>
           </table></div>`
         : '<div class="empty-row">Ce roster est vide.</div>';
@@ -1622,13 +1630,13 @@
           <div class="field-row"><label>Description</label><input type="text" id="cr-description" maxlength="1000" value="${escapeHtml(draft.description)}" placeholder="Optionnel"></div>
         </div>
         <div class="field-row" style="max-width:420px;">
-          <label>En parallèle du roster de base</label>
+          <label>Complète le roster auto de</label>
           <select id="cr-dept">
             <option value="">Aucun (roster indépendant)</option>
             ${crDepts.map((d) => `<option value="${escapeHtml(d.deptId)}"${d.deptId === draft.deptId ? ' selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
           </select>
         </div>
-        <p class="cr-meta">Rattaché à un département, chaque ligne s'ajoute à l'affichage de son roster (onglet Rosters, /roster view, /roster find). Aucun effet en jeu ni sur l'intranet RP. Colonnes lues (le nom suffit) : <strong>Pseudo Roblox</strong> (obligatoire), Nom, Grade, Division, Commande (morph custom), Statut (actif / inactif / archivé).</p>
+        <p class="cr-meta">Rattaché à un département, chaque ligne complète l'agent du roster auto qui a le même <strong>Pseudo Roblox</strong> (colonne obligatoire) : la colonne <strong>Commande</strong> est ajoutée à la suite de sa commande (partie de morph), les autres colonnes remplies s'affichent comme précisions. Une colonne Statut à « archivé » désactive la ligne. Visible sur la console, /roster view et /roster find ; aucun effet en jeu ni sur l'intranet RP. Les lignes surlignées n'ont pas d'agent correspondant et sont ignorées.</p>
         <div class="cr-scroll">
           <table class="cr-edit-table">
             <thead><tr>
@@ -1639,7 +1647,7 @@
               <th class="cr-actions-col"><button type="button" class="btn ghost small" id="cr-add-col" title="Ajouter une colonne">+ Colonne</button></th>
             </tr></thead>
             <tbody>
-              ${draft.rows.map((r, ri) => `<tr>
+              ${draft.rows.map((r, ri) => `<tr data-row="${ri}"${crRowUnmatched(draft.deptId, draft.columns, r.cells) ? ' class="cr-unmatched"' : ''}>
                 ${draft.columns.map((_, ci) => `<td><input type="text" class="cr-cell-input" data-row="${ri}" data-col="${ci}" maxlength="300" value="${escapeHtml(r.cells[ci] || '')}"></td>`).join('')}
                 <td class="cr-actions-col">
                   <button type="button" class="cr-x cr-up" data-row="${ri}" title="Monter"${ri === 0 ? ' disabled' : ''}>↑</button>
@@ -1655,6 +1663,15 @@
       `;
 
       const rerender = (mutate) => () => { collect(); mutate(); render(); };
+      // Surlignage des lignes sans agent, à jour pendant la saisie.
+      const refreshMatches = () => {
+        collect();
+        body.querySelectorAll('.cr-edit-table tbody tr').forEach((tr) => {
+          tr.classList.toggle('cr-unmatched', crRowUnmatched(draft.deptId, draft.columns, draft.rows[+tr.dataset.row].cells));
+        });
+      };
+      body.querySelectorAll('.cr-cell-input, .cr-col-input').forEach((el) => el.addEventListener('input', refreshMatches));
+      document.getElementById('cr-dept').addEventListener('change', refreshMatches);
       document.getElementById('cr-add-row').addEventListener('click', rerender(() => draft.rows.push({ cells: draft.columns.map(() => '') })));
       document.getElementById('cr-add-col').addEventListener('click', rerender(() => {
         if (draft.columns.length >= 20) { showToast('20 colonnes maximum.', 'error'); return; }
@@ -1682,9 +1699,7 @@
           showToast('Le titre est obligatoire.', 'error');
           return;
         }
-        const PSEUDO_COLS = ['pseudo roblox', 'pseudo', 'roblox', 'username'];
-        const norm = (c) => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
-        if (draft.deptId && !draft.columns.some((c) => PSEUDO_COLS.includes(norm(c)))) {
+        if (draft.deptId && !draft.columns.some((c) => CR_PSEUDO_COLS.includes(crNorm(c)))) {
           showToast('Rattaché à un département, le roster doit avoir une colonne « Pseudo Roblox ».', 'error');
           return;
         }
