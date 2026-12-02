@@ -1561,7 +1561,7 @@
       <div class="record-block">
         <div class="record-block-head"><h2>${escapeHtml(roster.title)}</h2><span class="count">${rows.length}</span></div>
         ${roster.description ? `<p class="cr-desc">${escapeHtml(roster.description)}</p>` : ''}
-        <span class="cr-dept-badge${roster.deptId ? '' : ' none'}">${roster.deptId ? `En parallèle du roster ${escapeHtml(crDeptName(roster.deptId))} : ses lignes comptent en jeu, sur l'intranet RP et dans /roster find` : 'Indépendant : non lié au jeu'}</span>
+        <span class="cr-dept-badge${roster.deptId ? '' : ' none'}">${roster.deptId ? `Complète le roster ${escapeHtml(crDeptName(roster.deptId))} (console et /roster view, /roster find)` : 'Indépendant'}</span>
         <p class="cr-meta">Créé par ${escapeHtml(roster.createdByName || '—')} le ${crDate(roster.createdAt)} · modifié par ${escapeHtml(roster.updatedByName || '—')} le ${crDate(roster.updatedAt)}</p>
         ${rows.length > 8 ? '<input type="search" id="cr-filter" class="cr-filter" placeholder="Filtrer les lignes…">' : ''}
         <div id="cr-table"></div>
@@ -1628,7 +1628,7 @@
             ${crDepts.map((d) => `<option value="${escapeHtml(d.deptId)}"${d.deptId === draft.deptId ? ' selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
           </select>
         </div>
-        <p class="cr-meta">Rattaché à un département, chaque ligne compte comme un agent de ce département : rôle en jeu, tag, intranet RP, /roster find. Colonnes lues (le nom suffit) : <strong>Pseudo Roblox</strong> (obligatoire), Nom, Grade, Division, Commande (morph custom), Statut (actif / inactif / archivé).</p>
+        <p class="cr-meta">Rattaché à un département, chaque ligne s'ajoute à l'affichage de son roster (onglet Rosters, /roster view, /roster find). Aucun effet en jeu ni sur l'intranet RP. Colonnes lues (le nom suffit) : <strong>Pseudo Roblox</strong> (obligatoire), Nom, Grade, Division, Commande (morph custom), Statut (actif / inactif / archivé).</p>
         <div class="cr-scroll">
           <table class="cr-edit-table">
             <thead><tr>
