@@ -341,6 +341,12 @@
   .cr-del-col:hover, .cr-del-row:hover{ color:var(--bad) !important; border-color:var(--bad) !important; }
   .cr-x:disabled{ opacity:0.3; cursor:default; }
   .cr-add-row{ margin-top:12px; }
+  .cr-dept-badge{
+    align-self:flex-start; display:inline-block; padding:3px 10px; border-radius:20px; font-size:10.5px;
+    font-family:'JetBrains Mono', monospace; background:var(--accent-soft); color:var(--accent);
+  }
+  .cr-dept-badge.none{ background:var(--panel-raised); color:var(--ink-faint); }
+  .subsection h3 .cr-meta{ font-weight:400; margin:0; }
 
   .application-detail{ padding:16px 4px; }
   .answers-grid{ display:flex; flex-direction:column; gap:16px; }
@@ -1366,9 +1372,37 @@
 
     const agents = dept.agents || [];
     const canEdit = dept.level === 'admin';
+    const manualAgents = dept.manualAgents || [];
+    const manualHtml = manualAgents.length
+      ? `<div class="subsection">
+          <h3>Ajouts manuels <span class="cr-meta">· ${manualAgents.length} · modifiables dans l'onglet « Rosters manuels »</span></h3>
+          <table>
+            <thead><tr><th>Nom</th><th>Pseudo</th><th>Grade</th><th>Commande</th><th>Statut</th><th>Roster</th></tr></thead>
+            <tbody>${manualAgents.map((a) => `<tr>
+              <td>${escapeHtml(a.name || '—')}</td>
+              <td class="mono-cell">${escapeHtml(a.username)}</td>
+              <td>${escapeHtml(a.rank || '—')}</td>
+              <td>${a.command ? `<button class="btn ghost small copy-command-btn" data-command="${escapeHtml(a.command)}" title="${escapeHtml(a.command)}">Copier</button>` : '<span class="mono-cell">—</span>'}</td>
+              <td><span class="status-pill status-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span></td>
+              <td>${escapeHtml(a.rosterTitle)}</td>
+            </tr>`).join('')}</tbody>
+          </table>
+        </div>`
+      : '';
+    const bindCopy = () => container.querySelectorAll('.copy-command-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.command);
+          showToast('Commande copiée.', 'success');
+        } catch (err) {
+          showToast('Impossible de copier (clipboard bloqué par le navigateur).', 'error');
+        }
+      });
+    });
 
     if (!agents.length) {
-      container.innerHTML = '<div class="empty-row">Aucun agent dans ce département.</div>';
+      container.innerHTML = '<div class="empty-row">Aucun agent dans ce département.</div>' + manualHtml;
+      bindCopy();
       return;
     }
 
@@ -1401,18 +1435,10 @@
             .join('')}
         </tbody>
       </table>
+      ${manualHtml}
     `;
 
-    container.querySelectorAll('.copy-command-btn').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(btn.dataset.command);
-          showToast('Commande copiée.', 'success');
-        } catch (err) {
-          showToast('Impossible de copier (clipboard bloqué par le navigateur).', 'error');
-        }
-      });
-    });
+    bindCopy();
 
     if (!canEdit) return;
 
@@ -1453,6 +1479,8 @@
   // -----------------------------------------------------------------
   const CR_DEFAULT_COLUMNS = ['Nom', 'Pseudo Roblox', 'Grade', 'Note'];
   let crCanEdit = false;
+  let crDepts = [];
+  const crDeptName = (id) => (crDepts.find((d) => d.deptId === id) || {}).name || id;
 
   function crDate(ts) {
     return ts ? new Date(ts).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
@@ -1469,6 +1497,7 @@
       return;
     }
     crCanEdit = !!data.canEdit;
+    crDepts = data.depts || [];
     const rosters = data.rosters || [];
 
     body.innerHTML = `
@@ -1481,7 +1510,8 @@
 
     const renderList = (query) => {
       const q = query.trim().toLowerCase();
-      const list = rosters.filter((r) => !q || r.title.toLowerCase().includes(q) || r.description.toLowerCase().includes(q));
+      const list = rosters.filter((r) => !q || r.title.toLowerCase().includes(q) || r.description.toLowerCase().includes(q)
+        || (r.deptId && crDeptName(r.deptId).toLowerCase().includes(q)));
       const listEl = document.getElementById('cr-list');
       if (!list.length) {
         listEl.innerHTML = `<div class="empty-row">${rosters.length ? 'Aucun roster ne correspond.' : `Aucun roster manuel pour l'instant.${crCanEdit ? ' Crée le premier avec « Nouveau roster ».' : ''}`}</div>`;
@@ -1490,6 +1520,7 @@
       listEl.innerHTML = `<div class="cr-grid">${list.map((r) => `
         <button class="cr-card" data-id="${escapeHtml(r.id)}">
           <span class="cr-card-title">${escapeHtml(r.title)}</span>
+          <span class="cr-dept-badge${r.deptId ? '' : ' none'}">${r.deptId ? `En parallèle de ${escapeHtml(crDeptName(r.deptId))}` : 'Indépendant'}</span>
           ${r.description ? `<span class="cr-card-desc">${escapeHtml(r.description)}</span>` : ''}
           <span class="cr-card-meta">${r.rowCount} ligne${r.rowCount > 1 ? 's' : ''} · ${r.columns.length} colonne${r.columns.length > 1 ? 's' : ''} · modifié le ${crDate(r.updatedAt)}${r.updatedByName ? ` par ${escapeHtml(r.updatedByName)}` : ''}</span>
         </button>`).join('')}</div>`;
@@ -1500,7 +1531,7 @@
     const newBtn = document.getElementById('cr-new');
     if (newBtn) {
       newBtn.addEventListener('click', () => renderCustomRosterEditor({
-        title: '', description: '', columns: [...CR_DEFAULT_COLUMNS], rows: [{ cells: CR_DEFAULT_COLUMNS.map(() => '') }],
+        title: '', description: '', deptId: null, columns: [...CR_DEFAULT_COLUMNS], rows: [{ cells: CR_DEFAULT_COLUMNS.map(() => '') }],
       }));
     }
   }
@@ -1530,6 +1561,7 @@
       <div class="record-block">
         <div class="record-block-head"><h2>${escapeHtml(roster.title)}</h2><span class="count">${rows.length}</span></div>
         ${roster.description ? `<p class="cr-desc">${escapeHtml(roster.description)}</p>` : ''}
+        <span class="cr-dept-badge${roster.deptId ? '' : ' none'}">${roster.deptId ? `En parallèle du roster ${escapeHtml(crDeptName(roster.deptId))} : ses lignes comptent en jeu, sur l'intranet RP et dans /roster find` : 'Indépendant : non lié au jeu'}</span>
         <p class="cr-meta">Créé par ${escapeHtml(roster.createdByName || '—')} le ${crDate(roster.createdAt)} · modifié par ${escapeHtml(roster.updatedByName || '—')} le ${crDate(roster.updatedAt)}</p>
         ${rows.length > 8 ? '<input type="search" id="cr-filter" class="cr-filter" placeholder="Filtrer les lignes…">' : ''}
         <div id="cr-table"></div>
@@ -1563,14 +1595,16 @@
     const draft = {
       title: original.title || '',
       description: original.description || '',
+      deptId: original.deptId || null,
       columns: [...(original.columns || CR_DEFAULT_COLUMNS)],
-      rows: (original.rows || []).map((r) => ({ cells: [...r.cells] })),
+      rows: (original.rows || []).map((r) => ({ id: r.id, cells: [...r.cells] })),
     };
 
     // Relit les champs avant de redessiner, pour ne rien perdre de la saisie.
     const collect = () => {
       draft.title = document.getElementById('cr-title').value;
       draft.description = document.getElementById('cr-description').value;
+      draft.deptId = document.getElementById('cr-dept').value || null;
       body.querySelectorAll('.cr-col-input').forEach((el) => { draft.columns[+el.dataset.col] = el.value; });
       body.querySelectorAll('.cr-cell-input').forEach((el) => { draft.rows[+el.dataset.row].cells[+el.dataset.col] = el.value; });
     };
@@ -1587,6 +1621,14 @@
           <div class="field-row"><label>Titre *</label><input type="text" id="cr-title" maxlength="100" value="${escapeHtml(draft.title)}" placeholder="Ex : Équipe d'intervention Alpha"></div>
           <div class="field-row"><label>Description</label><input type="text" id="cr-description" maxlength="1000" value="${escapeHtml(draft.description)}" placeholder="Optionnel"></div>
         </div>
+        <div class="field-row" style="max-width:420px;">
+          <label>En parallèle du roster de base</label>
+          <select id="cr-dept">
+            <option value="">Aucun (roster indépendant)</option>
+            ${crDepts.map((d) => `<option value="${escapeHtml(d.deptId)}"${d.deptId === draft.deptId ? ' selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}
+          </select>
+        </div>
+        <p class="cr-meta">Rattaché à un département, chaque ligne compte comme un agent de ce département : rôle en jeu, tag, intranet RP, /roster find. Colonnes lues (le nom suffit) : <strong>Pseudo Roblox</strong> (obligatoire), Nom, Grade, Division, Commande (morph custom), Statut (actif / inactif / archivé).</p>
         <div class="cr-scroll">
           <table class="cr-edit-table">
             <thead><tr>
@@ -1638,6 +1680,12 @@
         collect();
         if (!draft.title.trim()) {
           showToast('Le titre est obligatoire.', 'error');
+          return;
+        }
+        const PSEUDO_COLS = ['pseudo roblox', 'pseudo', 'roblox', 'username'];
+        const norm = (c) => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+        if (draft.deptId && !draft.columns.some((c) => PSEUDO_COLS.includes(norm(c)))) {
+          showToast('Rattaché à un département, le roster doit avoir une colonne « Pseudo Roblox ».', 'error');
           return;
         }
         e.target.disabled = true;
