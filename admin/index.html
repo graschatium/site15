@@ -354,6 +354,19 @@
   tr.cr-unmatched td{ background:rgba(240,168,60,0.07); }
   tr.cr-unmatched td:first-child{ box-shadow:inset 3px 0 0 var(--warn); }
   .cr-warn{ font-size:12.5px; color:var(--warn); margin:0 0 12px; }
+  .crd-dept-pick{ min-width:240px; }
+  .crd-dept-pick label{ margin-bottom:4px; }
+  .crd-table th, .crd-table td{ padding:8px 10px; vertical-align:top; }
+  .crd-table .crd-cell{ padding:6px 8px; font-size:12.5px; min-width:130px; transition:border-color .2s ease; }
+  .crd-table .crd-cell.mono{ font-family:'JetBrains Mono', monospace; font-size:11.5px; }
+  .crd-table .crd-cell.crd-saving{ border-color:var(--accent-2); }
+  .crd-table .crd-cell.crd-saved{ border-color:var(--good); }
+  .crd-table .crd-cell.crd-error{ border-color:var(--bad); }
+  .crd-auto{ max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .crd-table tr.crd-done td:first-child{ box-shadow:inset 3px 0 0 var(--accent); }
+  .crd-table tr.crd-archived{ opacity:0.5; }
+  .crd-table .status-pill{ margin-top:4px; }
+  .crd-table .cr-col-input{ min-width:110px; }
   .subsection h3 .cr-meta{ font-weight:400; margin:0; }
 
   .application-detail{ padding:16px 4px; }
@@ -616,7 +629,7 @@
     live: { title: 'En direct', subtitle: "Serveurs ouverts, joueurs par équipe, code d'alerte, raids, brèches et derniers évènements du site." },
     dossier: { title: 'Dossier', subtitle: "Recherche croisée d'un joueur : rosters, sanctions et absences réunis." },
     rosters: { title: 'Rosters', subtitle: "Effectifs par département, avec la commande de rôle prête à copier." },
-    customRosters: { title: 'Rosters manuels', subtitle: 'Rosters libres créés à la main : colonnes et lignes au choix, consultables et modifiables.' },
+    customRosters: { title: 'Rosters manuels', subtitle: 'Compléments des rosters par département (partie de morph, précisions), modifiables case par case.' },
     sanctions: { title: 'Sanctions', subtitle: 'Historique des sanctions et ajout de nouvelles entrées.' },
     absences: { title: 'Absences', subtitle: 'Déclarations en cours, RP comme Staff, tous serveurs confondus.' },
     animations: { title: 'Animation', subtitle: "Planning des sessions d'animation." },
@@ -1491,6 +1504,12 @@
     return ts ? new Date(ts).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
   }
 
+  // Vue principale : un département à la fois, ses agents du roster auto et
+  // leurs compléments (partie de morph + précisions), modifiables case par
+  // case (chaque case s'enregistre seule). Les rosters libres sont en dessous.
+  let crDeptId = null;
+  let crDeptData = null;
+
   async function loadCustomRostersTab() {
     const body = document.getElementById('console-body');
     body.innerHTML = '<div class="center-msg">Chargement des rosters…</div>';
@@ -1504,42 +1523,206 @@
     crCanEdit = !!data.canEdit;
     crDepts = data.depts || [];
     crAgentUsernames = data.agentUsernames || crAgentUsernames;
-    const rosters = data.rosters || [];
+    if (!crDeptId || !crDepts.some((d) => d.deptId === crDeptId)) crDeptId = crDepts[0] && crDepts[0].deptId;
+    const freeRosters = (data.rosters || []).filter((r) => !r.id.startsWith('dept-'));
 
     body.innerHTML = `
       <div class="cr-toolbar">
-        <input type="search" id="cr-search" placeholder="Rechercher un roster…">
-        ${crCanEdit ? '<button class="btn" id="cr-new">+ Nouveau roster</button>' : ''}
+        <div class="crd-dept-pick">
+          <label>Département</label>
+          <select id="crd-dept">${crDepts.map((d) => `<option value="${escapeHtml(d.deptId)}"${d.deptId === crDeptId ? ' selected' : ''}>${escapeHtml(d.name)}</option>`).join('')}</select>
+        </div>
+        <div class="crd-dept-pick">
+          <label>Rechercher un agent</label>
+          <input type="search" id="crd-search" placeholder="Nom, pseudo, grade…">
+        </div>
       </div>
-      <div id="cr-list"></div>
+      <div id="crd-body"><div class="center-msg">Chargement…</div></div>
+      <div class="subsection">
+        <div class="cr-toolbar" style="margin-bottom:12px;">
+          <h3 style="margin:0;">Rosters libres</h3>
+          <span class="cr-spacer"></span>
+          ${crCanEdit ? '<button class="btn ghost small" id="cr-new">+ Nouveau roster libre</button>' : ''}
+        </div>
+        <div id="cr-list">${freeRosters.length
+          ? `<div class="cr-grid">${freeRosters.map((r) => `
+            <button class="cr-card" data-id="${escapeHtml(r.id)}">
+              <span class="cr-card-title">${escapeHtml(r.title)}</span>
+              <span class="cr-dept-badge${r.deptId ? '' : ' none'}">${r.deptId ? `Complète ${escapeHtml(crDeptName(r.deptId))}` : 'Indépendant'}</span>
+              ${r.description ? `<span class="cr-card-desc">${escapeHtml(r.description)}</span>` : ''}
+              <span class="cr-card-meta">${r.rowCount} ligne${r.rowCount > 1 ? 's' : ''} · modifié le ${crDate(r.updatedAt)}${r.updatedByName ? ` par ${escapeHtml(r.updatedByName)}` : ''}</span>
+            </button>`).join('')}</div>`
+          : '<div class="empty-row">Aucun roster libre. Les compléments par département se font dans le tableau ci-dessus.</div>'}</div>
+      </div>
     `;
 
-    const renderList = (query) => {
-      const q = query.trim().toLowerCase();
-      const list = rosters.filter((r) => !q || r.title.toLowerCase().includes(q) || r.description.toLowerCase().includes(q)
-        || (r.deptId && crDeptName(r.deptId).toLowerCase().includes(q)));
-      const listEl = document.getElementById('cr-list');
-      if (!list.length) {
-        listEl.innerHTML = `<div class="empty-row">${rosters.length ? 'Aucun roster ne correspond.' : `Aucun roster manuel pour l'instant.${crCanEdit ? ' Crée le premier avec « Nouveau roster ».' : ''}`}</div>`;
-        return;
-      }
-      listEl.innerHTML = `<div class="cr-grid">${list.map((r) => `
-        <button class="cr-card" data-id="${escapeHtml(r.id)}">
-          <span class="cr-card-title">${escapeHtml(r.title)}</span>
-          <span class="cr-dept-badge${r.deptId ? '' : ' none'}">${r.deptId ? `Complète ${escapeHtml(crDeptName(r.deptId))}` : 'Indépendant'}</span>
-          ${r.description ? `<span class="cr-card-desc">${escapeHtml(r.description)}</span>` : ''}
-          <span class="cr-card-meta">${r.rowCount} ligne${r.rowCount > 1 ? 's' : ''} · ${r.columns.length} colonne${r.columns.length > 1 ? 's' : ''} · modifié le ${crDate(r.updatedAt)}${r.updatedByName ? ` par ${escapeHtml(r.updatedByName)}` : ''}</span>
-        </button>`).join('')}</div>`;
-      listEl.querySelectorAll('.cr-card').forEach((card) => card.addEventListener('click', () => openCustomRoster(card.dataset.id)));
-    };
-    renderList('');
-    document.getElementById('cr-search').addEventListener('input', (e) => renderList(e.target.value));
+    body.querySelectorAll('.cr-card').forEach((card) => card.addEventListener('click', () => openCustomRoster(card.dataset.id)));
     const newBtn = document.getElementById('cr-new');
     if (newBtn) {
       newBtn.addEventListener('click', () => renderCustomRosterEditor({
         title: '', description: '', deptId: null, columns: [...CR_DEFAULT_COLUMNS], rows: [{ cells: CR_DEFAULT_COLUMNS.map(() => '') }],
       }));
     }
+    document.getElementById('crd-dept').addEventListener('change', (e) => { crDeptId = e.target.value; loadCrDept(); });
+    document.getElementById('crd-search').addEventListener('input', renderCrDept);
+    loadCrDept();
+  }
+
+  async function loadCrDept() {
+    const el = document.getElementById('crd-body');
+    if (!el || !crDeptId) return;
+    el.innerHTML = '<div class="center-msg">Chargement du département…</div>';
+    try {
+      crDeptData = await apiFetch(`/api/admin/custom-rosters/dept/${encodeURIComponent(crDeptId)}`);
+      renderCrDept();
+    } catch (err) {
+      el.innerHTML = `<div class="center-msg">Erreur : ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  // Ligne de compléments d'un agent (par pseudo), ou null.
+  function crdRowFor(username) {
+    const u = crNorm(username);
+    return (crDeptData.rows || []).find((r) => crNorm(r.cells[0]) === u) || null;
+  }
+
+  function crdFinalCommand(agent, row) {
+    return [agent.command, row && row.cells[1]].filter(Boolean).join(' ; ');
+  }
+
+  function renderCrDept() {
+    const el = document.getElementById('crd-body');
+    if (!el || !crDeptData) return;
+    const d = crDeptData;
+    const edit = d.canEdit;
+    const precisions = d.columns.slice(2);
+    const q = (document.getElementById('crd-search').value || '').trim().toLowerCase();
+    const agents = d.agents.filter((a) => !q || [a.name, a.username, a.rank, a.division].some((v) => String(v).toLowerCase().includes(q)));
+    const known = new Set(d.agents.map((a) => crNorm(a.username)));
+    const orphans = d.rows.filter((r) => !known.has(crNorm(r.cells[0])));
+    const completed = d.agents.filter((a) => crdRowFor(a.username)).length;
+
+    const cell = (a, row, col) => {
+      const value = row ? row.cells[col] || '' : '';
+      return edit
+        ? `<td><input type="text" class="crd-cell${col === 1 ? ' mono' : ''}" data-username="${escapeHtml(a.username)}" data-col="${col}" maxlength="300" value="${escapeHtml(value)}" placeholder="${col === 1 ? '+ morph' : '—'}"></td>`
+        : `<td${col === 1 ? ' class="mono-cell"' : ''}>${escapeHtml(value || '—')}</td>`;
+    };
+
+    el.innerHTML = `
+      <p class="cr-meta">${d.agents.length} agent(s) · ${completed} complété(s)${d.updatedAt ? ` · modifié par ${escapeHtml(d.updatedByName || '—')} le ${crDate(d.updatedAt)}` : ''}${edit ? ' · chaque case s\'enregistre quand tu la quittes' : ''}</p>
+      ${d.otherRosters.length ? `<p class="cr-meta">Autres rosters libres qui complètent aussi ce département : ${d.otherRosters.map((r) => escapeHtml(r.title)).join(', ')}</p>` : ''}
+      ${d.agents.length ? `<div class="cr-scroll"><table class="crd-table">
+        <thead><tr>
+          <th>Agent</th><th>Grade</th><th>Commande auto</th><th>Partie de morph</th>
+          ${precisions.map((p, i) => `<th>${edit
+            ? `<div class="cr-col-head"><input type="text" class="cr-col-input crd-col" data-index="${i}" maxlength="60" value="${escapeHtml(p)}"><button type="button" class="cr-x crd-del-col" data-index="${i}" title="Supprimer la colonne">×</button></div>`
+            : escapeHtml(p)}</th>`).join('')}
+          ${edit ? '<th class="cr-actions-col"><button type="button" class="btn ghost small" id="crd-add-col">+ Précision</button></th>' : ''}
+          <th>Commande finale</th>
+        </tr></thead>
+        <tbody>${agents.map((a) => {
+          const row = crdRowFor(a.username);
+          const final = crdFinalCommand(a, row);
+          return `<tr class="${a.status === 'archivé' ? 'crd-archived' : ''}${row ? ' crd-done' : ''}" data-username="${escapeHtml(a.username)}">
+            <td><div>${escapeHtml(a.name || '—')}</div><div class="mono-cell">${escapeHtml(a.username)}</div>${a.status !== 'actif' ? `<span class="status-pill status-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span>` : ''}</td>
+            <td>${escapeHtml(a.rank || '—')}${a.division ? `<div class="cr-meta" style="margin:2px 0 0;">${escapeHtml(a.division)}</div>` : ''}</td>
+            <td class="mono-cell crd-auto" title="${escapeHtml(a.command)}">${escapeHtml(a.command || '—')}</td>
+            ${cell(a, row, 1)}
+            ${precisions.map((_, i) => cell(a, row, i + 2)).join('')}
+            ${edit ? '<td></td>' : ''}
+            <td class="crd-final">${final ? `<button class="btn ghost small crd-copy" data-command="${escapeHtml(final)}" title="${escapeHtml(final)}">Copier</button>` : '<span class="mono-cell">—</span>'}</td>
+          </tr>`;
+        }).join('') || `<tr><td colspan="${6 + precisions.length}" class="mono-cell">Aucun agent ne correspond.</td></tr>`}</tbody>
+      </table></div>` : '<div class="empty-row">Aucun agent dans le roster auto de ce département.</div>'}
+      ${orphans.length ? `<div class="cr-warn" style="margin-top:14px;">Compléments sans agent dans le roster auto (ignorés) : ${orphans.map((r) => `<span class="mono-cell">${escapeHtml(r.cells[0])}</span>${edit ? ` <button class="cr-x crd-del-orphan" data-username="${escapeHtml(r.cells[0])}" title="Effacer">×</button>` : ''}`).join(' · ')}</div>` : ''}
+    `;
+
+    el.querySelectorAll('.crd-copy').forEach((btn) => btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.command);
+        showToast('Commande copiée.', 'success');
+      } catch (err) {
+        showToast('Impossible de copier (clipboard bloqué par le navigateur).', 'error');
+      }
+    }));
+    if (!edit) return;
+
+    // Une case = un enregistrement, à la sortie du champ s'il a changé.
+    el.querySelectorAll('.crd-cell').forEach((input) => input.addEventListener('change', async () => {
+      const col = +input.dataset.col;
+      input.classList.remove('crd-saved', 'crd-error');
+      input.classList.add('crd-saving');
+      try {
+        const { row } = await apiFetch(`/api/admin/custom-rosters/dept/${encodeURIComponent(crDeptId)}/cell`, {
+          method: 'PATCH',
+          body: JSON.stringify({ username: input.dataset.username, column: col, value: input.value }),
+        });
+        const rows = crDeptData.rows.filter((r) => crNorm(r.cells[0]) !== crNorm(input.dataset.username));
+        if (row) rows.push(row);
+        crDeptData.rows = rows;
+        input.classList.remove('crd-saving');
+        input.classList.add('crd-saved');
+        // met à jour la commande finale et le marquage de la ligne sans tout redessiner
+        const tr = input.closest('tr');
+        const agent = crDeptData.agents.find((a) => a.username === input.dataset.username);
+        const final = crdFinalCommand(agent, row);
+        tr.classList.toggle('crd-done', !!row);
+        tr.querySelector('.crd-final').innerHTML = final
+          ? `<button class="btn ghost small crd-copy" data-command="${escapeHtml(final)}" title="${escapeHtml(final)}">Copier</button>`
+          : '<span class="mono-cell">—</span>';
+        const copy = tr.querySelector('.crd-copy');
+        if (copy) copy.addEventListener('click', () => navigator.clipboard.writeText(copy.dataset.command).then(() => showToast('Commande copiée.', 'success')));
+      } catch (err) {
+        input.classList.remove('crd-saving');
+        input.classList.add('crd-error');
+        showToast(`Erreur : ${err.message}`, 'error');
+      }
+    }));
+
+    const saveColumns = async (cols) => {
+      try {
+        const res = await apiFetch(`/api/admin/custom-rosters/dept/${encodeURIComponent(crDeptId)}/columns`, {
+          method: 'PUT',
+          body: JSON.stringify({ columns: cols }),
+        });
+        crDeptData.columns = res.columns;
+        crDeptData.rows = res.rows;
+        renderCrDept();
+      } catch (err) {
+        showToast(`Erreur : ${err.message}`, 'error');
+      }
+    };
+    const current = () => precisions.map((name, i) => ({ name, from: i }));
+    const addCol = document.getElementById('crd-add-col');
+    if (addCol) addCol.addEventListener('click', () => {
+      if (precisions.length >= 18) { showToast('18 colonnes de précision maximum.', 'error'); return; }
+      saveColumns([...current(), { name: 'Précision', from: null }]);
+    });
+    el.querySelectorAll('.crd-col').forEach((input) => input.addEventListener('change', () => {
+      const cols = current();
+      cols[+input.dataset.index].name = input.value.trim() || 'Précision';
+      saveColumns(cols);
+    }));
+    el.querySelectorAll('.crd-del-col').forEach((btn) => btn.addEventListener('click', () => {
+      const i = +btn.dataset.index;
+      if (!confirm(`Supprimer la colonne « ${precisions[i]} » et tout son contenu ?`)) return;
+      saveColumns(current().filter((_, j) => j !== i));
+    }));
+    el.querySelectorAll('.crd-del-orphan').forEach((btn) => btn.addEventListener('click', async () => {
+      if (!confirm(`Effacer les compléments de « ${btn.dataset.username} » ?`)) return;
+      try {
+        for (let col = 1; col < crDeptData.columns.length; col += 1) {
+          await apiFetch(`/api/admin/custom-rosters/dept/${encodeURIComponent(crDeptId)}/cell`, {
+            method: 'PATCH',
+            body: JSON.stringify({ username: btn.dataset.username, column: col, value: '' }),
+          });
+        }
+        loadCrDept();
+      } catch (err) {
+        showToast(`Erreur : ${err.message}`, 'error');
+      }
+    }));
   }
 
   async function openCustomRoster(id) {
@@ -1561,7 +1744,7 @@
 
     body.innerHTML = `
       <div class="cr-toolbar">
-        <button class="btn ghost small" id="cr-back">← Tous les rosters</button>
+        <button class="btn ghost small" id="cr-back">← Retour aux départements</button>
         <span class="cr-spacer"></span>
         ${crCanEdit ? '<button class="btn small" id="cr-edit">Modifier</button>' : ''}
       </div>
