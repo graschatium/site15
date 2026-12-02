@@ -310,6 +310,38 @@
   }
   .subsection h3{ font-family:'Space Grotesk', sans-serif; font-size:15px; font-weight:600; margin-bottom:16px; }
 
+  /* Rosters manuels */
+  .cr-toolbar{ display:flex; align-items:center; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+  .cr-toolbar input[type="search"]{ max-width:320px; }
+  .cr-spacer{ flex:1; }
+  .cr-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px; }
+  .cr-card{
+    display:flex; flex-direction:column; gap:6px; text-align:left; cursor:pointer;
+    background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px 18px;
+    color:var(--ink); font-family:'Inter', sans-serif; transition:border-color .15s ease, transform .15s ease;
+  }
+  .cr-card:hover{ border-color:var(--accent); transform:translateY(-1px); }
+  .cr-card-title{ font-family:'Space Grotesk', sans-serif; font-size:15px; font-weight:600; }
+  .cr-card-desc{ font-size:13px; color:var(--ink-dim); line-height:1.5; }
+  .cr-card-meta, .cr-meta{ font-family:'JetBrains Mono', monospace; font-size:10.5px; color:var(--ink-faint); }
+  .cr-desc{ font-size:13.5px; color:var(--ink-dim); line-height:1.6; margin-bottom:6px; }
+  .cr-meta{ margin:6px 0 14px; }
+  .cr-filter{ max-width:320px; margin-bottom:12px; }
+  .cr-scroll{ overflow-x:auto; border-radius:10px; }
+  .cr-edit-table th, .cr-edit-table td{ padding:6px 8px; }
+  .cr-edit-table input{ padding:7px 9px; font-size:13px; min-width:120px; }
+  .cr-edit-table .cr-col-input{ font-family:'JetBrains Mono', monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.04em; }
+  .cr-col-head{ display:flex; align-items:center; gap:4px; }
+  .cr-actions-col{ width:1%; white-space:nowrap; text-align:right; }
+  .cr-x{
+    background:transparent; border:1px solid var(--line); color:var(--ink-faint); border-radius:6px;
+    width:26px; height:26px; cursor:pointer; font-size:14px; line-height:1;
+  }
+  .cr-x:hover:not(:disabled){ color:var(--ink); border-color:var(--accent); }
+  .cr-del-col:hover, .cr-del-row:hover{ color:var(--bad) !important; border-color:var(--bad) !important; }
+  .cr-x:disabled{ opacity:0.3; cursor:default; }
+  .cr-add-row{ margin-top:12px; }
+
   .application-detail{ padding:16px 4px; }
   .answers-grid{ display:flex; flex-direction:column; gap:16px; }
   .answer-block{ padding-bottom:14px; border-bottom:1px solid var(--line-soft); }
@@ -551,6 +583,7 @@
   const ICONS = {
     dossier: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg>',
     rosters: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M6 16c.6-1.8 1.8-2.7 3-2.7s2.4.9 3 2.7"/><path d="M14 9h4M14 13h4"/></svg>',
+    customRosters: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M9.5 9v11"/><path d="M14 13.5h3M15.5 12v3"/></svg>',
     sanctions: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M12 8v5M12 16.2v.1"/></svg>',
     absences: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
     animations: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/></svg>',
@@ -569,6 +602,7 @@
     live: { title: 'En direct', subtitle: "Serveurs ouverts, joueurs par équipe, code d'alerte, raids, brèches et derniers évènements du site." },
     dossier: { title: 'Dossier', subtitle: "Recherche croisée d'un joueur : rosters, sanctions et absences réunis." },
     rosters: { title: 'Rosters', subtitle: "Effectifs par département, avec la commande de rôle prête à copier." },
+    customRosters: { title: 'Rosters manuels', subtitle: 'Rosters libres créés à la main : colonnes et lignes au choix, consultables et modifiables.' },
     sanctions: { title: 'Sanctions', subtitle: 'Historique des sanctions et ajout de nouvelles entrées.' },
     absences: { title: 'Absences', subtitle: 'Déclarations en cours, RP comme Staff, tous serveurs confondus.' },
     animations: { title: 'Animation', subtitle: "Planning des sessions d'animation." },
@@ -611,6 +645,7 @@
     if (context.isAdminAnywhere || context.canManageSanctions) tabs.push('replays');
     if (context.isAdminAnywhere) tabs.push('dossier');
     if (context.rosterLevel) tabs.push('rosters');
+    if (context.rosterLevel) tabs.push('customRosters');
     if (context.canManageSanctions) tabs.push('sanctions');
     if (context.canManageAbsences) tabs.push('absences');
     if (context.isAdminAnywhere) tabs.push('animations');
@@ -683,6 +718,7 @@
     else if (tabId === 'replays') loadReplaysTab();
     else if (tabId === 'dossier') loadDossierTab();
     else if (tabId === 'rosters') loadRostersTab();
+    else if (tabId === 'customRosters') loadCustomRostersTab();
     else if (tabId === 'sanctions') loadSanctionsTab();
     else if (tabId === 'absences') loadAbsencesTab();
     else if (tabId === 'animations') loadAnimationsTab();
@@ -1408,6 +1444,231 @@
         }
       });
     });
+  }
+
+  // -----------------------------------------------------------------
+  // Rosters manuels : tableaux libres créés à la main (bot :
+  // /api/admin/custom-rosters, collection Firestore custom_rosters).
+  // Lecture avec un accès rosters, création/modification avec « Modification ».
+  // -----------------------------------------------------------------
+  const CR_DEFAULT_COLUMNS = ['Nom', 'Pseudo Roblox', 'Grade', 'Note'];
+  let crCanEdit = false;
+
+  function crDate(ts) {
+    return ts ? new Date(ts).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+  }
+
+  async function loadCustomRostersTab() {
+    const body = document.getElementById('console-body');
+    body.innerHTML = '<div class="center-msg">Chargement des rosters…</div>';
+    let data;
+    try {
+      data = await apiFetch('/api/admin/custom-rosters');
+    } catch (err) {
+      body.innerHTML = `<div class="center-msg">Erreur : ${escapeHtml(err.message)}</div>`;
+      return;
+    }
+    crCanEdit = !!data.canEdit;
+    const rosters = data.rosters || [];
+
+    body.innerHTML = `
+      <div class="cr-toolbar">
+        <input type="search" id="cr-search" placeholder="Rechercher un roster…">
+        ${crCanEdit ? '<button class="btn" id="cr-new">+ Nouveau roster</button>' : ''}
+      </div>
+      <div id="cr-list"></div>
+    `;
+
+    const renderList = (query) => {
+      const q = query.trim().toLowerCase();
+      const list = rosters.filter((r) => !q || r.title.toLowerCase().includes(q) || r.description.toLowerCase().includes(q));
+      const listEl = document.getElementById('cr-list');
+      if (!list.length) {
+        listEl.innerHTML = `<div class="empty-row">${rosters.length ? 'Aucun roster ne correspond.' : `Aucun roster manuel pour l'instant.${crCanEdit ? ' Crée le premier avec « Nouveau roster ».' : ''}`}</div>`;
+        return;
+      }
+      listEl.innerHTML = `<div class="cr-grid">${list.map((r) => `
+        <button class="cr-card" data-id="${escapeHtml(r.id)}">
+          <span class="cr-card-title">${escapeHtml(r.title)}</span>
+          ${r.description ? `<span class="cr-card-desc">${escapeHtml(r.description)}</span>` : ''}
+          <span class="cr-card-meta">${r.rowCount} ligne${r.rowCount > 1 ? 's' : ''} · ${r.columns.length} colonne${r.columns.length > 1 ? 's' : ''} · modifié le ${crDate(r.updatedAt)}${r.updatedByName ? ` par ${escapeHtml(r.updatedByName)}` : ''}</span>
+        </button>`).join('')}</div>`;
+      listEl.querySelectorAll('.cr-card').forEach((card) => card.addEventListener('click', () => openCustomRoster(card.dataset.id)));
+    };
+    renderList('');
+    document.getElementById('cr-search').addEventListener('input', (e) => renderList(e.target.value));
+    const newBtn = document.getElementById('cr-new');
+    if (newBtn) {
+      newBtn.addEventListener('click', () => renderCustomRosterEditor({
+        title: '', description: '', columns: [...CR_DEFAULT_COLUMNS], rows: [{ cells: CR_DEFAULT_COLUMNS.map(() => '') }],
+      }));
+    }
+  }
+
+  async function openCustomRoster(id) {
+    const body = document.getElementById('console-body');
+    body.innerHTML = '<div class="center-msg">Chargement du roster…</div>';
+    try {
+      const { roster } = await apiFetch(`/api/admin/custom-rosters/${encodeURIComponent(id)}`);
+      renderCustomRosterView(roster);
+    } catch (err) {
+      body.innerHTML = `<div class="center-msg">Erreur : ${escapeHtml(err.message)}</div>`;
+    }
+  }
+
+  function renderCustomRosterView(roster) {
+    const body = document.getElementById('console-body');
+    const columns = roster.columns || [];
+    const rows = roster.rows || [];
+
+    body.innerHTML = `
+      <div class="cr-toolbar">
+        <button class="btn ghost small" id="cr-back">← Tous les rosters</button>
+        <span class="cr-spacer"></span>
+        ${crCanEdit ? '<button class="btn small" id="cr-edit">Modifier</button>' : ''}
+      </div>
+      <div class="record-block">
+        <div class="record-block-head"><h2>${escapeHtml(roster.title)}</h2><span class="count">${rows.length}</span></div>
+        ${roster.description ? `<p class="cr-desc">${escapeHtml(roster.description)}</p>` : ''}
+        <p class="cr-meta">Créé par ${escapeHtml(roster.createdByName || '—')} le ${crDate(roster.createdAt)} · modifié par ${escapeHtml(roster.updatedByName || '—')} le ${crDate(roster.updatedAt)}</p>
+        ${rows.length > 8 ? '<input type="search" id="cr-filter" class="cr-filter" placeholder="Filtrer les lignes…">' : ''}
+        <div id="cr-table"></div>
+      </div>
+    `;
+
+    const renderTable = (query) => {
+      const q = query.trim().toLowerCase();
+      const visible = rows.filter((r) => !q || r.cells.some((c) => String(c).toLowerCase().includes(q)));
+      document.getElementById('cr-table').innerHTML = rows.length
+        ? `<div class="cr-scroll"><table>
+            <thead><tr>${columns.map((c) => `<th>${escapeHtml(c || '—')}</th>`).join('')}</tr></thead>
+            <tbody>${visible.map((r) => `<tr>${columns.map((_, i) => `<td>${escapeHtml(r.cells[i] || '—')}</td>`).join('')}</tr>`).join('')
+              || `<tr><td colspan="${columns.length}" class="mono-cell">Aucune ligne ne correspond.</td></tr>`}</tbody>
+          </table></div>`
+        : '<div class="empty-row">Ce roster est vide.</div>';
+    };
+    renderTable('');
+
+    const filter = document.getElementById('cr-filter');
+    if (filter) filter.addEventListener('input', (e) => renderTable(e.target.value));
+    document.getElementById('cr-back').addEventListener('click', loadCustomRostersTab);
+    const editBtn = document.getElementById('cr-edit');
+    if (editBtn) editBtn.addEventListener('click', () => renderCustomRosterEditor(roster));
+  }
+
+  function renderCustomRosterEditor(original) {
+    const body = document.getElementById('console-body');
+    const isNew = !original.id;
+    // Copie de travail : rien n'est envoyé avant « Enregistrer ».
+    const draft = {
+      title: original.title || '',
+      description: original.description || '',
+      columns: [...(original.columns || CR_DEFAULT_COLUMNS)],
+      rows: (original.rows || []).map((r) => ({ cells: [...r.cells] })),
+    };
+
+    // Relit les champs avant de redessiner, pour ne rien perdre de la saisie.
+    const collect = () => {
+      draft.title = document.getElementById('cr-title').value;
+      draft.description = document.getElementById('cr-description').value;
+      body.querySelectorAll('.cr-col-input').forEach((el) => { draft.columns[+el.dataset.col] = el.value; });
+      body.querySelectorAll('.cr-cell-input').forEach((el) => { draft.rows[+el.dataset.row].cells[+el.dataset.col] = el.value; });
+    };
+
+    const render = () => {
+      body.innerHTML = `
+        <div class="cr-toolbar">
+          <button class="btn ghost small" id="cr-cancel">← Annuler</button>
+          <span class="cr-spacer"></span>
+          ${isNew ? '' : '<button class="btn danger small" id="cr-delete">Supprimer le roster</button>'}
+          <button class="btn small" id="cr-save">${isNew ? 'Créer le roster' : 'Enregistrer'}</button>
+        </div>
+        <div class="field-grid">
+          <div class="field-row"><label>Titre *</label><input type="text" id="cr-title" maxlength="100" value="${escapeHtml(draft.title)}" placeholder="Ex : Équipe d'intervention Alpha"></div>
+          <div class="field-row"><label>Description</label><input type="text" id="cr-description" maxlength="1000" value="${escapeHtml(draft.description)}" placeholder="Optionnel"></div>
+        </div>
+        <div class="cr-scroll">
+          <table class="cr-edit-table">
+            <thead><tr>
+              ${draft.columns.map((c, ci) => `<th><div class="cr-col-head">
+                <input type="text" class="cr-col-input" data-col="${ci}" maxlength="60" value="${escapeHtml(c)}" placeholder="Colonne">
+                ${draft.columns.length > 1 ? `<button type="button" class="cr-x cr-del-col" data-col="${ci}" title="Supprimer la colonne">×</button>` : ''}
+              </div></th>`).join('')}
+              <th class="cr-actions-col"><button type="button" class="btn ghost small" id="cr-add-col" title="Ajouter une colonne">+ Colonne</button></th>
+            </tr></thead>
+            <tbody>
+              ${draft.rows.map((r, ri) => `<tr>
+                ${draft.columns.map((_, ci) => `<td><input type="text" class="cr-cell-input" data-row="${ri}" data-col="${ci}" maxlength="300" value="${escapeHtml(r.cells[ci] || '')}"></td>`).join('')}
+                <td class="cr-actions-col">
+                  <button type="button" class="cr-x cr-up" data-row="${ri}" title="Monter"${ri === 0 ? ' disabled' : ''}>↑</button>
+                  <button type="button" class="cr-x cr-down" data-row="${ri}" title="Descendre"${ri === draft.rows.length - 1 ? ' disabled' : ''}>↓</button>
+                  <button type="button" class="cr-x cr-del-row" data-row="${ri}" title="Supprimer la ligne">×</button>
+                </td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <button type="button" class="btn ghost small cr-add-row" id="cr-add-row">+ Ajouter une ligne</button>
+        <p class="cr-meta">Les lignes entièrement vides sont ignorées à l'enregistrement.</p>
+      `;
+
+      const rerender = (mutate) => () => { collect(); mutate(); render(); };
+      document.getElementById('cr-add-row').addEventListener('click', rerender(() => draft.rows.push({ cells: draft.columns.map(() => '') })));
+      document.getElementById('cr-add-col').addEventListener('click', rerender(() => {
+        if (draft.columns.length >= 20) { showToast('20 colonnes maximum.', 'error'); return; }
+        draft.columns.push('');
+        draft.rows.forEach((r) => r.cells.push(''));
+      }));
+      body.querySelectorAll('.cr-del-col').forEach((b) => b.addEventListener('click', rerender(() => {
+        const ci = +b.dataset.col;
+        draft.columns.splice(ci, 1);
+        draft.rows.forEach((r) => r.cells.splice(ci, 1));
+      })));
+      body.querySelectorAll('.cr-del-row').forEach((b) => b.addEventListener('click', rerender(() => draft.rows.splice(+b.dataset.row, 1))));
+      const move = (ri, d) => { const [row] = draft.rows.splice(ri, 1); draft.rows.splice(ri + d, 0, row); };
+      body.querySelectorAll('.cr-up').forEach((b) => b.addEventListener('click', rerender(() => move(+b.dataset.row, -1))));
+      body.querySelectorAll('.cr-down').forEach((b) => b.addEventListener('click', rerender(() => move(+b.dataset.row, 1))));
+
+      document.getElementById('cr-cancel').addEventListener('click', () => {
+        if (isNew) loadCustomRostersTab();
+        else renderCustomRosterView(original);
+      });
+
+      document.getElementById('cr-save').addEventListener('click', async (e) => {
+        collect();
+        if (!draft.title.trim()) {
+          showToast('Le titre est obligatoire.', 'error');
+          return;
+        }
+        e.target.disabled = true;
+        try {
+          const payload = JSON.stringify(draft);
+          const { roster } = isNew
+            ? await apiFetch('/api/admin/custom-rosters', { method: 'POST', body: payload })
+            : await apiFetch(`/api/admin/custom-rosters/${encodeURIComponent(original.id)}`, { method: 'PUT', body: payload });
+          showToast(isNew ? 'Roster créé.' : 'Roster enregistré.', 'success');
+          openCustomRoster(roster.id);
+        } catch (err) {
+          e.target.disabled = false;
+          showToast(`Erreur : ${err.message}`, 'error');
+        }
+      });
+
+      const del = document.getElementById('cr-delete');
+      if (del) {
+        del.addEventListener('click', async () => {
+          if (!confirm(`Supprimer définitivement le roster « ${original.title} » ?`)) return;
+          try {
+            await apiFetch(`/api/admin/custom-rosters/${encodeURIComponent(original.id)}`, { method: 'DELETE' });
+            showToast('Roster supprimé.', 'success');
+            loadCustomRostersTab();
+          } catch (err) {
+            showToast(`Erreur : ${err.message}`, 'error');
+          }
+        });
+      }
+    };
+    render();
   }
 
   // -----------------------------------------------------------------
