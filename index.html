@@ -209,7 +209,12 @@
 
   /* ---------- Projects (with generative photo art) ---------- */
 
-  .projects{ display:grid; grid-template-columns:repeat(2, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .projects{ display:grid; grid-template-columns:repeat(3, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  @media (max-width:1100px){
+    .projects{ grid-template-columns:repeat(2, 1fr); }
+    .projects .project-card:last-child:nth-child(odd){ grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; }
+    .projects .project-card:last-child:nth-child(odd) .project-photo{ aspect-ratio:auto; height:100%; min-height:260px; border-bottom:none; border-right:1px solid var(--line); }
+  }
 
   .project-card{ background:var(--void); display:flex; flex-direction:column; transition:background .35s ease; }
   .project-card:hover{ background:var(--void-2); }
@@ -448,6 +453,8 @@
     .section-head{ flex-direction:column; align-items:flex-start; }
     .section-head p{ max-width:none; }
     .projects{ grid-template-columns:1fr; }
+    .projects .project-card:last-child:nth-child(odd){ grid-column:auto; display:flex; }
+    .projects .project-card:last-child:nth-child(odd) .project-photo{ aspect-ratio:16/10; height:auto; min-height:0; border-right:none; border-bottom:1px solid var(--line); }
     .info-layout{ grid-template-columns:1fr; gap:40px; }
     .info-fact{ grid-template-columns:1fr; gap:6px; }
     .principles{ grid-template-columns:1fr; }
@@ -577,6 +584,28 @@
               <span>Roblox</span>
               <span>SCP Roleplay</span>
               <span>Anti-Cheat</span>
+            </div>
+            <a href="#" class="project-cta">Bientôt disponible <span>→</span></a>
+          </div>
+        </div>
+
+        <div class="project-card">
+          <div class="project-photo">
+            <img src="https://placehold.co/1200x750/140F1E/F3A35C?text=Zone-17" alt="Visuel de Zone-17 « Onyx », centre de recherche enfoui sous le désert" loading="lazy">
+            <div class="grid-overlay"></div>
+            <span class="glyph">03</span>
+          </div>
+          <div class="project-body">
+            <div class="project-top">
+              <span class="project-code">VDL-03</span>
+              <span class="project-status mono">En préparation</span>
+            </div>
+            <h3>Zone-17 « Onyx »</h3>
+            <p>Une nouvelle installation de la Fondation, dans le même univers que Site-15 : un centre de recherche enfoui sous le désert, où l'on étudie les principes qui expliquent les anomalies. Mêmes comptes, avec son propre intranet.</p>
+            <div class="project-tags">
+              <span>Roblox</span>
+              <span>Discord</span>
+              <span>Roleplay</span>
             </div>
             <a href="#" class="project-cta">Bientôt disponible <span>→</span></a>
           </div>
