@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lecteur de carte — Sécurité — SITE-15</title>
+<title>Lecteur de carte Sécurité SITE-15</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -286,7 +286,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
       Retour à l'intranet
     </a>
-    <span class="topbar-title">Lecteur de carte — Sécurité</span>
+    <span class="topbar-title">Lecteur de carte · Sécurité</span>
   </div>
   <div style="display:flex; align-items:center; gap:10px;">
     <button class="mode-toggle-btn" id="mode-toggle-btn" style="display:none;">🚧 Mode Checkpoint</button>
@@ -343,7 +343,7 @@
 
   const pageRoot = document.getElementById('page-root');
 
-  // Thème "veille de nuit" — persiste entre les visites (localStorage).
+  // Thème "veille de nuit", persiste entre les visites (localStorage).
   const NIGHT_MODE_KEY = 'card_reader_night_mode';
   if (localStorage.getItem(NIGHT_MODE_KEY) === '1') {
     document.body.classList.add('night-mode');
@@ -357,7 +357,7 @@
 
   let readerMode = 'normal'; // 'normal' | 'checkpoint'
 
-  // Raccourcis clavier 1-4 (0 = aucun) pour le niveau requis — actif
+  // Raccourcis clavier 1-4 (0 = aucun) pour le niveau requis, actif
   // seulement en Mode Normal et hors frappe dans le champ de recherche.
   document.addEventListener('keydown', (e) => {
     if (readerMode !== 'normal') return;
@@ -441,7 +441,7 @@
       document.getElementById('reader-admin-override-enter').addEventListener('click', async () => {
         const checked = document.getElementById('reader-admin-override-checkbox').checked;
         if (!checked) {
-          pageRoot.innerHTML = '<div class="center-msg">Accès refusé — le Lecteur de carte est réservé au personnel actif du département Sécurité.</div>';
+          pageRoot.innerHTML = '<div class="center-msg">Accès refusé, le Lecteur de carte est réservé au personnel actif du département Sécurité.</div>';
           return;
         }
         adminOverrideActive = true;
@@ -451,7 +451,7 @@
       return;
     }
 
-    pageRoot.innerHTML = '<div class="center-msg">Accès refusé — le Lecteur de carte est réservé au personnel actif du département Sécurité.</div>';
+    pageRoot.innerHTML = '<div class="center-msg">Accès refusé, le Lecteur de carte est réservé au personnel actif du département Sécurité.</div>';
   }
 
   const ACCRED_META = {
@@ -490,7 +490,7 @@
             <div class="field-row">
               <label>Niveau requis <span style="color:var(--ink-faint); text-transform:none;">(touches 1-4, 0 = aucun)</span></label>
               <select id="required-level">
-                <option value="">Aucun — juste consulter</option>
+                <option value="">Aucun, juste consulter</option>
                 <option value="1">Niveau 1</option>
                 <option value="2">Niveau 2</option>
                 <option value="3">Niveau 3</option>
@@ -499,7 +499,7 @@
             </div>
             <label class="quick-scan-toggle">
               <input type="checkbox" id="quick-scan-checkbox">
-              ⚡ Mode scan rapide (patrouille — Entrée relance direct)
+              ⚡ Mode scan rapide (patrouille · Entrée relance direct)
             </label>
             <button class="btn" id="scan-btn">🔍 Scanner</button>
             <div class="device-toolbar">
@@ -572,7 +572,7 @@
   }
 
   // =======================================================================
-  // Mode Checkpoint — entrée/sortie par secteur avec timer, autorisations
+  // Mode Checkpoint, entrée/sortie par secteur avec timer, autorisations
   // sectorielles, journal de fouilles.
   // =======================================================================
   const SECTOR_SUGGESTIONS = ['Zone Confinement Légère', 'Zone Confinement Lourde', 'Secteur Recherche', 'Secteur Administratif', 'Zone Résidentielle', 'Salle de Contrôle'];
@@ -588,7 +588,7 @@
       <div class="reader-page">
         <div class="checkpoint-top-grid">
           <div class="device" style="width:100%;">
-            <div class="device-label">MODE CHECKPOINT — PC doté d'un lecteur de carte</div>
+            <div class="device-label">MODE CHECKPOINT · PC doté d'un lecteur de carte</div>
             <div class="field-row">
               <label>Secteur contrôlé</label>
               <input type="text" id="checkpoint-sector" list="sector-suggestions" placeholder="ex: Zone Confinement Lourde" value="${escapeHtml(currentSector)}">
@@ -706,7 +706,7 @@
       const lookup = await apiFetch(`/api/rp/security/card-check?query=${encodeURIComponent(username)}`);
       if ((lookup.matches || []).length === 1) name = lookup.matches[0].name;
     } catch (err) {
-      // best-effort — on continue même si la recherche du nom échoue
+      // best-effort, on continue même si la recherche du nom échoue
     }
 
     let data;
@@ -726,7 +726,7 @@
         <div class="access-result granted">
           <div class="access-result-icon">→</div>
           <div class="access-result-label">ENTRÉE ENREGISTRÉE</div>
-          <div class="access-result-sub">${escapeHtml(name)} — ${escapeHtml(sector)}</div>
+          <div class="access-result-sub">${escapeHtml(name)} · ${escapeHtml(sector)}</div>
           ${!data.authorized ? `<div class="suspicious-warning">⚠ Non autorisé pour ce secteur</div>` : ''}
         </div>
       `;
@@ -737,7 +737,7 @@
         <div class="access-result granted">
           <div class="access-result-icon">←</div>
           <div class="access-result-label">SORTIE ENREGISTRÉE</div>
-          <div class="access-result-sub">${escapeHtml(name)} — ${escapeHtml(sector)}</div>
+          <div class="access-result-sub">${escapeHtml(name)} · ${escapeHtml(sector)}</div>
           <div class="access-result-sub" style="margin-top:6px;">Durée sur place : <strong>${durationStr}</strong></div>
         </div>
       `;
@@ -747,7 +747,7 @@
   }
 
   function formatDuration(ms) {
-    if (!ms || ms < 0) return '—';
+    if (!ms || ms < 0) return '-';
     const totalMinutes = Math.floor(ms / 60000);
     const h = Math.floor(totalMinutes / 60);
     const m = totalMinutes % 60;
@@ -762,7 +762,7 @@
       const data = await apiFetch(`/api/rp/security/checkpoint/inside?sector=${encodeURIComponent(currentSector)}`);
       const inside = data.inside || [];
       box.innerHTML = inside.length
-        ? inside.map((e) => `<div class="post-card"><div class="post-card-title" style="font-size:12.5px;">${escapeHtml(e.name || e.username)}</div><div class="post-card-meta">Entré à ${new Date(e.entryTime).toLocaleTimeString('fr-FR')} — <span id="live-timer-${escapeHtml(e.id)}"></span></div></div>`).join('')
+        ? inside.map((e) => `<div class="post-card"><div class="post-card-title" style="font-size:12.5px;">${escapeHtml(e.name || e.username)}</div><div class="post-card-meta">Entré à ${new Date(e.entryTime).toLocaleTimeString('fr-FR')} · <span id="live-timer-${escapeHtml(e.id)}"></span></div></div>`).join('')
         : '<div class="empty-row">Personne actuellement dans ce secteur.</div>';
 
       inside.forEach((e) => {
@@ -785,9 +785,9 @@
             .map(
               (s) => `
           <div class="post-card">
-            <div class="post-card-title" style="font-size:12.5px;">${escapeHtml(s.username)}${s.team ? ` — ${escapeHtml(s.team)}` : ''}</div>
+            <div class="post-card-title" style="font-size:12.5px;">${escapeHtml(s.username)}${s.team ? ` · ${escapeHtml(s.team)}` : ''}</div>
             <div class="post-card-body" style="margin-top:4px;">${(s.items || []).length ? escapeHtml(s.items.join(', ')) : 'Rien trouvé'}</div>
-            <div class="post-card-meta" style="margin-top:4px;">${new Date(s.createdAt).toLocaleString('fr-FR')} — par ${escapeHtml(s.foundBy)}</div>
+            <div class="post-card-meta" style="margin-top:4px;">${new Date(s.createdAt).toLocaleString('fr-FR')}, par ${escapeHtml(s.foundBy)}</div>
           </div>
         `
             )
@@ -836,7 +836,7 @@
           <div class="history-item">
             <div>
               <div class="history-name">${escapeHtml(s.scannedName)}</div>
-              <div class="history-meta">${escapeHtml(s.deptName || '')} — par ${escapeHtml(s.scannedBy)}</div>
+              <div class="history-meta">${escapeHtml(s.deptName || '')}, par ${escapeHtml(s.scannedBy)}</div>
             </div>
             <span class="history-result" style="color:${resultColor};">${resultLabel}</span>
           </div>
@@ -846,7 +846,7 @@
       : '<div class="empty-row">Aucun scan ne correspond.</div>';
   }
 
-  // Compte les refus déjà enregistrés aujourd'hui pour cette personne —
+  // Compte les refus déjà enregistrés aujourd'hui pour cette personne :
   // basé sur l'historique déjà en cache (pas d'appel réseau en plus).
   function countTodayDenials(username) {
     const startOfDay = new Date();
@@ -881,7 +881,7 @@
     }
   }
   function playScanBeep() { playTone(1600, 0.08, 'square', 0, 0.03); }
-  // "sensitive" = profil EIT/accréditation élevée — ton plus grave et plus
+  // "sensitive" = profil EIT/accréditation élevée, ton plus grave et plus
   // long, façon alarme feutrée, pour marquer que ce n'est pas un scan anodin.
   function playGrantedChime(sensitive) {
     if (sensitive) {
@@ -950,7 +950,7 @@
     // Plusieurs correspondances : on liste, un clic affiche le badge complet.
     results.innerHTML = `
       <div class="empty-row" style="text-align:left; padding:4px 0 10px;">${matches.length} correspondances :</div>
-      ${matches.map((m, i) => `<div class="multi-match" data-idx="${i}"><strong>${escapeHtml(m.name)}</strong> — ${escapeHtml(m.username)} <span style="color:var(--ink-faint);">(${escapeHtml(m.deptName)})</span></div>`).join('')}
+      ${matches.map((m, i) => `<div class="multi-match" data-idx="${i}"><strong>${escapeHtml(m.name)}</strong> · ${escapeHtml(m.username)} <span style="color:var(--ink-faint);">(${escapeHtml(m.deptName)})</span></div>`).join('')}
     `;
     results.querySelectorAll('.multi-match').forEach((el) => {
       el.addEventListener('click', () => renderBadge(matches[Number(el.dataset.idx)]));
@@ -972,7 +972,7 @@
     void physicalCard.offsetWidth;
     physicalCard.classList.add('ejecting');
 
-    // Alerte sonore distincte immédiate si le profil est en liste noire —
+    // Alerte sonore distincte immédiate si le profil est en liste noire :
     // indépendante du résultat accordé/refusé.
     if (agent.blacklisted) {
       playDeniedBuzz(true);
@@ -1000,8 +1000,8 @@
         <div class="access-result ${granted ? 'granted' : 'denied'}${suspicious ? ' suspicious' : ''}">
           <div class="access-result-icon">${granted ? '✓' : '✕'}</div>
           <div class="access-result-label">${granted ? 'ACCÈS AUTORISÉ' : 'ACCÈS REFUSÉ'}</div>
-          <div class="access-result-sub">${escapeHtml(agent.name)} — ${escapeHtml(ACCRED_META[agent.accreditation]?.label || 'Niveau 0')}</div>
-          ${suspicious ? `<div class="suspicious-warning">⚠ ${consecutiveDenials}ᵉ refus consécutif — tentative suspecte</div>` : ''}
+          <div class="access-result-sub">${escapeHtml(agent.name)} · ${escapeHtml(ACCRED_META[agent.accreditation]?.label || 'Niveau 0')}</div>
+          ${suspicious ? `<div class="suspicious-warning">⚠ ${consecutiveDenials}ᵉ refus consécutif, tentative suspecte</div>` : ''}
         </div>
       `;
       setTimeout(() => renderBadgeDetails(agent), 1400);
@@ -1014,7 +1014,7 @@
   }
 
   // Calcule les indicateurs de la section "Journal de checkpoint" à partir
-  // de l'historique déjà en cache — passages, dernier passage, fouille
+  // de l'historique déjà en cache, passages, dernier passage, fouille
   // aléatoire (tirage à chaque affichage, ~15% de chance), et un niveau de
   // vigilance recommandé dérivé du profil (sanctions, accréditation, EIT).
   function computeCheckpointStats(agent) {
@@ -1051,17 +1051,17 @@
     results.innerHTML = `
       <div class="badge-card level-${agent.accreditation}">
         <div class="dossier-stamp">CONFIDENTIEL</div>
-        <div class="dossier-header">Dossier personnel — SITE-15</div>
+        <div class="dossier-header">Dossier personnel · SITE-15</div>
 
         <div class="badge-head">
           <div class="badge-avatar">${avatarInner}</div>
           <div>
             <div class="badge-name"><a href="#" id="open-directory-link" style="color:inherit; text-decoration:underline dotted;">${escapeHtml(agent.name)}</a> <span class="status-tag ${isActive ? 'status-actif' : 'status-inactif'}">${isActive ? 'Actif' : 'Inactif'}</span></div>
-            <div class="badge-rank">${escapeHtml(agent.rank || 'Grade non précisé')} — ${escapeHtml(agent.deptName || '')}</div>
+            <div class="badge-rank">${escapeHtml(agent.rank || 'Grade non précisé')} · ${escapeHtml(agent.deptName || '')}</div>
           </div>
         </div>
 
-        ${agent.blacklisted ? `<div class="blacklist-warning">🚩 PROFIL EN LISTE NOIRE — ${escapeHtml(agent.blacklisted.reason || 'motif non précisé')}</div>` : ''}
+        ${agent.blacklisted ? `<div class="blacklist-warning">🚩 PROFIL EN LISTE NOIRE · ${escapeHtml(agent.blacklisted.reason || 'motif non précisé')}</div>` : ''}
         ${todayDenials >= 2 ? `<div class="repeat-warning">⚠ ${todayDenials} refus déjà enregistrés aujourd'hui pour cette personne</div>` : ''}
 
         <div class="dossier-section">
@@ -1077,7 +1077,7 @@
         <div class="dossier-section">
           <div class="dossier-section-title">Identité</div>
           <div class="badge-detail-row"><span class="badge-detail-label">Pseudo Roblox</span><span class="badge-detail-value">${escapeHtml(agent.username)}</span></div>
-          <div class="badge-detail-row"><span class="badge-detail-label">Département</span><span class="badge-detail-value">${escapeHtml(agent.deptName || '—')}</span></div>
+          <div class="badge-detail-row"><span class="badge-detail-label">Département</span><span class="badge-detail-value">${escapeHtml(agent.deptName || '-')}</span></div>
           ${agent.registeredDate ? `<div class="badge-detail-row"><span class="badge-detail-label">Enregistré le</span><span class="badge-detail-value">${escapeHtml(agent.registeredDate)}</span></div>` : ''}
         </div>
 
@@ -1115,7 +1115,7 @@
           <div class="dossier-section-title">Antécédents</div>
           <div class="badge-detail-row">
             <span class="badge-detail-label">Sanctions RP</span>
-            <span class="badge-detail-value" style="color:${agent.sanctionCount ? 'var(--bad)' : 'var(--good)'};">${agent.sanctionCount || 0}${agent.sanctionCount ? ' infraction(s)' : ' — casier vierge'}</span>
+            <span class="badge-detail-value" style="color:${agent.sanctionCount ? 'var(--bad)' : 'var(--good)'};">${agent.sanctionCount || 0}${agent.sanctionCount ? ' infraction(s)' : ', casier vierge'}</span>
           </div>
         </div>
 
@@ -1144,7 +1144,7 @@
     backdrop.className = 'reader-modal-backdrop';
     backdrop.innerHTML = `
       <div class="reader-modal">
-        <h3>Équipement — ${escapeHtml(agent.name)}</h3>
+        <h3>Équipement · ${escapeHtml(agent.name)}</h3>
         <form id="equipment-form">
           <div class="field-row"><label>Arme</label><input type="text" id="equip-weapon" value="${escapeHtml(agent.equipment?.weapon || '')}"></div>
           <div class="field-row"><label>Radio</label><input type="text" id="equip-radio" value="${escapeHtml(agent.equipment?.radio || '')}"></div>
@@ -1211,7 +1211,7 @@
           else if (m.length > 1) lines.push({ name, ok: null, text: `${m.length} correspondances (préciser)` });
           else {
             const meta = ACCRED_META[m[0].accreditation] || ACCRED_META[0];
-            lines.push({ name, ok: true, text: `${m[0].deptName} — ${meta.label}${m[0].blacklisted ? ' 🚩' : ''}` });
+            lines.push({ name, ok: true, text: `${m[0].deptName} · ${meta.label}${m[0].blacklisted ? ' 🚩' : ''}` });
           }
         } catch (err) {
           lines.push({ name, ok: false, text: err.message });
@@ -1220,19 +1220,19 @@
       loadHistory();
 
       resultsBox.innerHTML = lines
-        .map((l) => `<div class="batch-result-row ${l.ok === true ? 'ok' : l.ok === false ? 'bad' : 'warn'}"><strong>${escapeHtml(l.name)}</strong> — ${escapeHtml(l.text)}</div>`)
+        .map((l) => `<div class="batch-result-row ${l.ok === true ? 'ok' : l.ok === false ? 'bad' : 'warn'}"><strong>${escapeHtml(l.name)}</strong> · ${escapeHtml(l.text)}</div>`)
         .join('');
     });
   }
 
   // ---- Liste noire ----
-  // ---- Dossier — croise rapports / refus / fouilles pour une personne ----
+  // ---- Dossier, croise rapports / refus / fouilles pour une personne ----
   function openDossierModal() {
     const backdrop = document.createElement('div');
     backdrop.className = 'reader-modal-backdrop';
     backdrop.innerHTML = `
       <div class="reader-modal" style="width:520px;">
-        <h3>Dossier — recherche croisée</h3>
+        <h3>Dossier, recherche croisée</h3>
         <div style="display:flex; gap:8px; margin-bottom:14px;">
           <input type="text" id="dossier-search" placeholder="Nom ou pseudo...">
           <button class="btn small" id="dossier-search-btn" style="flex-shrink:0;">Chercher</button>
@@ -1283,7 +1283,7 @@
         <div class="dossier-section-title">📄 Rapports (${reports.length})</div>
         ${
           reports.length
-            ? reports.map((r) => `<div class="post-card"><div class="post-card-title" style="font-size:12.5px;">${escapeHtml(r.title)}</div><div class="post-card-meta">${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''} — impliqué(s) : ${escapeHtml(r.involved || '—')}</div>${r.description ? `<div class="post-card-body" style="margin-top:4px;">${escapeHtml(r.description)}</div>` : ''}</div>`).join('')
+            ? reports.map((r) => `<div class="post-card"><div class="post-card-title" style="font-size:12.5px;">${escapeHtml(r.title)}</div><div class="post-card-meta">${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}, impliqué(s) : ${escapeHtml(r.involved || '-')}</div>${r.description ? `<div class="post-card-body" style="margin-top:4px;">${escapeHtml(r.description)}</div>` : ''}</div>`).join('')
             : '<div class="empty-row">Aucun rapport.</div>'
         }
       </div>
@@ -1292,7 +1292,7 @@
         <div class="dossier-section-title">🚫 Refus d'accès (${denials.length})</div>
         ${
           denials.length
-            ? denials.map((s) => `<div class="post-card"><div class="post-card-title" style="font-size:12.5px;">${escapeHtml(s.deptName || '')} — Niveau requis ${s.requiredLevel ?? '?'}</div><div class="post-card-meta">${s.createdAt ? new Date(s.createdAt).toLocaleString('fr-FR') : ''} — scanné par ${escapeHtml(s.scannedBy)}</div></div>`).join('')
+            ? denials.map((s) => `<div class="post-card"><div class="post-card-title" style="font-size:12.5px;">${escapeHtml(s.deptName || '')} · Niveau requis ${s.requiredLevel ?? '?'}</div><div class="post-card-meta">${s.createdAt ? new Date(s.createdAt).toLocaleString('fr-FR') : ''}, scanné par ${escapeHtml(s.scannedBy)}</div></div>`).join('')
             : '<div class="empty-row">Aucun refus enregistré.</div>'
         }
       </div>
@@ -1301,7 +1301,7 @@
         <div class="dossier-section-title">🔍 Fouilles (${searches.length})</div>
         ${
           searches.length
-            ? searches.map((s) => `<div class="post-card"><div class="post-card-title" style="font-size:12.5px;">${(s.items || []).length ? escapeHtml(s.items.join(', ')) : 'Rien trouvé'}</div><div class="post-card-meta">${s.createdAt ? new Date(s.createdAt).toLocaleString('fr-FR') : ''} — par ${escapeHtml(s.foundBy)}</div></div>`).join('')
+            ? searches.map((s) => `<div class="post-card"><div class="post-card-title" style="font-size:12.5px;">${(s.items || []).length ? escapeHtml(s.items.join(', ')) : 'Rien trouvé'}</div><div class="post-card-meta">${s.createdAt ? new Date(s.createdAt).toLocaleString('fr-FR') : ''}, par ${escapeHtml(s.foundBy)}</div></div>`).join('')
             : '<div class="empty-row">Aucune fouille enregistrée.</div>'
         }
       </div>
@@ -1343,7 +1343,7 @@
                 <span class="post-card-title">${escapeHtml(b.username)}</span>
                 <button class="btn danger small" data-remove-username="${escapeHtml(b.username)}">Retirer</button>
               </div>
-              <div class="post-card-meta">${escapeHtml(b.reason || 'Motif non précisé')} — ajouté par ${escapeHtml(b.addedBy)}</div>
+              <div class="post-card-meta">${escapeHtml(b.reason || 'Motif non précisé')}, ajouté par ${escapeHtml(b.addedBy)}</div>
             </div>
           `
               )
@@ -1403,7 +1403,7 @@
       <div class="reader-modal">
         <h3>Créer un rapport d'incident</h3>
         <form id="incident-report-form">
-          <div class="field-row"><label>Titre *</label><input type="text" id="report-title" value="Refus d'accès — ${escapeHtml(agent.name)}" required></div>
+          <div class="field-row"><label>Titre *</label><input type="text" id="report-title" value="Refus d'accès · ${escapeHtml(agent.name)}" required></div>
           <div class="field-row"><label>Impliqué(s)</label><input type="text" id="report-involved" value="${escapeHtml(agent.name)}"></div>
           <div class="field-row"><label>Description</label><textarea id="report-description" rows="5">${escapeHtml(agent.name)} (${escapeHtml(agent.rank || 'grade non précisé')}, accréditation ${agent.accreditation}) s'est vu refuser l'accès lors d'un contrôle au lecteur de carte.</textarea></div>
           <div class="reader-modal-actions">
@@ -1426,7 +1426,7 @@
       try {
         await apiFetch('/api/rp/security/reports', { method: 'POST', body: JSON.stringify({ title, involved, description }) });
         backdrop.remove();
-        alert('Rapport créé — retrouve-le dans l\'onglet Rapport du terminal Sécurité.');
+        alert('Rapport créé, retrouve-le dans l\'onglet Rapport du terminal Sécurité.');
       } catch (err) {
         alert(`Erreur : ${err.message}`);
       }
@@ -1438,17 +1438,17 @@
     const meta = ACCRED_META[agent.accreditation] || ACCRED_META[0];
     const win = window.open('', '_blank', 'width=500,height=650');
     win.document.write(`
-      <!DOCTYPE html><html><head><meta charset="UTF-8"><title>Badge — ${escapeHtml(agent.name)}</title>
+      <!DOCTYPE html><html><head><meta charset="UTF-8"><title>Badge · ${escapeHtml(agent.name)}</title>
       <style>
         body{ font-family:'Courier New', monospace; padding:40px; color:#111; }
         h1{ font-size:18px; border-bottom:2px solid #111; padding-bottom:10px; }
         .row{ margin:10px 0; } .label{ font-weight:bold; display:inline-block; width:150px; }
       </style></head><body>
-        <h1>FICHE DE CONTRÔLE — LECTEUR DE CARTE</h1>
+        <h1>FICHE DE CONTRÔLE · LECTEUR DE CARTE</h1>
         <div class="row"><span class="label">Nom :</span> ${escapeHtml(agent.name)}</div>
-        <div class="row"><span class="label">Département :</span> ${escapeHtml(agent.deptName || '—')}</div>
-        <div class="row"><span class="label">Grade :</span> ${escapeHtml(agent.rank || '—')}</div>
-        <div class="row"><span class="label">Division :</span> ${escapeHtml(agent.division || '—')}</div>
+        <div class="row"><span class="label">Département :</span> ${escapeHtml(agent.deptName || '-')}</div>
+        <div class="row"><span class="label">Grade :</span> ${escapeHtml(agent.rank || '-')}</div>
+        <div class="row"><span class="label">Division :</span> ${escapeHtml(agent.division || '-')}</div>
         <div class="row"><span class="label">Accréditation :</span> ${escapeHtml(meta.label)}</div>
         <div class="row"><span class="label">Statut :</span> ${(agent.status || 'actif') === 'actif' ? 'Actif' : 'Inactif'}</div>
         <div class="row"><span class="label">Sanctions RP :</span> ${agent.sanctionCount || 0}</div>

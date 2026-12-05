@@ -5,7 +5,7 @@
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="/assets/plainiene-eagle.png">
-<title>Plainiene — Marché officiel</title>
+<title>Plainiene · Marché officiel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -326,16 +326,16 @@
 
 <div class="wrap">
   <div class="hero">
-    <p class="kicker">RÉPUBLIQUE PLAINIENE — DIRECTION DES MARCHÉS</p>
+    <p class="kicker">RÉPUBLIQUE PLAINIENE · DIRECTION DES MARCHÉS</p>
     <h1>Marché officiel</h1>
     <p>Les cours officiels des ressources du territoire, régulés par la loi de l'offre et de la demande. Achetez et vendez en toute confiance auprès de la République.</p>
     <p class="date" id="today-date"></p>
   </div>
 
   <div class="stats">
-    <div class="stat-card"><div class="value" id="stat-total">—</div><div class="label">RESSOURCES COTÉES</div></div>
-    <div class="stat-card"><div class="value green" id="stat-up">—</div><div class="label">EN HAUSSE ↗</div></div>
-    <div class="stat-card"><div class="value red" id="stat-down">—</div><div class="label">EN BAISSE ↘</div></div>
+    <div class="stat-card"><div class="value" id="stat-total">-</div><div class="label">RESSOURCES COTÉES</div></div>
+    <div class="stat-card"><div class="value green" id="stat-up">-</div><div class="label">EN HAUSSE ↗</div></div>
+    <div class="stat-card"><div class="value red" id="stat-down">-</div><div class="label">EN BAISSE ↘</div></div>
     <div class="stat-card"><div class="value" id="stat-pending">0</div><div class="label">ORDRES EN ATTENTE</div></div>
   </div>
 
@@ -394,7 +394,7 @@
   let searchTerm = "";
 
   // ---------------------------------------------------------------
-  // Connexion Discord — voir index.html pour la même logique commentée.
+  // Connexion Discord, voir index.html pour la même logique commentée.
   // ---------------------------------------------------------------
   function getToken() { return localStorage.getItem("plainiene_token"); }
   function setToken(t) { localStorage.setItem("plainiene_token", t); }
@@ -503,7 +503,7 @@
   function formatVariation(pct) {
     if (pct > 0.005) return { cls: "up", arrow: "↗", text: `+${pct.toFixed(2)}%` };
     if (pct < -0.005) return { cls: "down", arrow: "↘", text: `${pct.toFixed(2)}%` };
-    return { cls: "flat", arrow: "—", text: "0,00%" };
+    return { cls: "flat", arrow: "-", text: "0,00%" };
   }
 
   function renderTicker(resources) {

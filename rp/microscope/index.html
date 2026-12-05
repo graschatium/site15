@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Microscope — Scientifique — SITE-15</title>
+<title>Microscope Scientifique SITE-15</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -30,7 +30,7 @@
 
   *{ margin:0; padding:0; box-sizing:border-box; }
 
-  /* Barres de défilement sombres partout — évite le blanc par défaut du
+  /* Barres de défilement sombres partout, évite le blanc par défaut du
      navigateur qui tranche sur le thème (page principale, modal, listes
      déroulantes...). */
   *{ scrollbar-width:thin; scrollbar-color:#3a3d4a var(--void-2); }
@@ -333,7 +333,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
       Retour à l'intranet
     </a>
-    <span class="topbar-title">Microscope — Scientifique</span>
+    <span class="topbar-title">Microscope · Scientifique</span>
   </div>
   <div style="display:flex; align-items:center; gap:12px;">
     <button class="scope-ambient-btn" id="scope-ambient-btn" type="button">🔊 Ambiance</button>
@@ -433,7 +433,7 @@
       document.getElementById('scope-admin-override-enter').addEventListener('click', async () => {
         const checked = document.getElementById('scope-admin-override-checkbox').checked;
         if (!checked) {
-          pageRoot.innerHTML = '<div class="center-msg">Accès refusé — le Microscope est réservé au personnel actif du département Scientifique.</div>';
+          pageRoot.innerHTML = '<div class="center-msg">Accès refusé, le Microscope est réservé au personnel actif du département Scientifique.</div>';
           return;
         }
         adminOverrideActive = true;
@@ -449,7 +449,7 @@
       return;
     }
 
-    pageRoot.innerHTML = '<div class="center-msg">Accès refusé — le Microscope est réservé au personnel actif du département Scientifique.</div>';
+    pageRoot.innerHTML = '<div class="center-msg">Accès refusé, le Microscope est réservé au personnel actif du département Scientifique.</div>';
   }
 
   // ---------------------------------------------------------------------
@@ -465,7 +465,7 @@
   let scopeExaminations = [];
   let currentSpecimenReady = false;
   let lastExaminedScpId = null;
-  let consecutiveExamCount = 0; // "fatigue" du spécimen — réduit sa tolérance à chaque passage consécutif
+  let consecutiveExamCount = 0; // "fatigue" du spécimen, réduit sa tolérance à chaque passage consécutif
 
   function loadScope() {
     pageRoot.innerHTML = `
@@ -610,13 +610,13 @@
   }
 
   // ---------------------------------------------------------------------
-  // Sélecteur SCP façon clipboard — liste réelle de SCP tagués "biohazard"
+  // Sélecteur SCP façon clipboard, liste réelle de SCP tagués "biohazard"
   // sur le wiki SCP Foundation (scp-wiki.wikidot.com/scp-hub/tag/biohazard),
   // groupée par classification d'objet. Option "Libre / Inconnu" en secours
   // pour un échantillon non répertorié.
   // ---------------------------------------------------------------------
   let selectedScpId = null; // null = mode libre/manuel
-  let selectedScpClassification = null; // safe/euclid/keter/thaumiel — module la réaction du spécimen
+  let selectedScpClassification = null; // safe/euclid/keter/thaumiel, module la réaction du spécimen
 
   const CLASSIFICATION_META = {
     safe: { label: 'Sûr', color: 'var(--good)' },
@@ -626,11 +626,11 @@
   };
 
   // id = désignation exacte (utilisée comme graine de particules ET comme
-  // titre affiché) — pas de nom complet volontairement, cohérent avec
+  // titre affiché), pas de nom complet volontairement, cohérent avec
   // l'usage interne où le personnel ne voit souvent que le numéro tant que
   // la fiche n'est pas consultée en détail.
   // category = correspond au sélecteur "Type" (biologique/anomalique/
-  // chimique) — pré-sélectionne automatiquement le bon type à la sélection
+  // chimique), pré-sélectionne automatiquement le bon type à la sélection
   // du SCP.
   const SCP_LIST = [
     { id: 'SCP-8363', classification: 'safe', category: 'biologique' },
@@ -771,7 +771,7 @@
     });
   }
 
-  // Génère la graticule (anneaux + graduations radiales) une seule fois —
+  // Génère la graticule (anneaux + graduations radiales) une seule fois :
   // purement décoratif, façon réticule de mesure d'un vrai oculaire.
   function buildGraticule() {
     const graticule = document.getElementById('scope-graticule');
@@ -788,8 +788,8 @@
 
   // Regénère une texture "cellulaire" (petits amas translucides) à chaque
   // examen, pour que le spécimen ait un aspect granuleux/organique plutôt
-  // qu'une simple tache lisse — purement décoratif.
-  // Petit générateur pseudo-aléatoire à graine (LCG) — permet de faire
+  // qu'une simple tache lisse, purement décoratif.
+  // Petit générateur pseudo-aléatoire à graine (LCG), permet de faire
   // apparaître TOUJOURS le même motif de cellules pour un même SCP précis
   // (graine = son id de fiche wiki), plutôt qu'un aspect différent à
   // chaque examen. Sans graine (échantillon libre), reste aléatoire.
@@ -804,7 +804,7 @@
     };
   }
 
-  // Profil lumineux propre à chaque SCP — dérivé de manière stable de sa
+  // Profil lumineux propre à chaque SCP, dérivé de manière stable de sa
   // désignation (même graine que ses particules), donc toujours identique
   // d'une session à l'autre pour un même SCP. idealBrightness/idealFocus =
   // réglages "corrects" pour ce spécimen précis ; sensitivity = tolérance
@@ -820,7 +820,7 @@
     let sensitivity = SENSITIVITY_BY_CLASS[classification] || 35;
 
     // Fatigue : chaque examen consécutif du MÊME SCP réduit sa tolérance
-    // (le rend plus nerveux) — pousse à varier plutôt qu'à spammer le même
+    // (le rend plus nerveux), pousse à varier plutôt qu'à spammer le même
     // échantillon. Plancher à 8 pour ne jamais devenir instantanément fou.
     if (scpId === lastExaminedScpId && consecutiveExamCount > 0) {
       sensitivity = Math.max(8, sensitivity - consecutiveExamCount * 4);
@@ -845,7 +845,7 @@
   }
 
   // Reconstruit une miniature statique du spécimen à partir du snapshot
-  // sauvegardé avec l'examen — même graine que l'examen d'origine, donc
+  // sauvegardé avec l'examen, même graine que l'examen d'origine, donc
   // le même motif de cellules réapparaît systématiquement dans le journal.
   function buildMiniSpecimenPreview(elementId, snapshot) {
     const container = document.getElementById(elementId);
@@ -867,7 +867,7 @@
   }
 
   // Applique en direct grossissement / luminosité / concentration de
-  // lumière sur le viseur — purement visuel, rien n'est envoyé au serveur.
+  // lumière sur le viseur, purement visuel, rien n'est envoyé au serveur.
   function updateScopeVisuals() {
     const zoom = Number(document.getElementById('scope-zoom').value);
     const brightness = Number(document.getElementById('scope-brightness').value);
@@ -894,7 +894,7 @@
     document.getElementById('scope-viewport').style.filter = `brightness(${brightnessValue})`;
 
     // Réaction du spécimen : à quel point les réglages actuels s'écartent
-    // du profil lumineux propre à CE SCP précis (idéal + tolérance) —
+    // du profil lumineux propre à CE SCP précis (idéal + tolérance) :
     // un échantillon libre/inconnu n'a pas de profil donc ne réagit jamais.
     const profile = getScpLightProfile(selectedScpId, selectedScpClassification);
     const deviation = Math.max(Math.abs(brightness - profile.idealBrightness), Math.abs(focus - profile.idealFocus));
@@ -960,7 +960,7 @@
       document.getElementById('scope-results').style.display = 'block';
       document.getElementById('scope-observations').focus();
 
-      // Alerte de contamination aléatoire — pur RP, ~10% de chance, jamais
+      // Alerte de contamination aléatoire, pur RP, ~10% de chance, jamais
       // sur un échantillon Sûr (ça n'aurait pas de sens en RP).
       if (selectedScpClassification && selectedScpClassification !== 'safe' && Math.random() < 0.1) {
         triggerContaminationAlert(designation);
@@ -968,11 +968,11 @@
     }, 1700);
   }
 
-  // Écran d'alerte factice — le joueur doit "confirmer" pour le faire
+  // Écran d'alerte factice, le joueur doit "confirmer" pour le faire
   // disparaître, aucune conséquence réelle, juste de l'ambiance.
   function triggerContaminationAlert(designation) {
     playAlarmTone();
-    // Trace locale pour la carte stats — { designation, timestamp }.
+    // Trace locale pour la carte stats · { designation, timestamp }.
     localStorage.setItem('scope_last_alert', JSON.stringify({ designation, timestamp: Date.now() }));
     renderStatsCard();
 
@@ -1005,7 +1005,7 @@
       gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.6);
       osc.stop(ctx.currentTime + 0.6);
     } catch (err) {
-      // Silencieux — pas grave si l'audio échoue, l'alerte visuelle suffit.
+      // Silencieux, pas grave si l'audio échoue, l'alerte visuelle suffit.
     }
   }
 
@@ -1096,7 +1096,7 @@
 
     const total = scopeExaminations.length;
 
-    let mostStudied = '—';
+    let mostStudied = '-';
     if (total) {
       const counts = {};
       scopeExaminations.forEach((e) => {
@@ -1109,7 +1109,7 @@
     try {
       const lastAlert = JSON.parse(localStorage.getItem('scope_last_alert') || 'null');
       if (lastAlert) {
-        lastAlertText = `${lastAlert.designation} — ${new Date(lastAlert.timestamp).toLocaleDateString('fr-FR')}`;
+        lastAlertText = `${lastAlert.designation} · ${new Date(lastAlert.timestamp).toLocaleDateString('fr-FR')}`;
       }
     } catch (err) {
       lastAlertText = 'Aucune';
@@ -1140,7 +1140,7 @@
       ].join('\n');
     });
 
-    const content = `JOURNAL COMPLET — SCPSCOPE\n${scopeExaminations.length} examen(s)\n\n${lines.join('\n\n')}`;
+    const content = `JOURNAL COMPLET · SCPSCOPE\n${scopeExaminations.length} examen(s)\n\n${lines.join('\n\n')}`;
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -1180,7 +1180,7 @@
             <div class="post-card-head">
               <span class="post-card-title">${escapeHtml(e.sampleDesignation)}<span class="type-badge" style="background:${typeMeta.color}22; color:${typeMeta.color};">${escapeHtml(typeMeta.label)}</span></span>
             </div>
-            <span class="post-card-meta">${escapeHtml(e.authorCharacterName)} — ${e.createdAt ? new Date(e.createdAt).toLocaleString('fr-FR') : ''}</span>
+            <span class="post-card-meta">${escapeHtml(e.authorCharacterName)} · ${e.createdAt ? new Date(e.createdAt).toLocaleString('fr-FR') : ''}</span>
             <div class="post-card-body" style="margin-top:6px;">${escapeHtml(e.observations || 'Aucune observation notée.')}</div>
           </div>
         </div>
@@ -1235,7 +1235,7 @@
   }
 
   // Ouvre une fenêtre d'impression avec la fiche mise en forme proprement
-  // — prête à imprimer ou exporter en PDF via le dialogue navigateur.
+  //, prête à imprimer ou exporter en PDF via le dialogue navigateur.
   function printExaminationSheet(examinationId) {
     const e = scopeExaminations.find((x) => x.id === examinationId);
     if (!e) return;
@@ -1244,7 +1244,7 @@
 
     const win = window.open('', '_blank', 'width=600,height=700');
     win.document.write(`
-      <!DOCTYPE html><html><head><meta charset="UTF-8"><title>Fiche d'examen — ${escapeHtml(e.sampleDesignation)}</title>
+      <!DOCTYPE html><html><head><meta charset="UTF-8"><title>Fiche d'examen · ${escapeHtml(e.sampleDesignation)}</title>
       <style>
         body{ font-family:'Courier New', monospace; padding:40px; color:#111; }
         h1{ font-size:18px; border-bottom:2px solid #111; padding-bottom:10px; }
@@ -1252,7 +1252,7 @@
         .label{ font-weight:bold; display:inline-block; width:140px; }
         .obs{ white-space:pre-wrap; border:1px solid #999; padding:14px; margin-top:14px; }
       </style></head><body>
-        <h1>FICHE D'EXAMEN MICROSCOPIQUE — SCPSCOPE</h1>
+        <h1>FICHE D'EXAMEN MICROSCOPIQUE · SCPSCOPE</h1>
         <div class="row"><span class="label">Échantillon :</span> ${escapeHtml(e.sampleDesignation)}</div>
         <div class="row"><span class="label">Type :</span> ${escapeHtml(typeMeta.label)}</div>
         <div class="row"><span class="label">Examiné par :</span> ${escapeHtml(e.authorCharacterName)}</div>
@@ -1302,11 +1302,11 @@
         btn.textContent = '✓ Copié !';
         setTimeout(() => { btn.textContent = original; }, 1500);
       })
-      .catch(() => alert('Impossible de copier — copie manuelle nécessaire.'));
+      .catch(() => alert('Impossible de copier, copie manuelle nécessaire.'));
   }
 
   // ---------------------------------------------------------------------
-  // Post-its — notes personnelles rapides, sauvegardées en local
+  // Post-its, notes personnelles rapides, sauvegardées en local
   // (par navigateur), séparées du journal officiel des examens.
   // ---------------------------------------------------------------------
   const NOTES_STORAGE_KEY = 'scope_sticky_notes';
@@ -1341,7 +1341,7 @@
     const notes = loadStickyNotesFromStorage();
 
     if (!notes.length) {
-      board.innerHTML = '<div class="empty-row">Aucune note — clique sur "+ Note" pour en ajouter une.</div>';
+      board.innerHTML = '<div class="empty-row">Aucune note, clique sur "+ Note" pour en ajouter une.</div>';
       return;
     }
 
@@ -1381,7 +1381,7 @@
   }
 
   // ---------------------------------------------------------------------
-  // Lien vers un Rapport d'Expérience — pré-remplit et poste vers l'API
+  // Lien vers un Rapport d'Expérience, pré-remplit et poste vers l'API
   // déjà existante des rapports d'expérience Scientifique.
   // ---------------------------------------------------------------------
   function openExperienceReportModal(examination) {
@@ -1393,7 +1393,7 @@
         <form id="scope-report-form">
           <div class="field-row"><label>Matricule SCP *</label><input type="text" id="report-matricule" value="${escapeHtml(examination.sampleDesignation)}" required></div>
           <div class="field-row"><label>Date</label><input type="text" id="report-date" value="${new Date().toLocaleDateString('fr-FR')}"></div>
-          <div class="field-row"><label>Objectif</label><input type="text" id="report-objectif" value="Examen microscopique — ${escapeHtml(examination.sampleDesignation)}"></div>
+          <div class="field-row"><label>Objectif</label><input type="text" id="report-objectif" value="Examen microscopique · ${escapeHtml(examination.sampleDesignation)}"></div>
           <div class="field-grid">
             <div class="field-row"><label>Scientifiques</label><input type="number" id="report-scientifiques" value="1"></div>
             <div class="field-row"><label>Classe-D</label><input type="number" id="report-classe-d" value="0"></div>
@@ -1427,7 +1427,7 @@
       try {
         await apiFetch('/api/rp/science-ops/experience', { method: 'POST', body: JSON.stringify(payload) });
         backdrop.remove();
-        alert('Rapport créé — retrouve-le dans l\'onglet Rapport Expérience du terminal Scientifique.');
+        alert('Rapport créé, retrouve-le dans l\'onglet Rapport Expérience du terminal Scientifique.');
       } catch (err) {
         alert(`Erreur : ${err.message}`);
       }
@@ -1435,7 +1435,7 @@
   }
 
   // ---------------------------------------------------------------------
-  // Ambiance sonore — bourdonnement synthétisé (Web Audio API), pas de
+  // Ambiance sonore, bourdonnement synthétisé (Web Audio API), pas de
   // fichier externe. Démarré/arrêté uniquement par clic (contrainte des
   // navigateurs), jamais automatique.
   // ---------------------------------------------------------------------
@@ -1444,7 +1444,7 @@
   let ambientWantsPlaying = true; // activé par défaut, comme demandé
 
   // Fréquence de base du bourdonnement d'ambiance selon la classification
-  // du SCP à l'écran — plus grave/sombre sur un Keter, neutre sur un Sûr.
+  // du SCP à l'écran, plus grave/sombre sur un Keter, neutre sur un Sûr.
   const AMBIENT_BASE_FREQ_BY_CLASS = { safe: 74, euclid: 62, keter: 46, thaumiel: 52 };
 
   function getAmbientBaseFreq() {
@@ -1459,7 +1459,7 @@
       ambientAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
     }
     // Les navigateurs démarrent un AudioContext en "suspended" tant qu'il
-    // n'y a pas eu d'interaction utilisateur — resume() est sans effet
+    // n'y a pas eu d'interaction utilisateur, resume() est sans effet
     // s'il est déjà "running", donc sûr à appeler à chaque tentative.
     ambientAudioCtx.resume();
 
@@ -1489,7 +1489,7 @@
   }
 
   // Réaccorde le bourdonnement en cours (sans le couper) quand le SCP
-  // sélectionné change — transition douce sur 0.8s plutôt qu'un saut brut.
+  // sélectionné change, transition douce sur 0.8s plutôt qu'un saut brut.
   function retuneAmbientSound() {
     if (!ambientNodes || !ambientAudioCtx) return;
     const baseFreq = getAmbientBaseFreq();
@@ -1534,7 +1534,7 @@
   document.getElementById('scope-ambient-btn').addEventListener('click', toggleAmbientSound);
 
   // ---------------------------------------------------------------------
-  // Son de clic — léger tick synthétisé sur CHAQUE clic dans la page.
+  // Son de clic, léger tick synthétisé sur CHAQUE clic dans la page.
   // ---------------------------------------------------------------------
   function playClickSound() {
     try {
@@ -1551,7 +1551,7 @@
       gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.04);
       osc.stop(ctx.currentTime + 0.05);
     } catch (err) {
-      // Silencieux — un clic sans son n'est pas bloquant.
+      // Silencieux, un clic sans son n'est pas bloquant.
     }
   }
   document.addEventListener('click', playClickSound);

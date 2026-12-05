@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Intranet RP — Site-15</title>
+<title>Intranet RP · Site-15</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -113,71 +113,85 @@
 
   /* ---------- Séquence de boot plein écran (connexion IRC-15) ---------- */
   .boot-overlay{
-    position:fixed; inset:0; z-index:500; background:var(--void);
-    display:flex; align-items:center; justify-content:center;
-    overflow:hidden;
+    position:fixed; inset:0; z-index:500; display:flex; align-items:center; justify-content:center; overflow:hidden;
+    background:
+      radial-gradient(900px 520px at 50% 38%, rgba(110,118,255,0.11), transparent 70%),
+      var(--void);
+    transition:opacity .45s ease;
   }
+  .boot-overlay.leaving{ opacity:0; }
   .boot-overlay::before{
-    /* Scanlines statiques */
-    content:''; position:absolute; inset:0; pointer-events:none; z-index:2;
-    background:repeating-linear-gradient(
-      to bottom,
-      rgba(255,255,255,0.035) 0px,
-      rgba(255,255,255,0.035) 1px,
-      transparent 1px,
-      transparent 3px
-    );
-    mix-blend-mode:overlay;
+    /* Grille discrète + très légères lignes de balayage */
+    content:''; position:absolute; inset:0; pointer-events:none;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px),
+      repeating-linear-gradient(to bottom, rgba(255,255,255,0.018) 0 1px, transparent 1px 4px);
+    background-size:56px 56px, 56px 56px, auto;
+    mask-image:radial-gradient(ellipse 70% 60% at 50% 45%, black 20%, transparent 80%);
   }
-  .boot-overlay::after{
-    /* Vignette + léger scintillement cathodique */
-    content:''; position:absolute; inset:0; pointer-events:none; z-index:3;
-    background:radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.6) 100%);
-    animation:crt-flicker 6s infinite;
-  }
-  @keyframes crt-flicker{
-    0%, 91%, 100%{ opacity:1; }
-    92%{ opacity:0.85; }
-    93%{ opacity:1; }
-    95%{ opacity:0.92; }
-    96%{ opacity:1; }
-  }
-  .boot-scanbar{
-    position:absolute; left:0; right:0; height:140px; z-index:2; pointer-events:none;
-    background:linear-gradient(to bottom, transparent, rgba(110,118,255,0.06), transparent);
-    animation:crt-scan 6.5s linear infinite;
-  }
-  @keyframes crt-scan{ 0%{ top:-140px; } 100%{ top:100%; } }
   .boot-watermark{
     position:absolute; top:50%; left:50%; transform:translate(-50%, -50%);
-    width:min(60vw, 720px); opacity:0.05; pointer-events:none; filter:grayscale(1); z-index:1;
+    width:min(60vw, 720px); opacity:0.035; pointer-events:none; filter:grayscale(1);
   }
-  .boot-content{ position:relative; z-index:4; width:100%; max-width:680px; padding:0 32px; }
-  .boot-header{ display:flex; align-items:center; gap:16px; margin-bottom:34px; padding-bottom:20px; border-bottom:1px solid var(--line); }
-  .boot-badge{
-    width:44px; height:44px; flex-shrink:0; border:1px solid var(--line); border-radius:2px;
-    display:flex; align-items:center; justify-content:center;
-    font-family:'JetBrains Mono', monospace; font-weight:700; font-size:14px; letter-spacing:0.02em; color:var(--ink);
+  .boot-content{
+    position:relative; z-index:2; width:calc(100% - 40px); max-width:560px; padding:30px 30px 26px;
+    background:rgba(18,20,27,0.72); border:1px solid var(--line); border-radius:6px;
+    backdrop-filter:blur(14px); box-shadow:0 30px 80px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
+    animation:boot-rise .5s cubic-bezier(.2,.7,.2,1) both;
   }
-  .boot-header-text .boot-network{
-    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-faint);
+  @keyframes boot-rise{ from{ opacity:0; transform:translateY(10px) scale(.985); } }
+  .boot-header{ display:flex; align-items:center; gap:18px; }
+  .boot-ring{ position:relative; width:58px; height:58px; flex-shrink:0; }
+  .boot-ring svg{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
+  .boot-ring .track{ stroke:var(--line); }
+  .boot-ring .bar{ stroke:url(#boot-grad); stroke-linecap:round; transition:stroke-dashoffset .5s ease; }
+  .boot-ring .spin{ stroke:rgba(110,118,255,0.35); stroke-dasharray:14 140; animation:boot-spin 1.6s linear infinite; transform-origin:50% 50%; }
+  @keyframes boot-spin{ to{ transform:rotate(360deg); } }
+  .boot-ring-label{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono', monospace; font-weight:600; font-size:12px; letter-spacing:.04em; color:var(--ink);
   }
-  .boot-header-text .boot-title{
-    font-family:'JetBrains Mono', monospace; font-size:18px; font-weight:700; letter-spacing:0.02em; color:var(--ink); margin-top:4px;
+  .boot-ring-logo{ position:absolute; inset:15px; width:28px; height:28px; object-fit:contain; }
+  .boot-header-text{ flex:1; min-width:0; }
+  .boot-network{ font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent-2); }
+  .boot-title{ font-family:'Space Grotesk', sans-serif; font-size:21px; font-weight:600; color:var(--ink); margin-top:3px; letter-spacing:-.01em; }
+  .boot-percent{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink-dim); align-self:flex-start; margin-top:4px; }
+  .boot-progress{ height:3px; background:var(--line); border-radius:3px; overflow:hidden; margin:22px 0 18px; }
+  .boot-progress i{
+    display:block; height:100%; width:0; border-radius:3px;
+    background:linear-gradient(90deg, var(--accent), var(--accent-2));
+    box-shadow:0 0 12px rgba(110,118,255,0.6); transition:width .5s ease;
   }
-  .boot-log{ font-family:'JetBrains Mono', monospace; font-size:13.5px; }
+  /* Hauteur réservée pour toutes les étapes : la carte ne bouge pas pendant l'animation. */
+  .boot-log{ display:flex; flex-direction:column; gap:2px; font-size:13.5px; min-height:calc(var(--boot-lines, 7) * 36px); }
   .boot-line{
-    display:flex; align-items:baseline; justify-content:space-between; gap:16px;
-    padding:6px 0; opacity:0; transform:translateY(4px);
-    animation:boot-in .3s ease forwards;
-    transition:opacity .5s ease;
+    display:flex; align-items:center; gap:12px; padding:7px 10px; border-radius:4px;
+    animation:boot-in .35s ease both;
   }
-  @keyframes boot-in{ to{ opacity:1; transform:translateY(0); } }
-  .boot-line-text{ color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .boot-line-status{ font-size:11.5px; color:var(--good); flex-shrink:0; }
-  .boot-line-status.warn{ color:var(--warn); }
-  .boot-cursor{ display:inline-block; width:7px; height:13px; background:var(--accent); vertical-align:-2px; animation:boot-blink 1s step-end infinite; margin-left:4px; }
-  @keyframes boot-blink{ 0%,49%{ opacity:1; } 50%,100%{ opacity:0; } }
+  .boot-line.current{ background:rgba(110,118,255,0.07); }
+  @keyframes boot-in{ from{ opacity:0; transform:translateY(4px); } }
+  .boot-line-icon{
+    width:18px; height:18px; flex-shrink:0; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    border:1.5px solid var(--line);
+  }
+  .boot-line-icon svg{ width:11px; height:11px; }
+  .boot-line.current .boot-line-icon{ border-color:rgba(110,118,255,0.25); border-top-color:var(--accent); animation:boot-spin .8s linear infinite; }
+  .boot-line.done .boot-line-icon{ border-color:transparent; background:rgba(79,216,149,0.14); color:var(--good); }
+  .boot-line.warn .boot-line-icon{ border-color:transparent; background:rgba(240,168,60,0.14); color:var(--warn); }
+  .boot-line-text{ flex:1; min-width:0; color:var(--ink-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .boot-line.current .boot-line-text{ color:var(--ink); }
+  .boot-line-status{ font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.08em; color:var(--good); flex-shrink:0; opacity:0; transition:opacity .25s ease; }
+  .boot-line.done .boot-line-status, .boot-line.warn .boot-line-status{ opacity:1; }
+  .boot-line.warn .boot-line-status{ color:var(--warn); }
+  .boot-footer{
+    display:flex; justify-content:space-between; gap:12px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line);
+    font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint);
+  }
+  @media (prefers-reduced-motion: reduce){
+    .boot-content, .boot-line{ animation:none; }
+    .boot-ring .spin, .boot-line.current .boot-line-icon{ animation:none; }
+  }
   .console-message-inner{ max-width:400px; text-align:center; }
   .console-message-inner .display{ font-family:'Space Grotesk', sans-serif; font-size:22px; margin-bottom:10px; }
   .console-message-inner p{ color:var(--ink-dim); font-size:14px; line-height:1.6; }
@@ -208,6 +222,13 @@
 
   /* ---------- Écran de sélection (choix du personnage/accès) ---------- */
   .selector-screen{ padding:60px 24px 100px; }
+  .site-tabs{ display:flex; justify-content:center; gap:0; max-width:520px; margin:0 auto 34px; border:1px solid var(--line); border-radius:3px; overflow:hidden; background:var(--void-2); }
+  .site-tab{ flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px 16px; font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:15px; color:var(--ink-dim); background:transparent; border:none; border-bottom:2px solid transparent; cursor:pointer; text-decoration:none; transition:color .2s ease, background .2s ease; }
+  .site-tab small{ font-family:'JetBrains Mono', monospace; font-weight:400; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); }
+  .site-tab + .site-tab{ border-left:1px solid var(--line); }
+  .site-tab:hover{ color:var(--ink); background:rgba(255,255,255,0.02); }
+  .site-tab.active{ color:var(--ink); background:var(--panel); border-bottom-color:var(--accent); cursor:default; }
+  .site-tab.z17.active{ border-bottom-color:#f3a35c; }
   .selector-head{ max-width:640px; margin:0 auto 36px; text-align:center; }
   .selector-head .eyebrow{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--accent-2); letter-spacing:0.1em; text-transform:uppercase; }
   .selector-head h1{ font-family:'Space Grotesk', sans-serif; font-size:30px; margin:10px 0 8px; }
@@ -685,6 +706,15 @@
     briefcase: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M8 7.5V5.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg>',
   };
 
+  // Onglets d'installation, affichés juste après le chargement : passer
+  // directement de l'intranet Site-15 à celui de la Zone-17 (même compte).
+  function siteTabsHtml() {
+    return `<nav class="site-tabs" aria-label="Installation">
+      <span class="site-tab active" aria-current="page">Site-15<small>Intranet IRC-15</small></span>
+      <a class="site-tab z17" href="/zone17/intranet/">Zone-17 « Onyx »<small>Intranet Zone-17</small></a>
+    </nav>`;
+  }
+
   function renderLoggedOut() {
     mainRoot.innerHTML = `
       <div class="center-screen">
@@ -701,6 +731,7 @@
       ? "Ton compte Discord n'est pas encore lié à un compte Roblox."
       : "Aucun personnage actif ne t'est associé dans le roster.";
     mainRoot.innerHTML = `
+      <div class="selector-screen" style="padding-bottom:0;">${siteTabsHtml()}</div>
       <div class="center-screen">
         <div class="console-message-inner">
           <div class="display">Aucun accès RP</div>
@@ -710,7 +741,7 @@
     `;
   }
 
-  // Bannissement RP : distinct d'un bannissement du site — le compte
+  // Bannissement RP : distinct d'un bannissement du site, le compte
   // Discord reste utilisable partout ailleurs, seul l'intranet RP est
   // verrouillé (cf rpBanService.js / panel admin, section Bannis RP).
   function renderBanScreen(reason) {
@@ -731,7 +762,7 @@
     mainRoot.innerHTML = `<div class="center-screen"><div class="console-message-inner"><p>${escapeHtml(message)}</p></div></div>`;
   }
 
-  // Écran de maintenance — global (tout l'intranet coupé) ou pour un
+  // Écran de maintenance, global (tout l'intranet coupé) ou pour un
   // département précis. Toujours contournable en revenant au menu si ce
   // n'est que le département qui est en maintenance (pas le global).
   function renderMaintenanceScreen(deptName) {
@@ -754,7 +785,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Écran de sélection — un accès = UN département choisi, jamais
+  // Écran de sélection, un accès = UN département choisi, jamais
   // plusieurs affichés en même temps. Un accès "propre" (perso actif) et
   // un accès FIM (lecture, sans forcément avoir de perso dans ce dept)
   // sont tous deux proposés comme des cartes distinctes.
@@ -764,6 +795,7 @@
 
     mainRoot.innerHTML = `
       <div class="selector-screen">
+        ${siteTabsHtml()}
         <div class="selector-head">
           <span class="eyebrow">Site-15 // Menu principal</span>
           <h1>Que veux-tu consulter ?</h1>
@@ -779,7 +811,7 @@
                 : context.isFIM
                 ? 'Accès en lecture via ton statut FIM. Lancer la connexion départementale.'
                 : context.canUseAdminOverride
-                ? 'Aucun personnage actif — mode administrateur disponible au choix du département.'
+                ? 'Aucun personnage actif, mode administrateur disponible au choix du département.'
                 : 'Lancer la connexion départementale.'
             }</div>
           </button>
@@ -801,12 +833,7 @@
           <button class="topchoice-card" id="topchoice-stats" type="button">
             <div class="topchoice-eyebrow">${ICONS.info} Accès public</div>
             <div class="topchoice-title">Statistiques serveur</div>
-            <div class="topchoice-desc">Chiffres cumulés de l'activité RP — docs, rendez-vous, examens, rapports...</div>
-          </button>
-          <button class="topchoice-card" id="topchoice-zone17" type="button">
-            <div class="topchoice-eyebrow">${ICONS.enter} Autre installation</div>
-            <div class="topchoice-title">Zone-17 « Onyx »</div>
-            <div class="topchoice-desc">Intranet du centre de recherche enfoui sous le désert. Même compte, personnages et accès propres à la Zone-17.</div>
+            <div class="topchoice-desc">Chiffres cumulés de l'activité RP, docs, rendez-vous, examens, rapports...</div>
           </button>
         </div>
       </div>
@@ -857,9 +884,7 @@
     document.getElementById('topchoice-stats').addEventListener('click', () => {
       window.open('/rp/stats/', '_blank');
     });
-    document.getElementById('topchoice-zone17').addEventListener('click', () => {
-      window.location.href = '/zone17/intranet/';
-    });
+
   }
 
   function renderSelector() {
@@ -888,7 +913,7 @@
                   <div class="selector-card-icon">${ICONS.building}</div>
                   <div>
                     <div class="selector-card-title">${escapeHtml(c.name)}</div>
-                    <div class="selector-card-sub">${c.character ? `${escapeHtml(c.character.name)} — ${escapeHtml(c.character.rank || 'Grade non précisé')}` : 'Aucun personnage'}</div>
+                    <div class="selector-card-sub">${c.character ? `${escapeHtml(c.character.name)} · ${escapeHtml(c.character.rank || 'Grade non précisé')}` : 'Aucun personnage'}</div>
                   </div>
                 </div>
                 ${c.isFimOnly ? '<span class="selector-card-badge">FIM</span>' : ''}
@@ -948,7 +973,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Archives fondationnaires — destination indépendante des départements,
+  // Archives fondationnaires, destination indépendante des départements,
   // accessible directement depuis le menu principal (pas besoin de choisir
   // un personnage précis, juste d'avoir un accès RP quelconque).
   // -----------------------------------------------------------------
@@ -963,7 +988,7 @@
                 ${ICONS.flask}
                 <span class="terminal-title">ARCHIVES FONDATIONNAIRES</span>
               </div>
-              <div class="terminal-subtitle">IRC-15 // TRONC COMMUN — LECTURE PUBLIQUE</div>
+              <div class="terminal-subtitle">IRC-15 // TRONC COMMUN · LECTURE PUBLIQUE</div>
             </div>
             <div class="terminal-status-group">
               <div class="status-dot-row"><span class="status-dot"></span> SYSTÈME EN LIGNE</div>
@@ -977,8 +1002,8 @@
             <div class="side-panel">
               <div class="side-panel-title">Statistiques</div>
               <div class="stat-grid" id="stat-grid">
-                <div class="stat-cell"><div class="stat-value">—</div><div class="stat-label">Fiches</div></div>
-                <div class="stat-cell"><div class="stat-value">—</div><div class="stat-label">Autorisé</div></div>
+                <div class="stat-cell"><div class="stat-value">-</div><div class="stat-label">Fiches</div></div>
+                <div class="stat-cell"><div class="stat-value">-</div><div class="stat-label">Autorisé</div></div>
               </div>
             </div>
             <div class="side-panel">
@@ -1003,7 +1028,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Terminal départemental — un seul département affiché à la fois,
+  // Terminal départemental, un seul département affiché à la fois,
   // avec un bouton pour revenir au choix ("à la volée", sans recharger).
   // -----------------------------------------------------------------
   function renderTerminalShell(deptId) {
@@ -1069,7 +1094,7 @@
                 ${ICONS.lock}
                 <span class="terminal-title">${escapeHtml(deptMeta?.name || deptId).toUpperCase()}</span>
               </div>
-              <div class="terminal-subtitle">${deptCode} // ${character ? escapeHtml(character.name).toUpperCase() : 'ACCÈS LECTURE'} — NIV.${context.isFIM ? '3 (FIM)' : '1'}</div>
+              <div class="terminal-subtitle">${deptCode} // ${character ? escapeHtml(character.name).toUpperCase() : 'ACCÈS LECTURE'} · NIV.${context.isFIM ? '3 (FIM)' : '1'}</div>
             </div>
             <div class="terminal-status-group">
               <div class="status-dot-row"><span class="status-dot"></span> SYSTÈME EN LIGNE</div>
@@ -1090,15 +1115,15 @@
             <div class="side-panel">
               <div class="side-panel-title">Statistiques</div>
               <div class="stat-grid" id="stat-grid">
-                <div class="stat-cell"><div class="stat-value">—</div><div class="stat-label">Annonces</div></div>
-                <div class="stat-cell"><div class="stat-value">—</div><div class="stat-label">Effectif</div></div>
+                <div class="stat-cell"><div class="stat-value">-</div><div class="stat-label">Annonces</div></div>
+                <div class="stat-cell"><div class="stat-value">-</div><div class="stat-label">Effectif</div></div>
               </div>
             </div>
             <div class="side-panel">
               <div class="side-panel-title">Accès</div>
               <div class="access-row"><span>Statut</span><span>Connecté</span></div>
-              <div class="access-row"><span>Personnage</span><span>${character ? escapeHtml(character.name) : '—'}</span></div>
-              <div class="access-row"><span>Grade</span><span>${character ? escapeHtml(character.rank || '—') : '—'}</span></div>
+              <div class="access-row"><span>Personnage</span><span>${character ? escapeHtml(character.name) : '-'}</span></div>
+              <div class="access-row"><span>Grade</span><span>${character ? escapeHtml(character.rank || '-') : '-'}</span></div>
               <div class="access-row"><span>Rôle</span><span>${character ? 'Membre' : 'Lecture (FIM)'}</span></div>
             </div>
             <div class="side-panel">
@@ -1144,7 +1169,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Dossiers — personnages créés depuis le menu du jeu, validés par la
+  // Dossiers, personnages créés depuis le menu du jeu, validés par la
   // direction du département (routes /api/rp/dossiers, characterRoutes.js
   // côté bot). Classe-D validés automatiquement : visibles mais sans action.
   // -----------------------------------------------------------------
@@ -1155,7 +1180,7 @@
   }
 
   function dossierDate(ms) {
-    return ms ? new Date(ms).toLocaleDateString('fr-FR') : '—';
+    return ms ? new Date(ms).toLocaleDateString('fr-FR') : '-';
   }
 
   async function loadDossiers(deptId) {
@@ -1183,7 +1208,7 @@
       <div class="stat-cell"><div class="stat-value">${active.length}</div><div class="stat-label">Actifs</div></div>
     `;
     document.getElementById('journal-panel').innerHTML = list.length
-      ? list.slice(0, 4).map((c) => `<div class="journal-entry"><span class="journal-time">${dossierDate(c.decidedAt || c.createdAt)}</span><span class="journal-text">${escapeHtml(fullName(c))} — ${escapeHtml(c.statusLabel)}</span></div>`).join('')
+      ? list.slice(0, 4).map((c) => `<div class="journal-entry"><span class="journal-time">${dossierDate(c.decidedAt || c.createdAt)}</span><span class="journal-text">${escapeHtml(fullName(c))} · ${escapeHtml(c.statusLabel)}</span></div>`).join('')
       : '<div class="journal-entry"><span class="journal-text">Aucun dossier.</span></div>';
 
     main.innerHTML = `
@@ -1191,7 +1216,7 @@
         <div class="record-block-head"><h2>Dossiers en attente</h2><span class="count">${pending.length}</span></div>
         ${pending.length ? pending.map((c) => `
           <div class="post-card" data-id="${escapeHtml(c.id)}">
-            <div class="post-card-head"><span class="post-card-title">${escapeHtml(fullName(c))}</span><span class="post-card-meta">${c.age ? `${c.age} ans — ` : ''}joueur ${escapeHtml(c.username)} — déposé le ${dossierDate(c.createdAt)}</span></div>
+            <div class="post-card-head"><span class="post-card-title">${escapeHtml(fullName(c))}</span><span class="post-card-meta">${c.age ? `${c.age} ans · ` : ''}joueur ${escapeHtml(c.username)}, déposé le ${dossierDate(c.createdAt)}</span></div>
             ${c.background ? `<div class="post-card-body">${escapeHtml(c.background)}</div>` : '<div class="post-card-meta">Pas de parcours renseigné.</div>'}
             <div class="field-row" style="margin-top:10px;"><label>Motif (envoyé au joueur en cas de refus)</label><input type="text" class="dossier-reason" maxlength="300"></div>
             <div style="display:flex;gap:8px;">
@@ -1209,7 +1234,7 @@
         <div class="record-block-head"><h2>Personnages actifs</h2><span class="count">${active.length}</span></div>
         ${active.length ? active.map((c) => `
           <div class="post-card" data-id="${escapeHtml(c.id)}">
-            <div class="post-card-head"><span class="post-card-title">${escapeHtml(fullName(c))}</span><span class="post-card-meta">Perso n°${c.number} — joueur ${escapeHtml(c.username)} — ${Number(c.money || 0).toLocaleString('fr-FR')} crédits RP</span></div>
+            <div class="post-card-head"><span class="post-card-title">${escapeHtml(fullName(c))}</span><span class="post-card-meta">Perso n°${c.number}, joueur ${escapeHtml(c.username)} · ${Number(c.money || 0).toLocaleString('fr-FR')} crédits RP</span></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:6px;">
               <input type="number" class="dossier-money" placeholder="+500 / -200" style="width:130px;">
               <button class="btn ghost small dossier-money-btn" type="button">Ajuster l'argent</button>
@@ -1227,7 +1252,7 @@
         <div class="record-block-head"><h2>Historique</h2><span class="count">${closed.length}</span></div>
         ${closed.length ? closed.map((c) => `
           <div class="post-card">
-            <div class="post-card-head"><span class="post-card-title">${escapeHtml(fullName(c))}</span><span class="post-card-meta">${escapeHtml(c.statusLabel)} par ${escapeHtml(c.decidedBy || '—')} le ${dossierDate(c.decidedAt)}</span></div>
+            <div class="post-card-head"><span class="post-card-title">${escapeHtml(fullName(c))}</span><span class="post-card-meta">${escapeHtml(c.statusLabel)} par ${escapeHtml(c.decidedBy || '-')} le ${dossierDate(c.decidedAt)}</span></div>
             ${c.reason || c.deathReason ? `<div class="post-card-meta">${escapeHtml(c.deathReason || c.reason)}</div>` : ''}
           </div>`).join('') : '<div class="empty-row">Aucun dossier refusé ni personnage décédé.</div>'}
       </div>
@@ -1338,7 +1363,7 @@
           .slice(0, 4)
           .map(
             (a) =>
-              `<div class="journal-entry"><span class="journal-time">${a.createdAt ? new Date(a.createdAt).toLocaleDateString('fr-FR') : '—'}</span><span class="journal-text">${escapeHtml(a.title)}</span></div>`
+              `<div class="journal-entry"><span class="journal-time">${a.createdAt ? new Date(a.createdAt).toLocaleDateString('fr-FR') : '-'}</span><span class="journal-text">${escapeHtml(a.title)}</span></div>`
           )
           .join('')
       : '<div class="journal-entry"><span class="journal-text">Aucune activité récente.</span></div>';
@@ -1364,7 +1389,7 @@
                                 <button class="btn ghost small rp-agent-rank-save-btn" data-agent-id="${escapeHtml(a.id)}" title="Enregistrer le grade">✓</button>
                               </div>
                             </td>`
-                          : `<td>${escapeHtml(a.rank || '—')}</td>`;
+                          : `<td>${escapeHtml(a.rank || '-')}</td>`;
                         const statusCell = isDirector
                           ? `<td>
                               <select class="rp-agent-status-select" data-agent-id="${escapeHtml(a.id)}" style="padding:5px 24px 5px 8px; font-size:12px;">
@@ -1375,7 +1400,7 @@
                             </td>
                             <td><button class="btn danger small rp-agent-remove-btn" data-agent-id="${escapeHtml(a.id)}">Retirer</button></td>`
                           : '';
-                        return `<tr><td>${escapeHtml(a.name || '—')}</td>${rankCell}${agents.some((x) => x.division) ? `<td>${escapeHtml(a.division || '—')}</td>` : ''}${statusCell}</tr>`;
+                        return `<tr><td>${escapeHtml(a.name || '-')}</td>${rankCell}${agents.some((x) => x.division) ? `<td>${escapeHtml(a.division || '-')}</td>` : ''}${statusCell}</tr>`;
                       })
                       .join('')}
                   </tbody>
@@ -1445,7 +1470,7 @@
               <div class="post-card">
                 <div class="post-card-head">
                   <span class="post-card-title">${escapeHtml(a.title)}</span>
-                  <span class="post-card-meta">${escapeHtml(a.authorName)} — ${a.createdAt ? new Date(a.createdAt).toLocaleDateString('fr-FR') : ''}</span>
+                  <span class="post-card-meta">${escapeHtml(a.authorName)} · ${a.createdAt ? new Date(a.createdAt).toLocaleDateString('fr-FR') : ''}</span>
                 </div>
                 <div class="post-card-body">${escapeHtml(a.content || '')}</div>
               </div>
@@ -1549,7 +1574,7 @@
                       <td class="mono-cell">${escapeHtml(s.date)}</td>
                       <td class="mono-cell">${escapeHtml(s.time)}</td>
                       <td>${escapeHtml(s.staffCharacterName)}</td>
-                      <td>${escapeHtml(s.notes || '—')}</td>
+                      <td>${escapeHtml(s.notes || '-')}</td>
                       <td>
                         ${
                           myCharacters.length
@@ -1557,7 +1582,7 @@
                                 ${myCharacters.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`).join('')}
                               </select>
                               <button class="btn small book-slot-btn" data-slot-id="${escapeHtml(s.id)}">Réserver</button>`
-                            : '—'
+                            : '-'
                         }
                       </td>
                     </tr>`
@@ -1584,7 +1609,7 @@
                 <td class="mono-cell">${escapeHtml(s.date)}</td>
                 <td class="mono-cell">${escapeHtml(s.time)}</td>
                 <td><span class="status-pill ${s.status === 'available' ? 'status-open' : 'status-taken'}">${s.status === 'available' ? 'Libre' : 'Réservé'}</span></td>
-                <td>${escapeHtml(s.patientCharacterName || '—')}</td>
+                <td>${escapeHtml(s.patientCharacterName || '-')}</td>
                 <td>
                   ${s.status === 'booked' ? `<button class="btn ghost small staff-cancel-btn" data-slot-id="${escapeHtml(s.id)}">Libérer</button>` : ''}
                   <button class="btn danger small delete-slot-btn" data-slot-id="${escapeHtml(s.id)}">Supprimer</button>
@@ -1677,7 +1702,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Sécurité — Rapports d'incident/intervention
+  // Sécurité · Rapports d'incident/intervention
   // -----------------------------------------------------------------
   async function loadSecurityReports() {
     const main = document.getElementById('terminal-main');
@@ -1712,7 +1737,7 @@
           <div class="post-card">
             <div class="post-card-head">
               <span class="post-card-title">${escapeHtml(r.title)}</span>
-              <span class="post-card-meta">${escapeHtml(r.authorCharacterName)} — ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span>
+              <span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span>
             </div>
             ${r.involved ? `<div class="post-card-meta" style="margin-bottom:6px;">Impliqués : ${escapeHtml(r.involved)}</div>` : ''}
             <div class="post-card-body">${escapeHtml(r.description || '')}</div>
@@ -1751,7 +1776,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Sécurité — Supervision ZC (journal de relève / cantine)
+  // Sécurité · Supervision ZC (journal de relève / cantine)
   // -----------------------------------------------------------------
   async function loadSecurityZcLog() {
     const main = document.getElementById('terminal-main');
@@ -1777,7 +1802,7 @@
 
     main.innerHTML = `
       <div class="record-block">
-        <div class="record-block-head"><h2>Journal — Zone Carcérale</h2><span class="count">${entries.length}</span></div>
+        <div class="record-block-head"><h2>Journal · Zone Carcérale</h2><span class="count">${entries.length}</span></div>
         <div class="terminal-console" style="max-height:420px; font-size:12px;">
           ${
             entries.length
@@ -1785,9 +1810,9 @@
                   .map((e) => {
                     const date = e.createdAt ? new Date(e.createdAt).toLocaleString('fr-FR') : '';
                     if (e.type === 'cantine') {
-                      return `<div style="margin-bottom:10px;">— ${date} <span class="prompt">➤</span> @${escapeHtml(e.characterName)}<br>&nbsp;&nbsp;↳ Cantine ZC<br>&nbsp;&nbsp;↳ Début : ${escapeHtml(e.startTime)}${e.endTime ? ` — Fin : ${escapeHtml(e.endTime)}` : ''}</div>`;
+                      return `<div style="margin-bottom:10px;">- ${date} <span class="prompt">➤</span> @${escapeHtml(e.characterName)}<br>&nbsp;&nbsp;↳ Cantine ZC<br>&nbsp;&nbsp;↳ Début : ${escapeHtml(e.startTime)}${e.endTime ? ` · Fin : ${escapeHtml(e.endTime)}` : ''}</div>`;
                     }
-                    return `<div style="margin-bottom:10px;">— ${date} <span class="prompt">➤</span> @${escapeHtml(e.characterName)}<br>&nbsp;&nbsp;↳ Relève de ${e.relievedFrom ? `@${escapeHtml(e.relievedFrom)}` : '///'}<br>&nbsp;&nbsp;↳ Début : ${escapeHtml(e.startTime)}</div>`;
+                    return `<div style="margin-bottom:10px;">- ${date} <span class="prompt">➤</span> @${escapeHtml(e.characterName)}<br>&nbsp;&nbsp;↳ Relève de ${e.relievedFrom ? `@${escapeHtml(e.relievedFrom)}` : '///'}<br>&nbsp;&nbsp;↳ Début : ${escapeHtml(e.startTime)}</div>`;
                   })
                   .join('')
               : '<div>Aucune entrée pour le moment.</div>'
@@ -1843,7 +1868,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Sécurité — Demande EIT / Renfort (même logique de ticket, deux
+  // Sécurité · Demande EIT / Renfort (même logique de ticket, deux
   // collections séparées)
   // -----------------------------------------------------------------
   const SEC_TICKET_META = {
@@ -1889,10 +1914,10 @@
             <span class="post-card-title">${escapeHtml(r.reason)}</span>
             <span class="urgency-pill ${urgency.cls}">${urgency.label}</span>
           </div>
-          <div class="post-card-meta" style="margin-bottom:6px;">${r.location ? `Lieu : ${escapeHtml(r.location)} — ` : ''}${escapeHtml(r.authorCharacterName)} — ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</div>
+          <div class="post-card-meta" style="margin-bottom:6px;">${r.location ? `Lieu : ${escapeHtml(r.location)} · ` : ''}${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</div>
           ${
             r.status === 'handled'
-              ? `<div class="post-card-meta">Traité par ${escapeHtml(r.handledBy || '—')}${r.handledAt ? ` — ${new Date(r.handledAt).toLocaleString('fr-FR')}` : ''}</div>`
+              ? `<div class="post-card-meta">Traité par ${escapeHtml(r.handledBy || '-')}${r.handledAt ? ` · ${new Date(r.handledAt).toLocaleString('fr-FR')}` : ''}</div>`
               : `<div class="sci-card-actions"><button class="btn small sec-ticket-handle-btn" data-ticket-id="${escapeHtml(r.id)}">Marquer comme traité</button></div>`
           }
         </div>
@@ -1901,7 +1926,7 @@
 
     main.innerHTML = `
       <div class="record-block">
-        <div class="record-block-head"><h2>${escapeHtml(meta.label)} — en attente</h2><span class="count">${pending.length}</span></div>
+        <div class="record-block-head"><h2>${escapeHtml(meta.label)}, en attente</h2><span class="count">${pending.length}</span></div>
         ${pending.length ? pending.map(ticketRow).join('') : '<div class="empty-row">Aucune demande en attente.</div>'}
       </div>
       ${
@@ -1964,7 +1989,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Sécurité — Docs DSE (bibliothèque filtrée par accréditation)
+  // Sécurité · Docs DSE (bibliothèque filtrée par accréditation)
   // -----------------------------------------------------------------
   let secDocsSelectedId = null;
   let secDocsCache = [];
@@ -2164,7 +2189,7 @@
     article.innerHTML = `
       <div class="wiki-article-head"><span class="sci-type-badge">Accréditation ${doc.minAccreditation}</span></div>
       <h2 class="wiki-article-title">${escapeHtml(doc.title)}</h2>
-      <div class="post-card-meta" style="margin-bottom:20px;">${escapeHtml(doc.authorCharacterName)} — ${doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('fr-FR') : ''}</div>
+      <div class="post-card-meta" style="margin-bottom:20px;">${escapeHtml(doc.authorCharacterName)} · ${doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('fr-FR') : ''}</div>
       <div class="sci-body-rendered">${highlightDseCodes(renderMarkdown(doc.content))}</div>
       ${
         canManage
@@ -2195,7 +2220,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Sécurité — Service (registre départemental prise/fin de service)
+  // Sécurité · Service (registre départemental prise/fin de service)
   // -----------------------------------------------------------------
   async function loadSecurityService() {
     const main = document.getElementById('terminal-main');
@@ -2217,7 +2242,7 @@
       <div class="stat-cell"><div class="stat-value">${amOnDuty ? 'OUI' : 'NON'}</div><div class="stat-label">Toi</div></div>
     `;
     document.getElementById('journal-panel').innerHTML = log.length
-      ? log.slice(0, 4).map((l) => `<div class="journal-entry"><span class="journal-time">${l.createdAt ? new Date(l.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''}</span><span class="journal-text">${escapeHtml(l.characterName)} — ${l.action === 'start' ? 'prise' : 'fin'}</span></div>`).join('')
+      ? log.slice(0, 4).map((l) => `<div class="journal-entry"><span class="journal-time">${l.createdAt ? new Date(l.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''}</span><span class="journal-text">${escapeHtml(l.characterName)} · ${l.action === 'start' ? 'prise' : 'fin'}</span></div>`).join('')
       : '<div class="journal-entry"><span class="journal-text">Aucune activité.</span></div>';
 
     main.innerHTML = `
@@ -2228,7 +2253,7 @@
             ? `<table>
                 <thead><tr><th>Personnage</th><th>Depuis</th></tr></thead>
                 <tbody>
-                  ${onDuty.map((o) => `<tr><td>${escapeHtml(o.characterName)}</td><td class="mono-cell">${o.since ? new Date(o.since).toLocaleString('fr-FR') : '—'}</td></tr>`).join('')}
+                  ${onDuty.map((o) => `<tr><td>${escapeHtml(o.characterName)}</td><td class="mono-cell">${o.since ? new Date(o.since).toLocaleString('fr-FR') : '-'}</td></tr>`).join('')}
                 </tbody>
               </table>`
             : '<div class="empty-row">Personne en service actuellement.</div>'
@@ -2253,7 +2278,7 @@
             ? `<table>
                 <thead><tr><th>Personnage</th><th>Action</th><th>Date/heure</th></tr></thead>
                 <tbody>
-                  ${log.map((l) => `<tr><td>${escapeHtml(l.characterName)}</td><td>${l.action === 'start' ? 'Prise de service' : 'Fin de service'}</td><td class="mono-cell">${l.createdAt ? new Date(l.createdAt).toLocaleString('fr-FR') : '—'}</td></tr>`).join('')}
+                  ${log.map((l) => `<tr><td>${escapeHtml(l.characterName)}</td><td>${l.action === 'start' ? 'Prise de service' : 'Fin de service'}</td><td class="mono-cell">${l.createdAt ? new Date(l.createdAt).toLocaleString('fr-FR') : '-'}</td></tr>`).join('')}
                 </tbody>
               </table>`
             : '<div class="empty-row">Aucun historique.</div>'
@@ -2282,7 +2307,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Médical — Fiche Médicale (confidentiel) : sommaire des patients à
+  // Médical · Fiche Médicale (confidentiel) : sommaire des patients à
   // gauche, fiche d'identité/constantes complète + journal de
   // consultations à droite.
   // -----------------------------------------------------------------
@@ -2460,21 +2485,21 @@
     article.innerHTML = `
       <div class="wiki-article-head"><span class="sci-type-badge">Fiche patient</span></div>
       <h2 class="wiki-article-title">${escapeHtml(record.characterName)}</h2>
-      <div class="post-card-meta" style="margin-bottom:20px;">${[record.prenom, record.nom].filter(Boolean).map(escapeHtml).join(' ') || 'Identité non renseignée'} — MàJ ${record.updatedAt ? new Date(record.updatedAt).toLocaleDateString('fr-FR') : '—'}</div>
+      <div class="post-card-meta" style="margin-bottom:20px;">${[record.prenom, record.nom].filter(Boolean).map(escapeHtml).join(' ') || 'Identité non renseignée'} · MàJ ${record.updatedAt ? new Date(record.updatedAt).toLocaleDateString('fr-FR') : '-'}</div>
 
-      <div class="access-row"><span>Emploi</span><span>${escapeHtml(record.emploi || '—')}</span></div>
-      <div class="access-row"><span>Naissance</span><span>${escapeHtml(record.dateNaissance || '—')}</span></div>
-      <div class="access-row"><span>Groupe sanguin</span><span>${escapeHtml(record.groupeSanguin || '—')}</span></div>
-      <div class="access-row"><span>Allergies</span><span>${escapeHtml(record.allergies || '—')}</span></div>
+      <div class="access-row"><span>Emploi</span><span>${escapeHtml(record.emploi || '-')}</span></div>
+      <div class="access-row"><span>Naissance</span><span>${escapeHtml(record.dateNaissance || '-')}</span></div>
+      <div class="access-row"><span>Groupe sanguin</span><span>${escapeHtml(record.groupeSanguin || '-')}</span></div>
+      <div class="access-row"><span>Allergies</span><span>${escapeHtml(record.allergies || '-')}</span></div>
 
       <div class="side-panel-title" style="margin-top:20px;">Constantes</div>
       <div class="stat-grid">
-        <div class="stat-cell"><div class="stat-value" style="font-size:15px;">${escapeHtml(record.tension || '—')}</div><div class="stat-label">Tension</div></div>
-        <div class="stat-cell"><div class="stat-value" style="font-size:15px;">${escapeHtml(record.frequenceCardiaque || '—')}</div><div class="stat-label">Fréq. cardiaque</div></div>
-        <div class="stat-cell"><div class="stat-value" style="font-size:15px;">${escapeHtml(record.temperature || '—')}</div><div class="stat-label">Température</div></div>
-        <div class="stat-cell"><div class="stat-value" style="font-size:15px;">${escapeHtml(record.poids || '—')}</div><div class="stat-label">Poids</div></div>
+        <div class="stat-cell"><div class="stat-value" style="font-size:15px;">${escapeHtml(record.tension || '-')}</div><div class="stat-label">Tension</div></div>
+        <div class="stat-cell"><div class="stat-value" style="font-size:15px;">${escapeHtml(record.frequenceCardiaque || '-')}</div><div class="stat-label">Fréq. cardiaque</div></div>
+        <div class="stat-cell"><div class="stat-value" style="font-size:15px;">${escapeHtml(record.temperature || '-')}</div><div class="stat-label">Température</div></div>
+        <div class="stat-cell"><div class="stat-value" style="font-size:15px;">${escapeHtml(record.poids || '-')}</div><div class="stat-label">Poids</div></div>
       </div>
-      <div class="access-row" style="margin-top:8px;"><span>Taille</span><span>${escapeHtml(record.taille || '—')}</span></div>
+      <div class="access-row" style="margin-top:8px;"><span>Taille</span><span>${escapeHtml(record.taille || '-')}</span></div>
 
       ${record.antecedents ? `<div class="side-panel-title" style="margin-top:20px;">Antécédents</div><div class="post-card-body">${escapeHtml(record.antecedents)}</div>` : ''}
 
@@ -2531,7 +2556,7 @@
           .map(
             (n) => `
       <div class="post-card">
-        <div class="post-card-head"><span class="post-card-meta">${escapeHtml(n.authorCharacterName)} — ${n.createdAt ? new Date(n.createdAt).toLocaleString('fr-FR') : ''}</span></div>
+        <div class="post-card-head"><span class="post-card-meta">${escapeHtml(n.authorCharacterName)} · ${n.createdAt ? new Date(n.createdAt).toLocaleString('fr-FR') : ''}</span></div>
         <div class="post-card-body">${escapeHtml(n.content)}</div>
       </div>
     `
@@ -2541,7 +2566,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Médical — Actes Décès (confidentiel)
+  // Médical · Actes Décès (confidentiel)
   // -----------------------------------------------------------------
   async function loadMedicalDeaths() {
     const main = document.getElementById('terminal-main');
@@ -2574,8 +2599,8 @@
                 .map(
                   (d) => `
           <div class="post-card">
-            <div class="post-card-head"><span class="post-card-title">${escapeHtml(d.characterName)}</span><span class="post-card-meta">${escapeHtml(d.authorCharacterName)} — ${d.createdAt ? new Date(d.createdAt).toLocaleDateString('fr-FR') : ''}</span></div>
-            <div class="post-card-meta" style="margin-bottom:6px;">Cause : ${escapeHtml(d.causeOfDeath || '—')}</div>
+            <div class="post-card-head"><span class="post-card-title">${escapeHtml(d.characterName)}</span><span class="post-card-meta">${escapeHtml(d.authorCharacterName)} · ${d.createdAt ? new Date(d.createdAt).toLocaleDateString('fr-FR') : ''}</span></div>
+            <div class="post-card-meta" style="margin-bottom:6px;">Cause : ${escapeHtml(d.causeOfDeath || '-')}</div>
             <div class="post-card-body">${escapeHtml(d.notes || '')}</div>
           </div>
         `
@@ -2614,7 +2639,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Médical — Fiches Classe-E (confidentiel)
+  // Médical · Fiches Classe-E (confidentiel)
   // -----------------------------------------------------------------
   async function loadClasseEFiles() {
     const main = document.getElementById('terminal-main');
@@ -2647,7 +2672,7 @@
             <span class="post-card-title">${escapeHtml(f.characterName)}</span>
             <span class="status-pill ${f.quarantineStatus === 'terminee' ? 'status-open' : 'status-taken'}">${f.quarantineStatus === 'terminee' ? 'Terminée' : 'En cours'}</span>
           </div>
-          <div class="post-card-meta" style="margin-bottom:6px;">Anomalie : ${escapeHtml(f.anomalyInvolved || '—')}${f.contactDate ? ` — Contact : ${escapeHtml(f.contactDate)}` : ''}</div>
+          <div class="post-card-meta" style="margin-bottom:6px;">Anomalie : ${escapeHtml(f.anomalyInvolved || '-')}${f.contactDate ? ` · Contact : ${escapeHtml(f.contactDate)}` : ''}</div>
           <div class="post-card-body">${escapeHtml(f.notes || '')}</div>
           ${f.quarantineStatus !== 'terminee' ? `<div class="sci-card-actions"><button class="btn small med-classee-end-btn" data-file-id="${escapeHtml(f.id)}">Marquer terminée</button></div>` : ''}
         </div>
@@ -2714,7 +2739,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Médical — Documents Médicaux (FIM peut lire)
+  // Médical · Documents Médicaux (FIM peut lire)
   // -----------------------------------------------------------------
   let medDocsSelectedId = null;
   let medDocsCache = [];
@@ -2833,7 +2858,7 @@
     }
     article.innerHTML = `
       <h2 class="wiki-article-title">${escapeHtml(doc.title)}</h2>
-      <div class="post-card-meta" style="margin-bottom:20px;">${escapeHtml(doc.authorCharacterName)} — ${doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('fr-FR') : ''}</div>
+      <div class="post-card-meta" style="margin-bottom:20px;">${escapeHtml(doc.authorCharacterName)} · ${doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('fr-FR') : ''}</div>
       <div class="sci-body-rendered">${renderMarkdown(doc.content)}</div>
       ${canManage ? `<div class="sci-card-actions" style="margin-top:24px;"><button class="btn ghost small" id="med-doc-edit-btn">Modifier</button><button class="btn danger small" id="med-doc-delete-btn">Supprimer</button></div>` : ''}
     `;
@@ -2855,7 +2880,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Médical — Spécialités (annuaire, FIM peut lire)
+  // Médical · Spécialités (annuaire, FIM peut lire)
   // -----------------------------------------------------------------
   async function loadMedicalSpecialties() {
     const main = document.getElementById('terminal-main');
@@ -2893,7 +2918,7 @@
                     <tr>
                       <td>${escapeHtml(s.characterName)}</td>
                       <td>${escapeHtml(s.specialty)}</td>
-                      <td>${escapeHtml(s.notes || '—')}</td>
+                      <td>${escapeHtml(s.notes || '-')}</td>
                       ${canManage ? `<td>${s.isMine ? `<button class="btn danger small med-spec-delete-btn" data-spec-id="${escapeHtml(s.id)}">Retirer</button>` : ''}</td>` : ''}
                     </tr>
                   `
@@ -2946,7 +2971,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Médical — Divisions PSY / CHI / BIO (Manuel, Dossier Patients,
+  // Médical · Divisions PSY / CHI / BIO (Manuel, Dossier Patients,
   // Rapports, + Examens PPA pour PSY uniquement)
   // -----------------------------------------------------------------
   const medDivisionSubTab = {};
@@ -3097,7 +3122,7 @@
     }
     article.innerHTML = `
       <h2 class="wiki-article-title">${escapeHtml(doc.title)}</h2>
-      <div class="post-card-meta" style="margin-bottom:20px;">${escapeHtml(doc.authorCharacterName)} — ${doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('fr-FR') : ''}</div>
+      <div class="post-card-meta" style="margin-bottom:20px;">${escapeHtml(doc.authorCharacterName)} · ${doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('fr-FR') : ''}</div>
       <div class="sci-body-rendered">${renderMarkdown(doc.content)}</div>
       ${canManage ? `<div class="sci-card-actions" style="margin-top:24px;"><button class="btn ghost small" id="med-manuel-edit-btn">Modifier</button><button class="btn danger small" id="med-manuel-delete-btn">Supprimer</button></div>` : ''}
     `;
@@ -3140,7 +3165,7 @@
                 .map(
                   (p) => `
           <div class="post-card">
-            <div class="post-card-head"><span class="post-card-title">${escapeHtml(p.patientCharacterName)}</span><span class="post-card-meta">${escapeHtml(p.authorCharacterName)} — ${p.createdAt ? new Date(p.createdAt).toLocaleDateString('fr-FR') : ''}</span></div>
+            <div class="post-card-head"><span class="post-card-title">${escapeHtml(p.patientCharacterName)}</span><span class="post-card-meta">${escapeHtml(p.authorCharacterName)} · ${p.createdAt ? new Date(p.createdAt).toLocaleDateString('fr-FR') : ''}</span></div>
             <div class="post-card-body">${escapeHtml(p.content || '')}</div>
           </div>
         `
@@ -3196,7 +3221,7 @@
                 .map(
                   (r) => `
           <div class="post-card">
-            <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.title)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} — ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
+            <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.title)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
             <div class="post-card-body">${escapeHtml(r.content || '')}</div>
           </div>
         `
@@ -3257,12 +3282,12 @@
             <span class="post-card-title">${escapeHtml(e.targetCharacterName)}</span>
             <span class="status-pill ${e.status === 'validated' ? 'status-open' : 'status-taken'}">${e.status === 'validated' ? 'Validé' : 'En attente'}</span>
           </div>
-          <div class="post-card-meta" style="margin-bottom:6px;">Examinateur : ${escapeHtml(e.examinerCharacterName)} — ${e.createdAt ? new Date(e.createdAt).toLocaleDateString('fr-FR') : ''}</div>
+          <div class="post-card-meta" style="margin-bottom:6px;">Examinateur : ${escapeHtml(e.examinerCharacterName)} · ${e.createdAt ? new Date(e.createdAt).toLocaleDateString('fr-FR') : ''}</div>
           ${e.result ? `<div class="post-card-meta" style="margin-bottom:6px;">Résultat : ${escapeHtml(e.result)}</div>` : ''}
           <div class="post-card-body">${escapeHtml(e.content || '')}</div>
           ${
             e.status === 'validated'
-              ? `<div class="post-card-meta" style="margin-top:8px;">Validé par ${escapeHtml(e.validatedBy || '—')}</div>`
+              ? `<div class="post-card-meta" style="margin-top:8px;">Validé par ${escapeHtml(e.validatedBy || '-')}</div>`
               : canValidate
               ? `<div class="sci-card-actions"><button class="btn small med-ppa-validate-btn" data-exam-id="${escapeHtml(e.id)}">Valider</button></div>`
               : ''
@@ -3273,7 +3298,7 @@
 
     content.innerHTML = `
       <div class="record-block">
-        <div class="record-block-head"><h2>Examens PPA — en attente</h2><span class="count">${pending.length}</span></div>
+        <div class="record-block-head"><h2>Examens PPA, en attente</h2><span class="count">${pending.length}</span></div>
         ${pending.length ? pending.map(examCard).join('') : '<div class="empty-row">Aucun examen en attente.</div>'}
       </div>
       ${
@@ -3328,7 +3353,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Scientifique — Rapport PCS (champs structurés)
+  // Scientifique · Rapport PCS (champs structurés)
   // -----------------------------------------------------------------
   async function loadSciencePcsReports() {
     const main = document.getElementById('terminal-main');
@@ -3361,8 +3386,8 @@
                 .map(
                   (r) => `
           <div class="post-card">
-            <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.matriculeScp)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} — ${r.date ? escapeHtml(r.date) : (r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : '')}</span></div>
-            <div class="post-card-meta" style="margin-bottom:6px;">Sécurité : ${r.agentsSecurite} — Scientifiques : ${r.scientifiques} — Classe-D : ${r.classeD}</div>
+            <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.matriculeScp)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.date ? escapeHtml(r.date) : (r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : '')}</span></div>
+            <div class="post-card-meta" style="margin-bottom:6px;">Sécurité : ${r.agentsSecurite} · Scientifiques : ${r.scientifiques} · Classe-D : ${r.classeD}</div>
             <div class="post-card-body">${escapeHtml(r.notes || '')}</div>
           </div>
         `
@@ -3409,7 +3434,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Scientifique — Rapport Expérience (champs structurés)
+  // Scientifique · Rapport Expérience (champs structurés)
   // -----------------------------------------------------------------
   async function loadScienceExperienceReports() {
     const main = document.getElementById('terminal-main');
@@ -3442,8 +3467,8 @@
                 .map(
                   (r) => `
           <div class="post-card">
-            <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.matriculeScp)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} — ${r.date ? escapeHtml(r.date) : (r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : '')}</span></div>
-            <div class="post-card-meta" style="margin-bottom:6px;">Objectif : ${escapeHtml(r.objectif || '—')} — Scientifiques : ${r.scientifiques} — Classe-D : ${r.classeD}</div>
+            <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.matriculeScp)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.date ? escapeHtml(r.date) : (r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : '')}</span></div>
+            <div class="post-card-meta" style="margin-bottom:6px;">Objectif : ${escapeHtml(r.objectif || '-')} · Scientifiques : ${r.scientifiques} · Classe-D : ${r.classeD}</div>
             <div class="post-card-body">${escapeHtml(r.resultats || '')}</div>
             ${r.incidents ? `<div class="post-card-meta" style="margin-top:6px; color:var(--bad);">Incidents : ${escapeHtml(r.incidents)}</div>` : ''}
           </div>
@@ -3493,7 +3518,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Scientifique — Rapports par division (DTMA/TCI/BMZB/MAD/TPSP) —
+  // Scientifique · Rapports par division (DTMA/TCI/BMZB/MAD/TPSP) :
   // confidentiel, réservé à la division (lecture ET écriture).
   // -----------------------------------------------------------------
   async function loadScienceDivisionReports(division) {
@@ -3527,7 +3552,7 @@
                 .map(
                   (r) => `
           <div class="post-card">
-            <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.title)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} — ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
+            <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.title)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
             <div class="post-card-body">${escapeHtml(r.content || '')}</div>
           </div>
         `
@@ -3562,7 +3587,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Administratif — Docs DA (FIM peut lire, wiki sommaire+article)
+  // Administratif · Docs DA (FIM peut lire, wiki sommaire+article)
   // -----------------------------------------------------------------
   let admDocsSelectedId = null;
   let admDocsCache = [];
@@ -3679,7 +3704,7 @@
     }
     article.innerHTML = `
       <h2 class="wiki-article-title">${escapeHtml(doc.title)}</h2>
-      <div class="post-card-meta" style="margin-bottom:20px;">${escapeHtml(doc.authorCharacterName)} — ${doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('fr-FR') : ''}</div>
+      <div class="post-card-meta" style="margin-bottom:20px;">${escapeHtml(doc.authorCharacterName)} · ${doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('fr-FR') : ''}</div>
       <div class="sci-body-rendered">${renderMarkdown(doc.content)}</div>
       ${canManage ? `<div class="sci-card-actions" style="margin-top:24px;"><button class="btn ghost small" id="adm-doc-edit-btn">Modifier</button><button class="btn danger small" id="adm-doc-delete-btn">Supprimer</button></div>` : ''}
     `;
@@ -3701,7 +3726,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Administratif — Rapport Incident
+  // Administratif · Rapport Incident
   // -----------------------------------------------------------------
   async function loadAdminIncidents() {
     const main = document.getElementById('terminal-main');
@@ -3732,7 +3757,7 @@
           reports.length
             ? reports.map((r) => `
           <div class="post-card">
-            <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.titre)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} — ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
+            <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.titre)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
             ${r.lieu ? `<div class="post-card-meta" style="margin-bottom:6px;">Lieu : ${escapeHtml(r.lieu)}</div>` : ''}
             <div class="post-card-body">${escapeHtml(r.description || '')}</div>
           </div>
@@ -3770,7 +3795,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Administratif — Rapport Déposition
+  // Administratif · Rapport Déposition
   // -----------------------------------------------------------------
   async function loadAdminDepositions() {
     const main = document.getElementById('terminal-main');
@@ -3801,7 +3826,7 @@
           reports.length
             ? reports.map((r) => `
           <div class="post-card">
-            <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.deposant)}</span><span class="post-card-meta">Recueilli par ${escapeHtml(r.authorCharacterName)} — ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
+            <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.deposant)}</span><span class="post-card-meta">Recueilli par ${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
             ${r.personnageConcerne ? `<div class="post-card-meta" style="margin-bottom:6px;">Concerne : ${escapeHtml(r.personnageConcerne)}</div>` : ''}
             <div class="post-card-body">${escapeHtml(r.declaration || '')}</div>
           </div>
@@ -3839,7 +3864,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Administratif — Rapport Observation
+  // Administratif · Rapport Observation
   // -----------------------------------------------------------------
   async function loadAdminObservations() {
     const main = document.getElementById('terminal-main');
@@ -3870,7 +3895,7 @@
           reports.length
             ? reports.map((r) => `
           <div class="post-card">
-            <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.personnageObserve)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} — ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
+            <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.personnageObserve)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
             ${r.zone ? `<div class="post-card-meta" style="margin-bottom:6px;">Zone : ${escapeHtml(r.zone)}</div>` : ''}
             <div class="post-card-body">${escapeHtml(r.notes || '')}</div>
           </div>
@@ -3908,7 +3933,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Administratif — BJI (confidentiel) : Docs / Dossiers / Casier
+  // Administratif · BJI (confidentiel) : Docs / Dossiers / Casier
   // -----------------------------------------------------------------
   const admBjiSubTab = { current: 'docs' };
   let admBjiDocsSelected = null;
@@ -4039,7 +4064,7 @@
     }
     article.innerHTML = `
       <h2 class="wiki-article-title">${escapeHtml(doc.title)}</h2>
-      <div class="post-card-meta" style="margin-bottom:20px;">${escapeHtml(doc.authorCharacterName)} — ${doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('fr-FR') : ''}</div>
+      <div class="post-card-meta" style="margin-bottom:20px;">${escapeHtml(doc.authorCharacterName)} · ${doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('fr-FR') : ''}</div>
       <div class="sci-body-rendered">${renderMarkdown(doc.content)}</div>
       <div class="sci-card-actions" style="margin-top:24px;">
         <button class="btn ghost small" id="adm-bji-doc-edit-btn">Modifier</button>
@@ -4083,7 +4108,7 @@
           dossiers.length
             ? dossiers.map((d) => `
           <div class="post-card">
-            <div class="post-card-head"><span class="post-card-title">${escapeHtml(d.subject)}</span><span class="post-card-meta">${escapeHtml(d.authorCharacterName)} — ${d.createdAt ? new Date(d.createdAt).toLocaleDateString('fr-FR') : ''}</span></div>
+            <div class="post-card-head"><span class="post-card-title">${escapeHtml(d.subject)}</span><span class="post-card-meta">${escapeHtml(d.authorCharacterName)} · ${d.createdAt ? new Date(d.createdAt).toLocaleDateString('fr-FR') : ''}</span></div>
             <div class="post-card-body">${escapeHtml(d.content || '')}</div>
           </div>
         `).join('')
@@ -4134,8 +4159,8 @@
       list.innerHTML = filtered.length
         ? filtered.map((r) => `
         <div class="post-card">
-          <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.characterName)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} — ${r.date ? escapeHtml(r.date) : (r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : '')}</span></div>
-          <div class="post-card-meta" style="margin-bottom:6px;">Verdict : ${escapeHtml(r.verdict || '—')} — Peine : ${escapeHtml(r.peine || '—')}</div>
+          <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.characterName)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.date ? escapeHtml(r.date) : (r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : '')}</span></div>
+          <div class="post-card-meta" style="margin-bottom:6px;">Verdict : ${escapeHtml(r.verdict || '-')} · Peine : ${escapeHtml(r.peine || '-')}</div>
           <div class="post-card-body">${escapeHtml(r.natureDelit || '')}</div>
         </div>
       `).join('')
@@ -4190,7 +4215,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Administratif — RH (confidentiel) : Docs RH / Fiche RH
+  // Administratif · RH (confidentiel) : Docs RH / Fiche RH
   // -----------------------------------------------------------------
   const admRhSubTab = { current: 'docs' };
   let admRhDocsSelected = null;
@@ -4319,7 +4344,7 @@
     }
     article.innerHTML = `
       <h2 class="wiki-article-title">${escapeHtml(doc.title)}</h2>
-      <div class="post-card-meta" style="margin-bottom:20px;">${escapeHtml(doc.authorCharacterName)} — ${doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('fr-FR') : ''}</div>
+      <div class="post-card-meta" style="margin-bottom:20px;">${escapeHtml(doc.authorCharacterName)} · ${doc.createdAt ? new Date(doc.createdAt).toLocaleDateString('fr-FR') : ''}</div>
       <div class="sci-body-rendered">${renderMarkdown(doc.content)}</div>
       <div class="sci-card-actions" style="margin-top:24px;">
         <button class="btn ghost small" id="adm-rh-doc-edit-btn">Modifier</button>
@@ -4518,33 +4543,33 @@
         ${record.photoUrl ? `<img src="${escapeHtml(record.photoUrl)}" alt="" style="width:64px; height:64px; border-radius:3px; object-fit:cover; border:1px solid var(--line); margin-right:14px;">` : ''}
         <div>
           <h2 class="wiki-article-title" style="margin-bottom:2px;">${escapeHtml([record.prenom, record.nom].filter(Boolean).join(' ') || record.characterName)}</h2>
-          <div class="post-card-meta">${escapeHtml(record.characterName)} — MàJ ${record.updatedAt ? new Date(record.updatedAt).toLocaleDateString('fr-FR') : '—'}</div>
+          <div class="post-card-meta">${escapeHtml(record.characterName)} · MàJ ${record.updatedAt ? new Date(record.updatedAt).toLocaleDateString('fr-FR') : '-'}</div>
         </div>
       </div>
 
       <div class="side-panel-title" style="margin-top:20px;">Profil du personnel</div>
-      <div class="access-row"><span>Âge</span><span>${escapeHtml(record.age || '—')}</span></div>
-      <div class="access-row"><span>Naissance</span><span>${escapeHtml(record.dateNaissance || '—')}</span></div>
-      <div class="access-row"><span>Nationalité</span><span>${escapeHtml(record.nationalite || '—')}</span></div>
-      <div class="access-row"><span>Origine</span><span>${escapeHtml(record.origine || '—')}</span></div>
-      <div class="access-row"><span>Département</span><span>${escapeHtml(record.departement || '—')}</span></div>
-      <div class="access-row"><span>Grade</span><span>${escapeHtml(record.grade || '—')}</span></div>
-      <div class="access-row"><span>Accréditation</span><span>${escapeHtml(record.accreditation || '—')}</span></div>
+      <div class="access-row"><span>Âge</span><span>${escapeHtml(record.age || '-')}</span></div>
+      <div class="access-row"><span>Naissance</span><span>${escapeHtml(record.dateNaissance || '-')}</span></div>
+      <div class="access-row"><span>Nationalité</span><span>${escapeHtml(record.nationalite || '-')}</span></div>
+      <div class="access-row"><span>Origine</span><span>${escapeHtml(record.origine || '-')}</span></div>
+      <div class="access-row"><span>Département</span><span>${escapeHtml(record.departement || '-')}</span></div>
+      <div class="access-row"><span>Grade</span><span>${escapeHtml(record.grade || '-')}</span></div>
+      <div class="access-row"><span>Accréditation</span><span>${escapeHtml(record.accreditation || '-')}</span></div>
 
       <div class="side-panel-title" style="margin-top:20px;">Social</div>
-      <div class="access-row"><span>Père</span><span>${escapeHtml(record.pere || '—')}</span></div>
-      <div class="access-row"><span>Mère</span><span>${escapeHtml(record.mere || '—')}</span></div>
-      <div class="access-row"><span>Fraternel</span><span>${escapeHtml(record.fraternel || '—')}</span></div>
-      <div class="access-row"><span>Époux/Épouse</span><span>${escapeHtml(record.epoux || '—')}</span></div>
-      <div class="access-row"><span>École</span><span>${escapeHtml(record.ecole || '—')}</span></div>
+      <div class="access-row"><span>Père</span><span>${escapeHtml(record.pere || '-')}</span></div>
+      <div class="access-row"><span>Mère</span><span>${escapeHtml(record.mere || '-')}</span></div>
+      <div class="access-row"><span>Fraternel</span><span>${escapeHtml(record.fraternel || '-')}</span></div>
+      <div class="access-row"><span>Époux/Épouse</span><span>${escapeHtml(record.epoux || '-')}</span></div>
+      <div class="access-row"><span>École</span><span>${escapeHtml(record.ecole || '-')}</span></div>
       ${record.parcoursProfessionnel ? `<div class="post-card-body" style="margin-top:8px;">${escapeHtml(record.parcoursProfessionnel)}</div>` : ''}
 
       <div class="side-panel-title" style="margin-top:20px;">Apparence physique</div>
       <div class="stat-grid">
-        <div class="stat-cell"><div class="stat-value" style="font-size:14px;">${escapeHtml(record.yeux || '—')}</div><div class="stat-label">Yeux</div></div>
-        <div class="stat-cell"><div class="stat-value" style="font-size:14px;">${escapeHtml(record.cheveux || '—')}</div><div class="stat-label">Cheveux</div></div>
-        <div class="stat-cell"><div class="stat-value" style="font-size:14px;">${escapeHtml(record.taille || '—')}</div><div class="stat-label">Taille</div></div>
-        <div class="stat-cell"><div class="stat-value" style="font-size:14px;">${escapeHtml(record.poids || '—')}</div><div class="stat-label">Poids</div></div>
+        <div class="stat-cell"><div class="stat-value" style="font-size:14px;">${escapeHtml(record.yeux || '-')}</div><div class="stat-label">Yeux</div></div>
+        <div class="stat-cell"><div class="stat-value" style="font-size:14px;">${escapeHtml(record.cheveux || '-')}</div><div class="stat-label">Cheveux</div></div>
+        <div class="stat-cell"><div class="stat-value" style="font-size:14px;">${escapeHtml(record.taille || '-')}</div><div class="stat-label">Taille</div></div>
+        <div class="stat-cell"><div class="stat-value" style="font-size:14px;">${escapeHtml(record.poids || '-')}</div><div class="stat-label">Poids</div></div>
       </div>
 
       ${record.representant ? `<div class="side-panel-title" style="margin-top:20px;">Représentant de la Fondation</div><div class="post-card-body">${escapeHtml(record.representant)}</div>` : ''}
@@ -4563,7 +4588,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Administratif — Bureau (faux OS SCP) : page indépendante, ouverte
+  // Administratif · Bureau (faux OS SCP) : page indépendante, ouverte
   // dans un nouvel onglet. Ce "tab" ne fait que rediriger.
   // -----------------------------------------------------------------
   function loadAdminDesktop() {
@@ -4588,7 +4613,7 @@
       <div class="record-block" style="text-align:center; padding:48px 24px;">
         <h2 style="margin-bottom:10px;">DoctoSCP</h2>
         <p style="color:var(--ink-dim); font-size:13px; margin-bottom:24px; max-width:420px; margin-left:auto; margin-right:auto;">
-          Système médical complet — rendez-vous, dossiers, messagerie, urgences. S'ouvre dans son propre environnement.
+          Système médical complet, rendez-vous, dossiers, messagerie, urgences. S'ouvre dans son propre environnement.
         </p>
         <button class="btn" id="open-doctoscp-btn">Ouvrir DoctoSCP ↗</button>
       </div>
@@ -4616,7 +4641,7 @@
 
 
   // -----------------------------------------------------------------
-  // Archives — fiches SCP rédigées par le département Scientifique,
+  // Archives, fiches SCP rédigées par le département Scientifique,
   // rendues en Markdown (titres, gras, listes, images...). Tronc commun en
   // lecture pour tout le monde ayant un accès RP ; écriture réservée aux
   // membres actifs Scientifique.
@@ -4648,7 +4673,7 @@
   }
 
   // Texte encadré par {{comme ceci}} dans le Markdown source s'affiche en
-  // bandeau "classifié" noir (police mono, façon document caviardé SCP) —
+  // bandeau "classifié" noir (police mono, façon document caviardé SCP) :
   // cliquable pour révéler. S'applique partout où renderMarkdown est
   // utilisé (Archives comme Docs DSE).
   function applyRedacted(html) {
@@ -4666,7 +4691,7 @@
   });
 
   // Colore automatiquement les mentions "CODE VERT/JAUNE/ORANGE/ROUGE/
-  // MAUVE/BLANC/NOIR" dans le HTML déjà rendu — spécifique aux Docs DSE
+  // MAUVE/BLANC/NOIR" dans le HTML déjà rendu, spécifique aux Docs DSE
   // (protocoles de codes d'alerte), pas appliqué aux Archives Scientifique.
   const DSE_CODE_STYLES = {
     vert: { color: '#4FD895' },
@@ -4675,7 +4700,7 @@
     rouge: { color: '#F0525A' },
     mauve: { color: '#A78BFA' },
     blanc: { color: '#ECEDF1' },
-    // "Noir" en texte noir serait invisible sur le fond sombre du site —
+    // "Noir" en texte noir serait invisible sur le fond sombre du site :
     // badge inversé (fond clair, texte noir) pour rester lisible.
     noir: { color: '#08090C', background: '#ECEDF1' },
   };
@@ -4793,7 +4818,7 @@
         const typeLabel = SCIENCE_DOC_TYPES[p.docType || 'objet'];
         return `
         <button class="wiki-toc-item${p.id === scienceSelectedId ? ' active' : ''}" data-publication-id="${escapeHtml(p.id)}" type="button">
-          <span class="wiki-toc-title">${escapeHtml(p.subject ? `${p.subject} — ${p.title}` : p.title)}</span>
+          <span class="wiki-toc-title">${escapeHtml(p.subject ? `${p.subject} · ${p.title}` : p.title)}</span>
           <span class="wiki-toc-meta">${escapeHtml(typeLabel)}${cls ? ` · ${cls.label}` : ''} · ${escapeHtml(p.authorCharacterName)}</span>
         </button>
       `;
@@ -4852,7 +4877,7 @@
       const doctypeSelect = document.getElementById('publication-doctype');
       const classificationRow = document.getElementById('publication-classification-row');
       // La classification d'objet (Sûr/Euclide/Keter) ne concerne que les
-      // fiches d'objet — masquée pour les autres types de fichiers.
+      // fiches d'objet, masquée pour les autres types de fichiers.
       function toggleClassificationRow() {
         classificationRow.style.display = doctypeSelect.value === 'objet' ? '' : 'none';
       }
@@ -4902,7 +4927,7 @@
         ${pub.subject ? `<span class="sci-subject">${escapeHtml(pub.subject)}</span>` : ''}
       </div>
       <h2 class="wiki-article-title">${escapeHtml(pub.title)}</h2>
-      <div class="post-card-meta" style="margin-bottom:20px;">${escapeHtml(pub.authorCharacterName)} — ${pub.createdAt ? new Date(pub.createdAt).toLocaleDateString('fr-FR') : ''}</div>
+      <div class="post-card-meta" style="margin-bottom:20px;">${escapeHtml(pub.authorCharacterName)} · ${pub.createdAt ? new Date(pub.createdAt).toLocaleDateString('fr-FR') : ''}</div>
       <div class="sci-body-rendered">${renderMarkdown(pub.content)}</div>
       ${pub.isMine ? `<div class="sci-card-actions" style="margin-top:24px;"><button class="btn danger small" id="wiki-delete-btn">Supprimer cette fiche</button></div>` : ''}
     `;
@@ -4921,7 +4946,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Séquence de boot — animation plein écran "connexion au serveur de la
+  // Séquence de boot, animation plein écran "connexion au serveur de la
   // Fondation" affichée pendant le chargement initial de l'intranet.
   // Tourne en parallèle du vrai appel réseau (/api/rp/context) : la durée
   // totale affichée est le max des deux, pour que l'animation ne soit
@@ -4930,78 +4955,103 @@
   // vraiment tout l'écran, header compris.
   // -----------------------------------------------------------------
   const BOOT_LINES = [
-    { text: 'Connexion sécurisée au réseau IRC-15...' },
+    { text: 'Connexion sécurisée au Voidline Réseau...', status: 'OK' },
     { text: "Vérification du protocole d'authentification...", status: 'OK' },
     { text: 'Récupération de votre identité Discord...', status: 'OK' },
     { text: 'Synchronisation du registre du personnel...', status: 'OK' },
-    { text: 'Chargement des accès départementaux...', status: 'OK' },
+    { text: 'Installations détectées : Site-15, Zone-17.', status: 'OK' },
     { text: '2 anomalies en observation active.', status: 'WARN', warn: true },
-    { text: 'Connexion établie — bienvenue sur IRC-15.', status: 'OK' },
+    { text: 'Connexion établie, bienvenue sur le Voidline Réseau.', status: 'OK' },
   ];
+
+  const BOOT_RING_LEN = 2 * Math.PI * 25; // circonférence de l'anneau (r = 25)
+  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const WARN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v7M12 17.5v.5"/></svg>';
 
   function renderBootSequence() {
     const overlay = document.createElement('div');
     overlay.className = 'boot-overlay';
     overlay.id = 'boot-overlay';
+    overlay.setAttribute('role', 'status');
+    overlay.setAttribute('aria-live', 'polite');
     overlay.innerHTML = `
       <img class="boot-watermark" src="/ressources/voidline-logo-white.png" alt="" aria-hidden="true">
-      <div class="boot-scanbar"></div>
       <div class="boot-content">
         <div class="boot-header">
-          <div class="boot-badge">S15</div>
-          <div class="boot-header-text">
-            <div class="boot-network">IRC-15 — RÉSEAU FONDATION</div>
-            <div class="boot-title">INITIALISATION DU TERMINAL</div>
+          <div class="boot-ring" aria-hidden="true">
+            <svg viewBox="0 0 58 58">
+              <defs><linearGradient id="boot-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E76FF"/><stop offset="1" stop-color="#A78BFA"/></linearGradient></defs>
+              <circle class="track" cx="29" cy="29" r="25" fill="none" stroke-width="3"/>
+              <circle class="spin" cx="29" cy="29" r="25" fill="none" stroke-width="3"/>
+              <circle class="bar" id="boot-ring-bar" cx="29" cy="29" r="25" fill="none" stroke-width="3" stroke-dasharray="${BOOT_RING_LEN}" stroke-dashoffset="${BOOT_RING_LEN}"/>
+            </svg>
+            <img class="boot-ring-logo" src="/ressources/voidline-logo-white.png" alt="">
           </div>
+          <div class="boot-header-text">
+            <div class="boot-network">Voidline Studio</div>
+            <div class="boot-title">Voidline Réseau</div>
+          </div>
+          <div class="boot-percent" id="boot-percent">0 %</div>
         </div>
-        <div class="boot-log" id="boot-log"></div>
+        <div class="boot-progress"><i id="boot-progress-bar"></i></div>
+        <div class="boot-log" id="boot-log" style="--boot-lines:${BOOT_LINES.length}"></div>
+        <div class="boot-footer"><span>Initialisation du terminal</span><span id="boot-step">Étape 0/${BOOT_LINES.length}</span></div>
       </div>
     `;
     document.body.appendChild(overlay);
   }
 
   function removeBootSequence() {
-    document.getElementById('boot-overlay')?.remove();
+    const overlay = document.getElementById('boot-overlay');
+    if (!overlay) return;
+    overlay.classList.add('leaving');
+    setTimeout(() => overlay.remove(), 450);
   }
 
   function runBootAnimation() {
     return new Promise((resolve) => {
       const logEl = document.getElementById('boot-log');
+      const total = BOOT_LINES.length;
       let i = 0;
 
-      function refreshOpacities() {
-        const lines = [...logEl.children];
-        const total = lines.length;
-        lines.forEach((el, idx) => {
-          const distanceFromEnd = total - 1 - idx;
-          const opacity = distanceFromEnd === 0 ? 1 : distanceFromEnd === 1 ? 0.55 : distanceFromEnd === 2 ? 0.28 : distanceFromEnd === 3 ? 0.12 : 0.04;
-          el.style.opacity = opacity;
-        });
+      function setProgress(done) {
+        const pct = Math.round((done / total) * 100);
+        const bar = document.getElementById('boot-progress-bar');
+        const ring = document.getElementById('boot-ring-bar');
+        const label = document.getElementById('boot-percent');
+        const step = document.getElementById('boot-step');
+        if (bar) bar.style.width = `${pct}%`;
+        if (ring) ring.style.strokeDashoffset = String(BOOT_RING_LEN * (1 - done / total));
+        if (label) label.textContent = `${pct} %`;
+        if (step) step.textContent = `Étape ${done}/${total}`;
+      }
+
+      function finish(el, line) {
+        if (!el) return;
+        el.classList.remove('current');
+        el.classList.add(line.warn ? 'warn' : 'done');
+        el.querySelector('.boot-line-icon').innerHTML = line.warn ? WARN_ICON : CHECK_ICON;
       }
 
       function next() {
         if (!logEl) { resolve(); return; }
-        if (i >= BOOT_LINES.length) {
-          const cursor = document.createElement('span');
-          cursor.className = 'boot-cursor';
-          logEl.lastElementChild?.querySelector('.boot-line-text')?.appendChild(cursor);
-          setTimeout(resolve, 550);
-          return;
-        }
+        finish(logEl.lastElementChild, BOOT_LINES[i - 1] || {});
+        setProgress(i);
+        if (i >= total) { setTimeout(resolve, 380); return; }
         const line = BOOT_LINES[i];
         const div = document.createElement('div');
-        div.className = 'boot-line';
+        div.className = 'boot-line current';
         div.innerHTML = `
-          <span class="boot-line-text">› ${escapeHtml(line.text)}</span>
-          ${line.status ? `<span class="boot-line-status${line.warn ? ' warn' : ''}">${line.status}</span>` : ''}
+          <span class="boot-line-icon"></span>
+          <span class="boot-line-text">${escapeHtml(line.text)}</span>
+          <span class="boot-line-status">${escapeHtml(line.status || 'OK')}</span>
         `;
         logEl.appendChild(div);
-        refreshOpacities();
         i += 1;
-        setTimeout(next, 620 + Math.random() * 480);
+        setTimeout(next, 380 + Math.random() * 300);
       }
 
-      setTimeout(next, 650);
+      setTimeout(next, 350);
     });
   }
 

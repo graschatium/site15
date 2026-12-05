@@ -5,7 +5,7 @@
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="/assets/plainiene-eagle.png">
-<title>Plainiene — Gouvernement</title>
+<title>Plainiene · Gouvernement</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -163,9 +163,9 @@
 
 <div class="wrap">
   <div class="hero">
-    <p class="kicker">RÉPUBLIQUE PLAINIENE — DIRECTION DU GOUVERNEMENT</p>
+    <p class="kicker">RÉPUBLIQUE PLAINIENE · DIRECTION DU GOUVERNEMENT</p>
     <h1>Le gouvernement, en un seul endroit.</h1>
-    <p>Qui dirige, qui siège au cabinet, et ce que dit la loi — le registre public de la présidence de Plainiene, tenu à jour en continu.</p>
+    <p>Qui dirige, qui siège au cabinet, et ce que dit la loi, le registre public de la présidence de Plainiene, tenu à jour en continu.</p>
   </div>
 
   <section class="block" id="president">
@@ -193,14 +193,14 @@
   </section>
 </div>
 
-<footer class="site-footer">Plainiene — registre public tenu par voidline-studio.com</footer>
+<footer class="site-footer">Plainiene, registre public tenu par voidline-studio.com</footer>
 
 <script>
   const API_BASE = "https://site15-bot.onrender.com";
   const RETURN_PATH = "/plainiene/";
 
   // ---------------------------------------------------------------
-  // Connexion Discord — même système que le reste du site (token en
+  // Connexion Discord, même système que le reste du site (token en
   // localStorage, transmis via ?token=... après le retour de Discord).
   // Ici, juste informatif dans le header (pas de contenu réservé sur
   // cette page) : affiche qui est connecté + un vrai bouton Déconnexion.
@@ -244,7 +244,7 @@
       document.getElementById("login-btn").style.display = "none";
       document.getElementById("logout-btn").style.display = "inline-block";
     } catch (err) {
-      clearToken(); // token périmé/invalide — repasse en "Non connecté"
+      clearToken(); // token périmé/invalide, repasse en "Non connecté"
     }
   }
   refreshHeaderAuth();

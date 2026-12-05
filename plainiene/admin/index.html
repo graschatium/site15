@@ -5,7 +5,7 @@
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" type="image/png" href="/assets/plainiene-eagle.png">
-<title>Plainiene — Administration</title>
+<title>Plainiene · Administration</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -127,7 +127,7 @@
 
 <div id="admin-view" class="wrap" style="display:none;">
   <div class="hero">
-    <p class="kicker">RÉPUBLIQUE PLAINIENE — ESPACE ADMINISTRATION</p>
+    <p class="kicker">RÉPUBLIQUE PLAINIENE · ESPACE ADMINISTRATION</p>
     <h1>Administration</h1>
   </div>
 
@@ -220,7 +220,7 @@
       <div class="form-panel">
         <h3>Autoriser un accès</h3>
         <p style="font-size:12.5px; color:var(--ink-dim); margin: -8px 0 14px;">
-          Donne accès à cette page Administration à un ID Discord précis — indépendant des rôles staff du serveur Discord.
+          Donne accès à cette page Administration à un ID Discord précis, indépendant des rôles staff du serveur Discord.
         </p>
         <form id="admins-form">
           <div class="field"><label>ID Discord</label><input type="text" id="admin-discord-id" required placeholder="123456789012345678"></div>
@@ -239,7 +239,7 @@
   const RETURN_PATH = "/plainiene/admin/";
 
   // -----------------------------------------------------------------
-  // Auth — même système que le reste du site (token en localStorage,
+  // Auth, même système que le reste du site (token en localStorage,
   // transmis via ?token=... après le callback Discord, header
   // Authorization: Bearer ensuite).
   // -----------------------------------------------------------------
@@ -381,7 +381,7 @@
       list.innerHTML = orders.map((o) => `
         <div class="list-row">
           <div class="main">
-            <p class="title">${o.action === "buy" ? "🟢 ACHAT" : "🔴 VENTE"} — ${escapeHtml(o.resourceName)} × ${o.quantity}</p>
+            <p class="title">${o.action === "buy" ? "🟢 ACHAT" : "🔴 VENTE"} · ${escapeHtml(o.resourceName)} × ${o.quantity}</p>
             <p class="meta">Par ${escapeHtml(o.pseudo)}${o.discordId ? " · Discord: " + escapeHtml(o.discordId) : ""}</p>
           </div>
           <div class="actions">

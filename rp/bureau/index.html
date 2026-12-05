@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bureau — Administratif — SITE-15</title>
+<title>Bureau Administratif SITE-15</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -200,7 +200,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
       Retour à l'intranet
     </a>
-    <span class="topbar-title">Bureau — Administratif</span>
+    <span class="topbar-title">Bureau · Administratif</span>
   </div>
   <span class="topbar-status mono" id="topbar-status">SCP-OS v3.11</span>
 </div>
@@ -253,7 +253,7 @@
   }
 
   function showToast(message) {
-    // Pas de système de toast sur cette page indépendante — simple alerte discrète en console + alert natif en cas d'erreur bloquante.
+    // Pas de système de toast sur cette page indépendante, simple alerte discrète en console + alert natif en cas d'erreur bloquante.
     console.log(message);
   }
 
@@ -302,7 +302,7 @@
       document.getElementById('bureau-admin-override-enter').addEventListener('click', async () => {
         const checked = document.getElementById('bureau-admin-override-checkbox').checked;
         if (!checked) {
-          pageRoot.innerHTML = '<div class="center-msg">Accès refusé — le Bureau est réservé au personnel actif du département Administratif.</div>';
+          pageRoot.innerHTML = '<div class="center-msg">Accès refusé, le Bureau est réservé au personnel actif du département Administratif.</div>';
           return;
         }
         adminOverrideActive = true;
@@ -318,7 +318,7 @@
       return;
     }
 
-    pageRoot.innerHTML = '<div class="center-msg">Accès refusé — le Bureau est réservé au personnel actif du département Administratif.</div>';
+    pageRoot.innerHTML = '<div class="center-msg">Accès refusé, le Bureau est réservé au personnel actif du département Administratif.</div>';
   }
 
   // ---------------------------------------------------------------------
@@ -620,7 +620,7 @@
     const allocations = data.allocations || [];
     const canEdit = !!data.canEdit;
     content.innerHTML = `
-      ${!canEdit ? '<div class="empty-row" style="margin-bottom:10px;">Lecture seule — réservé au Bureau des Finances et Comptabilité pour modification.</div>' : ''}
+      ${!canEdit ? '<div class="empty-row" style="margin-bottom:10px;">Lecture seule, réservé au Bureau des Finances et Comptabilité pour modification.</div>' : ''}
       <table>
         <thead><tr><th>Département</th><th>Trésorerie</th>${canEdit ? '<th>Raison</th><th></th>' : ''}</tr></thead>
         <tbody>
@@ -692,7 +692,7 @@
               <span class="post-card-title">${escapeHtml(r.title)}</span>
               <span class="status-pill ${r.status === 'approved' ? 'status-actif' : r.status === 'rejected' ? 'status-archivé' : 'status-inactif'}">${escapeHtml(STATUS_LABELS_BUDGET[r.status] || r.status)}</span>
             </div>
-            <div class="post-card-meta" style="margin-bottom:6px;">${escapeHtml(r.deptName)} — ${r.amount} — ${escapeHtml(r.authorCharacterName)}</div>
+            <div class="post-card-meta" style="margin-bottom:6px;">${escapeHtml(r.deptName)} ${r.amount} ${escapeHtml(r.authorCharacterName)}</div>
             <div class="post-card-body">${escapeHtml(r.justification || '')}</div>
             ${r.resolutionNote ? `<div class="post-card-meta" style="margin-top:6px;">Note : ${escapeHtml(r.resolutionNote)}</div>` : ''}
             ${
@@ -789,7 +789,7 @@
                       (it) => `
                     <tr>
                       <td>${escapeHtml(it.name)}</td>
-                      <td>${escapeHtml(it.category || '—')}</td>
+                      <td>${escapeHtml(it.category || '-')}</td>
                       <td>${it.price}</td>
                       <td><button class="btn danger small budget-catalog-delete-btn" data-item-id="${escapeHtml(it.id)}">Retirer</button></td>
                     </tr>
@@ -874,7 +874,7 @@
               <span class="post-card-title">${escapeHtml(o.itemName)} ×${o.quantity}</span>
               <span class="status-pill ${o.status === 'validated' ? 'status-actif' : o.status === 'cancelled' ? 'status-archivé' : 'status-inactif'}">${escapeHtml(ORDER_STATUS_LABELS[o.status] || o.status)}</span>
             </div>
-            <div class="post-card-meta">${escapeHtml(o.deptName)} — Total : ${o.totalCost} — ${escapeHtml(o.authorCharacterName)}</div>
+            <div class="post-card-meta">${escapeHtml(o.deptName)} Total : ${o.totalCost} ${escapeHtml(o.authorCharacterName)}</div>
             ${
               o.status === 'pending'
                 ? `<div style="margin-top:8px;"><button class="btn small budget-order-validate-btn" data-order-id="${escapeHtml(o.id)}">Valider la réception</button></div>`
@@ -1058,7 +1058,7 @@
               <span class="post-card-title">${escapeHtml(inv.title)}</span>
               <button class="btn danger small budget-invoice-delete-btn" data-invoice-id="${escapeHtml(inv.id)}">Supprimer</button>
             </div>
-            <div class="post-card-meta">${escapeHtml(inv.deptName || '—')} — Montant : ${inv.amount}${inv.date ? ` — ${escapeHtml(inv.date)}` : ''}</div>
+            <div class="post-card-meta">${escapeHtml(inv.deptName || '-')} · Montant : ${inv.amount}${inv.date ? ` · ${escapeHtml(inv.date)}` : ''}</div>
             ${inv.notes ? `<div class="post-card-body">${escapeHtml(inv.notes)}</div>` : ''}
           </div>
         `
@@ -1145,7 +1145,7 @@
               <span class="post-card-meta">${l.createdAt ? new Date(l.createdAt).toLocaleString('fr-FR') : ''}</span>
             </div>
             <div class="post-card-meta" style="margin-bottom:4px; color:${l.amount >= 0 ? 'var(--good)' : 'var(--bad)'};">${l.amount >= 0 ? '+' : ''}${l.amount}</div>
-            <div class="post-card-body">${escapeHtml(l.reason)} — ${escapeHtml(l.authorCharacterName)}</div>
+            <div class="post-card-body">${escapeHtml(l.reason)} · ${escapeHtml(l.authorCharacterName)}</div>
           </div>
         `
                 )
@@ -1157,7 +1157,7 @@
   }
 
   // ---------------------------------------------------------------------
-  // App : Bloc-notes — sauvegarde automatique en local (par navigateur).
+  // App : Bloc-notes, sauvegarde automatique en local (par navigateur).
   // ---------------------------------------------------------------------
   const NOTEPAD_STORAGE_KEY = 'bureau_notepad_content';
 
@@ -1292,7 +1292,7 @@
   }
 
   // ---------------------------------------------------------------------
-  // App : Explorateur de fichiers (factice, décoratif — ambiance SCP)
+  // App : Explorateur de fichiers (factice, décoratif, ambiance SCP)
   // ---------------------------------------------------------------------
   const FAKE_FS = {
     'Rapports 2026': {
@@ -1412,7 +1412,7 @@ Tape "help" pour la liste des commandes.
 
     const COMMANDS = {
       help: () => 'Commandes disponibles : help, whoami, date, status, ls, clear',
-      whoami: () => 'utilisateur@SCP-OS — Personnel Administratif, Site-15',
+      whoami: () => 'utilisateur@SCP-OS · Personnel Administratif, Site-15',
       date: () => new Date().toLocaleString('fr-FR'),
       status: () => 'Tous les systèmes sont opérationnels. Voir voidline-studio.com/statut pour le détail.',
       ls: () => Object.keys(FAKE_FS).join('    '),
@@ -1442,7 +1442,7 @@ Tape "help" pour la liste des commandes.
   }
 
   // ---------------------------------------------------------------------
-  // App : Ressources Humaines — rendu façon mini site web interne (navbar
+  // App : Ressources Humaines, rendu façon mini site web interne (navbar
   // + pages), réutilise les MÊMES endpoints déjà protégés côté serveur
   // (division RH) que l'onglet RH classique de l'intranet.
   // ---------------------------------------------------------------------
@@ -1455,16 +1455,16 @@ Tape "help" pour la liste des commandes.
   // Invite inline le Mode Administrateur quand un module division-gated
   // (RH/BJI) refuse l'accès à quelqu'un qui a un vrai personnage
   // Administratif (donc déjà passé la porte du Bureau) mais pas la bonne
-  // division — cas où la case d'entrée du Bureau n'a jamais été proposée
+  // division, cas où la case d'entrée du Bureau n'a jamais été proposée
   // puisque l'accès général au Bureau, lui, était déjà valide.
   function renderDivisionOverridePrompt(container, retryFn) {
     if (adminOverrideActive || !pageContext?.canUseAdminOverride) {
-      container.innerHTML = '<div class="empty-row">Accès refusé — réservé à la division concernée.</div>';
+      container.innerHTML = '<div class="empty-row">Accès refusé, réservé à la division concernée.</div>';
       return;
     }
     container.innerHTML = `
       <div class="empty-row" style="display:flex; flex-direction:column; align-items:flex-start; gap:10px;">
-        <span>Accès refusé pour ce module — pas la bonne division.</span>
+        <span>Accès refusé pour ce module, pas la bonne division.</span>
         <label style="display:flex; align-items:center; gap:8px; font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--accent-2); cursor:pointer;">
           <input type="checkbox" id="division-override-checkbox">
           Utiliser les perms administrateur ?
@@ -1488,7 +1488,7 @@ Tape "help" pour la liste des commandes.
     body.innerHTML = `
       <div class="rh-site">
         <div class="rh-site-nav">
-          <div class="rh-site-brand">RH — SITE-15</div>
+          <div class="rh-site-brand">RH · SITE-15</div>
           <div class="rh-site-links">
             <button class="rh-nav-link${rhAppSection === 'accueil' ? ' active' : ''}" data-section="accueil">Accueil</button>
             <button class="rh-nav-link${rhAppSection === 'docs' ? ' active' : ''}" data-section="docs">Documentation</button>
@@ -1732,8 +1732,8 @@ Tape "help" pour la liste des commandes.
       <h3 style="font-family:'Space Grotesk', sans-serif; margin-bottom:4px;">${escapeHtml([record.prenom, record.nom].filter(Boolean).join(' ') || record.characterName)}</h3>
       <div style="font-size:11px; color:var(--ink-faint); margin-bottom:14px;">${escapeHtml(record.characterName)}</div>
       <table>
-        <tr><td>Poste</td><td>${escapeHtml(record.grade || '—')}</td></tr>
-        <tr><td>Département</td><td>${escapeHtml(record.departement || '—')}</td></tr>
+        <tr><td>Poste</td><td>${escapeHtml(record.grade || '-')}</td></tr>
+        <tr><td>Département</td><td>${escapeHtml(record.departement || '-')}</td></tr>
       </table>
       ${record.evaluation ? `<div style="margin-top:12px; font-size:13px;"><strong>Évaluation</strong><br>${escapeHtml(record.evaluation)}</div>` : ''}
       ${record.notesDisciplinaires ? `<div style="margin-top:12px; font-size:13px;"><strong>Notes disciplinaires</strong><br>${escapeHtml(record.notesDisciplinaires)}</div>` : ''}
@@ -1746,7 +1746,7 @@ Tape "help" pour la liste des commandes.
   }
 
   // ---------------------------------------------------------------------
-  // App : BJI — même style à onglets que l'app Budget, réutilise les
+  // App : BJI, même style à onglets que l'app Budget, réutilise les
   // endpoints déjà protégés côté serveur (division BJI).
   // ---------------------------------------------------------------------
   let bjiSubTab = 'docs';
@@ -1946,7 +1946,7 @@ Tape "help" pour la liste des commandes.
                   (r) => `
           <div class="post-card">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.characterName)}</span><span class="post-card-meta">${escapeHtml(r.date || '')}</span></div>
-            <div class="post-card-meta">Verdict : ${escapeHtml(r.verdict || '—')} — Peine : ${escapeHtml(r.peine || '—')}</div>
+            <div class="post-card-meta">Verdict : ${escapeHtml(r.verdict || '-')} · Peine : ${escapeHtml(r.peine || '-')}</div>
             <div class="post-card-body">${escapeHtml(r.natureDelit || '')}</div>
           </div>
         `

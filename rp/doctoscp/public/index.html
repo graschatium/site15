@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DoctoSCP — Prise de rendez-vous — SITE-15</title>
+<title>DoctoSCP Prise de rendez-vous SITE-15</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -112,7 +112,7 @@
   <div class="public-header-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v8M8 12h8"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg></div>
   <span class="public-header-title">DoctoSCP</span>
 </div>
-<div class="public-header-sub">Prise de rendez-vous en ligne — SITE-15</div>
+<div class="public-header-sub">Prise de rendez-vous en ligne · SITE-15</div>
 
 <div class="public-wrap" id="public-wrap">
   <div class="center-msg">Chargement…</div>
@@ -175,7 +175,7 @@
         <div class="card" style="text-align:center;">
           <h2 style="margin-bottom:10px;">Connecte-toi pour réserver</h2>
           <p style="color:var(--ink-dim); font-size:13px; margin-bottom:20px;">
-            La prise de rendez-vous est ouverte à tout le monde — connecte-toi avec ton compte Discord
+            La prise de rendez-vous est ouverte à tout le monde, connecte-toi avec ton compte Discord
             pour choisir parmi tes personnages actifs (Classe-D inclus).
           </p>
           <a class="btn discord full" href="${API_BASE}/auth/discord/login?return_to=${encodeURIComponent('/rp/doctoscp/public/')}">
@@ -219,7 +219,7 @@
               <div class="char-avatar">${escapeHtml((c.name || '?')[0])}</div>
               <div>
                 <div class="char-name">${escapeHtml(c.name)}</div>
-                <div class="char-dept">${escapeHtml(DEPT_LABELS[c.deptId] || c.deptId)}${c.rank ? ` — ${escapeHtml(c.rank)}` : ''}</div>
+                <div class="char-dept">${escapeHtml(DEPT_LABELS[c.deptId] || c.deptId)}${c.rank ? ` · ${escapeHtml(c.rank)}` : ''}</div>
               </div>
             </div>
           `
@@ -270,11 +270,11 @@
       (doctorsData.doctors || []).forEach((d) => {
         const opt = document.createElement('option');
         opt.value = d.characterName;
-        opt.textContent = `${d.characterName} — ${d.specialty || ''}`;
+        opt.textContent = `${d.characterName} · ${d.specialty || ''}`;
         doctorSelect.appendChild(opt);
       });
     } catch (err) {
-      // silencieux — l'affectation automatique reste possible sans la liste
+      // silencieux, l'affectation automatique reste possible sans la liste
     }
 
     document.getElementById('public-rdv-form').addEventListener('submit', async (e) => {
@@ -330,7 +330,7 @@
             <span class="post-card-title">${escapeHtml(a.patientCharacterName)} → ${escapeHtml(a.doctorName)}</span>
             <span class="status-pill ${meta.cls}">${meta.label}</span>
           </div>
-          <div class="post-card-meta">${escapeHtml(a.date)} à ${escapeHtml(a.time)} — ${escapeHtml(a.specialty || 'Non précisé')}</div>
+          <div class="post-card-meta">${escapeHtml(a.date)} à ${escapeHtml(a.time)} · ${escapeHtml(a.specialty || 'Non précisé')}</div>
           ${a.status === 'confirmed' ? `<button class="btn danger small" style="margin-top:8px;" data-cancel-id="${escapeHtml(a.id)}">Annuler</button>` : ''}
         </div>
       `;

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Intranet — Zone-17 « Onyx »</title>
+<title>Intranet · Zone-17 « Onyx »</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,6 +29,13 @@
   .crumb:hover{ color:var(--ink); }
   .crumb svg{ width:12px; height:12px; }
   .screen-head{ text-align:center; margin-bottom:30px; }
+  .site-tabs{ display:flex; max-width:520px; margin:0 auto 34px; border:1px solid var(--line); border-radius:3px; overflow:hidden; background:var(--onyx-2); }
+  .site-tab{ flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px 16px; font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:15px; color:var(--ink-dim); border-bottom:2px solid transparent; transition:color .2s ease, background .2s ease; }
+  .site-tab small{ font-family:'JetBrains Mono', monospace; font-weight:400; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); }
+  .site-tab + .site-tab{ border-left:1px solid var(--line); }
+  .site-tab:hover{ color:var(--ink); background:rgba(244,239,230,0.03); }
+  .site-tab.s15:hover{ border-bottom-color:#6E76FF; }
+  .site-tab.active{ color:var(--ink); background:var(--surface-2); border-bottom-color:var(--sunset); }
   .screen-head h1{ font-size:30px; margin:10px 0 8px; }
   .screen-head p{ color:var(--ink-dim); font-size:14px; }
 
@@ -242,8 +249,8 @@
 
   // ---------------------------------------------------------------- outils
   const esc = (s) => (s ?? '').toString().replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmtDate = (ms) => (ms ? new Date(ms).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : '—');
-  const fmtDateTime = (ms) => (ms ? new Date(ms).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—');
+  const fmtDate = (ms) => (ms ? new Date(ms).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' }) : '-');
+  const fmtDateTime = (ms) => (ms ? new Date(ms).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '-');
   function md(text) {
     if (!text) return '';
     if (window.marked && window.DOMPurify) return DOMPurify.sanitize(marked.parse(String(text)));
@@ -377,9 +384,18 @@
   const classifHtml = (n) => `<span class="classif c${n || 0}" title="Lisible à partir de l'accréditation ${n || 0}">CLASSIF. ${n || 0}</span>`;
   function classificationOptions(selected = 0) {
     const max = ctx?.accreditation ?? 0;
-    return [0, 1, 2, 3, 4].filter((n) => n <= max).map((n) => `<option value="${n}"${n === Number(selected) ? ' selected' : ''}>Niveau ${n}${n === 0 ? ' — tout le personnel' : ''}</option>`).join('');
+    return [0, 1, 2, 3, 4].filter((n) => n <= max).map((n) => `<option value="${n}"${n === Number(selected) ? ' selected' : ''}>Niveau ${n}${n === 0 ? ', tout le personnel' : ''}</option>`).join('');
   }
   const myCharacters = () => (ctx?.characters || []).filter((c) => !ctx.readOnly);
+
+  // Onglets d'installation, affichés juste après le chargement : passer
+  // directement à l'intranet Site-15 (même compte).
+  function siteTabsHtml() {
+    return `<nav class="site-tabs" aria-label="Installation">
+      <a class="site-tab s15" href="${esc(Z.main('/rp/'))}">Site-15<small>Intranet IRC-15</small></a>
+      <span class="site-tab active" aria-current="page">Zone-17 « Onyx »<small>Intranet Zone-17</small></span>
+    </nav>`;
+  }
 
   // ---------------------------------------------------- écrans simples
   function setView(html) {
@@ -388,8 +404,8 @@
     window.scrollTo(0, 0);
     hydrateBadges();
   }
-  function messageScreen({ icon = 'info', title, text, reason, actions = '' }) {
-    setView(`<div class="center-screen"><div class="message-card">
+  function messageScreen({ icon = 'info', title, text, reason, actions = '', tabs = false }) {
+    setView(`${tabs ? `<div class="screen" style="padding-bottom:0;">${siteTabsHtml()}</div>` : ''}<div class="center-screen"${tabs ? ' style="min-height:auto; padding-top:10px;"' : ''}><div class="message-card">
       <div class="icon">${ICONS[icon]}</div>
       <h1>${esc(title)}</h1>
       <p>${text}</p>
@@ -425,7 +441,8 @@
       text: noLink
         ? "Ton compte Discord n'est pas encore lié à un compte Roblox."
         : "Aucun personnage actif ne t'est associé dans les départements de la Zone-17. Contacte la direction de la Zone si tu penses que c'est une erreur.",
-      actions: `${noLink ? `<a class="btn" href="${esc(Z.main('/account/'))}">Lier mon compte Roblox</a>` : ''}<a class="btn ghost" href="${esc(Z.main('/rp/'))}">Intranet Site-15</a>`,
+      actions: noLink ? `<a class="btn" href="${esc(Z.main('/account/'))}">Lier mon compte Roblox</a>` : '',
+      tabs: true,
     });
   }
 
@@ -448,18 +465,19 @@
       ? `<div class="identity">${chars.map((c) => `
           <div class="identity-chip" style="${deptStyle(c.deptId)}">
             ${deptBadge(c.deptId, 'sm')}
-            <div class="who"><span>${esc(c.name)}</span><small>${esc(deptName(c.deptId))} — ${esc(c.rank || 'Grade non précisé')}</small></div>
+            <div class="who"><span>${esc(c.name)}</span><small>${esc(deptName(c.deptId))} · ${esc(c.rank || 'Grade non précisé')}</small></div>
             ${accredHtml(c.accreditation)}
           </div>`).join('')}</div>`
       : '';
     const readOnly = ctx.readOnly
-      ? `<div class="notice">${ICONS.eye}<div><strong>Accès FIM — consultation seule.</strong> Tu vois les départements de la Zone-17 avec une accréditation de niveau ${esc(ctx.accreditation)}, sans pouvoir y écrire.</div></div>`
+      ? `<div class="notice">${ICONS.eye}<div><strong>Accès FIM, consultation seule.</strong> Tu vois les départements de la Zone-17 avec une accréditation de niveau ${esc(ctx.accreditation)}, sans pouvoir y écrire.</div></div>`
       : '';
     const adminOnly = !chars.length && !ctx.readOnly && ctx.canUseAdminOverride
       ? `<div class="notice">${ICONS.info}<div><strong>Aucun personnage Zone-17.</strong> Le mode administrateur se choisit en entrant dans un département.</div></div>`
       : '';
 
     setView(`<div class="screen">
+      ${siteTabsHtml()}
       <div class="screen-head">
         <span class="eyebrow">Zone-17 « Onyx » // Menu principal</span>
         <h1>Que veux-tu consulter ?</h1>
@@ -530,7 +548,7 @@
           ${deptBadge(d.deptId)}
           <div class="selector-main">
             <div class="selector-title">${esc(info?.name || d.name)} ${c ? accredHtml(c.accreditation) : ''}</div>
-            <div class="selector-sub">${c ? `${esc(c.name)} — ${esc(c.rank || 'Grade non précisé')}` : 'Aucun personnage'} · Niveau ${esc(info?.level || '?')}</div>
+            <div class="selector-sub">${c ? `${esc(c.name)} · ${esc(c.rank || 'Grade non précisé')}` : 'Aucun personnage'} · Niveau ${esc(info?.level || '?')}</div>
           </div>
           <div class="selector-tags">${tags.join('')}<span class="selector-arrow">${ICONS.arrow}</span></div>
         </div>
@@ -717,7 +735,7 @@
       </div>
       <div class="panel"><div class="rows">${list.length ? list.map((r) => `<div class="row clickable" data-open="${esc(r.id)}" tabindex="0">
           <span class="ref">${esc(r.reference)}</span>
-          <div class="main"><div class="t">${esc(r.title)}</div><div class="s">${esc(r.fields?.subject || '—')} · ${esc(r.authorName)} · ${fmtDate(r.createdAt)}</div></div>
+          <div class="main"><div class="t">${esc(r.title)}</div><div class="s">${esc(r.fields?.subject || '-')} · ${esc(r.authorName)} · ${fmtDate(r.createdAt)}</div></div>
           ${classifHtml(r.classification)}<span class="chip ${esc(r.status)}">${esc(REPORT_STATUS[r.status] || r.status)}</span>
         </div>`).join('') : '<div class="empty">Aucun rapport visible à ton niveau.</div>'}</div></div>`;
     el.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => mountReports(el, b.dataset.f)));
@@ -739,13 +757,13 @@
       <article class="report">
         <div class="report-head"><span class="ref mono" style="color:var(--ink-faint); font-size:12px;">${esc(r.reference)}</span>${classifHtml(r.classification)}<span class="chip ${esc(r.status)}">${esc(REPORT_STATUS[r.status] || r.status)}</span><h2>${esc(r.title)}</h2></div>
         <dl class="report-facts">
-          ${tpl.fields.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(r.fields?.[f.key] || '—')}</dd></div>`).join('')}
+          ${tpl.fields.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(r.fields?.[f.key] || '-')}</dd></div>`).join('')}
           <div><dt>Auteur</dt><dd>${esc(r.authorName)}</dd></div>
           <div><dt>Créé le</dt><dd>${fmtDate(r.createdAt)}</dd></div>
           ${r.reviewerName ? `<div><dt>Examiné par</dt><dd>${esc(r.reviewerName)} · ${fmtDate(r.reviewedAt)}</dd></div>` : ''}
         </dl>
         ${r.reviewNote ? `<div class="notice">${ICONS.info}<div><strong>Avis de validation :</strong> ${esc(r.reviewNote)}</div></div>` : ''}
-        ${tpl.sections.map((s) => `<section class="report-section"><h3>${esc(s.label)}</h3><div class="md">${md(r.sections?.[s.key]) || '<p style="color:var(--ink-faint)">—</p>'}</div></section>`).join('')}
+        ${tpl.sections.map((s) => `<section class="report-section"><h3>${esc(s.label)}</h3><div class="md">${md(r.sections?.[s.key]) || '<p style="color:var(--ink-faint)">-</p>'}</div></section>`).join('')}
         <div class="form-actions" style="margin-top:24px; justify-content:flex-start;">
           ${r.canEdit ? '<button class="btn ghost small" id="rep-edit" type="button">Modifier</button>' : ''}
           ${r.isMine && r.status === 'brouillon' && !ctx.readOnly ? '<button class="btn small" id="rep-submit" type="button">Soumettre pour validation</button>' : ''}
@@ -886,18 +904,18 @@
         <div class="report-head"><span class="ref mono" style="color:var(--ink-faint); font-size:12px;">${esc(i.reference)}</span>${classifHtml(i.classification)}<span class="chip sev-${esc(i.severity)}">${esc(INC_SEV[i.severity] || i.severity)}</span><span class="chip ${esc(i.status)}">${esc(INC_STATUS[i.status] || i.status)}</span><h2>${esc(i.title)}</h2></div>
         <dl class="report-facts">
           <div><dt>Niveau</dt><dd>${esc(i.level)}</dd></div>
-          <div><dt>Lieu</dt><dd>${esc(i.location || '—')}</dd></div>
+          <div><dt>Lieu</dt><dd>${esc(i.location || '-')}</dd></div>
           <div><dt>Déclaré par</dt><dd>${esc(i.reportedBy)}${i.reportedByDeptId ? ` · ${esc(deptName(i.reportedByDeptId))}` : ''}</dd></div>
           <div><dt>Le</dt><dd>${fmtDateTime(i.createdAt)}</dd></div>
           ${i.involved ? `<div style="grid-column:1/-1;"><dt>Personnes impliquées</dt><dd>${esc(i.involved)}</dd></div>` : ''}
         </dl>
-        <section class="report-section"><h3>Description</h3><div class="md">${md(i.description) || '<p style="color:var(--ink-faint)">—</p>'}</div></section>
+        <section class="report-section"><h3>Description</h3><div class="md">${md(i.description) || '<p style="color:var(--ink-faint)">-</p>'}</div></section>
         <section class="report-section"><h3>Suivi</h3>
           ${(i.log || []).length ? `<div class="timeline" style="margin-top:14px;">${i.log.map((l) => `<div class="tl"><div class="when">${fmtDateTime(l.at)} · ${esc(l.by)}${l.status ? ` · statut → ${esc(INC_STATUS[l.status] || l.status)}` : ''}</div>${l.note ? `<div class="what">${esc(l.note)}</div>` : ''}</div>`).join('')}</div>` : '<p class="md" style="color:var(--ink-faint)">Aucun suivi pour l\'instant.</p>'}
         </section>
         ${rights.canFollow ? `<div class="review-box"><form class="form" id="fu-form">
           <div class="field"><label for="fu-note">Ajouter un suivi</label><textarea id="fu-note" maxlength="2000" style="min-height:80px;" placeholder="Mesures prises, constatations…"></textarea></div>
-          <div class="two"><div class="field"><label for="fu-status">Changer le statut</label><select id="fu-status"><option value="">— Inchangé —</option>${statuses.map((s) => `<option value="${esc(s)}">${esc(INC_STATUS[s] || s)}</option>`).join('')}</select></div><div></div></div>
+          <div class="two"><div class="field"><label for="fu-status">Changer le statut</label><select id="fu-status"><option value="">Inchangé</option>${statuses.map((s) => `<option value="${esc(s)}">${esc(INC_STATUS[s] || s)}</option>`).join('')}</select></div><div></div></div>
           <div class="form-actions"><button class="btn small" type="submit">Enregistrer le suivi</button></div>
         </form></div>` : ''}
       </article>`;
@@ -956,7 +974,7 @@
       <button class="crumb" id="back" type="button">${ICONS.back} Retour au menu</button>
       <div class="screen-head" style="text-align:left;"><span class="eyebrow">Zone-17 // Transversal</span><h1>Messagerie interne</h1></div>
       <div class="toolbar">
-        ${chars.length > 1 ? `<div class="field" style="min-width:240px;"><label for="msg-as">Écrire en tant que</label><select id="msg-as">${chars.map((c) => `<option value="${esc(c.name)}">${esc(c.name)} — ${esc(deptName(c.deptId))}</option>`).join('')}</select></div>` : `<span class="eyebrow">En tant que ${esc(me)}</span>`}
+        ${chars.length > 1 ? `<div class="field" style="min-width:240px;"><label for="msg-as">Écrire en tant que</label><select id="msg-as">${chars.map((c) => `<option value="${esc(c.name)}">${esc(c.name)} · ${esc(deptName(c.deptId))}</option>`).join('')}</select></div>` : `<span class="eyebrow">En tant que ${esc(me)}</span>`}
         <span class="spacer"></span>
         <form id="msg-new" style="display:flex; gap:8px;"><input class="input" id="msg-to" list="msg-names" placeholder="Nouveau message à…" style="width:220px;" required><datalist id="msg-names"></datalist><button class="btn small" type="submit">Ouvrir</button></form>
       </div>

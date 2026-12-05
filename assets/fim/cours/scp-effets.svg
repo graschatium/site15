@@ -48,7 +48,7 @@
 <path d="M560 108H604V138H580L568 148V138H560Z" class="i"/>
 <text x="582" y="129" font-family="JetBrains Mono, Consolas, monospace" font-size="13" font-weight="700" fill="#B07CFF" text-anchor="middle">Aa</text>
 <text x="626" y="122" class="h">Mémétique</text>
-<text x="626" y="142" class="m">EX. —</text>
+<text x="626" y="142" class="m">EX. -</text>
 <line x1="554" y1="170" x2="754" y2="170" stroke="#2A2E3A"/>
 <text x="554" y="198" class="b"><tspan class="g">→</tspan> Ne rien lire ni fixer</text>
 <text x="554" y="220" class="s">Textes et images filtrés.</text>

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DoctoSCP — Médical — SITE-15</title>
+<title>DoctoSCP Médical SITE-15</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -259,7 +259,7 @@
   let myCharacterName = '';
 
   // ---------------------------------------------------------------------
-  // Contrôle d'accès — même mécanisme que Bureau/Microscope : personnage
+  // Contrôle d'accès, même mécanisme que Bureau/Microscope : personnage
   // Médical réel, ou Mode Administrateur (canManagePermissions/rpFullAccess)
   // via case à cocher opt-in.
   // ---------------------------------------------------------------------
@@ -303,7 +303,7 @@
       document.getElementById('dsc-admin-override-enter').addEventListener('click', async () => {
         const checked = document.getElementById('dsc-admin-override-checkbox').checked;
         if (!checked) {
-          pageRoot.innerHTML = '<div class="center-msg">Accès refusé — DoctoSCP est réservé au personnel actif du département Médical.</div>';
+          pageRoot.innerHTML = '<div class="center-msg">Accès refusé · DoctoSCP est réservé au personnel actif du département Médical.</div>';
           return;
         }
         adminOverrideActive = true;
@@ -321,7 +321,7 @@
       return;
     }
 
-    pageRoot.innerHTML = '<div class="center-msg">Accès refusé — DoctoSCP est réservé au personnel actif du département Médical.</div>';
+    pageRoot.innerHTML = '<div class="center-msg">Accès refusé · DoctoSCP est réservé au personnel actif du département Médical.</div>';
   }
 
   // =======================================================================
@@ -439,7 +439,7 @@
         badge.style.display = 'none';
       }
     } catch (err) {
-      // silencieux — le badge est un bonus, pas critique
+      // silencieux, le badge est un bonus, pas critique
     }
   }
 
@@ -457,7 +457,7 @@
   const SPECIALTIES = ['Médecine générale', 'Chirurgie', 'Psychologie', 'Biologie', 'Urgentiste'];
 
   // =======================================================================
-  // 🏠 Accueil — tableau de bord
+  // 🏠 Accueil, tableau de bord
   // =======================================================================
   async function loadAccueilTab() {
     const content = document.getElementById('doctoscp-content');
@@ -514,7 +514,7 @@
             myAppointments.length
               ? myAppointments
                   .slice(0, 4)
-                  .map((a) => `<div class="post-card"><div class="post-card-title">${escapeHtml(a.doctorName)}</div><div class="post-card-meta">${escapeHtml(a.date)} ${escapeHtml(a.time)} — ${escapeHtml(a.specialty || '')}</div></div>`)
+                  .map((a) => `<div class="post-card"><div class="post-card-title">${escapeHtml(a.doctorName)}</div><div class="post-card-meta">${escapeHtml(a.date)} ${escapeHtml(a.time)} · ${escapeHtml(a.specialty || '')}</div></div>`)
                   .join('')
               : '<div class="empty-row">Aucun rendez-vous à venir.</div>'
           }
@@ -566,7 +566,7 @@
                     <span class="post-card-title">${escapeHtml(a.patientCharacterName)} → ${escapeHtml(a.doctorName)}</span>
                     <span class="status-pill ${meta.cls}">${meta.label}</span>
                   </div>
-                  <div class="post-card-meta">${escapeHtml(a.date)} à ${escapeHtml(a.time)} — ${escapeHtml(a.specialty || 'Non précisé')}</div>
+                  <div class="post-card-meta">${escapeHtml(a.date)} à ${escapeHtml(a.time)} · ${escapeHtml(a.specialty || 'Non précisé')}</div>
                   ${a.reason ? `<div class="post-card-body" style="margin-top:6px;">${escapeHtml(a.reason)}</div>` : ''}
                   ${
                     a.status === 'confirmed'
@@ -602,7 +602,7 @@
               <label>Médecin</label>
               <select id="dsc-rdv-doctor">
                 <option value="">Affectation automatique</option>
-                ${doctors.filter((d) => d.available).map((d) => `<option value="${escapeHtml(d.characterName)}">${escapeHtml(d.characterName)} — ${escapeHtml(d.specialty || '')}</option>`).join('')}
+                ${doctors.filter((d) => d.available).map((d) => `<option value="${escapeHtml(d.characterName)}">${escapeHtml(d.characterName)} · ${escapeHtml(d.specialty || '')}</option>`).join('')}
               </select>
             </div>
             <div class="field-grid">
@@ -717,7 +717,7 @@
                   <div class="dsc-avatar">${escapeHtml((d.characterName || '?')[0])}</div>
                   <div>
                     <div class="post-card-title">${escapeHtml(d.characterName)}</div>
-                    <div class="post-card-meta">${escapeHtml(d.specialty || 'Non précisé')}${d.division ? ` — ${escapeHtml(d.division)}` : ''}</div>
+                    <div class="post-card-meta">${escapeHtml(d.specialty || 'Non précisé')}${d.division ? ` · ${escapeHtml(d.division)}` : ''}</div>
                   </div>
                 </div>
                 <span class="status-pill ${d.available ? 'status-good' : 'status-neutral'}">${d.available ? 'Disponible' : 'Indisponible'}</span>
@@ -874,7 +874,7 @@
 
     view.innerHTML = `
       <div class="record-block-head">
-        <h2>Dossier — ${escapeHtml(record.patientCharacterName)}</h2>
+        <h2>Dossier · ${escapeHtml(record.patientCharacterName)}</h2>
         <span class="count">${visibleEntries.length}/${entries.length}</span>
       </div>
       <select id="dsc-record-filter" style="margin-bottom:12px;">
@@ -890,7 +890,7 @@
           <div class="post-card">
             <div class="post-card-head">
               <span class="status-pill" style="background:${meta.color}22; color:${meta.color};">${meta.label}</span>
-              <span class="post-card-meta">${escapeHtml(e.authorCharacterName)} — ${e.createdAt ? new Date(e.createdAt).toLocaleString('fr-FR') : ''}</span>
+              <span class="post-card-meta">${escapeHtml(e.authorCharacterName)} · ${e.createdAt ? new Date(e.createdAt).toLocaleString('fr-FR') : ''}</span>
             </div>
             <div class="post-card-body">${escapeHtml(e.content)}</div>
             <button class="btn danger small" style="margin-top:8px;" data-entry-id="${escapeHtml(e.id)}">Supprimer</button>
@@ -1075,7 +1075,7 @@
                 <span class="post-card-title">${escapeHtml(e.patientCharacterName)}</span>
                 <span class="status-pill ${e.status === 'open' ? 'status-bad' : 'status-good'}">${e.status === 'open' ? 'Ouverte' : 'Traitée'}</span>
               </div>
-              <div class="post-card-meta">Signalé par ${escapeHtml(e.reportedBy)}${e.handledBy ? ` — Pris en charge par ${escapeHtml(e.handledBy)}` : ''}</div>
+              <div class="post-card-meta">Signalé par ${escapeHtml(e.reportedBy)}${e.handledBy ? ` · Pris en charge par ${escapeHtml(e.handledBy)}` : ''}</div>
               <div class="post-card-body" style="margin-top:6px;">${escapeHtml(e.description || '')}</div>
               ${e.status === 'open' ? `<button class="btn small" style="margin-top:8px;" data-emergency-id="${escapeHtml(e.id)}">Prendre en charge</button>` : ''}
             </div>
@@ -1151,7 +1151,7 @@
                 <span class="post-card-title">${escapeHtml(q.characterName)}</span>
                 <span class="status-pill ${q.endedAt ? 'status-good' : 'status-warn'}">${q.endedAt ? 'Levée' : 'Active'}</span>
               </div>
-              <div class="post-card-meta">Ordonné par ${escapeHtml(q.orderedBy)} — ${q.startedAt ? new Date(q.startedAt).toLocaleString('fr-FR') : ''}</div>
+              <div class="post-card-meta">Ordonné par ${escapeHtml(q.orderedBy)} · ${q.startedAt ? new Date(q.startedAt).toLocaleString('fr-FR') : ''}</div>
               <div class="post-card-body" style="margin-top:6px;">${escapeHtml(q.reason || '')}</div>
               ${!q.endedAt ? `<button class="btn small" style="margin-top:8px;" data-quarantine-id="${escapeHtml(q.id)}">Lever la quarantaine</button>` : ''}
             </div>
@@ -1234,7 +1234,7 @@
                 <span class="post-card-title">${escapeHtml(c.characterName)}</span>
                 <span class="status-pill ${meta.cls}">${meta.label}</span>
               </div>
-              <div class="post-card-meta">Délivré par ${escapeHtml(c.issuedBy)} — ${c.createdAt ? new Date(c.createdAt).toLocaleDateString('fr-FR') : ''}</div>
+              <div class="post-card-meta">Délivré par ${escapeHtml(c.issuedBy)} · ${c.createdAt ? new Date(c.createdAt).toLocaleDateString('fr-FR') : ''}</div>
               ${c.notes ? `<div class="post-card-body" style="margin-top:6px;">${escapeHtml(c.notes)}</div>` : ''}
               <button class="btn danger small" style="margin-top:8px;" data-cert-id="${escapeHtml(c.id)}">Révoquer</button>
             </div>

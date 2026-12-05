@@ -1,4 +1,4 @@
-// Intranet FIM (Forces d'Intervention Mobiles) — onglets propres au
+// Intranet FIM (Forces d'Intervention Mobiles), onglets propres au
 // département FIM de /rp/. Chargé avant le script principal de
 // rp/index.html : utilise ses fonctions globales (apiFetch, escapeHtml,
 // showToast, renderMarkdown, ICONS) uniquement au moment de l'appel.
@@ -327,14 +327,14 @@
   // Données fixes
   // ---------------------------------------------------------------
   const CODES = {
-    VERT: { color: '#4FD895', desc: 'Les opérations du Site ne sont pas perturbées.', posture: "<b>Posture 5 — Garnison.</b> Entraînement, patrouilles de routine en surface, maintenance du matériel. Les unités restent joignables à la Base des FIM." },
-    JAUNE: { color: '#F2D14B', desc: 'Vigilance requise. Risque suspecté.', posture: "<b>Posture 4 — Vigilance.</b> Une équipe d'alerte s'équipe à la Base des FIM. Radio ouverte en permanence sur le canal FIM." },
-    ORANGE: { color: '#F0A83C', desc: 'Brèche de confinement mineure.', posture: "<b>Posture 3 — Intervention.</b> Epsilon-11 se déploie vers la zone signalée en appui de l'EIT. Les autres unités restent en réserve." },
-    BLEU: { color: '#5AA9FF', desc: 'Toutes les expériences doivent être interrompues.', posture: "<b>Posture 3 — Escorte.</b> Les FIM sécurisent les chambres de test et escortent le personnel scientifique hors des zones de confinement." },
-    ROUGE: { color: '#F0525A', desc: 'Brèches de confinement multiples. Personnel non-combatif, rejoignez les abris les plus proches.', posture: "<b>Posture 2 — Reconfinement.</b> Toutes les unités disponibles sont déployées. Epsilon-11 prend la tête du reconfinement, Nu-7 tient les axes et la Gate A, Bêta-7 gère les zones contaminées." },
-    MAUVE: { color: '#B07CFF', desc: "L'installation est attaquée. Rejoignez les abris les plus proches.", posture: "<b>Posture 2 — Défense du Site.</b> Nu-7 prend le commandement tactique contre la force hostile (Insurrection du Chaos en priorité). Epsilon-11 protège les cellules SCP et les abris." },
-    BLANC: { color: '#E8EAF0', desc: "Entité inconnue repérée dans l'installation.", posture: "<b>Posture 2 — Identification.</b> Bêta-7 isole la zone. Aucun tir sur une entité non identifiée sans ordre. Observation, prise d'images, rapport au Département Scientifique." },
-    NOIR: { color: '#7A7F8E', desc: "L'installation est hors de ses moyens. Survivez.", posture: "<b>Posture 1 — Dernier rempart.</b> Commandement direct Alpha-1 / Conseil O5. Protection des abris et de l'évacuation, préparation éventuelle de l'ogive du Site." },
+    VERT: { color: '#4FD895', desc: 'Les opérations du Site ne sont pas perturbées.', posture: "<b>Posture 5 · Garnison.</b> Entraînement, patrouilles de routine en surface, maintenance du matériel. Les unités restent joignables à la Base des FIM." },
+    JAUNE: { color: '#F2D14B', desc: 'Vigilance requise. Risque suspecté.', posture: "<b>Posture 4 · Vigilance.</b> Une équipe d'alerte s'équipe à la Base des FIM. Radio ouverte en permanence sur le canal FIM." },
+    ORANGE: { color: '#F0A83C', desc: 'Brèche de confinement mineure.', posture: "<b>Posture 3 · Intervention.</b> Epsilon-11 se déploie vers la zone signalée en appui de l'EIT. Les autres unités restent en réserve." },
+    BLEU: { color: '#5AA9FF', desc: 'Toutes les expériences doivent être interrompues.', posture: "<b>Posture 3 · Escorte.</b> Les FIM sécurisent les chambres de test et escortent le personnel scientifique hors des zones de confinement." },
+    ROUGE: { color: '#F0525A', desc: 'Brèches de confinement multiples. Personnel non-combatif, rejoignez les abris les plus proches.', posture: "<b>Posture 2 · Reconfinement.</b> Toutes les unités disponibles sont déployées. Epsilon-11 prend la tête du reconfinement, Nu-7 tient les axes et la Gate A, Bêta-7 gère les zones contaminées." },
+    MAUVE: { color: '#B07CFF', desc: "L'installation est attaquée. Rejoignez les abris les plus proches.", posture: "<b>Posture 2 · Défense du Site.</b> Nu-7 prend le commandement tactique contre la force hostile (Insurrection du Chaos en priorité). Epsilon-11 protège les cellules SCP et les abris." },
+    BLANC: { color: '#E8EAF0', desc: "Entité inconnue repérée dans l'installation.", posture: "<b>Posture 2 · Identification.</b> Bêta-7 isole la zone. Aucun tir sur une entité non identifiée sans ordre. Observation, prise d'images, rapport au Département Scientifique." },
+    NOIR: { color: '#7A7F8E', desc: "L'installation est hors de ses moyens. Survivez.", posture: "<b>Posture 1 · Dernier rempart.</b> Commandement direct Alpha-1 / Conseil O5. Protection des abris et de l'évacuation, préparation éventuelle de l'ogive du Site." },
   };
   const CODE_ORDER = ['VERT', 'JAUNE', 'ORANGE', 'BLEU', 'ROUGE', 'MAUVE', 'BLANC', 'NOIR'];
 
@@ -540,7 +540,7 @@ Unité citée dans le confinement de plusieurs anomalies aériennes ou en altitu
     } catch (err) { /* garde les fiches d'origine */ }
   }
 
-  // Fiches de reconfinement — adaptées au comportement réel des SCP du jeu.
+  // Fiches de reconfinement, adaptées au comportement réel des SCP du jeu.
   const SCPS = [
     { id: 'SCP-173', name: 'La Sculpture', cls: 'Euclid', threat: 4, units: 'EPSILON-11',
       md: `
@@ -664,7 +664,7 @@ Femme âgée aux longs cheveux qui **ralentit et immobilise** ses victimes en le
 2. Binôme obligatoire : l'un dégage l'autre pendant qu'il est ralenti.
 3. Reconfinement par la chambre de contention à piège.
 ` },
-    { id: 'SCP-999', name: 'La Gelée Joyeuse', cls: 'Safe', threat: 1, units: '—',
+    { id: 'SCP-999', name: 'La Gelée Joyeuse', cls: 'Safe', threat: 1, units: '-',
       md: `
 ## Comportement
 Masse gélatineuse orange, **inoffensive et affectueuse**, qui provoque un sentiment de bien-être.
@@ -827,7 +827,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
   };
   const UNIT_OPTIONS = ['EPSILON-11', 'NU-7', 'BETA-7', 'ALPHA-1', 'XI-8', 'SIGMA-9', 'INTER-UNITÉS'];
   // Lieux du Site-15 proposés pour la zone et le point de ralliement.
-  const SITE_PLACES = ['Gate A', 'Gate B', 'Réception (Secteur 1)', 'Zone de confinement légère', 'Zone de confinement lourde', 'Bloc Classe-D', 'Cantine', 'Infirmerie', 'Poste de contrôle', 'Checkpoint', 'Zone de détention', 'Quai D-FIM', 'Métro — Secteur 1', 'Métro — Secteur 3', 'Abri', 'Salle du réacteur', 'Archives [REDACTED]', 'Héliport', 'Extérieur du site'];
+  const SITE_PLACES = ['Gate A', 'Gate B', 'Réception (Secteur 1)', 'Zone de confinement légère', 'Zone de confinement lourde', 'Bloc Classe-D', 'Cantine', 'Infirmerie', 'Poste de contrôle', 'Checkpoint', 'Zone de détention', 'Quai D-FIM', 'Métro Secteur 1', 'Métro Secteur 3', 'Abri', 'Salle du réacteur', 'Archives [REDACTED]', 'Héliport', 'Extérieur du site'];
   // Modèles d'ordres fournis d'office (en plus de ceux du commandement).
   const BASE_TEMPLATES = [
     { id: 'base-939', label: 'Reconfinement SCP-939', codeName: 'ÉCHO', unit: 'EPSILON-11', priority: 'critique', roe: 'RDE-2 Neutralisation', zone: 'Zone de confinement lourde', target: 'SCP-939', rallyPoint: 'Checkpoint', objective: "Phase 1 : sécuriser le sas de la ZCL.\nPhase 2 : progression en binômes, silence radio sauf contact (SCP-939 imite les voix).\nPhase 3 : repousser l'entité dans sa cellule, verrouiller, rapport de reconfinement.", team: [] },
@@ -1046,7 +1046,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
       <div class="fim-hq-me" style="--u:${color}">
         ${myUnit ? crest((UNITS.find((u) => u.id === myUnit) || {}).letter || '?') : ''}
         <div>
-          <div class="fim-hq-me-name">${esc(self || '—')}${myFile.callsign ? ` <span style="color:${color}; font-size:13px;">« ${esc(myFile.callsign)} »</span>` : ''}</div>
+          <div class="fim-hq-me-name">${esc(self || '-')}${myFile.callsign ? ` <span style="color:${color}; font-size:13px;">« ${esc(myFile.callsign)} »</span>` : ''}</div>
           <div class="fim-hq-me-sub">${esc(me?.rank || 'Opérateur')} · ${myUnit ? `<span style="color:${color}">FIM ${esc(unitLabel(myUnit))}</span>` : 'sans unité'}</div>
         </div>
       </div>
@@ -1055,7 +1055,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
         <div><b>${myEvals.length}</b><span>Évaluations</span></div>
         <div><b>${earnedBrevets(myEvals).length}</b><span>Brevets</span></div>
         <div><b>${operations.filter((o) => roleIn(o, self) || presenceMinutes(o, self) > 0).length}</b><span>Missions</span></div>
-        <div><b>${myMinutes ? `${fr(myMinutes / 60, 1)} h` : '—'}</b><span>En opération</span></div>
+        <div><b>${myMinutes ? `${fr(myMinutes / 60, 1)} h` : '-'}</b><span>En opération</span></div>
         <div><b>${(myFile.notes || []).filter((n) => n.kind === 'felicitation').length}</b><span>Félicitations</span></div>
       </div>
       ${medalsRow(myEvals)}`,
@@ -1195,7 +1195,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
     const deployedCount = Object.values(totals).reduce((a, b) => a + b, 0);
     setSide(
       [[String(servers.length), 'Serveurs'], [String(deployedCount), 'FIM en jeu']],
-      servers.flatMap((s) => s.breaches.map((b) => [s.alertCode || '—', `Brèche ${b}`])).slice(0, 5)
+      servers.flatMap((s) => s.breaches.map((b) => [s.alertCode || '-', `Brèche ${b}`])).slice(0, 5)
     );
     const worstMeta = CODES[worst] || CODES.VERT;
     box.innerHTML = `
@@ -1232,7 +1232,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
     return `
       <div class="fim-server">
         <div class="fim-server-head">
-          <span class="fim-code" style="--c:${meta.color}"><i></i>CODE ${esc(s.alertCode || '—')}</span>
+          <span class="fim-code" style="--c:${meta.color}"><i></i>CODE ${esc(s.alertCode || '-')}</span>
           <span class="fim-server-id">SRV ${esc(s.jobId)} · ${s.players}/${s.maxPlayers || '?'} joueurs</span>
         </div>
         <div class="fim-sit-grid">
@@ -1394,7 +1394,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
           <div class="field-row"><label>Rôle (résumé sur la carte)</label><input id="un-role" maxlength="300" value="${esc(u.role || '')}"></div>
           <div class="fim-editor-section">Commandement et effectif</div>
           <div class="field-grid">
-            <div class="field-row"><label>Chef d'unité</label><select id="un-commander"><option value="">— Aucun —</option>${names.map((n) => `<option value="${esc(n)}"${norm(n) === norm(u.commander) ? ' selected' : ''}>${esc(withCallsign(n))}</option>`).join('')}${u.commander && !names.some((n) => norm(n) === norm(u.commander)) ? `<option selected value="${esc(u.commander)}">${esc(u.commander)}</option>` : ''}</select></div>
+            <div class="field-row"><label>Chef d'unité</label><select id="un-commander"><option value="">Aucun</option>${names.map((n) => `<option value="${esc(n)}"${norm(n) === norm(u.commander) ? ' selected' : ''}>${esc(withCallsign(n))}</option>`).join('')}${u.commander && !names.some((n) => norm(n) === norm(u.commander)) ? `<option selected value="${esc(u.commander)}">${esc(u.commander)}</option>` : ''}</select></div>
             <div class="field-row"><label>Effectif cible</label><input id="un-target" type="number" min="0" max="500" value="${esc(u.targetSize || 0)}"></div>
           </div>
           <div class="fim-editor-section">Rattachement des opérateurs</div>
@@ -1787,8 +1787,8 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
               </div>
             </div>
             <div class="field-grid" style="margin-top:8px;">
-              <div class="field-row" style="margin:0;"><label>Titulaire</label>${select('holder', p.holder, '— Poste vacant —')}</div>
-              <div class="field-row" style="margin:0;"><label>Intérim</label>${select('interim', p.interim, '— Aucun —')}</div>
+              <div class="field-row" style="margin:0;"><label>Titulaire</label>${select('holder', p.holder, 'Poste vacant')}</div>
+              <div class="field-row" style="margin:0;"><label>Intérim</label>${select('interim', p.interim, 'Aucun')}</div>
             </div>
             <textarea data-desc rows="2" maxlength="400" placeholder="Responsabilités du poste" style="margin-top:8px;">${esc(p.description || '')}</textarea>
           </div>`).join('')}</div>
@@ -1957,7 +1957,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
           </div>
           <div class="fim-facts">
             <div class="fim-fact"><b>Missions</b><span>${p.missions.length}</span></div>
-            <div class="fim-fact"><b>Temps en opération</b><span>${p.minutes ? `${fr(p.minutes / 60, 1)} h` : '—'}</span></div>
+            <div class="fim-fact"><b>Temps en opération</b><span>${p.minutes ? `${fr(p.minutes / 60, 1)} h` : '-'}</span></div>
             <div class="fim-fact"><b>Brevets</b><span>${earnedBrevets(p.evals).length}</span></div>
             ${isCommand || isSelf ? `<div class="fim-fact"><b>Moyenne</b><span style="color:${pctColor(avg)}">${fmtPct(avg)} · ${p.evals.length} éval.</span></div>` : ''}
             ${isCommand && staffActivity.has(norm(p.name)) ? (() => { const a = staffActivity.get(norm(p.name)); return `<div class="fim-fact"><b>En jeu FIM (30 j)</b><span>${fmtHours(a.fim30)}${a.lastSeenFim ? ` · vu ${esc(relTime(a.lastSeenFim))}` : ' · pas vu'}</span></div>`; })() : ''}
@@ -2059,12 +2059,12 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
           brevets.forEach((e) => diplomaRegistry.set(e.id, e));
           return `<tr class="clickable${norm(p.name) === norm(staffSelected) ? ' sel' : ''}" data-person="${esc(p.name)}">
             <td><b>${esc(p.name)}</b>${p.discordName ? `<div style="font-size:11px; color:var(--ink-faint);">${esc(p.discordName)}</div>` : ''}</td>
-            <td style="font-family:'JetBrains Mono', monospace; font-size:11.5px;">${esc(p.file.callsign || '—')}</td>
-            <td>${esc(p.rank || '—')}</td>
-            <td>${brevets.length ? brevets.map((e) => `<button type="button" class="em" data-diploma="${esc(e.id)}" title="${esc(certOf(e).title)}" style="background:none; cursor:pointer;">${emblemSvg(certOf(e).emblem)}</button>`).join('') : '<span style="color:var(--ink-faint);">—</span>'}</td>
+            <td style="font-family:'JetBrains Mono', monospace; font-size:11.5px;">${esc(p.file.callsign || '-')}</td>
+            <td>${esc(p.rank || '-')}</td>
+            <td>${brevets.length ? brevets.map((e) => `<button type="button" class="em" data-diploma="${esc(e.id)}" title="${esc(certOf(e).title)}" style="background:none; cursor:pointer;">${emblemSvg(certOf(e).emblem)}</button>`).join('') : '<span style="color:var(--ink-faint);">-</span>'}</td>
             <td style="font-family:'JetBrains Mono', monospace; font-size:11.5px;">${p.missions.length}${p.minutes ? ` · ${fr(p.minutes / 60, 1)} h` : ''}</td>
             ${isCommand ? `<td style="font-family:'JetBrains Mono', monospace; color:${pctColor(avg)}">${fmtPct(avg)}${trendBadge(p.evals)}</td>` : ''}
-            <td>${p.unit ? `<span class="fim-chip u" style="--u:${unitColor(p.unit)}">${esc(unitLabel(p.unit))}</span>${p.forced ? ' <span style="font-size:10.5px; color:var(--warn);">imposée</span>' : p.viaRole ? ' <span style="font-size:10.5px; color:var(--ink-faint);">rôle Discord</span>' : ''}` : '<span style="color:var(--ink-faint);">—</span>'}</td>
+            <td>${p.unit ? `<span class="fim-chip u" style="--u:${unitColor(p.unit)}">${esc(unitLabel(p.unit))}</span>${p.forced ? ' <span style="font-size:10.5px; color:var(--warn);">imposée</span>' : p.viaRole ? ' <span style="font-size:10.5px; color:var(--ink-faint);">rôle Discord</span>' : ''}` : '<span style="color:var(--ink-faint);">-</span>'}</td>
           </tr>`;
         }).join('');
       }).join('') || `<tr><td colspan="${cols}" class="empty-row">Aucun opérateur.</td></tr>`;
@@ -2203,7 +2203,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
       <div class="fim-g-kpis">
         <div class="fim-g-kpi"><b>${people.length}</b><span>Opérateurs actifs</span></div>
         <div class="fim-g-kpi" style="--c:#F0525A"><b>${absentNow.length}</b><span>Absents en ce moment</span></div>
-        <div class="fim-g-kpi" style="--c:${rateColor(globalRate)}"><b>${globalRate == null ? '—' : `${globalRate} %`}</b><span>Assiduité (${gestionPeriod} j)</span></div>
+        <div class="fim-g-kpi" style="--c:${rateColor(globalRate)}"><b>${globalRate == null ? '-' : `${globalRate} %`}</b><span>Assiduité (${gestionPeriod} j)</span></div>
         <div class="fim-g-kpi"><b>${closed.length}</b><span>Opérations closes (${gestionPeriod} j)</span></div>
         <div class="fim-g-kpi" style="--c:#F0A83C"><b>${watch.length}</b><span>À surveiller</span></div>
       </div>
@@ -2216,7 +2216,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
         <div class="fim-hq-card">
           <div class="fim-hq-card-head"><b>À surveiller</b><button class="fim-link" data-gjump="assiduite">Assiduité</button></div>
           <div class="fim-hq-card-body">${watch.length ? watch.slice(0, 6).map((p) => `
-            <div class="fim-hq-row clickable" style="--u:#F0A83C" data-gopen="${esc(p.name)}"><span class="nm">${esc(p.name)}</span><span class="meta">${p.att.counts.absent} absence(s), ${p.att.counts.silence} sans nouvelles · <b style="color:${rateColor(p.att.rate)}">${p.att.rate == null ? '—' : `${p.att.rate} %`}</b></span></div>`).join('') : '<div class="empty-row">Aucun opérateur à surveiller sur la période.</div>'}</div>
+            <div class="fim-hq-row clickable" style="--u:#F0A83C" data-gopen="${esc(p.name)}"><span class="nm">${esc(p.name)}</span><span class="meta">${p.att.counts.absent} absence(s), ${p.att.counts.silence} sans nouvelles · <b style="color:${rateColor(p.att.rate)}">${p.att.rate == null ? '-' : `${p.att.rate} %`}</b></span></div>`).join('') : '<div class="empty-row">Aucun opérateur à surveiller sur la période.</div>'}</div>
           <div style="font-size:11px; color:var(--ink-faint);">Au moins 2 absences non excusées ou sans nouvelles, ou moins de 60 % de présence sur 3 opérations ou plus.</div>
         </div>
         <div class="fim-hq-card">
@@ -2279,10 +2279,10 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
       <div class="fim-staff-wrap"><table class="fim-staff"><thead><tr><th>Opérateur</th><th>Unité</th><th>Depuis</th><th>Retour prévu</th><th>Motif</th><th>Déclarée par</th><th></th></tr></thead><tbody>
         ${absentNow.length ? absentNow.map((p) => `<tr>
           <td><button class="fim-link-name" data-gopen="${esc(p.name)}">${esc(p.name)}</button></td>
-          <td>${p.unit ? `<span class="fim-chip u" style="--u:${unitColor(p.unit)}">${esc(unitLabel(p.unit))}</span>` : '—'}</td>
+          <td>${p.unit ? `<span class="fim-chip u" style="--u:${unitColor(p.unit)}">${esc(unitLabel(p.unit))}</span>` : '-'}</td>
           <td>${esc(dayFr(p.absence.since))}</td>
           <td>${p.absence.until ? `${esc(dayFr(p.absence.until))} <span style="color:var(--ink-faint); font-size:11px;">(${esc(relTime(p.absence.until))})</span>` : '<span style="color:var(--ink-faint);">non précisé</span>'}</td>
-          <td>${esc(p.absence.reason || '—')}</td>
+          <td>${esc(p.absence.reason || '-')}</td>
           <td>${esc(p.absence.by || 'lui-même')}</td>
           <td><button class="btn ghost small" data-glift="${esc(p.name)}">Lever</button></td>
         </tr>`).join('') : '<tr><td colspan="7" class="empty-row">Aucune absence déclarée.</td></tr>'}
@@ -2297,7 +2297,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
           <td><span style="font-family:'JetBrains Mono', monospace;">${esc(o.codeName)}</span></td>
           <td><button class="fim-link-name" data-gopen="${esc(r.name)}">${esc(r.name)}</button></td>
           <td>${pill(m)}${r.status === 'retard' && r.delay ? ` <span style="font-size:11px; color:var(--ink-dim);">+${r.delay} min</span>` : ''}</td>
-          <td>${esc(r.reason || '—')}</td>
+          <td>${esc(r.reason || '-')}</td>
           <td>${esc(r.by || 'lui-même')}</td>
         </tr>`; }).join('') : '<tr><td colspan="6" class="empty-row">Aucune absence ni retard sur la période.</td></tr>'}
       </tbody></table></div>`;
@@ -2315,9 +2315,9 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
       <div class="fim-staff-wrap"><table class="fim-staff"><thead><tr><th>Opérateur</th><th>Unité</th>${Object.values(GESTION_STATUS).map((m) => `<th style="color:${m.color}">${m.label}</th>`).join('')}<th>Assiduité</th></tr></thead><tbody>
         ${rows.length ? rows.map((p) => `<tr class="clickable" data-gopen="${esc(p.name)}">
           <td><b>${esc(p.name)}</b>${p.absence ? ' <span class="fim-chip" style="color:#F0525A">absent</span>' : ''}</td>
-          <td>${p.unit ? `<span class="fim-chip u" style="--u:${unitColor(p.unit)}">${esc(unitLabel(p.unit))}</span>` : '—'}</td>
+          <td>${p.unit ? `<span class="fim-chip u" style="--u:${unitColor(p.unit)}">${esc(unitLabel(p.unit))}</span>` : '-'}</td>
           ${Object.keys(GESTION_STATUS).map((k) => `<td style="font-family:'JetBrains Mono', monospace;${p.att.counts[k] ? '' : ' color:var(--ink-faint);'}">${p.att.counts[k]}</td>`).join('')}
-          <td><div class="fim-g-rate"><div style="width:${p.att.rate ?? 0}%; background:${rateColor(p.att.rate)}"></div></div><span style="font-family:'JetBrains Mono', monospace; color:${rateColor(p.att.rate)}">${p.att.rate == null ? '—' : `${p.att.rate} %`}</span></td>
+          <td><div class="fim-g-rate"><div style="width:${p.att.rate ?? 0}%; background:${rateColor(p.att.rate)}"></div></div><span style="font-family:'JetBrains Mono', monospace; color:${rateColor(p.att.rate)}">${p.att.rate == null ? '-' : `${p.att.rate} %`}</span></td>
         </tr>`).join('') : `<tr><td colspan="${Object.keys(GESTION_STATUS).length + 3}" class="empty-row">Aucune opération sur la période.</td></tr>`}
       </tbody></table></div>
       <div style="font-size:11.5px; color:var(--ink-faint); margin-top:8px; line-height:1.6;">
@@ -2336,11 +2336,11 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
       const shown = q ? people.filter((x) => [x.name, x.rank, x.callsign, x.unit && unitLabel(x.unit)].some((v) => norm(v).includes(q))) : people;
       document.getElementById('g-dos-body').innerHTML = shown.map((x) => `<tr class="clickable${p && x.key === p.key ? ' sel' : ''}" data-gopen="${esc(x.name)}">
         <td><b>${esc(x.name)}</b>${x.bdo ? ' <span class="fim-chip" style="color:var(--accent-2)">BDO</span>' : ''}</td>
-        <td style="font-family:'JetBrains Mono', monospace; font-size:11.5px;">${esc(x.callsign || '—')}</td>
-        <td>${esc(x.rank || '—')}</td>
-        <td>${x.unit ? `<span class="fim-chip u" style="--u:${unitColor(x.unit)}">${esc(unitLabel(x.unit))}</span>` : '—'}</td>
+        <td style="font-family:'JetBrains Mono', monospace; font-size:11.5px;">${esc(x.callsign || '-')}</td>
+        <td>${esc(x.rank || '-')}</td>
+        <td>${x.unit ? `<span class="fim-chip u" style="--u:${unitColor(x.unit)}">${esc(unitLabel(x.unit))}</span>` : '-'}</td>
         <td>${x.absence ? '<span style="color:#F0525A">Absent</span>' : '<span style="color:#4FD895">Disponible</span>'}</td>
-        <td style="font-family:'JetBrains Mono', monospace; color:${rateColor(x.att.rate)}">${x.att.rate == null ? '—' : `${x.att.rate} %`}</td>
+        <td style="font-family:'JetBrains Mono', monospace; color:${rateColor(x.att.rate)}">${x.att.rate == null ? '-' : `${x.att.rate} %`}</td>
         <td style="font-family:'JetBrains Mono', monospace;">${(x.notes || []).length}</td>
       </tr>`).join('') || '<tr><td colspan="7" class="empty-row">Aucun opérateur.</td></tr>';
       bindOpenDossier(document.getElementById('g-dos-body'));
@@ -2371,7 +2371,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
         </div>
         <div class="fim-facts">
           <div class="fim-fact"><b>Statut</b><span style="color:${p.absence ? '#F0525A' : '#4FD895'}">${p.absence ? `Absent${p.absence.until ? ` → ${esc(dayFr(p.absence.until))}` : ''}` : 'Disponible'}</span></div>
-          <div class="fim-fact"><b>Assiduité (${gestionPeriod} j)</b><span style="color:${rateColor(p.att.rate)}">${p.att.rate == null ? '—' : `${p.att.rate} %`} · ${p.att.judged} op.</span></div>
+          <div class="fim-fact"><b>Assiduité (${gestionPeriod} j)</b><span style="color:${rateColor(p.att.rate)}">${p.att.rate == null ? '-' : `${p.att.rate} %`} · ${p.att.judged} op.</span></div>
           ${Object.entries(GESTION_STATUS).map(([k, m]) => `<div class="fim-fact"><b>${m.label}</b><span style="color:${p.att.counts[k] ? m.color : 'var(--ink-faint)'}">${p.att.counts[k]}</span></div>`).join('')}
           <div class="fim-fact"><b>Félicitations / avert.</b><span>${notes.filter((n) => n.kind === 'felicitation').length} / ${notes.filter((n) => n.kind === 'avertissement').length}</span></div>
         </div>
@@ -2388,7 +2388,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
           <div class="fim-hq-row" style="--u:${unitColor(x.op.unit)}; margin-bottom:6px;">
             <span class="nm">${esc(x.op.codeName)}</span>
             <span class="meta">${esc(dayFr(opDate(x.op)))} · ${esc(roleIn(x.op, p.name) || 'hors équipe')}${x.minutes ? ` · ${fr(x.minutes, 0)} min en jeu` : ''}${x.rsvp?.reason ? ` · « ${esc(x.rsvp.reason)} »` : ''}${x.rsvp?.status === 'retard' && x.rsvp.delay ? ` · +${x.rsvp.delay} min` : ''}</span>
-            ${m ? pill(m) : pill({ label: x.closed ? '—' : 'À venir', color: '#9297A8' })}
+            ${m ? pill(m) : pill({ label: x.closed ? '-' : 'À venir', color: '#9297A8' })}
           </div>`; }).join('') : '<div class="empty-row" style="padding:12px;">Aucune opération sur la période.</div>'}
 
         <div class="fim-editor-section">Notes au dossier</div>
@@ -2450,8 +2450,8 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
       <div class="fim-staff-wrap"><table class="fim-staff"><thead><tr><th>Membre</th><th>Grade</th><th>Unité</th><th>Statut</th>${data.canEditBdo ? '<th></th>' : ''}</tr></thead><tbody>
         ${members.length ? members.map((p) => `<tr>
           <td><button class="fim-link-name" data-gopen="${esc(p.name)}">${esc(p.name)}</button></td>
-          <td>${esc(p.rank || '—')}</td>
-          <td>${p.unit ? `<span class="fim-chip u" style="--u:${unitColor(p.unit)}">${esc(unitLabel(p.unit))}</span>` : '—'}</td>
+          <td>${esc(p.rank || '-')}</td>
+          <td>${p.unit ? `<span class="fim-chip u" style="--u:${unitColor(p.unit)}">${esc(unitLabel(p.unit))}</span>` : '-'}</td>
           <td>${p.absence ? '<span style="color:#F0525A">Absent</span>' : '<span style="color:#4FD895">Disponible</span>'}</td>
           ${data.canEditBdo ? `<td><button class="btn ghost small" data-gbdo-rm="${esc(p.name)}">Retirer</button></td>` : ''}
         </tr>`).join('') : `<tr><td colspan="${data.canEditBdo ? 5 : 4}" class="empty-row">Aucun membre désigné.</td></tr>`}
@@ -2507,7 +2507,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
     const topTarget = (list) => {
       const c = {};
       list.forEach((o) => { if (o.target) c[o.target] = (c[o.target] || 0) + 1; });
-      return Object.entries(c).sort((x, y) => y[1] - x[1])[0]?.[0] || '—';
+      return Object.entries(c).sort((x, y) => y[1] - x[1])[0]?.[0] || '-';
     };
     const pDebriefs = debriefs.filter((d) => inPeriod(d.createdAt));
     const rate = (list) => (list.length ? Math.round((list.filter((d) => d.outcome === 'succes').length / list.length) * 100) : null);
@@ -2533,14 +2533,14 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
     const top = [...byPerson.values()].sort((a, b) => b.minutes - a.minutes || b.ops.size - a.ops.size).slice(0, 12);
     const totalMin = Object.values(minutesByUnit).reduce((a, b) => a + b, 0);
     const sr = rate(pDebriefs);
-    setSide([[String(pOps.length), 'Opérations'], [sr == null ? '—' : `${sr}%`, 'Succès']], top.slice(0, 5).map((p) => [`${fr(p.minutes / 60, 1)} h`, p.name]));
+    setSide([[String(pOps.length), 'Opérations'], [sr == null ? '-' : `${sr}%`, 'Succès']], top.slice(0, 5).map((p) => [`${fr(p.minutes / 60, 1)} h`, p.name]));
 
     main.innerHTML = `
       ${subTabs([['7', '7 jours'], ['30', '30 jours'], ['90', '90 jours'], ['0', 'Depuis le début']], String(activityPeriod), 'data-period')}
       <div class="fim-hq-kpis" style="grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); margin-bottom:18px;">
         <div><b>${pOps.length}</b><span>Opérations</span></div>
         <div><b>${pOps.filter((o) => o.status === 'terminee').length}</b><span>Terminées</span></div>
-        <div><b style="color:${sr == null ? 'var(--ink-faint)' : pctColor(sr)}">${sr == null ? '—' : `${sr} %`}</b><span>Succès (débriefings)</span></div>
+        <div><b style="color:${sr == null ? 'var(--ink-faint)' : pctColor(sr)}">${sr == null ? '-' : `${sr} %`}</b><span>Succès (débriefings)</span></div>
         <div><b>${fr(totalMin / 60, 1)} h</b><span>Temps en opération</span></div>
         <div><b>${byPerson.size}</b><span>Opérateurs engagés</span></div>
       </div>
@@ -2553,9 +2553,9 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
             <div class="fim-unit-top">${crest(u.letter)}<div><div class="fim-unit-code">${esc(u.name)}</div><div class="fim-unit-nick">${esc(u.nick)}</div></div></div>
             <div class="fim-hq-kpis">
               <div><b>${uo.length}</b><span>Opérations</span></div>
-              <div><b style="color:${r == null ? 'var(--ink-faint)' : pctColor(r)}">${r == null ? '—' : `${r}%`}</b><span>Succès</span></div>
+              <div><b style="color:${r == null ? 'var(--ink-faint)' : pctColor(r)}">${r == null ? '-' : `${r}%`}</b><span>Succès</span></div>
               <div><b>${fr((minutesByUnit[u.id] || 0) / 60, 1)} h</b><span>En jeu</span></div>
-              <div><b>${(() => { const d = uo.map(durationOf).filter((x) => x != null); return d.length ? `${Math.round(avgOf(d))} min` : '—'; })()}</b><span>Durée moy.</span></div>
+              <div><b>${(() => { const d = uo.map(durationOf).filter((x) => x != null); return d.length ? `${Math.round(avgOf(d))} min` : '-'; })()}</b><span>Durée moy.</span></div>
               <div><b style="color:${uo.some((o) => (o.casualties || []).length) ? '#F0525A' : 'inherit'}">${uo.reduce((a, o) => a + (o.casualties || []).length, 0)}</b><span>Pertes</span></div>
               <div><b style="font-size:12px;">${esc(topTarget(uo))}</b><span>Cible fréquente</span></div>
             </div>
@@ -2568,9 +2568,9 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
           ${top.map((p, i) => `<tr>
             <td style="font-family:'JetBrains Mono', monospace; color:var(--ink-faint);">${i + 1}</td>
             <td><b>${esc(withCallsign(p.name))}</b>${p.unit ? ` <span class="fim-chip u" style="--u:${unitColor(p.unit)}">${esc(unitLabel(p.unit))}</span>` : ''}</td>
-            <td style="font-family:'JetBrains Mono', monospace;">${p.minutes ? `${fr(p.minutes / 60, 1)} h` : '—'}</td>
+            <td style="font-family:'JetBrains Mono', monospace;">${p.minutes ? `${fr(p.minutes / 60, 1)} h` : '-'}</td>
             <td style="font-family:'JetBrains Mono', monospace;">${p.ops.size}</td>
-            <td style="font-family:'JetBrains Mono', monospace;">${p.led || '—'}</td>
+            <td style="font-family:'JetBrains Mono', monospace;">${p.led || '-'}</td>
           </tr>`).join('')}
         </tbody></table></div>` : '<div class="empty-row">Aucune activité sur cette période.</div>'}
       </div>
@@ -2605,7 +2605,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
 
   // Partie commandement de l'onglet Activité : inactivité, suggestions de
   // promotion, rapport de la semaine, export des évaluations.
-  const fmtHours = (sec) => (sec ? `${fr(sec / 3600, 1)} h` : '—');
+  const fmtHours = (sec) => (sec ? `${fr(sec / 3600, 1)} h` : '-');
   async function loadActivityCommand(since, period) {
     const box = document.getElementById('fim-activity-cmd');
     let act;
@@ -2652,7 +2652,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
             const c = d == null ? '#F0525A' : d >= 14 ? '#F0525A' : d >= 7 ? '#F0A83C' : '#4FD895';
             return `<tr>
               <td><b>${esc(withCallsign(p.name))}</b>${p.linked ? '' : ' <span style="font-size:10.5px; color:var(--warn);" title="Pas de compte Roblox lié à Discord">non lié</span>'}<div style="font-size:11px; color:var(--ink-faint);">${esc(p.rank || '')}</div></td>
-              <td>${p.unit ? `<span class="fim-chip u" style="--u:${unitColor(p.unit)}">${esc(unitLabel(p.unit))}</span>` : '—'}</td>
+              <td>${p.unit ? `<span class="fim-chip u" style="--u:${unitColor(p.unit)}">${esc(unitLabel(p.unit))}</span>` : '-'}</td>
               <td style="font-family:'JetBrains Mono', monospace;">${fmtHours(p.fim7)}</td>
               <td style="font-family:'JetBrains Mono', monospace;">${fmtHours(p.fim30)}</td>
               <td style="font-family:'JetBrains Mono', monospace; color:var(--ink-faint);">${fmtHours(p.total30)}</td>
@@ -2677,11 +2677,11 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
           <div><b>${weekly.created}</b><span>Ordres émis</span></div>
           <div><b>${weekly.closed}</b><span>Clôturées</span></div>
           <div><b>${weekly.debriefs}</b><span>Débriefings</span></div>
-          <div><b>${weekly.debriefs ? `${Math.round((weekly.success / weekly.debriefs) * 100)} %` : '—'}</b><span>Succès</span></div>
+          <div><b>${weekly.debriefs ? `${Math.round((weekly.success / weekly.debriefs) * 100)} %` : '-'}</b><span>Succès</span></div>
           <div><b>${weekly.evaluations}</b><span>Évaluations</span></div>
           <div><b>${weekly.certs.length}</b><span>Brevets</span></div>
         </div>
-        ${weekly.certs.length ? `<div class="fim-roster" style="margin-top:10px;">${weekly.certs.map((c) => `<span class="fim-chip">🎖 ${esc(c.name)} — ${esc(c.title)}</span>`).join('')}</div>` : ''}
+        ${weekly.certs.length ? `<div class="fim-roster" style="margin-top:10px;">${weekly.certs.map((c) => `<span class="fim-chip">🎖 ${esc(c.name)} · ${esc(c.title)}</span>`).join('')}</div>` : ''}
         ${weekly.top.length ? `<div class="fim-roster" style="margin-top:8px;">${weekly.top.map((t) => `<span class="fim-chip">${esc(t.name)} · ${t.minutes} min</span>`).join('')}</div>` : ''}
       </div>` : ''}`;
   }
@@ -2889,7 +2889,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
     const dayLabel = (g) => (g.k === today ? 'Aujourd’hui' : g.k === tomorrow ? 'Demain' : new Date(g.t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }));
     const row = (o) => `
       <div class="fim-plan-row" style="--u:${unitColor(o.unit)}">
-        <span class="time">${o.scheduledAt ? new Date(o.scheduledAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—'}</span>
+        <span class="time">${o.scheduledAt ? new Date(o.scheduledAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '-'}</span>
         <span class="nm">${esc(o.codeName)}</span>
         <span class="meta">${esc(unitLabel(o.unit))}${o.leader ? ` · chef ${esc(withCallsign(o.leader))}` : ''}${o.rallyPoint ? ` · ralliement ${esc(o.rallyPoint)}` : ''} · ${(o.team || []).length || '?'} op.</span>
         ${roleIn(o, ctx.self) ? `<span class="fim-pill" style="--c:#4FD895">${esc(roleIn(o, ctx.self))}</span>` : ''}
@@ -2907,7 +2907,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
     const w = window.open('', '_blank');
     if (!w) { window.showToast('Autorise les fenêtres surgissantes pour imprimer.', 'error'); return; }
     const row = (k, v) => (v ? `<tr><th>${k}</th><td>${esc(v)}</td></tr>` : '');
-    const team = (o.team || []).map((m) => `<li>${esc(withCallsign(m.name))}${m.role ? ` — <i>${esc(m.role)}</i>` : ''}</li>`).join('');
+    const team = (o.team || []).map((m) => `<li>${esc(withCallsign(m.name))}${m.role ? ` · <i>${esc(m.role)}</i>` : ''}</li>`).join('');
     w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Ordre ${esc(o.codeName)}</title>
       <style>
         body{font-family:Georgia,serif;color:#111;max-width:760px;margin:32px auto;padding:0 24px;line-height:1.5}
@@ -2923,7 +2923,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
         .sign div{border-top:1px solid #111;padding-top:6px;width:42%}
       </style></head><body>
       <div class="head"><span>FONDATION SCP · SITE-15 · FORCES D'INTERVENTION MOBILES</span><span>${esc(fmtDate(o.createdAt))}</span></div>
-      <h1>ORDRE DE MISSION — OPÉRATION ${esc(o.codeName)}</h1>
+      <h1>ORDRE DE MISSION · OPÉRATION ${esc(o.codeName)}</h1>
       <span class="cls">CONFIDENTIEL · ${esc((PRIORITY_META[o.priority] || PRIORITY_META.routine).label.toUpperCase())}</span>
       <table>
         ${row('Unité', unitLabel(o.unit))}
@@ -3196,7 +3196,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
       <tr data-att-name="${esc(name)}" data-st="${st}" data-orig="${st}">
         <td class="num">${i + 1}</td>
         <td><div class="fim-sheet-who"><span class="fim-sheet-ava">${esc(initials)}</span><div><b>${esc(withCallsign(name))}${tag}</b><small>${esc([agent?.rank, role].filter(Boolean).join(' · '))}</small></div></div></td>
-        <td><span class="fim-sheet-ig ${mins ? 'on' : ''}">${mins ? `● ${mins} min` : '—'}</span></td>
+        <td><span class="fim-sheet-ig ${mins ? 'on' : ''}">${mins ? `● ${mins} min` : '-'}</span></td>
         ${SHEET_COLS.map(([k, , letter]) => `<td class="c"><button type="button" class="fim-sheet-box ${st === k ? 'on' : ''}" style="--c:${RSVP_META[k].color}" data-sheet-st="${k}" title="${RSVP_META[k].label}">${st === k ? letter : ''}</button></td>`).join('')}
         <td><div class="fim-sheet-motif">
           <select data-att-delay ${st === 'retard' ? '' : 'hidden'}><option value="">Minutes…</option>${RSVP_DELAYS.map((d) => `<option value="${d}" ${r?.delay === d ? 'selected' : ''}>${d} min</option>`).join('')}</select>
@@ -3317,7 +3317,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
         ${(o.casualties || []).length ? `<div class="fim-loss">PERTES · ${o.casualties.map((c) => `${esc(c.name)} ${c.kind === 'death' ? '✝' : '(à terre)'}`).join(' · ')}</div>` : ''}
         ${journalBlock(o, ctx)}
         <div class="fim-op-foot">Émis par ${esc(o.authorCharacterName)} · ${fmtDate(o.createdAt)}${o.updatedBy ? ` · modifié par ${esc(o.updatedBy)}` : ''}</div>
-        ${(o.statusLog || []).length > 1 ? `<div class="fim-op-log">${o.statusLog.map((l) => `${fmtDate(l.at)} — ${esc(STATUS_META[l.status]?.label || l.status)} par ${esc(l.by)}${l.note ? ` : ${esc(l.note)}` : ''}`).join('<br>')}</div>` : ''}
+        ${(o.statusLog || []).length > 1 ? `<div class="fim-op-log">${o.statusLog.map((l) => `${fmtDate(l.at)} · ${esc(STATUS_META[l.status]?.label || l.status)} par ${esc(l.by)}${l.note ? ` : ${esc(l.note)}` : ''}`).join('<br>')}</div>` : ''}
         ${actions.length ? `<div class="sci-card-actions">${actions.join('')}</div>` : ''}
       </div>`;
   }
@@ -3330,7 +3330,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
     const p = (n) => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
   }
-  // tpl : ordre recopié (Dupliquer) — mêmes champs, mais création d'un nouvel ordre.
+  // tpl : ordre recopié (Dupliquer), mêmes champs, mais création d'un nouvel ordre.
   function opForm(editOp, agents, tpl) {
     const op = editOp || (tpl ? { ...tpl, codeName: tpl.label ? tpl.codeName : `${tpl.codeName} II`.slice(0, 60), scheduledAt: null } : null);
     const allTemplates = [...BASE_TEMPLATES, ...opTemplates];
@@ -3342,7 +3342,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
         <h3>${editOp ? `Modifier l'ordre ${esc(editOp.codeName)}` : tpl ? (tpl.label ? `Nouvel ordre · modèle « ${esc(tpl.label)} »` : `Nouvel ordre d'après ${esc(tpl.codeName)}`) : 'Émettre un ordre de mission'}</h3>
         <form id="fim-op-form">
           ${editOp ? '' : `<div class="field-row" style="display:flex; gap:8px; align-items:flex-end; flex-wrap:wrap;">
-            <div style="flex:1; min-width:220px;"><label>Partir d'un modèle</label><select id="op-template"><option value="">— Ordre vierge —</option>${allTemplates.map((t) => `<option value="${esc(t.id)}"${tpl && tpl.id === t.id ? ' selected' : ''}>${esc(t.label)}${t.createdBy ? ` · ${esc(t.createdBy)}` : ''}</option>`).join('')}</select></div>
+            <div style="flex:1; min-width:220px;"><label>Partir d'un modèle</label><select id="op-template"><option value="">Ordre vierge</option>${allTemplates.map((t) => `<option value="${esc(t.id)}"${tpl && tpl.id === t.id ? ' selected' : ''}>${esc(t.label)}${t.createdBy ? ` · ${esc(t.createdBy)}` : ''}</option>`).join('')}</select></div>
             ${opTemplates.length ? '<button class="btn ghost small" type="button" id="op-template-del">Supprimer ce modèle</button>' : ''}
           </div>`}
           <div class="fim-editor-section">Mission</div>
@@ -3360,7 +3360,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
           <datalist id="fim-scp-list">${SCPS.map((s) => `<option value="${s.id}">`).join('')}<option value="Insurrection du Chaos"><option value="Classe-D évadé"></datalist>
           <div class="field-row"><label>Objectif et déroulé *</label><textarea id="op-objective" rows="6" maxlength="4000" placeholder="Objectif, phases, consignes particulières…" required>${op ? esc(op.objective || '') : ''}</textarea></div>
           <div class="fim-editor-section">Équipe</div>
-          <div class="field-row"><label>Chef d'opération</label><select id="op-leader"><option value="">— Aucun —</option>${names.map((n) => `<option value="${esc(n)}"${op && norm(op.leader) === norm(n) ? ' selected' : ''}>${esc(withCallsign(n))}</option>`).join('')}${op && op.leader && !names.some((n) => norm(n) === norm(op.leader)) ? `<option selected value="${esc(op.leader)}">${esc(op.leader)}</option>` : ''}</select></div>
+          <div class="field-row"><label>Chef d'opération</label><select id="op-leader"><option value="">Aucun</option>${names.map((n) => `<option value="${esc(n)}"${op && norm(op.leader) === norm(n) ? ' selected' : ''}>${esc(withCallsign(n))}</option>`).join('')}${op && op.leader && !names.some((n) => norm(n) === norm(op.leader)) ? `<option selected value="${esc(op.leader)}">${esc(op.leader)}</option>` : ''}</select></div>
           <div class="field-row"><label>Opérateurs (clic pour ajouter)</label>
             <input type="text" id="op-team-filter" placeholder="Filtrer le roster…" style="margin-bottom:8px;">
             <div class="fim-picker" id="op-picker">${agents.map((a) => {
@@ -3502,7 +3502,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
   function renderDebriefs(body, debriefs, ops) {
     const success = debriefs.filter((d) => d.outcome === 'succes').length;
     setSide(
-      [[String(debriefs.length), 'Débriefings'], [debriefs.length ? `${Math.round((success / debriefs.length) * 100)}%` : '—', 'Succès']],
+      [[String(debriefs.length), 'Débriefings'], [debriefs.length ? `${Math.round((success / debriefs.length) * 100)}%` : '-', 'Succès']],
       debriefs.slice(0, 5).map((d) => [new Date(d.createdAt).toLocaleDateString('fr-FR'), d.title])
     );
     const ed = editingDebrief ? debriefs.find((d) => d.id === editingDebrief) : null;
@@ -3529,7 +3529,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
         <form id="fim-db-form">
           <div class="field-grid">
             <div class="field-row"><label>Titre *</label><input id="db-title" maxlength="120" required value="${ed ? val('title') : preOp ? `Opération ${esc(preOp.codeName)}` : ''}"></div>
-            <div class="field-row"><label>Opération liée</label><select id="db-op"><option value="">— Aucune —</option>${ops.map((o) => `<option value="${esc(o.id)}"${(preOp && preOp.id === o.id) || (ed && ed.operationId === o.id) ? ' selected' : ''}>${esc(o.codeName)} (${esc(STATUS_META[o.status]?.label || o.status)})</option>`).join('')}</select></div>
+            <div class="field-row"><label>Opération liée</label><select id="db-op"><option value="">Aucune</option>${ops.map((o) => `<option value="${esc(o.id)}"${(preOp && preOp.id === o.id) || (ed && ed.operationId === o.id) ? ' selected' : ''}>${esc(o.codeName)} (${esc(STATUS_META[o.status]?.label || o.status)})</option>`).join('')}</select></div>
             <div class="field-row"><label>Unité</label><select id="db-unit">${UNIT_OPTIONS.map((u) => `<option value="${u}"${(preOp && preOp.unit === u) || (ed && ed.unit === u) ? ' selected' : ''}>${esc(unitLabel(u))}</option>`).join('')}</select></div>
             <div class="field-row"><label>Résultat</label><select id="db-outcome">${Object.entries(OUTCOME_META).map(([k, m]) => `<option value="${k}"${ed && ed.outcome === k ? ' selected' : ''}>${m.label}</option>`).join('')}</select></div>
             <div class="field-row"><label>Entité / adversaire</label><input id="db-scp" maxlength="60" list="fim-scp-list2" value="${ed ? val('scp') : preOp ? esc(preOp.target || '') : ''}"></div>
@@ -3679,7 +3679,7 @@ Aucun opérateur ne quitte son poste d'escorte tant que l'abri n'est pas fermé.
         </div>
         <div class="fim-dossier" style="--u:${c}">
           <div class="fim-dossier-head">
-            <div><h3>${esc(s.id)} — ${esc(s.name)}</h3><div class="fim-motto" style="color:${c}">CLASSE ${esc(s.cls.toUpperCase())} · MENACE ${s.threat}/5 · UNITÉS : ${esc(s.units)}</div></div>
+            <div><h3>${esc(s.id)} · ${esc(s.name)}</h3><div class="fim-motto" style="color:${c}">CLASSE ${esc(s.cls.toUpperCase())} · MENACE ${s.threat}/5 · UNITÉS : ${esc(s.units)}</div></div>
           </div>
           <div class="sci-body-rendered">${window.renderMarkdown(s.md)}</div>
         </div>
@@ -3815,7 +3815,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
     article.innerHTML = `
       <div class="wiki-article-head"><span class="fim-pill">${esc(doc.category || 'Note interne')}</span></div>
       <h2 class="wiki-article-title">${esc(doc.title)}</h2>
-      <div class="post-card-meta" style="margin-bottom:20px;">${esc(doc.authorCharacterName)} — ${fmtDate(doc.createdAt)}</div>
+      <div class="post-card-meta" style="margin-bottom:20px;">${esc(doc.authorCharacterName)} · ${fmtDate(doc.createdAt)}</div>
       <div class="sci-body-rendered fim-table">${window.renderMarkdown(doc.content)}</div>
       ${docCanManage ? '<div class="sci-card-actions" style="margin-top:24px;"><button class="btn ghost small" id="fim-doc-edit">Modifier</button><button class="btn danger small" id="fim-doc-del">Supprimer</button></div>' : ''}`;
     document.getElementById('fim-doc-edit')?.addEventListener('click', () => {
@@ -3957,7 +3957,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
     return `<button type="button" class="fim-grid-card" data-copen="${esc(c.id)}" style="text-align:left; cursor:pointer;">
       <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;"><h4 style="margin-right:auto;">${esc(c.title)}</h4>${c.hidden ? '<span class="fim-pill" style="--c:var(--warn)">Masqué</span>' : ''}${c.duration ? `<span class="fim-pill">${c.duration} min</span>` : ''}</div>
       ${c.summary ? `<p>${esc(c.summary)}</p>` : ''}
-      <div class="fim-op-meta" style="margin:0;"><span>Par <b>${esc(c.authorName || '—')}</b></span><span>${fmtDate(c.updatedAt || c.createdAt)}</span>${(c.links || []).length ? `<span><b>${c.links.length}</b> lien(s)</span>` : ''}</div>
+      <div class="fim-op-meta" style="margin:0;"><span>Par <b>${esc(c.authorName || '-')}</b></span><span>${fmtDate(c.updatedAt || c.createdAt)}</span>${(c.links || []).length ? `<span><b>${c.links.length}</b> lien(s)</span>` : ''}</div>
     </button>`;
   }
 
@@ -3978,7 +3978,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
         <h2 class="wiki-article-title">${esc(g.name)}</h2>
         ${g.description ? `<p style="color:var(--ink-dim); font-size:13px; line-height:1.6; margin-bottom:16px;">${esc(g.description)}</p>` : ''}
         <h3 style="font-family:'Space Grotesk', sans-serif; font-size:14.5px; margin:8px 0 10px;">Programme de l'évaluation</h3>
-        <div class="sci-body-rendered fim-table">${window.renderMarkdown(`| Point évalué | Ce qui est attendu | Poids |\n|---|---|---|\n${g.criteria.map((c) => `| **${c.label.replace(/\|/g, '/')}** | ${(c.hint || '—').replace(/\|/g, '/')} | ${Math.round((c.weight / total) * 100)} % |`).join('\n')}`)}</div>
+        <div class="sci-body-rendered fim-table">${window.renderMarkdown(`| Point évalué | Ce qui est attendu | Poids |\n|---|---|---|\n${g.criteria.map((c) => `| **${c.label.replace(/\|/g, '/')}** | ${(c.hint || '-').replace(/\|/g, '/')} | ${Math.round((c.weight / total) * 100)} % |`).join('\n')}`)}</div>
         <p style="font-size:12px; color:var(--ink-faint); margin:8px 0 22px;">Avis « Conforme » à partir de <b>${esc(String(g.thresholds?.conforme ?? 55))} %</b>, « Excellent » à partir de <b>${esc(String(g.thresholds?.excellent ?? 80))} %</b>.</p>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <h3 style="font-family:'Space Grotesk', sans-serif; font-size:14.5px;">Cours (${cs.filter((c) => !c.hidden).length})</h3>
@@ -4002,7 +4002,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
         ${c.hidden ? '<span class="fim-pill" style="--c:var(--warn)">Masqué aux FIM</span>' : ''}
       </div>
       <h2 class="wiki-article-title">${esc(c.title)}</h2>
-      <div class="post-card-meta" style="margin-bottom:${c.summary ? 10 : 20}px;">${esc(c.authorName || '—')} — ${fmtDate(c.createdAt)}${c.updatedBy ? ` · modifié par ${esc(c.updatedBy)} le ${fmtDate(c.updatedAt)}` : ''}</div>
+      <div class="post-card-meta" style="margin-bottom:${c.summary ? 10 : 20}px;">${esc(c.authorName || '-')} · ${fmtDate(c.createdAt)}${c.updatedBy ? ` · modifié par ${esc(c.updatedBy)} le ${fmtDate(c.updatedAt)}` : ''}</div>
       ${c.summary ? `<p style="color:var(--ink-dim); font-size:13px; line-height:1.6; margin-bottom:18px;">${esc(c.summary)}</p>` : ''}
       ${g ? `<button type="button" class="btn ghost small" id="fim-course-grid" style="margin-bottom:18px;">Évaluation associée : ${esc(g.name)} →</button>` : ''}
       ${c.content ? `<div class="sci-body-rendered fim-table">${courseMarkdown(c.content)}</div>` : ''}
@@ -4185,7 +4185,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
       if (/^```/.test(line.trim())) fence = !fence;
       if (!fence && /^###\s+/.test(line)) {
         if (cur.lines.join('').trim()) parts.push(cur);
-        cur = { title: `${sec.title} — ${line.replace(/^###\s+/, '').trim()}`, lines: [] };
+        cur = { title: `${sec.title} · ${line.replace(/^###\s+/, '').trim()}`, lines: [] };
       } else cur.lines.push(line);
     }
     if (cur.lines.join('').trim() || !parts.length) parts.push(cur);
@@ -4284,7 +4284,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
   function printSeance(c) {
     const w = window.open('', '_blank');
     if (!w) { window.showToast('Autorise les fenêtres pop-up pour imprimer.', 'error'); return; }
-    w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><base href="${esc(location.href)}"><title>Fiche de séance — ${esc(c.title)}</title>
+    w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><base href="${esc(location.href)}"><title>Fiche de séance · ${esc(c.title)}</title>
       <style>
         body{ font-family:Arial, sans-serif; color:#111; max-width:780px; margin:24px auto; padding:0 16px; font-size:13px; line-height:1.55; }
         h2{ font-size:20px; margin:6px 0 10px; } h3{ font-size:14px; margin:20px 0 6px; border-bottom:1px solid #999; padding-bottom:3px; text-transform:uppercase; letter-spacing:.04em; }
@@ -4541,7 +4541,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
       if (presenter && !presenter.closed) { presenter.focus(); return; }
       presenter = window.open('', 'fim-presenter', 'width=560,height=720');
       if (!presenter) { window.showToast('Autorise les fenêtres pop-up pour la vue présentateur.', 'error'); return; }
-      presenter.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Vue présentateur — ${esc(c.title)}</title><style>
+      presenter.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Vue présentateur · ${esc(c.title)}</title><style>
         body{ background:#0E1016; color:#E8EAF0; font-family:'Segoe UI', Arial, sans-serif; margin:0; padding:18px; font-size:15px; line-height:1.5; }
         .top{ font-family:Consolas, monospace; color:#9297A8; } .top b{ color:#E8EAF0; } .late{ color:#F0525A; }
         h2{ font-size:22px; margin:10px 0; } h3{ font-size:12px; text-transform:uppercase; letter-spacing:.1em; color:#9297A8; border-top:1px solid #2A2E3A; padding-top:12px; margin-top:16px; }
@@ -4762,7 +4762,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
   const pctColor = (p) => (p == null ? 'var(--ink-faint)' : p >= 75 ? '#4FD895' : p >= 50 ? '#5AA9FF' : p >= 25 ? '#F0A83C' : '#F0525A');
   const norm = (s) => String(s || '').trim().toLowerCase();
   const fr = (n, d = 1) => (Math.round(n * 10 ** d) / 10 ** d).toString().replace('.', ',');
-  const fmtPct = (p) => (p == null ? '—' : `${fr(p, 0)} %`);
+  const fmtPct = (p) => (p == null ? '-' : `${fr(p, 0)} %`);
 
   // --- Barème : conversions note brute <-> pourcentage ---
   function rawPercent(scale, raw) {
@@ -4776,13 +4776,13 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
     return ((v - scale.min) / (scale.max - scale.min)) * 100;
   }
   function rawLabel(scale, raw) {
-    if (raw === null || raw === undefined) return '—';
-    if (scale.kind === 'levels') return scale.levels[Math.round(Number(raw))]?.label ?? '—';
+    if (raw === null || raw === undefined) return '-';
+    if (scale.kind === 'levels') return scale.levels[Math.round(Number(raw))]?.label ?? '-';
     return fr(Number(raw), 2);
   }
   // Pourcentage -> valeur affichée dans l'unité du barème (« 14,5 / 20 », « B »).
   function pctInScale(scale, p) {
-    if (p == null) return '—';
+    if (p == null) return '-';
     if (scale.kind === 'levels') {
       const nearest = scale.levels.reduce((a, l) => (Math.abs(l.value - p) < Math.abs(a.value - p) ? l : a), scale.levels[0]);
       return nearest.label;
@@ -4896,10 +4896,10 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
     { min: 25, label: 'Maîtrise fragile', mark: '', color: '#F2CC40' },
     { min: 0, label: 'Maîtrise insuffisante', mark: '', color: '#F0525A' },
   ];
-  const on20 = (p) => (p == null ? '—' : fr(p / 5, 2));
+  const on20 = (p) => (p == null ? '-' : fr(p / 5, 2));
   const shortDate = (t) => (t ? new Date(t).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) : '');
   function masteryDot(p, title) {
-    if (p == null) return '<span class="fim-pn-dot none">—</span>';
+    if (p == null) return '<span class="fim-pn-dot none">-</span>';
     const m = MASTERY.find((x) => p >= x.min);
     return `<span class="fim-pn-dot" style="--c:${m.color}" title="${esc(title ? `${title} · ` : '')}${m.label}">${m.mark}</span>`;
   }
@@ -4928,9 +4928,9 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
       return `<tr>
         <td class="mat" style="--c:${pctColor(avg)}"><b>${esc(g.name)}</b><small>${mine.length} note${mine.length > 1 ? 's' : ''} · ${esc(scaleSummary(g.scale))}</small></td>
         <td class="moy" style="color:${pctColor(avg)}">${on20(avg)}</td>
-        <td class="dim">${st ? on20(st.avg) : '—'}</td>
-        <td class="dim">${st ? on20(st.min) : '—'}</td>
-        <td class="dim">${st ? on20(st.max) : '—'}</td>
+        <td class="dim">${st ? on20(st.avg) : '-'}</td>
+        <td class="dim">${st ? on20(st.min) : '-'}</td>
+        <td class="dim">${st ? on20(st.max) : '-'}</td>
         <td class="notes">${mine.map((e) => `<button type="button" class="fim-pn-note" data-pn-goto="${esc(e.id)}" style="--c:${pctColor(e.percent)}" title="${esc(`${fmtDate(e.createdAt)} · ${CONTEXT_LABELS[e.context] || e.context || ''} · ${e.evaluatorName || ''} · ${on20(e.percent)}/20`)}"><b>${esc(pctInScale(g.scale, e.percent))}</b><small>${shortDate(e.createdAt)}</small></button>`).join('')}</td>
         <td>${last ? pill(VERDICT_META[last.verdict] || VERDICT_META.conforme) : ''}</td>
       </tr>`;
@@ -4940,7 +4940,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
       <caption>Relevé de notes<small>moyennes ramenées sur 20 · clique une note pour le détail</small></caption>
       <thead><tr><th>Grille</th><th>Moyenne</th><th>Moy. FIM</th><th>+ basse</th><th>+ haute</th><th>Notes</th><th>Dernier avis</th></tr></thead>
       <tbody>${rows}</tbody>
-      <tfoot><tr><td style="text-align:left;">Moyenne générale</td><td class="moy" style="color:${pctColor(overall)}">${on20(overall)}</td><td class="dim">${statAll == null ? '—' : on20(statAll)}</td><td colspan="4"></td></tr></tfoot>
+      <tfoot><tr><td style="text-align:left;">Moyenne générale</td><td class="moy" style="color:${pctColor(overall)}">${on20(overall)}</td><td class="dim">${statAll == null ? '-' : on20(statAll)}</td><td colspan="4"></td></tr></tfoot>
     </table></div>`;
   }
   function competencesBlock(evals) {
@@ -5003,7 +5003,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
     rows.forEach((r) => { r.rank = r.general == null ? null : ranked.findIndex((x) => x.general === r.general) + 1; });
     rows.sort((a, b) => (classSort === 'avg' ? (b.general ?? -1) - (a.general ?? -1) : a.p.name.localeCompare(b.p.name, 'fr')));
     const col = (vals) => vals.filter((v) => v != null);
-    const foot = (label, fn) => `<tr><td style="text-align:left;">${label}</td>${grids.map((g) => { const v = col(rows.map((r) => r.by[g.id])); return `<td>${v.length ? on20(fn(v)) : '—'}</td>`; }).join('')}<td>${(() => { const v = col(rows.map((r) => r.general)); return v.length ? on20(fn(v)) : '—'; })()}</td><td colspan="2"></td></tr>`;
+    const foot = (label, fn) => `<tr><td style="text-align:left;">${label}</td>${grids.map((g) => { const v = col(rows.map((r) => r.by[g.id])); return `<td>${v.length ? on20(fn(v)) : '-'}</td>`; }).join('')}<td>${(() => { const v = col(rows.map((r) => r.general)); return v.length ? on20(fn(v)) : '-'; })()}</td><td colspan="2"></td></tr>`;
     return `<div class="fim-pn-table fim-pn-class"><table>
       <caption>Tableau des notes<small>${rows.length} opérateur${rows.length > 1 ? 's' : ''} évalué${rows.length > 1 ? 's' : ''} · moyennes sur 20 · clique une ligne pour ouvrir la fiche</small></caption>
       <thead><tr><th class="sortable${classSort === 'name' ? ' on' : ''}" data-class-sort="name">Opérateur</th>${grids.map((g) => `<th title="${esc(g.name)}">${esc(g.name.length > 14 ? `${g.name.slice(0, 13)}…` : g.name)}</th>`).join('')}<th class="sortable${classSort === 'avg' ? ' on' : ''}" data-class-sort="avg">Moy. gén.</th><th>Rang</th><th>Dernière</th></tr></thead>
@@ -5011,7 +5011,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
         <td class="who" style="--u:${r.p.unit ? unitColor(r.p.unit) : 'var(--line)'}">${esc(r.p.name)}<small>${esc(r.p.unit ? unitLabel(r.p.unit) : r.p.tags.filter((t) => t !== 'FIM').join(' · ') || 'Sans unité')}</small></td>
         ${grids.map((g) => `<td class="n20" style="color:${pctColor(r.by[g.id])}">${on20(r.by[g.id])}</td>`).join('')}
         <td class="n20" style="color:${pctColor(r.general)}; font-size:14.5px;">${on20(r.general)}</td>
-        <td class="dim">${r.rank ? `${r.rank}<sup>${r.rank === 1 ? 'er' : 'e'}</sup>` : '—'}</td>
+        <td class="dim">${r.rank ? `${r.rank}<sup>${r.rank === 1 ? 'er' : 'e'}</sup>` : '-'}</td>
         <td class="dim">${shortDate(r.last)}</td>
       </tr>`).join('')}</tbody>
       <tfoot>${foot('Moyenne FIM', avgOf)}${foot('+ basse', (v) => Math.min(...v))}${foot('+ haute', (v) => Math.max(...v))}</tfoot>
@@ -5034,7 +5034,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
           <div class="fim-facts" style="margin-bottom:14px;">
             <div class="fim-fact"><b>Moyenne générale</b><span style="color:${pctColor(overall)}; font-weight:700;">${fmtPct(overall)}</span></div>
             <div class="fim-fact"><b>Évaluations</b><span>${evals.length}</span></div>
-            <div class="fim-fact"><b>Dernier avis</b><span>${last ? esc((VERDICT_META[last.verdict] || {}).label || '—') : '—'}</span></div>
+            <div class="fim-fact"><b>Dernier avis</b><span>${last ? esc((VERDICT_META[last.verdict] || {}).label || '-') : '-'}</span></div>
             <div class="fim-fact"><b>Propositions promo</b><span>${promo}</span></div>
           </div>
           ${medalsRow(evals)}
@@ -5152,7 +5152,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
             ${publicEvals.length ? publicEvals.map((e) => evalCard(e, false, { showAgent: true })).join('') : '<div class="empty-row">Aucun résultat public pour le moment.</div>'}
           </div>` : `<div class="fim-eval-profile" style="--u:${color}">
             <div style="display:flex; justify-content:flex-end; margin:-8px 0 6px;"><button class="btn ghost small" id="fim-export-btn" type="button">Exporter ma fiche</button></div>
-            ${profileBlock(data.self || '—', unitId, evaluations, gv, color, choices)}
+            ${profileBlock(data.self || '-', unitId, evaluations, gv, color, choices)}
             <h3 style="font-family:'Space Grotesk', sans-serif; font-size:14.5px; margin:22px 0 12px;">Résultats</h3>
             ${evaluations.length ? notesBlock(evaluations, evaluations.map((e) => evalCard(e, false)).join(''), null) : '<div class="empty-row">Aucune évaluation pour le moment.</div>'}
           </div>`}`;
@@ -5243,10 +5243,10 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
           <h3>${t.id ? `Modifier « ${esc(t.title)} »` : 'Publier une formation'}</h3>
           <form id="fim-tr-form">
             <div class="field-grid">
-              <div class="field-row"><label>Intitulé *</label><input id="tr-title" maxlength="100" required value="${esc(t.title || '')}" placeholder="Ex : Formation tireur d'élite — session 3"></div>
+              <div class="field-row"><label>Intitulé *</label><input id="tr-title" maxlength="100" required value="${esc(t.title || '')}" placeholder="Ex : Formation tireur d'élite, session 3"></div>
               <div class="field-row"><label>Date et heure *</label><input id="tr-at" type="datetime-local" required value="${t.at ? toLocalInput(t.at) : ''}"></div>
               ${opts.portal ? `<div class="field-row"><label>Organisateur</label><select id="tr-dept"${t.id ? ' disabled' : ''}>${organizers.map((o) => `<option value="${esc(o.id)}"${(t.deptId || organizers[0]?.id) === o.id ? ' selected' : ''}>${esc(o.name)}</option>`).join('')}</select></div>` : ''}
-              ${opts.portal ? '' : `<div class="field-row"><label>Grille d'évaluation</label><select id="tr-grid"><option value="">— Aucune —</option>${grids.filter((g) => !g.archived).map((g) => `<option value="${esc(g.id)}"${t.gridId === g.id ? ' selected' : ''}>${esc(g.name)}${g.certificate?.enabled ? ' · brevet' : ''}</option>`).join('')}</select></div>`}
+              ${opts.portal ? '' : `<div class="field-row"><label>Grille d'évaluation</label><select id="tr-grid"><option value="">Aucune</option>${grids.filter((g) => !g.archived).map((g) => `<option value="${esc(g.id)}"${t.gridId === g.id ? ' selected' : ''}>${esc(g.name)}${g.certificate?.enabled ? ' · brevet' : ''}</option>`).join('')}</select></div>`}
               <div class="field-row"><label>Lieu</label><input id="tr-place" maxlength="120" list="fim-places" value="${esc(t.place || '')}" placeholder="Ex : stand de tir"></div>
               <div class="field-row"><label>Instructeur</label><input id="tr-instructor" maxlength="80" value="${esc(t.instructor || data.self || '')}"></div>
               <div class="field-row"><label>Places (0 = illimité)</label><input id="tr-seats" type="number" min="0" max="100" value="${t.seats || 0}"></div>
@@ -5295,7 +5295,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
             ${rows.map(([key, x], i) => { const st = mark(key); return `<tr data-st="${st}" data-orig="${t.attendance?.[key] && t.attendance[key] !== 'present' ? t.attendance[key] : ''}">
               <td class="num">${i + 1}</td>
               <td><div class="fim-sheet-who"><span class="fim-sheet-ava">${esc(initials(x.name))}</span><div><b>${esc(withCallsign(x.name))}${x.walkIn ? '<span class="fim-sheet-tag" style="--c:#9297A8">NON INSCRIT</span>' : ''}</b><small>${esc(x.rank || '')}</small></div></div></td>
-              <td><span class="fim-sheet-ig">${x.at ? esc(new Date(x.at).toLocaleDateString('fr-FR')) : '—'}</span></td>
+              <td><span class="fim-sheet-ig">${x.at ? esc(new Date(x.at).toLocaleDateString('fr-FR')) : '-'}</span></td>
               ${ROLL_COLS.map(([s, , letter]) => `<td class="c"><button type="button" class="fim-sheet-box ${st === s ? 'on' : ''}" style="--c:${ATTENDANCE[s].color}" data-roll-key="${esc(key)}" data-roll-set="${s}" title="${ATTENDANCE[s].label}">${st === s ? letter : ''}</button></td>`).join('')}
             </tr>`; }).join('')}
             ${roll.extras.map((name, i) => `<tr>
@@ -5524,7 +5524,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
         const avg = avgOf(p.evals.map((e) => e.percent).filter((v) => v != null));
         return `<button class="fim-eval-item${norm(p.name) === norm(evalSelected) ? ' active' : ''}" style="--u:${p.unit ? unitColor(p.unit) : 'var(--accent)'}" data-person="${esc(p.name)}" type="button">
           <span class="nm">${esc(p.name)}<span class="sub">${esc(p.unit ? unitLabel(p.unit) : p.tags.filter((t) => t !== 'FIM').join(' · ') || 'Sans unité')}${p.unit && p.tags.some((t) => t !== 'FIM') ? ` · ${esc(p.tags.filter((t) => t !== 'FIM').join(' · '))}` : ''}${p.former ? ' · hors effectif' : ''} · ${p.evals.length} éval.</span></span>
-          <span class="fim-score" style="color:${pctColor(avg)}">${avg == null ? '—' : `${fr(avg, 0)}%`}${trendBadge(p.evals)}</span>
+          <span class="fim-score" style="color:${pctColor(avg)}">${avg == null ? '-' : `${fr(avg, 0)}%`}${trendBadge(p.evals)}</span>
         </button>`;
       }).join('') : '<div class="empty-row">Aucun opérateur.</div>';
       box.querySelectorAll('[data-person]').forEach((b) => b.addEventListener('click', () => {
@@ -5604,7 +5604,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
         const vals = Array.from({ length: count }, (_, i) => Math.round((s.min + i * s.step) * 1000) / 1000);
         return `<div class="fim-rate" data-crit="${esc(c.id)}">${vals.map((v) => `<button type="button" data-v="${v}" style="--c:${pctColor(rawPercent(s, v))}">${esc(fr(v, 2))}</button>`).join('')}</div>`;
       }
-      return `<div class="fim-num" data-crit="${esc(c.id)}"><input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.min}"><input type="number" min="${s.min}" max="${s.max}" step="${s.step}" placeholder="—"><span>/ ${esc(fr(s.max, 2))}</span></div>`;
+      return `<div class="fim-num" data-crit="${esc(c.id)}"><input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${s.min}"><input type="number" min="${s.min}" max="${s.max}" step="${s.step}" placeholder="-"><span>/ ${esc(fr(s.max, 2))}</span></div>`;
     };
 
     const updateTotal = () => {
@@ -5627,7 +5627,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
             <div class="field-row"><label>Grille d'évaluation</label><select id="ev-grid">${grids.map((g) => `<option value="${esc(g.id)}"${g.id === grid.id ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select></div>
             <div class="field-row"><label>Contexte</label><select id="ev-context">${Object.entries(CONTEXT_LABELS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div>
           </div>
-          <div class="post-card-meta" style="margin:-4px 0 6px;">Barème : ${esc(scaleSummary(grid.scale))} · Excellent ≥ ${t.excellent} % · Conforme ≥ ${t.conforme} % · À améliorer ≥ ${t.a_ameliorer} %${grid.description ? ` — ${esc(grid.description)}` : ''}</div>
+          <div class="post-card-meta" style="margin:-4px 0 6px;">Barème : ${esc(scaleSummary(grid.scale))} · Excellent ≥ ${t.excellent} % · Conforme ≥ ${t.conforme} % · À améliorer ≥ ${t.a_ameliorer} %${grid.description ? ` · ${esc(grid.description)}` : ''}</div>
           <div style="margin:4px 0 0;">
             ${grid.criteria.map((c) => `
               <div class="fim-crit-row">
@@ -6046,7 +6046,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
     const unitName = e.unit && e.unit !== 'INTER-UNITÉS' ? `FIM ${unitLabel(e.unit)}` : "Forces d'Intervention Mobiles";
     const score = pctInScale(e.grid.scale, e.percent);
     const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8">
-<title>${esc(c.title)} — ${esc(e.agentName)}</title>
+<title>${esc(c.title)} · ${esc(e.agentName)}</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
   @page{ size:A4 landscape; margin:0; }
@@ -6132,7 +6132,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
       <div class="sign"><div class="script">Commandement FIM</div><div class="line">LE COMMANDEMENT FIM<small>Délivré au Site-15, le ${esc(dateLong)}</small></div></div>
     </div>
   </div>
-  <div class="meta"><span>N° ${esc(certNumber(e))}</span><span>Classification : niveau 2 — usage interne</span></div>
+  <div class="meta"><span>N° ${esc(certNumber(e))}</span><span>Classification : niveau 2, usage interne</span></div>
 </div>
 </body></html>`;
     const win = window.open('', '_blank');
@@ -6249,7 +6249,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
         ${proposals.map((p) => `
           <div class="fim-proposal">
             ${pill(PROPOSAL_META[p.status] || PROPOSAL_META.proposee)}
-            <span>par ${esc(p.proposedBy)} · ${fmtDate(p.createdAt)}${p.decidedBy ? ` — décision de ${esc(p.decidedBy)} · ${fmtDate(p.decidedAt)}` : ''}</span>
+            <span>par ${esc(p.proposedBy)} · ${fmtDate(p.createdAt)}${p.decidedBy ? `, décision de ${esc(p.decidedBy)} · ${fmtDate(p.decidedAt)}` : ''}</span>
             ${p.note ? `<span style="width:100%; color:var(--ink-faint);">« ${esc(p.note)} »</span>` : ''}
             ${p.decisionNote ? `<span style="width:100%; color:var(--ink-faint);">Décision : « ${esc(p.decisionNote)} »</span>` : ''}
             ${opts.canPropose && p.status === 'proposee' && !accepted ? `<span style="margin-left:auto; display:flex; gap:6px;"><button class="btn small" data-prop-decide="acceptee" data-id="${esc(p.id)}">Accepter</button><button class="btn danger small" data-prop-decide="refusee" data-id="${esc(p.id)}">Refuser</button></span>` : ''}
@@ -6298,7 +6298,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
         <td>${esc((VERDICT_META[e.verdict] || {}).label || '')}${e.recommendation && e.recommendation !== 'aucune' ? `<br><small>${esc(RECO_META[e.recommendation].label)}</small>` : ''}</td>
         <td>${e.strengths ? `<b>+</b> ${esc(e.strengths)}<br>` : ''}${e.improvements ? `<b>−</b> ${esc(e.improvements)}` : ''}<br><small>${esc(e.evaluatorName)}</small></td>
       </tr>`;
-    const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche d'évaluation — ${esc(person.name)}</title>
+    const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Fiche d'évaluation · ${esc(person.name)}</title>
       <style>
         @page{ size:A4; margin:14mm; }
         body{ font-family:Inter, Arial, sans-serif; color:#111; font-size:11px; margin:0; }
@@ -6315,21 +6315,21 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
         tr{ page-break-inside:avoid; }
       </style></head><body>
       <header>
-        <div><div class="eyebrow">Fondation SCP · Site-15 · Commandement FIM</div><h1>Fiche d'évaluation — ${esc(person.name)}</h1><div class="eyebrow" style="margin-top:4px;">${esc(tags || 'Unité non renseignée')}${person.discordName ? ` · Discord : ${esc(person.discordName)}` : ''}</div></div>
+        <div><div class="eyebrow">Fondation SCP · Site-15 · Commandement FIM</div><h1>Fiche d'évaluation · ${esc(person.name)}</h1><div class="eyebrow" style="margin-top:4px;">${esc(tags || 'Unité non renseignée')}${person.discordName ? ` · Discord : ${esc(person.discordName)}` : ''}</div></div>
         <div class="stamp">CONFIDENTIEL</div>
       </header>
       <div class="facts">
         <div><b>Moyenne générale</b><span>${fmtPct(overall)}</span></div>
         <div><b>Évaluations</b><span>${evals.length}</span></div>
-        <div><b>Dernier avis</b><span>${evals[0] ? esc((VERDICT_META[evals[0].verdict] || {}).label) : '—'}</span></div>
-        <div><b>Tendance</b><span>${(() => { const d = trendOf(evals); return d == null ? '—' : `${d > 0 ? '+' : ''}${fr(d, 0)} pts`; })()}</span></div>
+        <div><b>Dernier avis</b><span>${evals[0] ? esc((VERDICT_META[evals[0].verdict] || {}).label) : '-'}</span></div>
+        <div><b>Tendance</b><span>${(() => { const d = trendOf(evals); return d == null ? '-' : `${d > 0 ? '+' : ''}${fr(d, 0)} pts`; })()}</span></div>
       </div>
       ${pathway && pathway.total ? `<h2>Parcours d'intégration ERI · ${pathway.done}/${pathway.total}</h2><div class="mods">${pathway.modules.map((m) => `<span class="${m.validated ? 'ok' : ''}">${m.validated ? '✓ ' : ''}${esc(m.name)}${m.best != null ? ` (${fr(m.best, 0)} %)` : ''}</span>`).join('')}</div>` : ''}
       ${proposals && proposals.length ? `<p>${proposals.map((p) => `${esc(PROPOSAL_META[p.status].label)} par ${esc(p.proposedBy)} le ${esc(new Date(p.createdAt).toLocaleDateString('fr-FR'))}${p.decidedBy ? ` (décision : ${esc(p.decidedBy)})` : ''}`).join('<br>')}</p>` : ''}
-      ${earnedBrevets(evals).length ? `<h2>Brevets obtenus</h2><div class="mods">${earnedBrevets(evals).map((b) => `<span class="ok">🎖 ${esc(certOf(b).title)} — ${esc(new Date(b.createdAt).toLocaleDateString('fr-FR'))} · N° ${esc(certNumber(b))}</span>`).join('')}</div>` : ''}
+      ${earnedBrevets(evals).length ? `<h2>Brevets obtenus</h2><div class="mods">${earnedBrevets(evals).map((b) => `<span class="ok">🎖 ${esc(certOf(b).title)} · ${esc(new Date(b.createdAt).toLocaleDateString('fr-FR'))} · N° ${esc(certNumber(b))}</span>`).join('')}</div>` : ''}
       <h2>Historique des évaluations</h2>
       ${evals.length ? `<table><thead><tr><th>Date</th><th>Grille</th><th>Notes</th><th>Total</th><th>Avis</th><th>Commentaires</th></tr></thead><tbody>${evals.map(row).join('')}</tbody></table>` : '<p>Aucune évaluation.</p>'}
-      <footer><span>Document interne — diffusion restreinte au commandement FIM.</span><span>Édité le ${esc(new Date().toLocaleString('fr-FR'))}</span></footer>
+      <footer><span>Document interne, diffusion restreinte au commandement FIM.</span><span>Édité le ${esc(new Date().toLocaleString('fr-FR'))}</span></footer>
       <script>window.onload = () => setTimeout(() => window.print(), 300);<\/script>
       </body></html>`;
     const win = window.open('', '_blank');
@@ -6346,7 +6346,7 @@ Le code le plus grave entre tous les serveurs est affiché dans l'onglet *QG*.`;
   let alertBaseline = null;
   const alertsOn = () => { try { return localStorage.getItem(ALERT_KEY) === '1'; } catch (e) { return false; } };
   function notify(title, body) {
-    window.showToast(`${title} — ${body}`, 'error');
+    window.showToast(`${title} · ${body}`, 'error');
     try {
       if ('Notification' in window && Notification.permission === 'granted') new Notification(title, { body, tag: `fim-${title}`, icon: 'https://voidline-studio.com/ressources/voidline.ico' });
     } catch (e) { /* notifications indisponibles */ }

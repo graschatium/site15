@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Console — SITE-15</title>
+<title>Console · SITE-15</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -868,8 +868,8 @@
     animations: { title: 'Animation', subtitle: "Planning des sessions d'animation." },
     applications: { title: 'Candidatures', subtitle: 'Candidatures reçues via les formulaires de recrutement.' },
     permissions: { title: 'Permissions', subtitle: 'Droits accordés à chaque rôle du serveur staff.' },
-    rpbans: { title: 'Bannis RP', subtitle: "Comptes bannis de l'intranet RP (IRC-15) — n'affecte pas le reste du site." },
-    status: { title: 'Statut', subtitle: "Gestion de la page de statut publique — composants et incidents." },
+    rpbans: { title: 'Bannis RP', subtitle: "Comptes bannis de l'intranet RP (IRC-15), n'affecte pas le reste du site." },
+    status: { title: 'Statut', subtitle: "Gestion de la page de statut publique, composants et incidents." },
   };
 
   const NAV_GROUPS = [
@@ -1196,7 +1196,7 @@
     const hourly = data.hourly || [];
     const busiest = hourly.reduce((b, h) => (h.average > b.average ? h : b), { hour: 0, average: 0 });
     const avg = daily.length ? daily.reduce((n, d) => n + d.average, 0) / daily.filter((d) => d.average > 0).length || 0 : 0;
-    const peakDate = data.peakAt ? new Date(data.peakAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+    const peakDate = data.peakAt ? new Date(data.peakAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '-';
 
     body.innerHTML = `
       <div class="viz-root">
@@ -1294,13 +1294,13 @@
         <div class="viz-card">
           <h3>Replays reçus</h3>
           ${replays.length ? `<table><thead><tr><th>Date</th><th>Victime</th><th>Tueur</th><th></th></tr></thead><tbody>
-            ${replays.map((r) => `<tr><td class="mono-cell">${escapeHtml(when(r.at))}</td><td>${escapeHtml(r.victim)}</td><td>${escapeHtml(r.killer || '—')}</td><td><button class="toggle-btn" data-replay="${escapeHtml(r.id)}">▶ Voir</button></td></tr>`).join('')}
+            ${replays.map((r) => `<tr><td class="mono-cell">${escapeHtml(when(r.at))}</td><td>${escapeHtml(r.victim)}</td><td>${escapeHtml(r.killer || '-')}</td><td><button class="toggle-btn" data-replay="${escapeHtml(r.id)}">▶ Voir</button></td></tr>`).join('')}
           </tbody></table>` : '<div class="center-msg">Aucun replay pour le moment.</div>'}
         </div>
         <div class="viz-card">
           <h3>Rapports d'expérience</h3>
           ${reports.length ? `<table><thead><tr><th>Date</th><th>SCP</th><th>Chercheur</th><th>Sujet</th><th>Résultat</th></tr></thead><tbody>
-            ${reports.map((r) => `<tr title="${escapeHtml((r.procedure || '') + (r.notes ? ' — ' + r.notes : ''))}"><td class="mono-cell">${escapeHtml(new Date(r.createdAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }))}</td><td>${escapeHtml(r.scp)}</td><td>${escapeHtml((r.author && (r.author.rpName || r.author.username)) || '—')}</td><td>${escapeHtml(r.subject || '—')}</td><td>${escapeHtml(r.resultLabel || r.result || '—')}</td></tr>`).join('')}
+            ${reports.map((r) => `<tr title="${escapeHtml((r.procedure || '') + (r.notes ? ' · ' + r.notes : ''))}"><td class="mono-cell">${escapeHtml(new Date(r.createdAt).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }))}</td><td>${escapeHtml(r.scp)}</td><td>${escapeHtml((r.author && (r.author.rpName || r.author.username)) || '-')}</td><td>${escapeHtml(r.subject || '-')}</td><td>${escapeHtml(r.resultLabel || r.result || '-')}</td></tr>`).join('')}
           </tbody></table>` : '<div class="center-msg">Aucun rapport pour le moment.</div>'}
         </div>
       </div>`;
@@ -1320,7 +1320,7 @@
       document.getElementById('replay-sub').textContent = `Erreur : ${err.message}`;
       return;
     }
-    document.getElementById('replay-title').textContent = `Mort de ${replay.victim}${replay.killer ? ` — tué par ${replay.killer}` : ''}`;
+    document.getElementById('replay-title').textContent = `Mort de ${replay.victim}${replay.killer ? `, tué par ${replay.killer}` : ''}`;
     document.getElementById('replay-sub').textContent = 'Vue du dessus · victime en rouge, tueur en orange · traits jaunes = tirs · ✖ = lieu de la mort';
     playReplay(replay);
   }
@@ -1697,15 +1697,15 @@
               const x = a.extras;
               const commandCell = a.command
                 ? `<span class="crd-final-text">${escapeHtml(a.command)}</span><button class="btn ghost small copy-command-btn" data-command="${escapeHtml(a.command)}" title="${escapeHtml(a.command)}">Copier</button>${x && x.morphParts.length ? ` <span class="cr-extra-tag" title="${escapeHtml(x.morphParts.join(' & '))}">+ morph</span>` : ''}`
-                : '<span class="mono-cell">—</span>';
+                : '<span class="mono-cell">-</span>';
               const extraHtml = x
                 ? `<div class="cr-extra" title="Complété par : ${escapeHtml(x.rosters.join(', '))}">✎ ${x.notes.map((n) => `${escapeHtml(n.label)} : ${escapeHtml(n.value)}`).join(' · ') || escapeHtml(x.rosters.join(', '))}</div>`
                 : '';
               return `
             <tr data-agent-id="${escapeHtml(a.id)}">
-              <td>${escapeHtml(a.name || '—')}${extraHtml}</td>
-              <td class="mono-cell">${escapeHtml(a.username || '—')}</td>
-              <td>${escapeHtml(a.rank || '—')}</td>
+              <td>${escapeHtml(a.name || '-')}${extraHtml}</td>
+              <td class="mono-cell">${escapeHtml(a.username || '-')}</td>
+              <td>${escapeHtml(a.rank || '-')}</td>
               <td>${commandCell}</td>
               <td>${statusCell}</td>
               ${canEdit ? `<td><button class="btn danger small remove-agent-btn" data-agent-id="${escapeHtml(a.id)}">Retirer</button></td>` : ''}
@@ -1771,7 +1771,7 @@
   const crDeptName = (id) => (crDepts.find((d) => d.deptId === id) || {}).name || id;
 
   function crDate(ts) {
-    return ts ? new Date(ts).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+    return ts ? new Date(ts).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '-';
   }
 
   // Vue principale : un département à la fois, ses agents du roster auto et
@@ -1865,7 +1865,7 @@
   function crdFinalHtml(final) {
     return final
       ? `<span class="crd-final-text">${escapeHtml(final)}</span><button class="btn ghost small crd-copy" data-command="${escapeHtml(final)}">Copier</button>`
-      : '<span class="mono-cell">—</span>';
+      : '<span class="mono-cell">-</span>';
   }
 
   function renderCrDept() {
@@ -1883,12 +1883,12 @@
     const cell = (a, row, col) => {
       const value = row ? row.cells[col] || '' : '';
       return edit
-        ? `<td><input type="text" class="crd-cell${col === 1 ? ' mono' : ''}" data-username="${escapeHtml(a.username)}" data-col="${col}" maxlength="300" value="${escapeHtml(value)}" placeholder="${col === 1 ? '+ morph' : '—'}"></td>`
-        : `<td${col === 1 ? ' class="mono-cell"' : ''}>${escapeHtml(value || '—')}</td>`;
+        ? `<td><input type="text" class="crd-cell${col === 1 ? ' mono' : ''}" data-username="${escapeHtml(a.username)}" data-col="${col}" maxlength="300" value="${escapeHtml(value)}" placeholder="${col === 1 ? '+ morph' : '-'}"></td>`
+        : `<td${col === 1 ? ' class="mono-cell"' : ''}>${escapeHtml(value || '-')}</td>`;
     };
 
     el.innerHTML = `
-      <p class="cr-meta">${d.agents.length} agent(s) · ${completed} complété(s)${d.updatedAt ? ` · modifié par ${escapeHtml(d.updatedByName || '—')} le ${crDate(d.updatedAt)}` : ''}${edit ? ' · chaque case s\'enregistre quand tu la quittes' : ''}</p>
+      <p class="cr-meta">${d.agents.length} agent(s) · ${completed} complété(s)${d.updatedAt ? ` · modifié par ${escapeHtml(d.updatedByName || '-')} le ${crDate(d.updatedAt)}` : ''}${edit ? ' · chaque case s\'enregistre quand tu la quittes' : ''}</p>
       ${d.otherRosters.length ? `<p class="cr-meta">Autres rosters libres qui complètent aussi ce département : ${d.otherRosters.map((r) => escapeHtml(r.title)).join(', ')}</p>` : ''}
       ${d.agents.length ? `<div class="cr-scroll"><table class="crd-table">
         <thead><tr>
@@ -1903,9 +1903,9 @@
           const row = crdRowFor(a.username);
           const final = crdFinalCommand(a, row);
           return `<tr class="${a.status === 'archivé' ? 'crd-archived' : ''}${row ? ' crd-done' : ''}" data-username="${escapeHtml(a.username)}">
-            <td><div>${escapeHtml(a.name || '—')}</div><div class="mono-cell">${escapeHtml(a.username)}</div>${a.status !== 'actif' ? `<span class="status-pill status-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span>` : ''}</td>
-            <td><span class="crd-rank">${escapeHtml(a.rank || '—')}</span>${a.division ? `<div class="cr-meta" style="margin:2px 0 0;">${escapeHtml(a.division)}</div>` : ''}</td>
-            <td class="crd-auto">${escapeHtml(a.command || '—')}</td>
+            <td><div>${escapeHtml(a.name || '-')}</div><div class="mono-cell">${escapeHtml(a.username)}</div>${a.status !== 'actif' ? `<span class="status-pill status-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span>` : ''}</td>
+            <td><span class="crd-rank">${escapeHtml(a.rank || '-')}</span>${a.division ? `<div class="cr-meta" style="margin:2px 0 0;">${escapeHtml(a.division)}</div>` : ''}</td>
+            <td class="crd-auto">${escapeHtml(a.command || '-')}</td>
             ${cell(a, row, 1)}
             ${precisions.map((_, i) => cell(a, row, i + 2)).join('')}
             ${edit ? '<td></td>' : ''}
@@ -2028,7 +2028,7 @@
         <div class="record-block-head"><h2>${escapeHtml(roster.title)}</h2><span class="count">${rows.length}</span></div>
         ${roster.description ? `<p class="cr-desc">${escapeHtml(roster.description)}</p>` : ''}
         <span class="cr-dept-badge${roster.deptId ? '' : ' none'}">${roster.deptId ? `Complète les agents du roster ${escapeHtml(crDeptName(roster.deptId))} (console, /roster view, /roster find)` : 'Indépendant : ne complète aucun roster'}</span>
-        <p class="cr-meta">Créé par ${escapeHtml(roster.createdByName || '—')} le ${crDate(roster.createdAt)} · modifié par ${escapeHtml(roster.updatedByName || '—')} le ${crDate(roster.updatedAt)}</p>
+        <p class="cr-meta">Créé par ${escapeHtml(roster.createdByName || '-')} le ${crDate(roster.createdAt)} · modifié par ${escapeHtml(roster.updatedByName || '-')} le ${crDate(roster.updatedAt)}</p>
         ${rows.some((r) => crRowUnmatched(roster.deptId, columns, r.cells)) ? '<p class="cr-warn">Les lignes surlignées ne correspondent à aucun agent du roster auto : elles sont ignorées.</p>' : ''}
         ${rows.length > 8 ? '<input type="search" id="cr-filter" class="cr-filter" placeholder="Filtrer les lignes…">' : ''}
         <div id="cr-table"></div>
@@ -2040,8 +2040,8 @@
       const visible = rows.filter((r) => !q || r.cells.some((c) => String(c).toLowerCase().includes(q)));
       document.getElementById('cr-table').innerHTML = rows.length
         ? `<div class="cr-scroll"><table>
-            <thead><tr>${columns.map((c) => `<th>${escapeHtml(c || '—')}</th>`).join('')}</tr></thead>
-            <tbody>${visible.map((r) => { const off = crRowUnmatched(roster.deptId, columns, r.cells); return `<tr${off ? ' class="cr-unmatched" title="Aucun agent avec ce pseudo dans le roster auto : ligne ignorée"' : ''}>${columns.map((_, i) => `<td>${escapeHtml(r.cells[i] || '—')}</td>`).join('')}</tr>`; }).join('')
+            <thead><tr>${columns.map((c) => `<th>${escapeHtml(c || '-')}</th>`).join('')}</tr></thead>
+            <tbody>${visible.map((r) => { const off = crRowUnmatched(roster.deptId, columns, r.cells); return `<tr${off ? ' class="cr-unmatched" title="Aucun agent avec ce pseudo dans le roster auto : ligne ignorée"' : ''}>${columns.map((_, i) => `<td>${escapeHtml(r.cells[i] || '-')}</td>`).join('')}</tr>`; }).join('')
               || `<tr><td colspan="${columns.length}" class="mono-cell">Aucune ligne ne correspond.</td></tr>`}</tbody>
           </table></div>`
         : '<div class="empty-row">Ce roster est vide.</div>';
@@ -2286,14 +2286,14 @@
           const st = sanctionState(s);
           const type = (s.type || '').toLowerCase();
           const edited = s.lastEditedBy ? `<div class="sn-sub">modifiée par ${escapeHtml(s.lastEditedBy)}</div>` : '';
-          const revoked = s.revoked ? `<div class="sn-sub">par ${escapeHtml(s.revokedBy || '—')}${s.revokedReason ? ` · ${escapeHtml(s.revokedReason)}` : ''}</div>` : '';
+          const revoked = s.revoked ? `<div class="sn-sub">par ${escapeHtml(s.revokedBy || '-')}${s.revokedReason ? ` · ${escapeHtml(s.revokedReason)}` : ''}</div>` : '';
           return `<tr data-id="${escapeHtml(s.id)}" class="sn-row sn-${st.key}">
-            <td class="mono-cell">${escapeHtml(s.username || s.player || '—')}</td>
-            <td><span class="sn-type sn-type-${escapeHtml(type)}">${escapeHtml(SANCTION_LABELS[type] || s.type || '—')}</span></td>
-            <td class="sn-reason">${escapeHtml(s.reason || '—')}${s.details ? `<div class="sn-sub">${escapeHtml(s.details)}</div>` : ''}${edited}</td>
-            <td class="mono-cell">${escapeHtml(s.duration || '—')}</td>
-            <td>${escapeHtml(s.mod || '—')}</td>
-            <td class="mono-cell">${escapeHtml(s.date || '—')}</td>
+            <td class="mono-cell">${escapeHtml(s.username || s.player || '-')}</td>
+            <td><span class="sn-type sn-type-${escapeHtml(type)}">${escapeHtml(SANCTION_LABELS[type] || s.type || '-')}</span></td>
+            <td class="sn-reason">${escapeHtml(s.reason || '-')}${s.details ? `<div class="sn-sub">${escapeHtml(s.details)}</div>` : ''}${edited}</td>
+            <td class="mono-cell">${escapeHtml(s.duration || '-')}</td>
+            <td>${escapeHtml(s.mod || '-')}</td>
+            <td class="mono-cell">${escapeHtml(s.date || '-')}</td>
             <td><span class="sn-state sn-state-${st.key}">${st.label}</span>${revoked}</td>
             ${canEdit ? `<td class="sn-actions">${s.revoked || s.archived ? '' : `<button class="btn ghost small sn-edit">Modifier</button> <button class="btn danger small sn-revoke">Retirer</button>`}</td>` : ''}
           </tr>`;
@@ -2308,10 +2308,10 @@
         const ed = document.createElement('tr');
         ed.className = 'sn-editor';
         ed.innerHTML = `<td colspan="8"><div class="sn-edit-box">
-          <div class="sn-edit-title">Modifier la sanction de <strong>${escapeHtml(s.username || s.player || '—')}</strong></div>
+          <div class="sn-edit-title">Modifier la sanction de <strong>${escapeHtml(s.username || s.player || '-')}</strong></div>
           <div class="field-grid">
             <div class="field-row"><label>Type</label><select class="e-type">${typeOptions(s.type)}</select></div>
-            <div class="field-row"><label>Durée</label><input class="e-duration" type="text" value="${escapeHtml(s.duration && s.duration !== '—' ? s.duration : '')}" placeholder="Ex: 24h, permanent..."></div>
+            <div class="field-row"><label>Durée</label><input class="e-duration" type="text" value="${escapeHtml(s.duration && !['-', '\u2014'].includes(s.duration) ? s.duration : '')}" placeholder="Ex: 24h, permanent..."></div>
           </div>
           <div class="field-row"><label>Raison *</label><textarea class="e-reason" rows="2">${escapeHtml(s.reason || '')}</textarea></div>
           <div class="field-grid">
@@ -2428,11 +2428,11 @@
               .map(
                 (a) => `
               <tr data-absence-id="${escapeHtml(a.id)}">
-                <td class="mono-cell">${escapeHtml(a.username || a.discordId || '—')}</td>
+                <td class="mono-cell">${escapeHtml(a.username || a.discordId || '-')}</td>
                 <td>${ABSENCE_CATEGORY_LABELS[a.category] || '🎭 RP'}</td>
-                <td>${escapeHtml(a.reason || '—')}</td>
-                <td>${escapeHtml(a.expectedReturn || '—')}</td>
-                <td class="mono-cell">${a.declaredAt ? new Date(a.declaredAt).toLocaleString('fr-FR') : '—'}</td>
+                <td>${escapeHtml(a.reason || '-')}</td>
+                <td>${escapeHtml(a.expectedReturn || '-')}</td>
+                <td class="mono-cell">${a.declaredAt ? new Date(a.declaredAt).toLocaleString('fr-FR') : '-'}</td>
                 <td><button class="btn small return-btn" data-absence-id="${escapeHtml(a.id)}">Marquer de retour</button></td>
               </tr>`
               )
@@ -2461,7 +2461,7 @@
   // -----------------------------------------------------------------
   // Animation
   // -----------------------------------------------------------------
-  let animationsViewMode = 'table'; // 'table' | 'calendar' — mémorisé pendant la session
+  let animationsViewMode = 'table'; // 'table' | 'calendar', mémorisé pendant la session
 
   async function loadAnimationsTab() {
     const body = document.getElementById('console-body');
@@ -2527,11 +2527,11 @@
                     .map(
                       (a) => `
                     <tr data-animation-id="${escapeHtml(a.id)}">
-                      <td class="mono-cell">${escapeHtml(a.date || '—')}</td>
-                      <td class="mono-cell">${escapeHtml(a.time || '—')}</td>
-                      <td>${escapeHtml(a.title || '—')}</td>
-                      <td>${escapeHtml(a.host || '—')}</td>
-                      <td>${escapeHtml(a.description || '—')}</td>
+                      <td class="mono-cell">${escapeHtml(a.date || '-')}</td>
+                      <td class="mono-cell">${escapeHtml(a.time || '-')}</td>
+                      <td>${escapeHtml(a.title || '-')}</td>
+                      <td>${escapeHtml(a.host || '-')}</td>
+                      <td>${escapeHtml(a.description || '-')}</td>
                       <td><button class="btn danger small delete-animation-btn" data-animation-id="${escapeHtml(a.id)}">Supprimer</button></td>
                     </tr>`
                     )
@@ -2595,7 +2595,7 @@
 
   // Vue calendrier "EDT" en grille hebdomadaire. Lecture seule pour tout le
   // monde (même les managers, qui utilisent le tableau pour ajouter/
-  // supprimer — cette vue sert juste à visualiser). Navigation semaine par
+  // supprimer, cette vue sert juste à visualiser). Navigation semaine par
   // semaine ; chaque session est casée dans la colonne du jour et la ligne
   // de l'heure (arrondie à l'heure pleine, pas de positionnement au pixel
   // près faute de durée renseignée).
@@ -2803,12 +2803,12 @@
             ${list
               .map((a) => {
                 const st = APPLICATION_STATUS_LABELS[a.status] || APPLICATION_STATUS_LABELS.pending;
-                const formTitle = formsById[a.formId]?.title || a.formId || '—';
+                const formTitle = formsById[a.formId]?.title || a.formId || '-';
                 return `
               <tr data-application-id="${escapeHtml(a.id)}" class="application-row">
-                <td class="mono-cell">${escapeHtml(a.username || a.discordId || '—')}</td>
+                <td class="mono-cell">${escapeHtml(a.username || a.discordId || '-')}</td>
                 <td>${escapeHtml(formTitle)}</td>
-                <td class="mono-cell">${a.submittedAt ? new Date(a.submittedAt).toLocaleString('fr-FR') : '—'}</td>
+                <td class="mono-cell">${a.submittedAt ? new Date(a.submittedAt).toLocaleString('fr-FR') : '-'}</td>
                 <td><span class="status-pill ${st.cls}">${st.label}</span></td>
                 <td><button class="btn ghost small view-application-btn" data-application-id="${escapeHtml(a.id)}">Voir</button></td>
               </tr>
@@ -2915,7 +2915,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Form builder — création/édition d'un formulaire de recrutement, sans
+  // Form builder, création/édition d'un formulaire de recrutement, sans
   // toucher au code. L'état en mémoire (builderState) ne garde QUE la
   // structure (sections/questions/types) nécessaire au rendu ; les valeurs
   // textuelles (titres, intitulés, options) sont relues directement dans le
@@ -3256,7 +3256,7 @@
         <div class="field-row" style="max-width:320px;">
           <label>Rôle Discord</label>
           <select id="new-role-select">
-            <option value="">— Choisir un rôle —</option>
+            <option value="">Choisir un rôle</option>
             ${unconfiguredRoles.map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}</option>`).join('')}
           </select>
         </div>
@@ -3367,7 +3367,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Bannis RP — bannissement de l'intranet RP uniquement (pas du site).
+  // Bannis RP, bannissement de l'intranet RP uniquement (pas du site).
   // -----------------------------------------------------------------
   async function loadRpBansTab() {
     const body = document.getElementById('console-body');
@@ -3396,9 +3396,9 @@
                       (b) => `
                     <tr data-discord-id="${escapeHtml(b.discordId)}">
                       <td class="mono-cell">${escapeHtml(b.discordId)}</td>
-                      <td>${escapeHtml(b.reason || '—')}</td>
-                      <td>${escapeHtml(b.bannedBy || '—')}</td>
-                      <td class="mono-cell">${b.bannedAt ? new Date(b.bannedAt).toLocaleString('fr-FR') : '—'}</td>
+                      <td>${escapeHtml(b.reason || '-')}</td>
+                      <td>${escapeHtml(b.bannedBy || '-')}</td>
+                      <td class="mono-cell">${b.bannedAt ? new Date(b.bannedAt).toLocaleString('fr-FR') : '-'}</td>
                       <td><button class="btn ghost small rpban-unban-btn" data-discord-id="${escapeHtml(b.discordId)}">Lever le bannissement</button></td>
                     </tr>`
                     )
@@ -3411,7 +3411,7 @@
 
       <div class="subsection">
         <h3>Bannir un compte</h3>
-        <p style="font-size:12.5px; color:var(--ink-dim); margin-bottom:14px;">L'utilisateur perd l'accès à l'intranet RP (IRC-15) uniquement — son compte reste valide pour le reste du site.</p>
+        <p style="font-size:12.5px; color:var(--ink-dim); margin-bottom:14px;">L'utilisateur perd l'accès à l'intranet RP (IRC-15) uniquement, son compte reste valide pour le reste du site.</p>
         <form id="rpban-form">
           <div class="field-row"><label>ID Discord *</label><input type="text" id="rpban-discord-id" placeholder="Ex: 1370448277027291288" required></div>
           <div class="field-row"><label>Motif</label><input type="text" id="rpban-reason" placeholder="Optionnel"></div>
@@ -3449,7 +3449,7 @@
   }
 
   // -----------------------------------------------------------------
-  // Statut — gestion des composants et incidents de la page publique
+  // Statut, gestion des composants et incidents de la page publique
   // -----------------------------------------------------------------
   const STATUS_LABELS = {
     operational: 'Opérationnel',
@@ -3520,7 +3520,7 @@
             }).join('')}
           </tbody>
         </table>
-        <p style="font-size:12px; color:var(--ink-faint);">En maintenance globale, l'intranet entier affiche un écran de maintenance. En maintenance par département, seul ce département est bloqué — les autres restent accessibles.</p>
+        <p style="font-size:12px; color:var(--ink-faint);">En maintenance globale, l'intranet entier affiche un écran de maintenance. En maintenance par département, seul ce département est bloqué, les autres restent accessibles.</p>
       </div>
 
       <div class="record-block">
@@ -3577,7 +3577,7 @@
                       ? `<div class="post-card-meta" style="margin-bottom:6px;">Composants : ${incident.affectedComponents.map((id) => escapeHtml(components.find((c) => c.id === id)?.name || id)).join(', ')}</div>`
                       : ''
                   }
-                  <div class="post-card-meta" style="margin-bottom:8px;">Statut : ${escapeHtml(INCIDENT_STATUS_LABELS[incident.status] || incident.status)}${latest?.message ? ` — ${escapeHtml(latest.message)}` : ''}</div>
+                  <div class="post-card-meta" style="margin-bottom:8px;">Statut : ${escapeHtml(INCIDENT_STATUS_LABELS[incident.status] || incident.status)}${latest?.message ? ` · ${escapeHtml(latest.message)}` : ''}</div>
                   <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
                     <button class="btn danger small incident-delete-btn" data-incident-id="${escapeHtml(incident.id)}">Supprimer l'incident</button>
                   </div>
@@ -3854,7 +3854,7 @@
         <p><strong>Pseudo Roblox :</strong> ${escapeHtml(robloxUsername)}</p>
         ${
           identity
-            ? `<p><strong>Compte Discord lié :</strong> <span class="mono-cell">${escapeHtml(identity.discordId)}</span> — ${identity.verified ? 'vérifié OAuth' : 'lien manuel'}</p>`
+            ? `<p><strong>Compte Discord lié :</strong> <span class="mono-cell">${escapeHtml(identity.discordId)}</span> · ${identity.verified ? 'vérifié OAuth' : 'lien manuel'}</p>`
             : '<p>Aucun compte Discord lié trouvé pour ce pseudo.</p>'
         }
       </div>
@@ -3873,10 +3873,10 @@
                       (c) => `
                     <tr>
                       <td class="mono-cell">${escapeHtml(c.deptId)}</td>
-                      <td>${escapeHtml(c.name || '—')}</td>
-                      <td>${escapeHtml(c.rank || '—')}</td>
+                      <td>${escapeHtml(c.name || '-')}</td>
+                      <td>${escapeHtml(c.rank || '-')}</td>
                       <td><span class="status-pill status-${c.status || 'actif'}">${escapeHtml(c.status || 'actif')}</span></td>
-                      <td>${c.command ? `<button class="btn ghost small copy-command-btn" data-command="${escapeHtml(c.command)}">Copier</button>` : '—'}</td>
+                      <td>${c.command ? `<button class="btn ghost small copy-command-btn" data-command="${escapeHtml(c.command)}">Copier</button>` : '-'}</td>
                     </tr>`
                     )
                     .join('')}
@@ -3899,10 +3899,10 @@
                     .map(
                       (s) => `
                     <tr>
-                      <td>${escapeHtml(DOSSIER_SANCTION_LABELS[s.type] || s.type || '—')}</td>
-                      <td>${escapeHtml(s.reason || '—')}</td>
-                      <td>${escapeHtml(s.mod || '—')}</td>
-                      <td class="mono-cell">${escapeHtml(s.date || '—')}</td>
+                      <td>${escapeHtml(DOSSIER_SANCTION_LABELS[s.type] || s.type || '-')}</td>
+                      <td>${escapeHtml(s.reason || '-')}</td>
+                      <td>${escapeHtml(s.mod || '-')}</td>
+                      <td class="mono-cell">${escapeHtml(s.date || '-')}</td>
                     </tr>`
                     )
                     .join('')}
@@ -3946,9 +3946,9 @@
                       (a) => `
                     <tr>
                       <td>${DOSSIER_ABSENCE_LABELS[a.category] || '🎭 RP'}</td>
-                      <td>${escapeHtml(a.reason || '—')}</td>
+                      <td>${escapeHtml(a.reason || '-')}</td>
                       <td>${a.status === 'returned' ? '🟢 De retour' : '🔴 Absent'}</td>
-                      <td class="mono-cell">${a.declaredAt ? new Date(a.declaredAt).toLocaleString('fr-FR') : '—'}</td>
+                      <td class="mono-cell">${a.declaredAt ? new Date(a.declaredAt).toLocaleString('fr-FR') : '-'}</td>
                     </tr>`
                     )
                     .join('')}
@@ -4020,7 +4020,7 @@
                     .map(
                       (c) => `
                     <tr data-id="${escapeHtml(c.id)}">
-                      <td class="mono-cell">${escapeHtml(String(c.number || '—'))}</td>
+                      <td class="mono-cell">${escapeHtml(String(c.number || '-'))}</td>
                       <td>${escapeHtml(c.deptName || c.deptId)}</td>
                       <td><input type="text" class="rp-first" maxlength="24" value="${escapeHtml(c.firstName || '')}" style="width:130px;"></td>
                       <td><input type="text" class="rp-last" maxlength="24" value="${escapeHtml(c.lastName || '')}" style="width:150px;"></td>

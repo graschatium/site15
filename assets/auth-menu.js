@@ -1,6 +1,6 @@
 (function () {
   // ---------------------------------------------------------------------
-  // Widget de connexion pour le header — bouton "Connexion" quand
+  // Widget de connexion pour le header, bouton "Connexion" quand
   // déconnecté, avatar + menu déroulant (Mon compte / Déconnexion)
   // quand connecté. Utilisé par index.html ET account.html.
   // ---------------------------------------------------------------------
@@ -12,8 +12,8 @@
 
   // ---------------------------------------------------------------------
   // Gestion du token (remplace le cookie de session cross-site, bloqué par
-  // les bloqueurs de traqueurs de certains navigateurs — Opera GX, Brave,
-  // Safari ITP — même avec SameSite=None correctement configuré).
+  // les bloqueurs de traqueurs de certains navigateurs · Opera GX, Brave,
+  // Safari ITP, même avec SameSite=None correctement configuré).
   // Après le callback OAuth Discord, le serveur redirige vers
   // account.html?token=... : on le récupère ici, on le stocke en
   // localStorage, puis on nettoie l'URL.
@@ -153,7 +153,7 @@
 
   // Le lien "Admin" n'est ajouté au menu déroulant que si l'utilisateur a
   // réellement un accès au panel (déterminé par ses rôles Discord côté
-  // serveur, cf adminAuth.js) — jamais en se fiant à un état côté client.
+  // serveur, cf adminAuth.js), jamais en se fiant à un état côté client.
   async function revealAdminLinkIfAllowed(token) {
     try {
       const res = await fetch(`${API_BASE}/api/admin/context`, {

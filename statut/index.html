@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Statut — Voidline Studio</title>
+<title>Statut · Voidline Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -310,7 +310,7 @@
   }
 
   function relativeTime(timestamp) {
-    if (!timestamp) return '—';
+    if (!timestamp) return '-';
     const diffMs = Date.now() - timestamp;
     const min = Math.floor(diffMs / 60000);
     if (min < 1) return "à l'instant";
@@ -401,7 +401,7 @@
         <div class="banner-icon">${STATUS_ICONS[overall]}</div>
         <div class="banner-text">
           <div class="title">${escapeHtml(meta.bannerLabel)}</div>
-          <div class="sub">Vérifié à <span id="last-refresh-time">${new Date().toLocaleTimeString('fr-FR')}</span> — actualisation automatique toutes les 30s</div>
+          <div class="sub">Vérifié à <span id="last-refresh-time">${new Date().toLocaleTimeString('fr-FR')}</span>, actualisation automatique toutes les 30s</div>
         </div>
       </div>
 
@@ -450,7 +450,7 @@
           : ''
       }
 
-      <div class="last-refresh">Page mise à jour automatiquement — pas besoin de recharger</div>
+      <div class="last-refresh">Page mise à jour automatiquement, pas besoin de recharger</div>
     `;
 
     document.getElementById('toggle-resolved-btn')?.addEventListener('click', () => {

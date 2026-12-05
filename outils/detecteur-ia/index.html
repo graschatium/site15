@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SITE-15 — Détecteur d'IA</title>
+<title>SITE-15 · Détecteur d'IA</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -178,12 +178,12 @@
 
       <div class="breakdown">
         <div class="bd" id="bd-model">
-          <div class="bd-head"><span id="bd-model-label">Analyse par IA</span><b id="bd-model-score">—</b></div>
+          <div class="bd-head"><span id="bd-model-label">Analyse par IA</span><b id="bd-model-score">-</b></div>
           <div class="bd-bar"><div id="bd-model-bar"></div></div>
           <div class="bd-foot" id="bd-model-foot">Compte pour 75 % du score</div>
         </div>
         <div class="bd" id="bd-local">
-          <div class="bd-head"><span>Statistiques d'écriture</span><b id="bd-local-score">—</b></div>
+          <div class="bd-head"><span>Statistiques d'écriture</span><b id="bd-local-score">-</b></div>
           <div class="bd-bar"><div id="bd-local-bar"></div></div>
           <div class="bd-foot" id="bd-local-foot">Compte pour 25 % du score</div>
         </div>
@@ -381,7 +381,7 @@
     };
     $('bd-model').classList.toggle('off', !hasModel);
     $('bd-model-label').textContent = hasModel ? `Analyse par ${engineName(data.model.engine)}` : 'Analyse par IA';
-    $('bd-model-score').textContent = hasModel ? `${data.model.score} %` : '—';
+    $('bd-model-score').textContent = hasModel ? `${data.model.score} %` : '-';
     $('bd-model-foot').textContent = hasModel ? 'Compte pour 75 % du score' : 'Indisponible : non comptée';
     bar('bd-model-bar', hasModel ? data.model.score : 0);
     $('bd-local-score').textContent = `${data.local.score} %`;
@@ -403,7 +403,7 @@
     const v = VERDICTS[d.verdict] || VERDICTS.incertain;
     const hasModel = d.model && d.model.score !== undefined;
     const lines = [
-      `**Détecteur d'IA — ${$('context').selectedOptions[0].text}**`,
+      `**Détecteur d'IA · ${$('context').selectedOptions[0].text}**`,
       `Score : **${d.score} %** · ${v.label} (${(CONFIDENCE[d.confidence] || CONFIDENCE.faible)[0].toLowerCase()})`,
       hasModel ? `Analyse IA : ${d.model.score} % · Statistiques : ${d.local.score} %` : `Statistiques seules : ${d.local.score} %`,
       d.summary ? `> ${d.summary}` : null,

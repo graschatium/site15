@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Messagerie — SITE-15</title>
+<title>Messagerie · SITE-15</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -151,7 +151,7 @@
           <div class="msg-identity">
             <label>Envoyer en tant que</label>
             <select id="identity-select">
-              ${myCharacters.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} — ${escapeHtml(c.rank || 'Sans grade')}</option>`).join('')}
+              ${myCharacters.map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} · ${escapeHtml(c.rank || 'Sans grade')}</option>`).join('')}
             </select>
           </div>
           <div class="msg-new-row">

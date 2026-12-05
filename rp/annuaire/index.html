@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Annuaire — SITE-15</title>
+<title>Annuaire · SITE-15</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -112,7 +112,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
       Retour à l'intranet
     </a>
-    <span class="topbar-title">Annuaire — SITE-15</span>
+    <span class="topbar-title">Annuaire · SITE-15</span>
     <div class="topbar-tabs" id="topbar-tabs" style="display:none;">
       <button class="topbar-tab active" data-tab="trombinoscope">Trombinoscope</button>
       <button class="topbar-tab" data-tab="etat-site">État du site</button>
@@ -206,7 +206,7 @@
       `;
       document.getElementById('override-enter').addEventListener('click', () => {
         if (!document.getElementById('override-checkbox').checked) {
-          pageRoot.innerHTML = '<div class="center-msg">Accès refusé — l\'annuaire est réservé aux personnages actifs.</div>';
+          pageRoot.innerHTML = '<div class="center-msg">Accès refusé, l\'annuaire est réservé aux personnages actifs.</div>';
           return;
         }
         adminOverrideActive = true;
@@ -215,7 +215,7 @@
       return;
     }
 
-    pageRoot.innerHTML = '<div class="center-msg">Accès refusé — l\'annuaire est réservé aux personnages actifs.</div>';
+    pageRoot.innerHTML = '<div class="center-msg">Accès refusé, l\'annuaire est réservé aux personnages actifs.</div>';
   }
 
   function startHub() {
@@ -270,7 +270,7 @@
     deptSelect.addEventListener('change', renderDirectory);
     document.getElementById('show-inactive-toggle').addEventListener('change', renderDirectory);
 
-    // Bouton rapide "Gérer les distinctions" — visible si la personne peut
+    // Bouton rapide "Gérer les distinctions", visible si la personne peut
     // gérer AU MOINS un département (canManage renvoyé par le serveur).
     const manageableDepts = [...new Map(directoryCache.filter((p) => p.canManage).map((p) => [p.deptId, p.deptName])).entries()];
     if (manageableDepts.length) {
@@ -318,10 +318,10 @@
   }
 
   // =======================================================================
-  // État du site — statut public + alertes RP si accessibles (Médical)
+  // État du site, statut public + alertes RP si accessibles (Médical)
   // =======================================================================
   // =======================================================================
-  // Fiche personnelle — carrière + distinctions, avec gestion si la
+  // Fiche personnelle, carrière + distinctions, avec gestion si la
   // personne qui consulte est Directeur du département de la fiche.
   // =======================================================================
   const BADGE_COLOR_CHOICES = ['#A78BFA', '#4FD895', '#F0A83C', '#F0525A', '#4FA8F0', '#ECEDF1'];
@@ -335,7 +335,7 @@
           <div class="person-avatar" style="width:52px; height:52px; font-size:18px;">${escapeHtml((person.name || '?')[0])}</div>
           <div>
             <div style="font-family:'Space Grotesk', sans-serif; font-size:17px; font-weight:700;">${escapeHtml(person.name)} ${person.status !== 'actif' ? '<span class="inactive-tag">Inactif</span>' : ''}</div>
-            <div style="font-size:12px; color:var(--ink-faint);">${escapeHtml(person.rank || 'Grade non précisé')} — ${escapeHtml(person.deptName)}</div>
+            <div style="font-size:12px; color:var(--ink-faint);">${escapeHtml(person.rank || 'Grade non précisé')} · ${escapeHtml(person.deptName)}</div>
           </div>
         </div>
 
@@ -363,7 +363,7 @@
 
     await Promise.all([loadPersonBadges(person), loadPersonCareer(person)]);
 
-    // Outils RP et HRP — visibles seulement si le serveur confirme le
+    // Outils RP et HRP, visibles seulement si le serveur confirme le
     // droit de gestion sur CE département précis (Directeur ou accès
     // administrateur complet, revérifié à chaque action de toute façon).
     if (person.canManage) {
@@ -499,7 +499,7 @@
           <div class="career-entry">
             <div class="career-entry-title">${escapeHtml(e.title)}</div>
             ${e.description ? `<div class="career-entry-desc">${escapeHtml(e.description)}</div>` : ''}
-            <div class="career-entry-meta">${new Date(e.createdAt).toLocaleDateString('fr-FR')} — ${escapeHtml(e.addedBy)}</div>
+            <div class="career-entry-meta">${new Date(e.createdAt).toLocaleDateString('fr-FR')} · ${escapeHtml(e.addedBy)}</div>
           </div>
         `
             )
@@ -575,7 +575,7 @@
     });
   }
 
-  // ---- Accès rapide "Gérer les distinctions" — sans passer par une fiche
+  // ---- Accès rapide "Gérer les distinctions", sans passer par une fiche
   // personnelle. Permet juste de créer/retirer des types de distinctions
   // pour un département ; l'attribution à une personne reste dans sa fiche.
   function openBadgeManagerModal(manageableDepts) {
@@ -740,7 +740,7 @@
       document.getElementById('status-grid').innerHTML = `<div class="empty-row">Erreur : ${escapeHtml(err.message)}</div>`;
     }
 
-    // Alertes RP (urgences/quarantaines DoctoSCP) — visibles seulement si
+    // Alertes RP (urgences/quarantaines DoctoSCP), visibles seulement si
     // la personne a accès à Médical, silencieux sinon (pas une erreur).
     try {
       const [emergenciesData, quarantineData] = await Promise.all([
@@ -765,7 +765,7 @@
         `;
       }
     } catch (err) {
-      // Pas d'accès Médical — silencieux, pas grave, ce sont des infos
+      // Pas d'accès Médical, silencieux, pas grave, ce sont des infos
       // secondaires réservées à ce département.
     }
   }
