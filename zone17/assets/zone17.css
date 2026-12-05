@@ -1,0 +1,125 @@
+/* Zone-17 « Onyx » — feuille de style commune (site public + intranet).
+   Désert au coucher du soleil : sobre, institutionnel. */
+:root{
+  --onyx:#140f1e;
+  --onyx-2:#181221;
+  --surface:#1a1214;
+  --surface-2:#21171b;
+  --surface-3:#281c21;
+  --night:#3e2443;
+  --terracotta:#b4533f;
+  --sunset:#f3a35c;
+  --sand:#ffd27a;
+  --ink:#f4efe6;
+  --ink-dim:#b9ada3;
+  --ink-faint:#7d7068;
+  --line:#33252b;
+  --line-soft:rgba(244,239,230,0.07);
+  --good:#7bc89a;
+  --warn:#f3a35c;
+  --bad:#e8483a;
+  --dept:#ffd27a;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{ background:var(--onyx); color:var(--ink); font-family:'Inter', sans-serif; overflow-x:hidden; line-height:1.5; }
+a{ color:inherit; text-decoration:none; }
+button{ font:inherit; color:inherit; }
+::selection{ background:var(--sand); color:var(--onyx); }
+.mono{ font-family:'JetBrains Mono', monospace; }
+.wrap{ max-width:1180px; margin:0 auto; padding:0 32px; }
+
+/* Ciel du désert : dégradé violet nuit -> terracotta en haut, dunes en bas. */
+.dune-sky{ position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(1200px 520px at 50% -18%, rgba(243,163,92,0.16), transparent 60%),
+    radial-gradient(900px 420px at 85% -10%, rgba(180,83,63,0.14), transparent 65%),
+    linear-gradient(180deg, #1d1428 0%, var(--onyx) 46%, var(--onyx) 100%);
+}
+.dune-sky::after{ content:''; position:absolute; left:0; right:0; bottom:0; height:220px; opacity:.35;
+  background:
+    radial-gradient(70% 120px at 20% 100%, rgba(62,36,67,0.9), transparent 70%),
+    radial-gradient(60% 100px at 75% 100%, rgba(62,36,67,0.7), transparent 70%);
+}
+
+/* ---------- En-tête ---------- */
+header{ position:fixed; top:0; left:0; right:0; z-index:100; padding:18px 0; border-bottom:1px solid transparent; transition:background .3s ease, border-color .3s ease; }
+header.scrolled{ background:rgba(20,15,30,0.86); backdrop-filter:blur(10px); border-bottom-color:var(--line); }
+.nav-inner{ display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.wordmark{ display:flex; align-items:center; gap:12px; font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:15px; letter-spacing:.04em; }
+.wordmark .z17-logo{ width:34px; height:34px; display:flex; align-items:center; justify-content:center; color:var(--sand); }
+.wordmark .z17-logo img{ width:100%; height:100%; object-fit:contain; }
+.wordmark .z17-logo svg{ width:30px; height:30px; }
+.wordmark small{ display:block; font-family:'JetBrains Mono', monospace; font-size:10px; font-weight:400; color:var(--sunset); letter-spacing:.14em; }
+nav ul{ display:flex; align-items:center; gap:30px; list-style:none; }
+nav a{ font-size:13px; color:var(--ink-dim); transition:color .2s ease; }
+nav a:hover, nav a:focus-visible, nav a.current{ color:var(--ink); outline:none; }
+
+/* Menu de compte (assets/auth-menu.js du site principal). */
+.auth-menu{ position:relative; }
+.auth-login-btn{ display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; padding:9px 16px; border-radius:2px; border:1px solid var(--line); color:var(--ink); transition:border-color .2s ease, color .2s ease; }
+.auth-login-btn:hover{ border-color:var(--sand); color:var(--sand); }
+.auth-login-btn svg{ width:14px; height:14px; }
+.auth-btn{ display:flex; align-items:center; gap:9px; cursor:pointer; background:transparent; border:1px solid transparent; padding:5px 10px 5px 6px; border-radius:3px; font-size:13px; color:var(--ink-dim); }
+.auth-btn:hover, .auth-menu.open .auth-btn{ color:var(--ink); border-color:var(--line); }
+.auth-avatar{ width:26px; height:26px; border-radius:50%; overflow:hidden; flex-shrink:0; background:rgba(255,210,122,0.1); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:11px; color:var(--sand); }
+.auth-avatar img{ width:100%; height:100%; object-fit:cover; }
+.auth-name{ max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.auth-caret{ width:11px; height:11px; transition:transform .2s ease; }
+.auth-menu.open .auth-caret{ transform:rotate(180deg); }
+.auth-dropdown{ position:absolute; top:calc(100% + 12px); right:0; min-width:210px; background:var(--surface-2); border:1px solid var(--line); border-radius:3px; padding:6px; opacity:0; visibility:hidden; transform:translateY(-8px); transition:opacity .2s ease, transform .2s ease, visibility .2s; box-shadow:0 24px 48px rgba(0,0,0,0.5); z-index:200; }
+.auth-menu.open .auth-dropdown{ opacity:1; visibility:visible; transform:none; }
+.auth-dropdown a, .auth-dropdown button{ display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:2px; font-size:13px; color:var(--ink-dim); background:transparent; border:none; cursor:pointer; text-align:left; }
+.auth-dropdown a:hover, .auth-dropdown button:hover{ background:var(--surface-3); color:var(--ink); }
+.auth-dropdown button.danger:hover{ color:var(--bad); }
+.auth-dropdown svg{ width:15px; height:15px; flex-shrink:0; }
+.auth-dropdown hr{ border:none; border-top:1px solid var(--line); margin:6px 2px; }
+
+main{ padding-top:92px; min-height:100vh; }
+
+/* ---------- Éléments communs ---------- */
+.eyebrow{ font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--sunset); }
+h1, h2, h3{ font-family:'Space Grotesk', sans-serif; font-weight:600; letter-spacing:-.01em; }
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px; border-radius:2px; border:1px solid var(--sand); background:var(--sand); color:var(--onyx); font-size:13px; font-weight:600; cursor:pointer; transition:filter .2s ease, transform .2s ease; }
+.btn:hover{ filter:brightness(1.06); transform:translateY(-1px); }
+.btn.ghost{ background:transparent; color:var(--ink); border-color:var(--line); }
+.btn.ghost:hover{ border-color:var(--sand); color:var(--sand); }
+.btn.danger{ background:transparent; color:var(--bad); border-color:rgba(232,72,58,0.45); }
+.btn.small{ padding:7px 12px; font-size:12px; }
+.btn:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+.btn svg{ width:14px; height:14px; }
+
+.toast{ position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--surface-2); border:1px solid var(--line); padding:12px 18px; border-radius:3px; font-size:13px; z-index:400; display:none; max-width:90vw; }
+.toast.show{ display:block; }
+.toast.error{ border-color:var(--bad); color:#ffb3aa; }
+.toast.success{ border-color:var(--good); color:var(--good); }
+
+/* Badge d'accréditation : NIV 0 à 4. */
+.accred{ display:inline-flex; align-items:center; gap:6px; font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.08em; padding:3px 8px; border-radius:2px; border:1px solid var(--line); color:var(--ink-dim); white-space:nowrap; }
+.accred b{ font-weight:500; color:var(--ink); }
+.accred .pips{ display:inline-flex; gap:2px; }
+.accred .pips i{ width:5px; height:9px; background:var(--line); display:block; }
+.accred .pips i.on{ background:var(--sand); }
+.accred.l4 .pips i.on{ background:var(--sunset); }
+.classif{ font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:.1em; padding:2px 7px; border:1px solid var(--line); color:var(--ink-faint); border-radius:2px; white-space:nowrap; }
+.classif.c3, .classif.c4{ border-color:rgba(180,83,63,0.6); color:#e9a08f; }
+
+/* Badges de département (fichiers SVG fournis, sinon icône de secours). */
+.dept-badge{ width:44px; height:44px; flex-shrink:0; border-radius:3px; display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--dept) 12%, transparent); border:1px solid color-mix(in srgb, var(--dept) 40%, transparent); color:var(--dept); }
+.dept-badge svg{ width:22px; height:22px; }
+.dept-badge img{ width:34px; height:34px; object-fit:contain; }
+.dept-badge.lg{ width:58px; height:58px; }
+.dept-badge.lg svg{ width:28px; height:28px; }
+.dept-badge.lg img{ width:46px; height:46px; }
+.dept-badge.sm{ width:28px; height:28px; }
+.dept-badge.sm svg{ width:15px; height:15px; }
+.dept-badge.sm img{ width:22px; height:22px; }
+
+@media (max-width:820px){
+  .wrap{ padding:0 18px; }
+  nav ul{ gap:16px; }
+  nav li:not(.auth-menu){ display:none; }
+  main{ padding-top:80px; }
+}
+@media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }

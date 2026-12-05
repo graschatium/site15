@@ -803,6 +803,11 @@
             <div class="topchoice-title">Statistiques serveur</div>
             <div class="topchoice-desc">Chiffres cumulés de l'activité RP — docs, rendez-vous, examens, rapports...</div>
           </button>
+          <button class="topchoice-card" id="topchoice-zone17" type="button">
+            <div class="topchoice-eyebrow">${ICONS.enter} Autre installation</div>
+            <div class="topchoice-title">Zone-17 « Onyx »</div>
+            <div class="topchoice-desc">Intranet du centre de recherche enfoui sous le désert. Même compte, personnages et accès propres à la Zone-17.</div>
+          </button>
         </div>
       </div>
     `;
@@ -851,6 +856,9 @@
     });
     document.getElementById('topchoice-stats').addEventListener('click', () => {
       window.open('/rp/stats/', '_blank');
+    });
+    document.getElementById('topchoice-zone17').addEventListener('click', () => {
+      window.location.href = '/zone17/intranet/';
     });
   }
 
