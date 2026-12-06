@@ -222,13 +222,63 @@
 
   /* ---------- Écran de sélection (choix du personnage/accès) ---------- */
   .selector-screen{ padding:60px 24px 100px; }
-  .site-tabs{ display:flex; justify-content:center; gap:0; max-width:520px; margin:0 auto 34px; border:1px solid var(--line); border-radius:3px; overflow:hidden; background:var(--void-2); }
-  .site-tab{ flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:12px 16px; font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:15px; color:var(--ink-dim); background:transparent; border:none; border-bottom:2px solid transparent; cursor:pointer; text-decoration:none; transition:color .2s ease, background .2s ease; }
-  .site-tab small{ font-family:'JetBrains Mono', monospace; font-weight:400; font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-faint); }
-  .site-tab + .site-tab{ border-left:1px solid var(--line); }
-  .site-tab:hover{ color:var(--ink); background:rgba(255,255,255,0.02); }
-  .site-tab.active{ color:var(--ink); background:var(--panel); border-bottom-color:var(--accent); cursor:default; }
-  .site-tab.z17.active{ border-bottom-color:#f3a35c; }
+
+  /* ---------- Hub Voidline Réseau : une carte par installation ---------- */
+  .hub-screen{ padding:56px 24px 100px; }
+  .hub-grid{ max-width:1080px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:stretch; }
+  .hub-card{ display:flex; flex-direction:column; border-radius:6px; overflow:hidden; border:1px solid var(--line); background:var(--panel); box-shadow:0 24px 60px rgba(0,0,0,0.35); }
+  .hub-head{ position:relative; display:flex; align-items:center; gap:16px; padding:26px 26px 24px; overflow:hidden; }
+  .hub-head::after{ content:''; position:absolute; inset:0; pointer-events:none; opacity:.5;
+    background-image:linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size:28px 28px; mask-image:linear-gradient(100deg, transparent 30%, black 100%); }
+  .hub-logo{ position:relative; z-index:1; width:54px; height:54px; flex-shrink:0; border-radius:6px; display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono', monospace; font-weight:700; font-size:15px; letter-spacing:.02em; }
+  .hub-head-text{ position:relative; z-index:1; min-width:0; }
+  .hub-kicker{ font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; }
+  .hub-head h2{ font-family:'Space Grotesk', sans-serif; font-size:26px; font-weight:600; letter-spacing:-.01em; margin-top:2px; }
+  .hub-head p{ font-size:12.5px; margin-top:3px; }
+  .hub-body{ flex:1; padding:18px; }
+  .hub-body .topchoice-grid{ max-width:none; grid-template-columns:1fr; gap:8px; }
+  .hub-body .topchoice-card{ display:grid; grid-template-columns:1fr auto; grid-template-areas:'title eyebrow' 'desc desc'; column-gap:12px; padding:14px 16px; border-radius:4px; text-decoration:none; }
+  .hub-body .topchoice-eyebrow{ grid-area:eyebrow; margin:0; font-size:9.5px; justify-self:end; }
+  .hub-body .topchoice-title{ grid-area:title; margin:0 0 4px; font-size:13.5px; }
+  .hub-body .topchoice-desc{ grid-area:desc; font-size:12px; line-height:1.55; }
+  .hub-empty{ padding:22px 18px; text-align:center; color:var(--ink-dim); font-size:13.5px; line-height:1.6; }
+  .hub-empty strong{ display:block; color:var(--ink); font-family:'Space Grotesk', sans-serif; font-size:17px; margin-bottom:6px; }
+  .hub-empty a{ color:var(--accent); text-decoration:underline; }
+
+  /* Site-15 : violet Voidline */
+  .hub-card.s15{ border-color:rgba(110,118,255,0.28); }
+  .hub-card.s15 .hub-head{ background:linear-gradient(135deg, rgba(110,118,255,0.30), rgba(167,139,250,0.10) 70%), var(--panel-raised); border-bottom:1px solid rgba(110,118,255,0.28); }
+  .hub-card.s15 .hub-logo{ background:rgba(110,118,255,0.16); border:1px solid rgba(110,118,255,0.45); color:var(--ink); }
+  .hub-card.s15 .hub-kicker{ color:var(--accent-2); }
+  .hub-card.s15 .hub-head p{ color:var(--ink-dim); }
+
+  /* Zone-17 : désert au coucher du soleil */
+  .hub-card.z17{ --z-onyx:#140f1e; --z-surface:#1a1214; --z-surface-2:#21171b; --z-night:#3e2443; --z-terra:#b4533f; --z-sunset:#f3a35c; --z-sand:#ffd27a; --z-ink:#f4efe6; --z-dim:#b9ada3; --z-faint:#7d7068; --z-line:#33252b;
+    background:var(--z-surface); border-color:rgba(243,163,92,0.28); color:var(--z-ink); }
+  .hub-card.z17 .hub-head{ background:
+      radial-gradient(420px 160px at 85% -20%, rgba(255,210,122,0.35), transparent 70%),
+      linear-gradient(135deg, var(--z-night) 0%, #6b2f3a 55%, var(--z-terra) 100%);
+    border-bottom:1px solid rgba(243,163,92,0.35); }
+  .hub-card.z17 .hub-head::after{ opacity:.35; }
+  .hub-card.z17 .hub-logo{ background:rgba(20,15,30,0.45); border:1px solid rgba(255,210,122,0.55); color:var(--z-sand); }
+  .hub-card.z17 .hub-logo img{ width:40px; height:40px; object-fit:contain; }
+  .hub-card.z17 .hub-kicker{ color:var(--z-sand); }
+  .hub-card.z17 .hub-head p{ color:rgba(244,239,230,0.78); }
+  .hub-card.z17 .hub-body{ background:linear-gradient(180deg, var(--z-surface) 0%, var(--z-onyx) 100%); }
+  .hub-card.z17 .topchoice-card{ background:var(--z-surface-2); border-color:var(--z-line); color:var(--z-ink); }
+  .hub-card.z17 .topchoice-card:hover{ border-color:var(--z-sand); background:#281c21; box-shadow:none; }
+  .hub-card.z17 .topchoice-card.primary{ background:linear-gradient(160deg, rgba(243,163,92,0.16), var(--z-surface-2) 72%); border-color:rgba(243,163,92,0.45); }
+  .hub-card.z17 .topchoice-card.primary:hover{ border-color:var(--z-sunset); box-shadow:0 14px 30px rgba(243,163,92,0.12); }
+  .hub-card.z17 .topchoice-eyebrow{ color:var(--z-faint); }
+  .hub-card.z17 .topchoice-card.primary .topchoice-eyebrow{ color:var(--z-sunset); }
+  .hub-card.z17 .topchoice-title{ color:var(--z-ink); }
+  .hub-card.z17 .topchoice-desc{ color:var(--z-dim); }
+  .hub-card.z17 .topchoice-desc strong{ color:var(--z-sand); }
+  .hub-motto{ padding:0 18px 16px; text-align:center; font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:#7d7068; background:var(--z-onyx); }
+
+  @media (max-width:900px){ .hub-grid{ grid-template-columns:1fr; max-width:560px; } }
   .selector-head{ max-width:640px; margin:0 auto 36px; text-align:center; }
   .selector-head .eyebrow{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--accent-2); letter-spacing:0.1em; text-transform:uppercase; }
   .selector-head h1{ font-family:'Space Grotesk', sans-serif; font-size:30px; margin:10px 0 8px; }
@@ -706,13 +756,66 @@
     briefcase: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12" rx="2"/><path d="M8 7.5V5.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg>',
   };
 
-  // Onglets d'installation, affichés juste après le chargement : passer
-  // directement de l'intranet Site-15 à celui de la Zone-17 (même compte).
-  function siteTabsHtml() {
-    return `<nav class="site-tabs" aria-label="Installation">
-      <span class="site-tab active" aria-current="page">Site-15<small>Intranet IRC-15</small></span>
-      <a class="site-tab z17" href="/zone17/intranet/">Zone-17 « Onyx »<small>Intranet Zone-17</small></a>
-    </nav>`;
+  // Hub Voidline Réseau : après le chargement, une carte par installation,
+  // chacune dans son thème et avec ses propres boutons (même compte).
+  const Z17_INTRANET = '/zone17/intranet/';
+  function hubHtml(s15Body) {
+    const z17Btn = (go, eyebrow, title, desc, primary) => `
+      <a class="topchoice-card${primary ? ' primary' : ''}" href="${Z17_INTRANET}?go=${go}">
+        <div class="topchoice-eyebrow">${eyebrow}</div>
+        <div class="topchoice-title">${title}</div>
+        <div class="topchoice-desc">${desc}</div>
+      </a>`;
+    return `
+      <div class="hub-screen">
+        <div class="selector-head">
+          <span class="eyebrow">Voidline Réseau // Installations</span>
+          <h1>Où veux-tu te connecter ?</h1>
+          <p>Un seul compte pour les deux installations de la Fondation. Choisis ton intranet.</p>
+        </div>
+        <div class="hub-grid">
+          <section class="hub-card s15" aria-label="Site-15">
+            <header class="hub-head">
+              <div class="hub-logo">S15</div>
+              <div class="hub-head-text">
+                <div class="hub-kicker">Intranet IRC-15</div>
+                <h2>Site-15</h2>
+                <p>Site de confinement de la Fondation.</p>
+              </div>
+            </header>
+            <div class="hub-body">${s15Body}</div>
+          </section>
+          <section class="hub-card z17" aria-label="Zone-17">
+            <header class="hub-head">
+              <div class="hub-logo" id="hub-z17-logo">Z17</div>
+              <div class="hub-head-text">
+                <div class="hub-kicker">Intranet Zone-17</div>
+                <h2>Zone-17 « Onyx »</h2>
+                <p>Centre de recherche fondamentale sous le désert.</p>
+              </div>
+            </header>
+            <div class="hub-body">
+              <div class="topchoice-grid">
+                ${z17Btn('depts', 'Accès personnel', 'Départements', 'Administratif, Sécurité, Médical, Recherches et DI&amp;ST, selon ton accréditation.', true)}
+                ${z17Btn('reports', 'Niveau -2', 'Rapports de recherche', 'Rapports des laboratoires, sur le modèle officiel.')}
+                ${z17Btn('incidents', 'Transversal', 'Registre des incidents', 'Déclaration et suivi des incidents des deux niveaux.')}
+                ${z17Btn('directory', 'Transversal', 'Annuaire', "Le personnel de la Zone-17 et son niveau d'accréditation.")}
+                ${z17Btn('messages', 'Transversal', 'Messagerie interne', 'Messages entre personnages de la Zone-17.')}
+              </div>
+            </div>
+            <div class="hub-motto">Sécuriser · Contenir · Protéger</div>
+          </section>
+        </div>
+      </div>`;
+  }
+  // Logo Zone-17 s'il a été déposé, sinon le monogramme reste.
+  function loadHubZ17Logo() {
+    const img = new Image();
+    img.onload = () => {
+      const slot = document.getElementById('hub-z17-logo');
+      if (slot) { slot.textContent = ''; img.alt = ''; slot.appendChild(img); }
+    };
+    img.src = '/zone17/assets/zone17-logo.svg';
   }
 
   function renderLoggedOut() {
@@ -730,15 +833,12 @@
     const reason = !ctx.robloxUsername
       ? "Ton compte Discord n'est pas encore lié à un compte Roblox."
       : "Aucun personnage actif ne t'est associé dans le roster.";
-    mainRoot.innerHTML = `
-      <div class="selector-screen" style="padding-bottom:0;">${siteTabsHtml()}</div>
-      <div class="center-screen">
-        <div class="console-message-inner">
-          <div class="display">Aucun accès RP</div>
-          <p>${escapeHtml(reason)}<br><br>${!ctx.robloxUsername ? '<a href="/account/">Lier mon compte Roblox</a>' : "Contacte le staff roster si tu penses que c'est une erreur."}</p>
-        </div>
-      </div>
-    `;
+    mainRoot.innerHTML = hubHtml(`
+      <div class="hub-empty">
+        <strong>Aucun accès Site-15</strong>
+        ${escapeHtml(reason)}<br><br>${!ctx.robloxUsername ? '<a href="/account/">Lier mon compte Roblox</a>' : "Contacte le staff roster si tu penses que c'est une erreur."}
+      </div>`);
+    loadHubZ17Logo();
   }
 
   // Bannissement RP : distinct d'un bannissement du site, le compte
@@ -793,14 +893,7 @@
   function renderTopChoice() {
     const primaryCharacter = context.characters[0];
 
-    mainRoot.innerHTML = `
-      <div class="selector-screen">
-        ${siteTabsHtml()}
-        <div class="selector-head">
-          <span class="eyebrow">Site-15 // Menu principal</span>
-          <h1>Que veux-tu consulter ?</h1>
-          <p>Connecte-toi à l'intranet de ton département, ou consulte les archives fondationnaires communes.</p>
-        </div>
+    mainRoot.innerHTML = hubHtml(`
         <div class="topchoice-grid">
           <button class="topchoice-card primary" id="topchoice-depts" type="button">
             <div class="topchoice-eyebrow">${ICONS.enter} Accès personnel</div>
@@ -835,9 +928,8 @@
             <div class="topchoice-title">Statistiques serveur</div>
             <div class="topchoice-desc">Chiffres cumulés de l'activité RP, docs, rendez-vous, examens, rapports...</div>
           </button>
-        </div>
-      </div>
-    `;
+        </div>`);
+    loadHubZ17Logo();
 
     document.getElementById('topchoice-depts').addEventListener('click', () => {
       if (context.depts.length === 1) {
@@ -848,7 +940,7 @@
     });
     document.getElementById('topchoice-archives').addEventListener('click', renderArchivesShell);
     window.FIM?.checkEri().then((eri) => {
-      const grid = mainRoot.querySelector('.topchoice-grid');
+      const grid = mainRoot.querySelector('.hub-card.s15 .topchoice-grid');
       if (!eri || !eri.isERI || !grid || document.getElementById('topchoice-eri')) return;
       const card = document.createElement('button');
       card.className = 'topchoice-card';
@@ -863,7 +955,7 @@
     });
     // Portail interdépartemental : formations des départements, évaluations, résultats publics
     {
-      const grid = mainRoot.querySelector('.topchoice-grid');
+      const grid = mainRoot.querySelector('.hub-card.s15 .topchoice-grid');
       const card = document.createElement('button');
       card.className = 'topchoice-card';
       card.id = 'topchoice-fim-portal';
