@@ -622,6 +622,7 @@
     nav a:not(.auth-menu):not(.current){ display:none; }
   }
 </style>
+<link rel="stylesheet" href="/rp/zone17-theme.css">
 </head>
 <body>
 
@@ -652,6 +653,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
 <script src="/rp/fim.js"></script>
+<script src="/zone17/config.js"></script>
+<script src="/rp/zone17.js"></script>
 <script>
   const API_BASE = 'https://site15-bot.onrender.com';
   const TOKEN_KEY = 'vs_token';
@@ -695,6 +698,7 @@
         ...(options.body ? { 'Content-Type': 'application/json' } : {}),
         Authorization: `Bearer ${token}`,
         ...(adminOverrideDeptId ? { 'X-Admin-Override-Dept': adminOverrideDeptId } : {}),
+        ...(currentSite === 'zone17' ? { 'X-RP-Site': 'zone17' } : {}),
         ...(options.headers || {}),
       },
     });
@@ -706,6 +710,30 @@
 
   let context = null;
   let adminOverrideDeptId = null; // redemandé à chaque entrée de département, jamais persisté
+
+  // Installation active : 'site15' (défaut) ou 'zone17'. Même compte, même
+  // page : seuls le thème (body.site-z17), l'en-tête X-RP-Site envoyé au bot
+  // et quelques écrans propres à la Zone-17 (rp/zone17.js) changent.
+  const SITES = {
+    site15: { label: 'Site-15', host: 'site-15' },
+    zone17: { label: 'Zone-17', host: 'zone-17' },
+  };
+  let currentSite = 'site15';
+  const contexts = {}; // contexte /api/rp/context déjà chargé, par installation
+  let z17Meta = null; // /api/z17/meta : grille des grades, modèle de rapport, incidents
+  const isZ17 = () => currentSite === 'zone17';
+  const siteLabel = () => SITES[currentSite].label;
+  function applySiteTheme(site) { document.body.classList.toggle('site-z17', site === 'zone17'); }
+  // Nom court d'un département (les départements Zone-17 s'appellent « Zone-17 · X » côté bot).
+  function deptLabel(deptId, fallback) {
+    return (isZ17() && window.Z17?.dept(deptId)?.name) || fallback || deptId;
+  }
+  function z17Accred(n) {
+    if (n === null || n === undefined) return '';
+    const pips = [1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('');
+    return `<span class="z17-accred l${n}" title="Accréditation de niveau ${n}"><span class="pips">${pips}</span>NIV <b>${n}</b></span>`;
+  }
+  window.Z17APP?.init({ api: apiFetch, toast: showToast, getContext: () => context, getMeta: () => z17Meta });
   const MEDICAL_DEPT_ID = 'medical';
   const SCIENCE_DEPT_ID = 'scientifique_mmqbrd32f2z7';
   const ADMIN_DEPT_ID = 'administratif_mmqbmvq8ikle';
@@ -755,7 +783,6 @@
 
   // Hub Voidline Réseau : après le chargement, une carte par installation,
   // chacune dans son thème avec un seul bouton « Entrer » (même compte).
-  const Z17_INTRANET = '/zone17/intranet/';
   const ARROW = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
   const HUB_ART_S15 = `<svg viewBox="0 0 312 290" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
@@ -807,6 +834,8 @@
   </svg>`;
 
   function renderHub(noAccessHtml) {
+    applySiteTheme('site15');
+    adminOverrideDeptId = null;
     const s15Head = `
       <div class="hub-head">
         <div class="hub-logo">S15</div>
@@ -829,17 +858,18 @@
         </div>
         <div class="hub-grid">
           ${s15Card}
-          <a class="hub-card z17" href="${Z17_INTRANET}">
+          <button class="hub-card z17" id="hub-z17" type="button">
             <div class="hub-head">
               <div class="hub-logo" id="hub-z17-logo">Z17</div>
               <div><div class="hub-kicker">Intranet Zone-17</div><h2>Zone-17 « Onyx »</h2></div>
             </div>
             <div class="hub-frame"><div class="hub-visual">${HUB_ART_Z17}</div>
             <div class="hub-foot"><p>Centre de recherche fondamentale sous le désert.</p><span class="hub-enter">Entrer ${ARROW}</span></div></div>
-          </a>
+          </button>
         </div>
       </div>`;
-    document.getElementById('hub-s15')?.addEventListener('click', renderTopChoice);
+    document.getElementById('hub-s15')?.addEventListener('click', () => enterSite('site15'));
+    document.getElementById('hub-z17').addEventListener('click', () => enterSite('zone17'));
     // Logo Zone-17 s'il a été déposé, sinon le monogramme reste.
     const img = new Image();
     img.onload = () => {
@@ -917,6 +947,8 @@
   // sont tous deux proposés comme des cartes distinctes.
   // -----------------------------------------------------------------
   function renderTopChoice() {
+    if (isZ17()) { renderZ17TopChoice(); return; }
+    applySiteTheme('site15');
     const primaryCharacter = context.characters[0];
 
     mainRoot.innerHTML = `
@@ -1014,19 +1046,145 @@
 
   }
 
+  // -----------------------------------------------------------------
+  // Changement d'installation depuis le hub (contexte chargé une fois).
+  // -----------------------------------------------------------------
+  async function enterSite(site, go) {
+    currentSite = site;
+    adminOverrideDeptId = null;
+    applySiteTheme(site);
+    if (!contexts[site]) {
+      mainRoot.innerHTML = '<div class="center-screen"><span class="center-msg">Connexion à l\'intranet ' + SITES[site].label + '…</span></div>';
+      try {
+        const [ctx, meta] = await Promise.all([
+          apiFetch('/api/rp/context'),
+          site === 'zone17' ? apiFetch('/api/z17/meta').catch(() => null) : null,
+        ]);
+        contexts[site] = ctx;
+        if (meta) z17Meta = meta;
+      } catch (err) {
+        renderError(`Impossible de charger l'intranet ${SITES[site].label} : ${err.message}`);
+        return;
+      }
+    }
+    context = contexts[site];
+    if (site === 'zone17') { showZ17Home(go); return; }
+    showSite15Home(false);
+  }
+
+  function showZ17Home(go) {
+    if (context.banned) { renderBanScreen(context.banReason); return; }
+    if (context.maintenance?.global) { renderMaintenanceScreen(null); return; }
+    if (!context.hasAnyAccess) { renderZ17NoAccess(); return; }
+    if (go === 'depts') { context.depts.length === 1 ? enterTerminal(context.depts[0].deptId) : renderSelector(); return; }
+    if (go === 'reports' || go === 'incidents') { renderZ17Standalone(go); return; }
+    renderTopChoice();
+  }
+
+  function renderZ17NoAccess() {
+    mainRoot.innerHTML = `
+      <div class="center-screen">
+        <div class="console-message-inner">
+          <div class="display">Aucun accès Zone-17</div>
+          <p>${!context.robloxUsername ? "Ton compte Discord n'est pas encore lié à un compte Roblox." : "Aucun personnage actif ne t'est associé dans les départements de la Zone-17."}<br><br>${!context.robloxUsername ? '<a href="/account/">Lier mon compte Roblox</a>' : "Contacte la direction de la Zone si tu penses que c'est une erreur."}</p>
+          <button class="hub-back-link" id="hub-back" type="button" style="margin-top:22px;">&larr; Voidline Réseau</button>
+        </div>
+      </div>`;
+    document.getElementById('hub-back').addEventListener('click', () => renderHub());
+  }
+
+  function renderZ17TopChoice() {
+    applySiteTheme('zone17');
+    const chars = context.characters || [];
+    const card = (id, eyebrow, title, desc, primary) => `
+      <button class="topchoice-card${primary ? ' primary' : ''}" id="z17-${id}" type="button">
+        <div class="topchoice-eyebrow">${eyebrow}</div>
+        <div class="topchoice-title">${title}</div>
+        <div class="topchoice-desc">${desc}</div>
+      </button>`;
+    mainRoot.innerHTML = `
+      <div class="selector-screen">
+        <div class="hub-back-row"><button class="hub-back-link" id="hub-back" type="button">&larr; Voidline Réseau</button></div>
+        <div class="selector-head">
+          <span class="eyebrow">Zone-17 « Onyx » // Menu principal</span>
+          <h1>Que veux-tu consulter ?</h1>
+          <p>Centre de recherche fondamentale. Niveau -1 : administration, sécurité, vie du personnel. Niveau -2 : laboratoires.</p>
+        </div>
+        <div class="topchoice-grid">
+          ${card('depts', `${ICONS.enter} Accès personnel`, 'Départements',
+            chars.length
+              ? `Identifié en tant que <strong>${escapeHtml(chars[0].name)}</strong> ${z17Accred(context.accreditation)}`
+              : context.readOnly
+              ? `Consultation seule via ton statut FIM ${z17Accred(context.accreditation)}`
+              : context.canUseAdminOverride
+              ? 'Aucun personnage Zone-17, mode administrateur disponible au choix du département.'
+              : 'Lancer la connexion départementale.', true)}
+          ${card('reports', `${ICONS.atom} Niveau -2`, 'Rapports de recherche', 'Rapports des laboratoires, rédigés sur le modèle officiel et validés par les chercheurs seniors.')}
+          ${card('incidents', `${ICONS.alertTriangle} Transversal`, 'Registre des incidents', 'Déclaration et suivi des incidents des deux niveaux, pris en charge par la Sécurité.')}
+          ${card('directory', `${ICONS.people} Transversal`, 'Annuaire', "Tout le personnel de la Zone-17, avec son niveau d'accréditation.")}
+          ${card('messages', `${ICONS.info} Transversal`, 'Messagerie interne', 'Messages entre personnages de la Zone-17, séparés de ceux de Site-15.')}
+        </div>
+      </div>`;
+    document.getElementById('hub-back').addEventListener('click', () => renderHub());
+    document.getElementById('z17-depts').addEventListener('click', () => {
+      if (context.depts.length === 1) enterTerminal(context.depts[0].deptId);
+      else renderSelector();
+    });
+    document.getElementById('z17-reports').addEventListener('click', () => renderZ17Standalone('reports'));
+    document.getElementById('z17-incidents').addEventListener('click', () => renderZ17Standalone('incidents'));
+    document.getElementById('z17-directory').addEventListener('click', () => {
+      window.open(`/rp/annuaire/?site=zone17&token=${encodeURIComponent(getToken() || '')}`, '_blank');
+    });
+    document.getElementById('z17-messages').addEventListener('click', () => {
+      window.open(`/rp/messagerie/?site=zone17&token=${encodeURIComponent(getToken() || '')}`, '_blank');
+    });
+  }
+
+  // Rapports / incidents ouverts depuis le menu (hors d'un département).
+  function renderZ17Standalone(view) {
+    const title = view === 'reports' ? 'Rapports de recherche' : 'Registre des incidents';
+    mainRoot.innerHTML = `
+      <div class="terminal-screen">
+        <div class="terminal-topbar">
+          <div class="terminal-topbar-inner">
+            <div>
+              <button class="terminal-breadcrumb" id="back-to-topchoice">${ICONS.back} ZONE-17 // RETOUR AU MENU</button>
+              <div class="terminal-title-row" style="margin-top:8px;">${ICONS.lock}<span class="terminal-title">${title.toUpperCase()}</span></div>
+              <div class="terminal-subtitle">${view === 'reports' ? 'NIVEAU -2 // LABORATOIRES' : 'NIVEAUX -1 ET -2 // SÉCURITÉ'}</div>
+            </div>
+          </div>
+        </div>
+        <div class="z17m" id="z17-mount" style="max-width:1180px; margin:0 auto; padding:28px 32px 80px;"></div>
+      </div>`;
+    document.getElementById('back-to-topchoice').addEventListener('click', renderTopChoice);
+    const el = document.getElementById('z17-mount');
+    if (view === 'reports') window.Z17APP.mountReports(el);
+    else window.Z17APP.mountIncidents(el);
+  }
+
+  function loadZ17Tab(deptId, tabId) {
+    const main = document.getElementById('terminal-main');
+    main.innerHTML = '<div class="z17m" id="z17-mount"></div>';
+    const el = document.getElementById('z17-mount');
+    if (!window.Z17APP) { el.innerHTML = '<div class="center-msg">Module Zone-17 indisponible.</div>'; return; }
+    if (tabId === 'z17-docs') window.Z17APP.mountDocs(el, deptId);
+    else if (tabId === 'z17-reports') window.Z17APP.mountReports(el);
+    else if (tabId === 'z17-incidents') window.Z17APP.mountIncidents(el);
+  }
+
   function renderSelector() {
     adminOverrideDeptId = null; // toujours redemandé, jamais reporté d'une sélection précédente
     const cards = context.depts.map((d) => {
       const character = context.characters.find((c) => c.deptId === d.deptId);
-      const isFimOnly = !character && context.isFIM;
-      return { deptId: d.deptId, name: d.name, character, isFimOnly };
+      const isFimOnly = !character && (context.isFIM || context.readOnly);
+      return { deptId: d.deptId, name: deptLabel(d.deptId, d.name), character, isFimOnly };
     });
 
     mainRoot.innerHTML = `
       <div class="selector-screen">
         <button class="terminal-breadcrumb" id="back-to-topchoice" style="margin-bottom:24px;">${ICONS.back} RETOUR AU MENU</button>
         <div class="selector-head">
-          <span class="eyebrow">Site-15 // Accès terminal</span>
+          <span class="eyebrow">${siteLabel()} // Accès terminal</span>
           <h1>Choisis ton accès</h1>
           <p>Sélectionne le personnage ou l'accès avec lequel te connecter. Un seul intranet à la fois.</p>
         </div>
@@ -1040,7 +1198,7 @@
                   <div class="selector-card-icon">${ICONS.building}</div>
                   <div>
                     <div class="selector-card-title">${escapeHtml(c.name)}</div>
-                    <div class="selector-card-sub">${c.character ? `${escapeHtml(c.character.name)} · ${escapeHtml(c.character.rank || 'Grade non précisé')}` : 'Aucun personnage'}</div>
+                    <div class="selector-card-sub">${c.character ? `${escapeHtml(c.character.name)} · ${escapeHtml(c.character.rank || 'Grade non précisé')}` : 'Aucun personnage'}${isZ17() ? ` ${z17Accred(c.character ? c.character.accreditation : context.accreditation)}` : ''}</div>
                   </div>
                 </div>
                 ${c.isFimOnly ? '<span class="selector-card-badge">FIM</span>' : ''}
@@ -1085,6 +1243,7 @@
     if (adminOverrideDeptId === deptId) {
       try {
         context = await apiFetch('/api/rp/context');
+        contexts[currentSite] = context;
       } catch (err) {
         showToast(`Erreur : ${err.message}`, 'error');
         return;
@@ -1134,11 +1293,11 @@
               </div>
             </div>
             <div class="side-panel">
-              <div class="side-panel-title">Terminal Site-15</div>
+              <div class="side-panel-title">Terminal ${siteLabel()}</div>
               <div class="terminal-console">
-                <div><span class="prompt">archives@site-15:~$</span> status</div>
+                <div><span class="prompt">archives@${SITES[currentSite].host}:~$</span> status</div>
                 <div class="ok">▶ Archives fondationnaires : EN LIGNE</div>
-                <div><span class="prompt">archives@site-15:~$</span> <span style="opacity:.5;">_</span></div>
+                <div><span class="prompt">archives@${SITES[currentSite].host}:~$</span> <span style="opacity:.5;">_</span></div>
               </div>
             </div>
             <div class="side-panel">
@@ -1161,7 +1320,10 @@
   function renderTerminalShell(deptId) {
     const deptMeta = context.depts.find((d) => d.deptId === deptId);
     const character = context.characters.find((c) => c.deptId === deptId);
-    const deptCode = DEPT_CODES[deptId] || 'DEPT';
+    const deptCode = (isZ17() ? window.Z17?.dept(deptId)?.code : DEPT_CODES[deptId]) || 'DEPT';
+    const niv = isZ17()
+      ? `${character?.accreditation ?? context.accreditation ?? 0}${!character && context.readOnly ? ' (FIM)' : ''}`
+      : (context.isFIM ? '3 (FIM)' : '1');
 
     const tabs = [{ id: 'bulletin', label: 'Bulletin', icon: 'bulletin' }, { id: 'effectifs', label: 'Effectifs', icon: 'people' }];
     if (deptId === MEDICAL_DEPT_ID) {
@@ -1203,6 +1365,11 @@
       tabs.push({ id: 'sec-service', label: 'Service', icon: 'badge' });
       tabs.push({ id: 'sec-card-reader', label: 'Lecteur de carte', icon: 'monitor' });
     }
+    if (isZ17()) {
+      tabs.push({ id: 'z17-docs', label: 'Documents', icon: 'folder' });
+      tabs.push({ id: 'z17-reports', label: 'Rapports de recherche', icon: 'atom' });
+      tabs.push({ id: 'z17-incidents', label: 'Incidents', icon: 'alertTriangle' });
+    }
     if (deptId === FIM_DEPT_ID && window.FIM) {
       // Onglets de l'intranet FIM (voir rp/fim.js), en tête : le terminal s'ouvre sur le QG.
       tabs.unshift(...window.FIM.tabs);
@@ -1216,12 +1383,12 @@
         <div class="terminal-topbar">
           <div class="terminal-topbar-inner">
             <div>
-              <button class="terminal-breadcrumb" id="back-to-selector">${ICONS.back} SITE-15 // CHANGER D'ACCÈS</button>
+              <button class="terminal-breadcrumb" id="back-to-selector">${ICONS.back} ${siteLabel().toUpperCase()} // CHANGER D'ACCÈS</button>
               <div class="terminal-title-row" style="margin-top:8px;">
                 ${ICONS.lock}
-                <span class="terminal-title">${escapeHtml(deptMeta?.name || deptId).toUpperCase()}</span>
+                <span class="terminal-title">${escapeHtml(deptLabel(deptId, deptMeta?.name)).toUpperCase()}</span>
               </div>
-              <div class="terminal-subtitle">${deptCode} // ${character ? escapeHtml(character.name).toUpperCase() : 'ACCÈS LECTURE'} · NIV.${context.isFIM ? '3 (FIM)' : '1'}</div>
+              <div class="terminal-subtitle">${deptCode} // ${character ? escapeHtml(character.name).toUpperCase() : 'ACCÈS LECTURE'} · NIV.${niv}</div>
             </div>
             <div class="terminal-status-group">
               <div class="status-dot-row"><span class="status-dot"></span> SYSTÈME EN LIGNE</div>
@@ -1254,11 +1421,11 @@
               <div class="access-row"><span>Rôle</span><span>${character ? 'Membre' : 'Lecture (FIM)'}</span></div>
             </div>
             <div class="side-panel">
-              <div class="side-panel-title">Terminal Site-15</div>
+              <div class="side-panel-title">Terminal ${siteLabel()}</div>
               <div class="terminal-console" id="terminal-console">
-                <div><span class="prompt">${deptCode.toLowerCase().replace('dept-', '')}@site-15:~$</span> status</div>
+                <div><span class="prompt">${deptCode.toLowerCase().replace('dept-', '')}@${SITES[currentSite].host}:~$</span> status</div>
                 <div class="ok">▶ Intranet ${escapeHtml(deptCode)} : EN LIGNE</div>
-                <div><span class="prompt">${deptCode.toLowerCase().replace('dept-', '')}@site-15:~$</span> <span style="opacity:.5;">_</span></div>
+                <div><span class="prompt">${deptCode.toLowerCase().replace('dept-', '')}@${SITES[currentSite].host}:~$</span> <span style="opacity:.5;">_</span></div>
               </div>
             </div>
             <div class="side-panel">
@@ -1426,7 +1593,8 @@
 
   function loadTerminalTab(deptId, tabId) {
     window.FIM?.stop();
-    if (tabId === 'dossiers') loadDossiers(deptId);
+    if (tabId.startsWith('z17-')) loadZ17Tab(deptId, tabId);
+    else if (tabId === 'dossiers') loadDossiers(deptId);
     else if (tabId.startsWith('fim-')) window.FIM?.load(tabId, deptId);
     else if (tabId === 'bulletin' || tabId === 'effectifs') loadDeptData(deptId, tabId);
     else if (tabId === 'rdv') loadMedicalModule();
@@ -1527,7 +1695,7 @@
                             </td>
                             <td><button class="btn danger small rp-agent-remove-btn" data-agent-id="${escapeHtml(a.id)}">Retirer</button></td>`
                           : '';
-                        return `<tr><td>${escapeHtml(a.name || '-')}</td>${rankCell}${agents.some((x) => x.division) ? `<td>${escapeHtml(a.division || '-')}</td>` : ''}${statusCell}</tr>`;
+                        return `<tr><td>${escapeHtml(a.name || '-')}${isZ17() ? ` ${z17Accred(window.Z17APP?.accreditationOf(deptId, a.rank))}` : ''}</td>${rankCell}${agents.some((x) => x.division) ? `<td>${escapeHtml(a.division || '-')}</td>` : ''}${statusCell}</tr>`;
                       })
                       .join('')}
                   </tbody>
@@ -5186,10 +5354,26 @@
     const token = getToken();
     if (!token) { renderLoggedOut(); return; }
 
+    // /rp/?site=zone17[&go=depts|reports|incidents] : ouverture directe de la
+    // Zone-17 (ancienne adresse /zone17/intranet/ redirigée ici).
+    const params = new URLSearchParams(window.location.search);
+    const startSite = params.get('site') === 'zone17' ? 'zone17' : 'site15';
+    const startGo = params.get('go');
+    if (params.has('site') || params.has('go')) {
+      params.delete('site'); params.delete('go');
+      const qs = params.toString();
+      window.history.replaceState({}, document.title, window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash);
+    }
+    currentSite = startSite;
+    applySiteTheme(startSite);
+
     renderBootSequence();
     const bootPromise = runBootAnimation();
-    const contextPromise = apiFetch('/api/rp/context')
-      .then((data) => ({ ok: true, data }))
+    const contextPromise = Promise.all([
+      apiFetch('/api/rp/context'),
+      startSite === 'zone17' ? apiFetch('/api/z17/meta').catch(() => null) : null,
+    ])
+      .then(([data, meta]) => ({ ok: true, data, meta }))
       .catch((err) => ({ ok: false, error: err.message }));
 
     const [, result] = await Promise.all([bootPromise, contextPromise]);
@@ -5200,7 +5384,16 @@
       return;
     }
     context = result.data;
+    contexts[startSite] = context;
+    if (result.meta) z17Meta = result.meta;
 
+    if (startSite === 'zone17') { showZ17Home(startGo); return; }
+    showSite15Home(true);
+  }
+
+  // Accueil Site-15 : hub Voidline Réseau au premier chargement (atHub),
+  // menu Site-15 quand on vient de cliquer sa carte.
+  async function showSite15Home(atHub) {
     if (context.banned) {
       renderBanScreen(context.banReason);
       return;
@@ -5211,7 +5404,7 @@
       return;
     }
 
-    const deep = readDeepLink();
+    const deep = atHub ? readDeepLink() : null;
     if (!context.hasAnyAccess) {
       // Lien direct portail / évaluation / formation : le portail gère seul les droits.
       if (deep && window.FIM) { window.FIM.renderPortal(mainRoot, null, deep); return; }
@@ -5226,12 +5419,10 @@
     }
 
     if (deep && openDeepLink(deep)) return;
-    renderHub();
+    if (atHub) renderHub();
+    else renderTopChoice();
   }
 
-  // Liens directs : /rp/?fim (terminal FIM, ?fim=evals|formations|cours|ops|dispo|unites|bibliotheque),
-  // /rp/?portail, /rp/?eval=<id>, /rp/?formation=<id>
-  const FIM_TAB_ALIASES = { qg: 'fim-hq', hq: 'fim-hq', ops: 'fim-ops', operations: 'fim-ops', dispo: 'fim-ops', absence: 'fim-ops', unites: 'fim-units', bibliotheque: 'fim-library', cours: 'fim-courses', evals: 'fim-evals', evaluations: 'fim-evals', formations: 'fim-evals', formation: 'fim-library', savoir: 'fim-library', personnel: 'fim-units', gestion: 'fim-gestion', effectifs: 'fim-effectifs', dossiers: 'fim-effectifs' };
   function readDeepLink() {
     const q = new URLSearchParams(location.search);
     if (q.has('eval')) return { evalId: q.get('eval') };

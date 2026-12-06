@@ -103,6 +103,7 @@
   .dot-bad{ background:var(--bad); box-shadow:0 0 6px var(--bad); }
   .alert-item{ background:var(--void-2); border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:8px; font-size:12px; }
 </style>
+<link rel="stylesheet" href="/rp/zone17-theme.css">
 </head>
 <body>
 
@@ -112,7 +113,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
       Retour à l'intranet
     </a>
-    <span class="topbar-title">Annuaire · SITE-15</span>
+    <span class="topbar-title" id="topbar-title">Annuaire · SITE-15</span>
     <div class="topbar-tabs" id="topbar-tabs" style="display:none;">
       <button class="topbar-tab active" data-tab="trombinoscope">Trombinoscope</button>
       <button class="topbar-tab" data-tab="etat-site">État du site</button>
@@ -128,7 +129,14 @@
 <script>
   const API_BASE = 'https://site15-bot.onrender.com';
   const TOKEN_KEY = 'vs_token';
-  const FALLBACK_OVERRIDE_DEPT = 'administratif_mmqbmvq8ikle';
+  // Installation : ?site=zone17 depuis l'intranet Zone-17 (même page, thème et données Zone-17).
+  const RP_SITE = new URLSearchParams(window.location.search).get('site') === 'zone17' ? 'zone17' : null;
+  if (RP_SITE) {
+    document.body.classList.add('site-z17');
+    document.querySelectorAll('.back-link').forEach((a) => { a.href = '/rp/?site=zone17'; });
+  }
+  if (RP_SITE) { document.title = 'Annuaire · ZONE-17'; document.getElementById('topbar-title').textContent = 'Annuaire · ZONE-17'; }
+  const FALLBACK_OVERRIDE_DEPT = new URLSearchParams(window.location.search).get('site') === 'zone17' ? 'z17_administratif' : 'administratif_mmqbmvq8ikle';
 
   (function captureTokenFromUrl() {
     const url = new URL(window.location.href);
@@ -154,6 +162,7 @@
       headers: {
         ...(options.body ? { 'Content-Type': 'application/json' } : {}),
         Authorization: `Bearer ${token}`,
+        ...(RP_SITE ? { 'X-RP-Site': RP_SITE } : {}),
         ...(adminOverrideActive ? { 'X-Admin-Override-Dept': FALLBACK_OVERRIDE_DEPT } : {}),
         ...(options.headers || {}),
       },

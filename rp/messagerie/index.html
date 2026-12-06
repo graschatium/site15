@@ -58,6 +58,7 @@
   .msg-input-row{ padding:16px 20px; border-top:1px solid var(--line); display:flex; gap:10px; }
   .msg-input-row input{ flex:1; background:var(--void-2); border:1px solid var(--line); border-radius:8px; padding:11px 14px; color:var(--ink); font-size:13px; }
 </style>
+<link rel="stylesheet" href="/rp/zone17-theme.css">
 </head>
 <body>
 
@@ -67,7 +68,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
       Retour à l'intranet
     </a>
-    <span class="topbar-title">Messagerie interne</span>
+    <span class="topbar-title" id="topbar-title">Messagerie interne</span>
   </div>
 </div>
 
@@ -78,6 +79,13 @@
 <script>
   const API_BASE = 'https://site15-bot.onrender.com';
   const TOKEN_KEY = 'vs_token';
+  // Installation : ?site=zone17 depuis l'intranet Zone-17 (même page, thème et données Zone-17).
+  const RP_SITE = new URLSearchParams(window.location.search).get('site') === 'zone17' ? 'zone17' : null;
+  if (RP_SITE) {
+    document.body.classList.add('site-z17');
+    document.querySelectorAll('.back-link').forEach((a) => { a.href = '/rp/?site=zone17'; });
+  }
+  if (RP_SITE) { document.title = 'Messagerie · ZONE-17'; document.getElementById('topbar-title').textContent = 'Messagerie interne · Zone-17'; }
 
   (function captureTokenFromUrl() {
     const url = new URL(window.location.href);
@@ -101,6 +109,7 @@
       headers: {
         ...(options.body ? { 'Content-Type': 'application/json' } : {}),
         Authorization: `Bearer ${token}`,
+        ...(RP_SITE ? { 'X-RP-Site': RP_SITE } : {}),
         ...(options.headers || {}),
       },
     });
