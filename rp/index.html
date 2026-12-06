@@ -271,6 +271,16 @@
   .hub-card.z17 .hub-foot p{ color:#b9ada3; }
   .hub-card.z17 .hub-enter{ background:#ffd27a; color:#140f1e; }
 
+  /* FIM : carte globale (les deux installations), visible des seuls membres FIM */
+  .hub-card.fim{ background:#10141d; border-color:rgba(240,82,90,0.32); }
+  .hub-card.fim:hover{ border-color:#F0525A; box-shadow:0 28px 70px rgba(240,82,90,0.18); }
+  .hub-card.fim .hub-head{ background:radial-gradient(260px 110px at 92% -30%, rgba(240,82,90,0.35), transparent 70%), linear-gradient(135deg, #1d2a44 0%, #2a1f2e 60%, #4a1c24 100%); border-bottom:1px solid rgba(240,82,90,0.35); }
+  .hub-card.fim .hub-logo{ background:rgba(16,20,29,0.55); border:1px solid rgba(240,82,90,0.6); color:#ff8a8f; }
+  .hub-card.fim .hub-kicker{ color:#ff8a8f; }
+  .hub-card.fim .hub-foot p{ color:var(--ink-dim); }
+  .hub-card.fim .hub-enter{ background:#F0525A; color:#fff; }
+  .hub-only{ display:inline-block; margin-left:8px; padding:1px 6px; border:1px solid rgba(240,82,90,0.5); border-radius:2px; font-size:9px; letter-spacing:.12em; color:#ff8a8f; vertical-align:middle; }
+
   .hub-back-link{ display:inline-flex; align-items:center; gap:8px; margin:0 auto 26px; background:none; border:none; cursor:pointer;
     font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); transition:color .2s ease; }
   .hub-back-link:hover{ color:var(--accent-2); }
@@ -833,6 +843,27 @@
     <text x="156" y="278" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="3" fill="#ffd27a" fill-opacity=".75">NIVEAU -1 · NIVEAU -2</text>
   </svg>`;
 
+  const HUB_ART_FIM = `<svg viewBox="0 0 312 290" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="fim-bg" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#1d2a44"/><stop offset="1" stop-color="#0a0d14"/></radialGradient>
+      <linearGradient id="fim-sweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F0525A" stop-opacity="0"/><stop offset="1" stop-color="#F0525A" stop-opacity=".45"/></linearGradient>
+    </defs>
+    <rect width="312" height="290" fill="url(#fim-bg)"/>
+    <g stroke="#5AA9FF" stroke-opacity=".14"><path d="M0 48H312M0 96H312M0 144H312M0 192H312M0 240H312M52 0V290M104 0V290M156 0V290M208 0V290M260 0V290"/></g>
+    <g fill="none" stroke="#5AA9FF" stroke-opacity=".45">
+      <circle cx="156" cy="140" r="96"/><circle cx="156" cy="140" r="64"/><circle cx="156" cy="140" r="32"/>
+      <path d="M156 36V244M52 140H260" stroke-dasharray="3 5"/>
+    </g>
+    <path d="M156 140L246 98A96 96 0 0 1 252 140Z" fill="url(#fim-sweep)"/>
+    <g fill="#F0525A"><circle cx="206" cy="104" r="4"/><circle cx="118" cy="176" r="3"/><circle cx="190" cy="196" r="3"/></g>
+    <g fill="none" stroke="#F0525A" stroke-opacity=".7"><circle cx="206" cy="104" r="9"/><circle cx="118" cy="176" r="8"/></g>
+    <text x="214" y="96" font-family="JetBrains Mono, monospace" font-size="8" fill="#ff8a8f">S-15</text>
+    <text x="126" y="170" font-family="JetBrains Mono, monospace" font-size="8" fill="#ff8a8f">Z-17</text>
+    <g fill="#F0525A" fill-opacity=".9"><path d="M136 250l20-12 20 12v8l-20-12-20 12z"/><path d="M136 264l20-12 20 12v8l-20-12-20 12z" fill-opacity=".55"/></g>
+  </svg>`;
+  // Membre FIM : même règle que l'ouverture directe du terminal FIM (openDeepLink).
+  const isFimMember = () => !!contexts.site15?.depts?.some((d) => d.deptId === FIM_DEPT_ID);
+
   function renderHub(noAccessHtml) {
     applySiteTheme('site15');
     adminOverrideDeptId = null;
@@ -866,9 +897,24 @@
             <div class="hub-frame"><div class="hub-visual">${HUB_ART_Z17}</div>
             <div class="hub-foot"><p>Centre de recherche fondamentale sous le désert.</p><span class="hub-enter">Entrer ${ARROW}</span></div></div>
           </button>
+          ${isFimMember() ? `<button class="hub-card fim" id="hub-fim" type="button">
+            <div class="hub-head">
+              <div class="hub-logo">FIM</div>
+              <div><div class="hub-kicker">Transversal<span class="hub-only">Membres FIM</span></div><h2>Forces d'Intervention</h2></div>
+            </div>
+            <div class="hub-frame"><div class="hub-visual">${HUB_ART_FIM}</div>
+            <div class="hub-foot"><p>Commandement global, sur <span style="white-space:nowrap">Site-15</span> comme en <span style="white-space:nowrap">Zone-17</span>.</p><span class="hub-enter">Entrer ${ARROW}</span></div></div>
+          </button>` : ''}
         </div>
       </div>`;
     document.getElementById('hub-s15')?.addEventListener('click', () => enterSite('site15'));
+    document.getElementById('hub-fim')?.addEventListener('click', () => {
+      // Le terminal FIM vit dans le contexte Site-15 (département FIM).
+      currentSite = 'site15';
+      applySiteTheme('site15');
+      context = contexts.site15;
+      enterTerminal(FIM_DEPT_ID);
+    });
     document.getElementById('hub-z17').addEventListener('click', () => enterSite('zone17'));
     // Logo Zone-17 s'il a été déposé, sinon le monogramme reste.
     const img = new Image();
