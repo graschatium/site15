@@ -863,6 +863,17 @@
   </svg>`;
   // Membre FIM : même règle que l'ouverture directe du terminal FIM (openDeepLink).
   const isFimMember = () => !!contexts.site15?.depts?.some((d) => d.deptId === FIM_DEPT_ID);
+  // Staff sans personnage FIM : entre dans le terminal FIM en mode administrateur.
+  const canAdminFim = () => !isFimMember() && !!contexts.site15?.canUseAdminOverride;
+  // La FIM est indépendante des installations : elle ne figure plus dans les
+  // départements de Site-15, on y entre seulement par sa carte du hub.
+  const selectableDepts = () => (isZ17() ? context.depts : context.depts.filter((d) => d.deptId !== FIM_DEPT_ID));
+  function openDepartments() {
+    const depts = selectableDepts();
+    if (!depts.length) { showToast("Aucun département Site-15 : la FIM s'ouvre depuis le menu Voidline Réseau.", 'error'); return; }
+    if (depts.length === 1) enterTerminal(depts[0].deptId);
+    else renderSelector();
+  }
 
   function renderHub(noAccessHtml) {
     applySiteTheme('site15');
@@ -897,7 +908,7 @@
             <div class="hub-frame"><div class="hub-visual">${HUB_ART_Z17}</div>
             <div class="hub-foot"><p>Centre de recherche fondamentale sous le désert.</p><span class="hub-enter">Entrer ${ARROW}</span></div></div>
           </button>
-          ${isFimMember() ? `<button class="hub-card fim" id="hub-fim" type="button">
+          ${isFimMember() || canAdminFim() ? `<button class="hub-card fim" id="hub-fim" type="button">
             <div class="hub-head">
               <div class="hub-logo">FIM</div>
               <div><div class="hub-kicker">Transversal<span class="hub-only">Membres FIM</span></div><h2>Forces d'Intervention</h2></div>
@@ -909,10 +920,12 @@
       </div>`;
     document.getElementById('hub-s15')?.addEventListener('click', () => enterSite('site15'));
     document.getElementById('hub-fim')?.addEventListener('click', () => {
-      // Le terminal FIM vit dans le contexte Site-15 (département FIM).
+      // Le terminal FIM s'appuie sur le contexte Site-15 (département FIM),
+      // mais on y entre et on en sort par le hub, sans passer par Site-15.
       currentSite = 'site15';
       applySiteTheme('site15');
       context = contexts.site15;
+      if (canAdminFim()) adminOverrideDeptId = FIM_DEPT_ID;
       enterTerminal(FIM_DEPT_ID);
     });
     document.getElementById('hub-z17').addEventListener('click', () => enterSite('zone17'));
@@ -1044,13 +1057,7 @@
     `;
     document.getElementById('hub-back').addEventListener('click', () => renderHub());
 
-    document.getElementById('topchoice-depts').addEventListener('click', () => {
-      if (context.depts.length === 1) {
-        enterTerminal(context.depts[0].deptId);
-      } else {
-        renderSelector();
-      }
-    });
+    document.getElementById('topchoice-depts').addEventListener('click', openDepartments);
     document.getElementById('topchoice-archives').addEventListener('click', renderArchivesShell);
     window.FIM?.checkEri().then((eri) => {
       const grid = mainRoot.querySelector('.topchoice-grid');
@@ -1122,7 +1129,7 @@
     if (context.banned) { renderBanScreen(context.banReason); return; }
     if (context.maintenance?.global) { renderMaintenanceScreen(null); return; }
     if (!context.hasAnyAccess) { renderZ17NoAccess(); return; }
-    if (go === 'depts') { context.depts.length === 1 ? enterTerminal(context.depts[0].deptId) : renderSelector(); return; }
+    if (go === 'depts') { openDepartments(); return; }
     if (go === 'reports' || go === 'incidents') { renderZ17Standalone(go); return; }
     renderTopChoice();
   }
@@ -1173,7 +1180,7 @@
       </div>`;
     document.getElementById('hub-back').addEventListener('click', () => renderHub());
     document.getElementById('z17-depts').addEventListener('click', () => {
-      if (context.depts.length === 1) enterTerminal(context.depts[0].deptId);
+      if (selectableDepts().length === 1) enterTerminal(selectableDepts()[0].deptId);
       else renderSelector();
     });
     document.getElementById('z17-reports').addEventListener('click', () => renderZ17Standalone('reports'));
@@ -1220,7 +1227,7 @@
 
   function renderSelector() {
     adminOverrideDeptId = null; // toujours redemandé, jamais reporté d'une sélection précédente
-    const cards = context.depts.map((d) => {
+    const cards = selectableDepts().map((d) => {
       const character = context.characters.find((c) => c.deptId === d.deptId);
       const isFimOnly = !character && (context.isFIM || context.readOnly);
       return { deptId: d.deptId, name: deptLabel(d.deptId, d.name), character, isFimOnly };
@@ -1429,7 +1436,7 @@
         <div class="terminal-topbar">
           <div class="terminal-topbar-inner">
             <div>
-              <button class="terminal-breadcrumb" id="back-to-selector">${ICONS.back} ${siteLabel().toUpperCase()} // CHANGER D'ACCÈS</button>
+              <button class="terminal-breadcrumb" id="back-to-selector">${ICONS.back} ${deptId === FIM_DEPT_ID ? 'VOIDLINE RÉSEAU // RETOUR AU MENU' : `${siteLabel().toUpperCase()} // CHANGER D'ACCÈS`}</button>
               <div class="terminal-title-row" style="margin-top:8px;">
                 ${ICONS.lock}
                 <span class="terminal-title">${escapeHtml(deptLabel(deptId, deptMeta?.name)).toUpperCase()}</span>
@@ -1483,7 +1490,9 @@
       </div>
     `;
 
-    document.getElementById('back-to-selector').addEventListener('click', renderSelector);
+    document.getElementById('back-to-selector').addEventListener('click', () => {
+      if (deptId === FIM_DEPT_ID) { window.FIM?.stop(); renderHub(); } else renderSelector();
+    });
 
     mainRoot.querySelectorAll('.terminal-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
