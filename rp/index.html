@@ -261,15 +261,16 @@
   .hub-card.s15 .hub-foot p{ color:var(--ink-dim); }
   .hub-card.s15 .hub-enter{ background:var(--accent); color:#fff; }
 
-  /* Zone-17 : désert au coucher du soleil */
-  .hub-card.z17{ background:#1a1214; border-color:rgba(243,163,92,0.32); color:#f4efe6; }
-  .hub-card.z17:hover{ border-color:#f3a35c; box-shadow:0 28px 70px rgba(243,163,92,0.16); }
-  .hub-card.z17 .hub-head{ background:radial-gradient(300px 120px at 90% -30%, rgba(255,210,122,0.35), transparent 70%), linear-gradient(135deg, #3e2443 0%, #6b2f3a 55%, #b4533f 100%); border-bottom:1px solid rgba(243,163,92,0.35); }
-  .hub-card.z17 .hub-logo{ background:rgba(20,15,30,0.45); border:1px solid rgba(255,210,122,0.55); color:#ffd27a; }
-  .hub-card.z17 .hub-kicker{ color:#ffd27a; }
-  .hub-card.z17 .hub-frame{ background:linear-gradient(180deg, #1a1214, #140f1e); }
-  .hub-card.z17 .hub-foot p{ color:#b9ada3; }
-  .hub-card.z17 .hub-enter{ background:#ffd27a; color:#140f1e; }
+  /* Zone-17 : jungle tropicale (palette du logo) */
+  .hub-card.z17{ background:#10231b; border-color:rgba(143,217,174,0.30); color:#eef6f0; }
+  .hub-card.z17:hover{ border-color:#8fd9ae; box-shadow:0 28px 70px rgba(143,217,174,0.16); }
+  .hub-card.z17 .hub-head{ background:radial-gradient(300px 120px at 90% -30%, rgba(246,211,138,0.32), transparent 70%), linear-gradient(135deg, #10261d 0%, #1d4a35 55%, #3c7d64 100%); border-bottom:1px solid rgba(143,217,174,0.32); }
+  .hub-card.z17 .hub-logo{ background:rgba(11,26,20,0.45); border:1px solid rgba(201,242,212,0.55); color:#f6d38a; overflow:hidden; }
+  .hub-card.z17 .hub-logo img{ width:100%; height:100%; object-fit:contain; }
+  .hub-card.z17 .hub-kicker{ color:#c9f2d4; }
+  .hub-card.z17 .hub-frame{ background:linear-gradient(180deg, #10231b, #0b1a14); }
+  .hub-card.z17 .hub-foot p{ color:#a9bfb3; }
+  .hub-card.z17 .hub-enter{ background:#f6d38a; color:#0b1a14; }
 
   /* FIM : carte globale (les deux installations), visible des seuls membres FIM */
   .hub-card.fim{ background:#10141d; border-color:rgba(240,82,90,0.32); }
@@ -821,26 +822,34 @@
   </svg>`;
   const HUB_ART_Z17 = `<svg viewBox="0 0 312 290" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
-      <linearGradient id="z17-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1428"/><stop offset=".45" stop-color="#3e2443"/><stop offset=".72" stop-color="#b4533f"/><stop offset=".86" stop-color="#f3a35c"/></linearGradient>
-      <radialGradient id="z17-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a"/><stop offset=".55" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#f3a35c" stop-opacity="0"/></radialGradient>
+      <linearGradient id="z17-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12352a"/><stop offset=".42" stop-color="#2c6b58"/><stop offset=".74" stop-color="#f3c56e"/><stop offset=".9" stop-color="#ffe7a6"/></linearGradient>
+      <linearGradient id="z17-ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2c4" stop-opacity=".22"/><stop offset="1" stop-color="#fff2c4" stop-opacity="0"/></linearGradient>
+      <linearGradient id="z17-fall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8f6ee"/><stop offset="1" stop-color="#bfefff" stop-opacity=".5"/></linearGradient>
     </defs>
     <rect width="312" height="290" fill="url(#z17-sky)"/>
-    <g fill="#f4efe6"><circle cx="40" cy="30" r="1"/><circle cx="96" cy="18" r=".8"/><circle cx="180" cy="34" r="1"/><circle cx="262" cy="22" r="1.2"/><circle cx="290" cy="58" r=".8"/><circle cx="20" cy="76" r=".8"/></g>
-    <circle cx="200" cy="206" r="78" fill="url(#z17-sun)" opacity=".55"/>
-    <circle cx="200" cy="206" r="38" fill="#ffd27a"/>
-    <path d="M0 196C60 170 120 182 170 192S260 178 312 186V290H0Z" fill="#6b2f3a"/>
-    <path d="M0 214C70 196 130 222 196 210S280 196 312 206V290H0Z" fill="#3e2443"/>
-    <g fill="#1a1214">
-      <path d="M0 236C80 214 150 246 230 230S300 222 312 226V290H0Z"/>
-      <rect x="84" y="206" width="54" height="22" rx="2"/>
-      <rect x="96" y="196" width="30" height="12" rx="1"/>
-      <rect x="128" y="176" width="2" height="22"/>
-      <rect x="132" y="186" width="2" height="12"/>
+    <g fill="url(#z17-ray)"><path d="M120 0h22l40 210h-30z"/><path d="M190 0h14l46 200h-22z"/><path d="M60 0h12l18 190H76z"/></g>
+    <g fill="#4f8f86" opacity=".75"><path d="M14 210V120a30 30 0 0 1 60 0v90z"/><path d="M236 210V100a34 34 0 0 1 68 0v110z"/></g>
+    <rect x="58" y="128" width="9" height="78" fill="url(#z17-fall)" opacity=".85"/>
+    <g fill="#25584a"><circle cx="20" cy="206" r="26"/><circle cx="64" cy="200" r="24"/><circle cx="108" cy="206" r="22"/><circle cx="200" cy="204" r="24"/><circle cx="246" cy="200" r="26"/><circle cx="292" cy="206" r="24"/><rect y="204" width="312" height="30"/></g>
+    <g fill="none" stroke="#10261d" stroke-width="3.5" stroke-linecap="round"><path d="M50 0c-6 40 4 70-2 110"/><path d="M262 0c4 34-6 60 0 96"/></g>
+    <g fill="#1d4a35"><ellipse cx="44" cy="52" rx="9" ry="4" transform="rotate(-30 44 52)"/><ellipse cx="56" cy="82" rx="9" ry="4" transform="rotate(30 56 82)"/><ellipse cx="256" cy="40" rx="9" ry="4" transform="rotate(30 256 40)"/><ellipse cx="268" cy="72" rx="9" ry="4" transform="rotate(-30 268 72)"/></g>
+    <path d="M98 238c10-24 26-34 58-34s48 10 58 34z" fill="#1d4a35"/>
+    <rect x="128" y="214" width="56" height="24" rx="2" fill="#10261d"/>
+    <rect x="150" y="222" width="12" height="16" fill="#f6d38a"/>
+    <g fill="#f6d38a" opacity=".85"><rect x="134" y="220" width="8" height="4"/><rect x="170" y="220" width="8" height="4"/></g>
+    <rect x="200" y="168" width="2" height="60" fill="#10261d"/><path d="M194 182h14M196 196h10" stroke="#10261d" stroke-width="2"/>
+    <circle cx="201" cy="166" r="3" fill="#ff5a45"/><circle cx="201" cy="166" r="8" fill="#ff5a45" opacity=".25"/>
+    <g fill="#10261d">
+      <path d="M40 300c4-40 10-70 18-96" stroke="#10261d" stroke-width="4" fill="none"/>
+      <path d="M58 204c-20-14-40-10-52 0 14-4 30-2 40 6-18-6-34 2-40 14 14-10 32-12 46-6z"/>
+      <path d="M58 204c18-16 40-14 52-2-14-4-30-2-40 6 18-4 34 4 38 16-12-10-30-12-44-8z"/>
+      <path d="M272 300c-3-38-8-66-14-90" stroke="#10261d" stroke-width="4" fill="none"/>
+      <path d="M258 210c-18-14-38-12-50-2 14-4 28-2 38 6-16-4-30 4-36 14 12-10 30-12 44-8z"/>
+      <path d="M258 210c16-16 38-16 50-4-14-4-28-2-38 6 16-4 32 4 36 16-12-10-28-12-42-8z"/>
     </g>
-    <rect x="102" y="212" width="18" height="16" fill="#140f1e" stroke="#f3a35c" stroke-opacity=".7"/>
-    <circle cx="129" cy="176" r="2" fill="#e8483a"/>
-    <path d="M0 260C90 244 170 270 312 252V290H0Z" fill="#140f1e"/>
-    <text x="156" y="278" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="3" fill="#ffd27a" fill-opacity=".75">NIVEAU -1 · NIVEAU -2</text>
+    <path d="M0 246c60-8 110 4 156 0s110-10 156-2v46H0z" fill="#0e2a1d"/>
+    <path d="M70 258h40M196 262h46" stroke="#4f8f86" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+    <text x="156" y="280" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="3" fill="#c9f2d4" fill-opacity=".8">SURFACE · NIVEAU -1 · NIVEAU -2</text>
   </svg>`;
 
   const HUB_ART_FIM = `<svg viewBox="0 0 312 290" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -906,7 +915,7 @@
               <div><div class="hub-kicker">Intranet Zone-17</div><h2>Zone-17 « Onyx »</h2></div>
             </div>
             <div class="hub-frame"><div class="hub-visual">${HUB_ART_Z17}</div>
-            <div class="hub-foot"><p>Centre de recherche fondamentale sous le désert.</p><span class="hub-enter">Entrer ${ARROW}</span></div></div>
+            <div class="hub-foot"><p>Centre de recherche enfoui sous la jungle tropicale.</p><span class="hub-enter">Entrer ${ARROW}</span></div></div>
           </button>
           ${isFimMember() || canAdminFim() ? `<button class="hub-card fim" id="hub-fim" type="button">
             <div class="hub-head">
@@ -1130,7 +1139,7 @@
     if (context.maintenance?.global) { renderMaintenanceScreen(null); return; }
     if (!context.hasAnyAccess) { renderZ17NoAccess(); return; }
     if (go === 'depts') { openDepartments(); return; }
-    if (go === 'reports' || go === 'incidents') { renderZ17Standalone(go); return; }
+    if (go === 'reports' || go === 'incidents' || go === 'requests') { renderZ17Standalone(go); return; }
     renderTopChoice();
   }
 
@@ -1161,7 +1170,7 @@
         <div class="selector-head">
           <span class="eyebrow">Zone-17 « Onyx » // Menu principal</span>
           <h1>Que veux-tu consulter ?</h1>
-          <p>Centre de recherche fondamentale. Niveau -1 : administration, sécurité, vie du personnel. Niveau -2 : laboratoires.</p>
+          <p>Centre de recherche enfoui sous la jungle. Surface : postes de garde, expéditions, antennes. Niveau -1 : administration, médical, logistique. Niveau -2 : laboratoires.</p>
         </div>
         <div class="topchoice-grid">
           ${card('depts', `${ICONS.enter} Accès personnel`, 'Départements',
@@ -1173,7 +1182,8 @@
               ? 'Aucun personnage Zone-17, mode administrateur disponible au choix du département.'
               : 'Lancer la connexion départementale.', true)}
           ${card('reports', `${ICONS.atom} Niveau -2`, 'Rapports de recherche', 'Rapports des laboratoires, rédigés sur le modèle officiel et validés par les chercheurs seniors.')}
-          ${card('incidents', `${ICONS.alertTriangle} Transversal`, 'Registre des incidents', 'Déclaration et suivi des incidents des deux niveaux, pris en charge par la Sécurité.')}
+          ${card('incidents', `${ICONS.alertTriangle} Transversal`, 'Registre des incidents', 'Déclaration et suivi des incidents, de la surface aux laboratoires, pris en charge par la Sécurité.')}
+          ${card('requests', `${ICONS.radio} Transversal`, 'Guichet des demandes', "Renfort, consultation, matériel, alerte biologique, panne réseau : une demande à un autre département, et son suivi.")}
           ${card('directory', `${ICONS.people} Transversal`, 'Annuaire', "Tout le personnel de la Zone-17, avec son niveau d'accréditation.")}
           ${card('messages', `${ICONS.info} Transversal`, 'Messagerie interne', 'Messages entre personnages de la Zone-17, séparés de ceux de Site-15.')}
         </div>
@@ -1185,6 +1195,7 @@
     });
     document.getElementById('z17-reports').addEventListener('click', () => renderZ17Standalone('reports'));
     document.getElementById('z17-incidents').addEventListener('click', () => renderZ17Standalone('incidents'));
+    document.getElementById('z17-requests').addEventListener('click', () => renderZ17Standalone('requests'));
     document.getElementById('z17-directory').addEventListener('click', () => {
       window.open(`/rp/annuaire/?site=zone17&token=${encodeURIComponent(getToken() || '')}`, '_blank');
     });
@@ -1195,7 +1206,12 @@
 
   // Rapports / incidents ouverts depuis le menu (hors d'un département).
   function renderZ17Standalone(view) {
-    const title = view === 'reports' ? 'Rapports de recherche' : 'Registre des incidents';
+    const VIEWS = {
+      reports: ['Rapports de recherche', 'NIVEAU -2 // LABORATOIRES'],
+      incidents: ['Registre des incidents', 'SURFACE ET NIVEAUX -1, -2 // SÉCURITÉ'],
+      requests: ['Guichet des demandes', 'TRANSVERSAL // TOUS DÉPARTEMENTS'],
+    };
+    const [title, subtitle] = VIEWS[view] || VIEWS.incidents;
     mainRoot.innerHTML = `
       <div class="terminal-screen">
         <div class="terminal-topbar">
@@ -1203,7 +1219,7 @@
             <div>
               <button class="terminal-breadcrumb" id="back-to-topchoice">${ICONS.back} ZONE-17 // RETOUR AU MENU</button>
               <div class="terminal-title-row" style="margin-top:8px;">${ICONS.lock}<span class="terminal-title">${title.toUpperCase()}</span></div>
-              <div class="terminal-subtitle">${view === 'reports' ? 'NIVEAU -2 // LABORATOIRES' : 'NIVEAUX -1 ET -2 // SÉCURITÉ'}</div>
+              <div class="terminal-subtitle">${subtitle}</div>
             </div>
           </div>
         </div>
@@ -1212,6 +1228,7 @@
     document.getElementById('back-to-topchoice').addEventListener('click', renderTopChoice);
     const el = document.getElementById('z17-mount');
     if (view === 'reports') window.Z17APP.mountReports(el);
+    else if (view === 'requests') window.Z17APP.mountRequests(el);
     else window.Z17APP.mountIncidents(el);
   }
 
@@ -1223,6 +1240,7 @@
     if (tabId === 'z17-docs') window.Z17APP.mountDocs(el, deptId);
     else if (tabId === 'z17-reports') window.Z17APP.mountReports(el);
     else if (tabId === 'z17-incidents') window.Z17APP.mountIncidents(el);
+    else if (tabId.startsWith('z17-reg-')) window.Z17APP.mountRegister(el, deptId, tabId.slice('z17-reg-'.length));
   }
 
   function renderSelector() {
@@ -1248,7 +1266,7 @@
             <div class="selector-card" data-dept-id="${escapeHtml(c.deptId)}">
               <div class="selector-card-row">
                 <div class="selector-card-left">
-                  <div class="selector-card-icon">${ICONS.building}</div>
+                  <div class="selector-card-icon">${isZ17() && window.Z17?.dept(c.deptId)?.badge ? `<img src="${window.Z17.asset(window.Z17.dept(c.deptId).badge)}" alt="" style="width:100%; height:100%; object-fit:contain;">` : ICONS.building}</div>
                   <div>
                     <div class="selector-card-title">${escapeHtml(c.name)}</div>
                     <div class="selector-card-sub">${c.character ? `${escapeHtml(c.character.name)} · ${escapeHtml(c.character.rank || 'Grade non précisé')}` : 'Aucun personnage'}${isZ17() ? ` ${z17Accred(c.character ? c.character.accreditation : context.accreditation)}` : ''}</div>
@@ -1370,6 +1388,12 @@
   // Terminal départemental, un seul département affiché à la fois,
   // avec un bouton pour revenir au choix ("à la volée", sans recharger).
   // -----------------------------------------------------------------
+  // Icône d'onglet de chaque registre Zone-17 (outils équivalents de Site-15).
+  const Z17_REGISTER_ICONS = {
+    rondes: 'shield', renforts: 'radio', fiches: 'heartFile', consultations: 'rdv', depositions: 'mic', observations: 'eye',
+    expeditions: 'enter', releves: 'document', prelevements: 'flask', alertes: 'siren', materiel: 'briefcase', convois: 'building',
+    transmissions: 'radio', pannes: 'monitor',
+  };
   function renderTerminalShell(deptId) {
     const deptMeta = context.depts.find((d) => d.deptId === deptId);
     const character = context.characters.find((c) => c.deptId === deptId);
@@ -1419,8 +1443,12 @@
       tabs.push({ id: 'sec-card-reader', label: 'Lecteur de carte', icon: 'monitor' });
     }
     if (isZ17()) {
+      // Documents, puis les registres du département (modèles du bot,
+      // /api/z17/meta), puis les rapports de recherche (Recherches) et les
+      // incidents (tous).
       tabs.push({ id: 'z17-docs', label: 'Documents', icon: 'folder' });
-      tabs.push({ id: 'z17-reports', label: 'Rapports de recherche', icon: 'atom' });
+      (window.Z17APP?.registersOf(deptId) || []).forEach((r) => tabs.push({ id: `z17-reg-${r.id}`, label: r.label, icon: Z17_REGISTER_ICONS[r.id] || 'document' }));
+      if (deptId === 'z17_recherches') tabs.push({ id: 'z17-reports', label: 'Rapports de recherche', icon: 'atom' });
       tabs.push({ id: 'z17-incidents', label: 'Incidents', icon: 'alertTriangle' });
     }
     if (deptId === FIM_DEPT_ID && window.FIM) {

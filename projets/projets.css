@@ -1,5 +1,5 @@
 /* Pages de projet Voidline Studio (/projets/*).
-   Même charte que la page d'accueil ; body.theme-z17 passe en palette désert. */
+   Même charte que la page d'accueil ; body.theme-z17 passe en palette jungle. */
 :root{
   --void:#0A0B0E;
   --void-2:#101218;
@@ -18,19 +18,19 @@
   --glow-b:rgba(110,118,255,0.08);
 }
 body.theme-z17{
-  --void:#140f1e;
-  --void-2:#181221;
-  --panel:#1a1214;
-  --panel-raised:#21171b;
-  --line:#33252b;
-  --accent:#f3a35c;
-  --accent-2:#ffd27a;
-  --accent-soft:rgba(243,163,92,0.12);
-  --ink:#f4efe6;
-  --ink-dim:#b9ada3;
-  --ink-faint:#7d7068;
-  --glow-a:rgba(243,163,92,0.16);
-  --glow-b:rgba(180,83,63,0.12);
+  --void:#0b1a14;
+  --void-2:#0e2019;
+  --panel:#10231b;
+  --panel-raised:#142b21;
+  --line:#22392f;
+  --accent:#8fd9ae;
+  --accent-2:#f6d38a;
+  --accent-soft:rgba(143,217,174,0.12);
+  --ink:#eef6f0;
+  --ink-dim:#a9bfb3;
+  --ink-faint:#6f877b;
+  --glow-a:rgba(246,211,138,0.14);
+  --glow-b:rgba(60,125,100,0.16);
 }
 
 *{ margin:0; padding:0; box-sizing:border-box; }
@@ -61,8 +61,8 @@ header{ position:fixed; top:0; left:0; right:0; z-index:100; padding:22px 0;
   background:rgba(10,11,14,0.4); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
   border-bottom:1px solid transparent; transition:border-color .4s ease, background .4s ease; }
 header.scrolled{ background:rgba(10,11,14,0.78); border-bottom-color:var(--line); }
-body.theme-z17 header{ background:rgba(20,15,30,0.4); }
-body.theme-z17 header.scrolled{ background:rgba(20,15,30,0.86); }
+body.theme-z17 header{ background:rgba(11,26,20,0.4); }
+body.theme-z17 header.scrolled{ background:rgba(11,26,20,0.86); }
 .nav-inner{ display:flex; align-items:center; justify-content:space-between; gap:20px; }
 .wordmark{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:16px; display:flex; align-items:center; gap:10px; }
 .wordmark .logo-mark{ width:30px; height:30px; object-fit:contain; }
@@ -116,10 +116,17 @@ nav a:hover, nav a:focus-visible, nav a.current{ color:var(--ink); outline:none;
 .p-visual .glyph{ position:absolute; right:-4%; bottom:-16%; z-index:1; font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:220px; line-height:1; color:transparent; -webkit-text-stroke:1px rgba(255,255,255,0.12); user-select:none; pointer-events:none; }
 .p-visual .tag{ position:absolute; left:16px; bottom:14px; z-index:2; font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-dim); }
 
-/* Illustration désert (Zone-17, en attendant les visuels) */
-.desert{ position:absolute; inset:0; background:linear-gradient(180deg, #2a1838 0%, #5a2e3e 38%, #b4533f 62%, #f3a35c 74%, #3e2443 74.2%, #2a1a2c 100%); }
-.desert .sun{ position:absolute; left:50%; top:52%; width:120px; height:120px; margin-left:-60px; border-radius:50%; background:radial-gradient(circle, #ffd27a 0%, #f3a35c 60%, transparent 72%); opacity:.9; }
-.desert svg{ position:absolute; left:0; right:0; bottom:0; width:100%; height:48%; }
+/* Visuel Zone-17 : le logo jungle sur fond de canopée */
+.jungle{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:radial-gradient(60% 70% at 50% 40%, rgba(246,211,138,0.28), transparent 70%), linear-gradient(180deg, #12352a 0%, #1d4a35 55%, #0b1a14 100%); }
+.p-visual .jungle img{ position:relative; inset:auto; width:62%; height:auto; filter:drop-shadow(0 18px 40px rgba(0,0,0,0.5)); }
+
+/* Cartes de département Zone-17 : badge jungle et couleur du département */
+.card .dept-head{ display:flex; align-items:center; gap:14px; }
+.card .dept-head img{ width:56px; height:56px; flex:none; }
+.card.z17dept{ border-top:2px solid var(--dept, var(--accent)); }
+.cards.cards-4{ grid-template-columns:repeat(4, 1fr); }
+@media (max-width:1100px){ .cards.cards-4{ grid-template-columns:repeat(2, 1fr); } }
+@media (max-width:640px){ .cards.cards-4{ grid-template-columns:1fr; } }
 
 /* ---------- Sections ---------- */
 .p-section{ padding:96px 0; border-top:1px solid var(--line); }
@@ -218,7 +225,7 @@ footer a.mono:hover{ color:var(--ink); }
 
 /* ---------- Sommaire de page ---------- */
 .subnav{ position:sticky; top:75px; z-index:50; background:rgba(10,11,14,0.82); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
-body.theme-z17 .subnav{ background:rgba(20,15,30,0.86); }
+body.theme-z17 .subnav{ background:rgba(11,26,20,0.86); }
 .subnav .wrap{ display:flex; gap:26px; overflow-x:auto; scrollbar-width:none; }
 .subnav .wrap::-webkit-scrollbar{ display:none; }
 .subnav a{ flex:none; font-size:13px; color:var(--ink-dim); padding:14px 0; border-bottom:1px solid transparent; transition:color .2s ease, border-color .2s ease; }

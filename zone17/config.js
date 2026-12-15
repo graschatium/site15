@@ -45,13 +45,17 @@
     CODENAME: 'Onyx',
     MOTTO: 'Sécuriser. Contenir. Protéger.',
     // Départements : ids = ceux du bot (deptChoices.js), couleurs et badges
-    // fournis par la direction.
+    // jungle fournis par la direction (zone17/assets/badges/). Ordre de
+    // la planche des badges.
     DEPTS: [
-      { id: 'z17_administratif', name: 'Administratif', code: 'Z17-ADM', color: '#f2b01e', badge: 'badges/badge-administratif.svg', icon: 'briefcase', level: '-1', mission: 'Direction de la Zone, personnel, archives et accréditations.' },
-      { id: 'z17_securite', name: 'Sécurité', code: 'Z17-SEC', color: '#a29cab', badge: 'badges/badge-securite.svg', icon: 'shield', level: '-1', mission: 'Contrôle des accès, rondes, incidents et protection du personnel.' },
-      { id: 'z17_medical', name: 'Médical', code: 'Z17-MED', color: '#e8483a', badge: 'badges/badge-medical.svg', icon: 'cross', level: '-1', mission: 'Soins, suivi sanitaire et vie du personnel.' },
-      { id: 'z17_recherches', name: 'Recherches', code: 'Z17-REC', color: '#4a90f0', badge: 'badges/badge-recherches.svg', icon: 'atom', level: '-2', mission: 'Recherche fondamentale sur les principes qui expliquent les anomalies.' },
-      { id: 'z17_dist', name: 'DI&ST', code: 'Z17-IST', color: '#a5521f', badge: 'badges/badge-dist.svg', icon: 'gear', level: '-2', mission: 'Infrastructures, systèmes et soutien technique des laboratoires.' },
+      { id: 'z17_securite', name: 'Sécurité', code: 'Z17-SEC', color: '#b4afc0', badge: 'badges/badge-securite.svg', level: 'Surface', mission: 'Postes de garde, rondes en lisière, contrôle des accès et protection du personnel.' },
+      { id: 'z17_medical', name: 'Médical', code: 'Z17-MED', color: '#e8483a', badge: 'badges/badge-medical.svg', level: '-1', mission: 'Soins, suivi sanitaire, morsures, fièvres et expositions de la jungle.' },
+      { id: 'z17_recherches', name: 'Recherches', code: 'Z17-REC', color: '#4a90f0', badge: 'badges/badge-recherches.svg', level: '-2', mission: 'Recherche fondamentale sur les principes qui expliquent les anomalies.' },
+      { id: 'z17_administratif', name: 'Administratif', code: 'Z17-ADM', color: '#5fd068', badge: 'badges/badge-administratif.svg', level: '-1', mission: 'Direction de la Zone, personnel, dépositions, archives et accréditations.' },
+      { id: 'z17_exploration', name: 'Exploration', code: 'Z17-EXP', color: '#f2a93b', badge: 'badges/badge-exploration.svg', level: 'Surface', mission: 'Expéditions dans la jungle, reconnaissance du terrain et relevés.' },
+      { id: 'z17_biosurveillance', name: 'Biosurveillance', code: 'Z17-BIO', color: '#c6f04a', badge: 'badges/badge-biosurveillance.svg', level: 'Surface', mission: 'Faune, flore et eaux autour du complexe : prélèvements et alertes biologiques.' },
+      { id: 'z17_logistique', name: 'Logistique', code: 'Z17-LOG', color: '#2fc4b2', badge: 'badges/badge-logistique.svg', level: '-1', mission: 'Ravitaillement par la rivière, stocks, matériel et convois.' },
+      { id: 'z17_communications', name: 'Communications', code: 'Z17-COM', color: '#a77bf0', badge: 'badges/badge-communications.svg', level: 'Surface', mission: 'Radio, antennes et réseau : le lien entre la Zone et le reste de la Fondation.' },
     ],
     dept: function (id) {
       for (var i = 0; i < this.DEPTS.length; i++) if (this.DEPTS[i].id === id) return this.DEPTS[i];

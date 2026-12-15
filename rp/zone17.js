@@ -1,6 +1,7 @@
 // Zone-17 « Onyx » : écrans propres à la Zone-17 dans l'intranet unique /rp/.
-// Documents classifiés, rapports de recherche, registre des incidents et
-// niveaux d'accréditation. Tout le reste (connexion, choix du département,
+// Documents classifiés, rapports de recherche, registre des incidents,
+// registres de département (modèles renvoyés par /api/z17/meta), guichet
+// des demandes et niveaux d'accréditation. Tout le reste (connexion, choix du département,
 // bulletin, effectifs, annuaire, messagerie) est l'intranet commun.
 // Le rendu se fait dans un conteneur .z17m (styles dans rp/zone17-theme.css).
 (function () {
@@ -30,7 +31,7 @@
     not_found: 'Introuvable (ou classifié au-dessus de ton niveau).',
     title_required: 'Le titre est obligatoire.',
     classification_too_high: 'Tu ne peux pas classer au-dessus de ton propre niveau.',
-    invalid_level: 'Niveau souterrain invalide.',
+    invalid_level: 'Niveau invalide.',
     invalid_severity: 'Gravité invalide.',
     invalid_status: 'Statut invalide.',
     invalid_decision: 'Décision invalide.',
@@ -64,6 +65,7 @@
     const pips = [1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('');
     return `<span class="accred l${n}" title="Accréditation de niveau ${n}"><span class="pips">${pips}</span>${label} <b>${n}</b></span>`;
   }
+  const levelLabel = (l) => (l === 'Surface' ? 'Surface' : `Niveau ${l}`);
   const classifHtml = (n) => `<span class="classif c${n || 0}" title="Lisible à partir de l'accréditation ${n || 0}">CLASSIF. ${n || 0}</span>`;
   function classificationOptions(selected = 0) {
     const max = ctx?.accreditation ?? 0;
@@ -239,7 +241,7 @@
       </div>
       <div class="panel"><div class="rows">${list.length ? list.map((i) => `<div class="row clickable" data-open="${esc(i.id)}" tabindex="0">
           <span class="ref">${esc(i.reference)}</span>
-          <div class="main"><div class="t">${esc(i.title)}</div><div class="s">Niveau ${esc(i.level)}${i.location ? ` · ${esc(i.location)}` : ''} · ${esc(i.reportedBy)} · ${fmtDateTime(i.createdAt)}${i.followUps ? ` · ${i.followUps} suivi${i.followUps > 1 ? 's' : ''}` : ''}</div></div>
+          <div class="main"><div class="t">${esc(i.title)}</div><div class="s">${esc(levelLabel(i.level))}${i.location ? ` · ${esc(i.location)}` : ''} · ${esc(i.reportedBy)} · ${fmtDateTime(i.createdAt)}${i.followUps ? ` · ${i.followUps} suivi${i.followUps > 1 ? 's' : ''}` : ''}</div></div>
           <span class="chip sev-${esc(i.severity)}">${esc(INC_SEV[i.severity] || i.severity)}</span>
           <span class="chip ${esc(i.status)}">${esc(INC_STATUS[i.status] || i.status)}</span>
         </div>`).join('') : '<div class="empty">Aucun incident dans cette liste.</div>'}</div></div>`;
@@ -259,7 +261,7 @@
       <form class="form" id="inc-form">
         <div class="field"><label for="inc-title">Intitulé</label><input type="text" id="inc-title" maxlength="200" required placeholder="Ex. : Coupure d'alimentation du laboratoire B-4"></div>
         <div class="two">
-          <div class="field"><label for="inc-level">Niveau souterrain</label><select id="inc-level">${inc.levels.map((l) => `<option value="${esc(l)}">Niveau ${esc(l)}</option>`).join('')}</select></div>
+          <div class="field"><label for="inc-level">Niveau</label><select id="inc-level">${inc.levels.map((l) => `<option value="${esc(l)}">${esc(levelLabel(l))}</option>`).join('')}</select></div>
           <div class="field"><label for="inc-loc">Lieu précis</label><input type="text" id="inc-loc" maxlength="200" placeholder="Ex. : Couloir C, sas 2"></div>
         </div>
         <div class="two">
@@ -301,7 +303,7 @@
       <article class="report">
         <div class="report-head"><span class="ref mono" style="color:var(--ink-faint); font-size:12px;">${esc(i.reference)}</span>${classifHtml(i.classification)}<span class="chip sev-${esc(i.severity)}">${esc(INC_SEV[i.severity] || i.severity)}</span><span class="chip ${esc(i.status)}">${esc(INC_STATUS[i.status] || i.status)}</span><h2>${esc(i.title)}</h2></div>
         <dl class="report-facts">
-          <div><dt>Niveau</dt><dd>${esc(i.level)}</dd></div>
+          <div><dt>Niveau</dt><dd>${esc(levelLabel(i.level))}</dd></div>
           <div><dt>Lieu</dt><dd>${esc(i.location || '-')}</dd></div>
           <div><dt>Déclaré par</dt><dd>${esc(i.reportedBy)}${i.reportedByDeptId ? ` · ${esc(deptName(i.reportedByDeptId))}` : ''}</dd></div>
           <div><dt>Le</dt><dd>${fmtDateTime(i.createdAt)}</dd></div>
@@ -327,6 +329,150 @@
   }
 
 
+  // ---- Registres de département (rondes, renforts, fiches, expéditions…)
+  const registerOf = (deptId, regId) => ((meta?.registers || {})[deptId] || []).find((r) => r.id === regId) || null;
+  const statusLabel = (reg, key) => reg.statuses.find((s) => s.key === key)?.label || key;
+  // Statut terminé (dernier du cycle ou clôture) ou abandonné (refus,
+  // annulation, destruction) : sert au filtre « À traiter » et à la teinte.
+  const CANCELLED = /^(refus|annul|detruit)/;
+  const DONE = /^(clos|termin|livr|repar|vise|arriv|leve|analyse$|archiv|realis|classe|trait|verifie)/;
+  const isDone = (reg, key) => CANCELLED.test(key) || DONE.test(key) || key === reg.statuses[reg.statuses.length - 1].key;
+  function statusChip(reg, key) {
+    const cls = CANCELLED.test(key) ? 'rejete' : isDone(reg, key) ? 'valide' : key === reg.statuses[0].key ? 'soumis' : 'en_cours';
+    return `<span class="chip ${cls}">${esc(statusLabel(reg, key))}</span>`;
+  }
+  const regPath = (deptId, regId, id = '') => `/api/z17/depts/${encodeURIComponent(deptId)}/registers/${encodeURIComponent(regId)}${id ? `/${encodeURIComponent(id)}` : ''}`;
+
+  async function mountRegister(el, deptId, regId, opts = {}) {
+    const reg = registerOf(deptId, regId);
+    if (!reg) { el.innerHTML = '<div class="empty">Registre indisponible.</div>'; return; }
+    el.innerHTML = '<div class="empty">Chargement…</div>';
+    let data;
+    try { data = await api(regPath(deptId, regId)); } catch (err) { el.innerHTML = `<div class="empty">${esc(errText(err))}</div>`; return; }
+    const filter = opts.filter || 'open';
+    let list = data.records || [];
+    if (filter === 'open') list = list.filter((r) => !isDone(reg, r.status));
+    if (filter === 'mine') list = list.filter((r) => r.isMine);
+    const segs = [['open', 'À traiter'], ['all', 'Tout'], ['mine', 'Mes dépôts']];
+    el.innerHTML = `${opts.back ? `<button class="crumb" id="reg-crumb" type="button">${ICONS.back} ${esc(opts.back.label)}</button>` : ''}
+      <div class="toolbar">
+        <span class="eyebrow">${esc(reg.label)} · ${esc(deptName(deptId))}</span>
+        <div class="seg" style="margin-left:12px;">${segs.map(([id, l]) => `<button type="button" data-f="${id}" class="${id === filter ? 'active' : ''}">${l}</button>`).join('')}</div>
+        <span class="spacer"></span>
+        ${data.canCreate ? `<button class="btn small" id="reg-new" type="button">${ICONS.plus} ${esc(reg.title)}</button>` : ''}
+      </div>
+      ${data.onlyMine ? `<div class="notice">${ICONS.info}<div>Registre du département ${esc(deptName(deptId))} : tu n'y vois que tes propres dépôts.</div></div>` : ''}
+      <div class="panel"><div class="rows">${list.length ? list.map((r) => `<div class="row clickable" data-open="${esc(r.id)}" tabindex="0">
+          <span class="ref">${esc(r.reference)}</span>
+          <div class="main"><div class="t">${esc(r.title)}</div><div class="s">${reg.fields.slice(0, 2).map((f) => esc(r.fields?.[f.key] || '-')).join(' · ')} · ${esc(r.authorName)} · ${fmtDateTime(r.createdAt)}${r.followUps ? ` · ${r.followUps} suivi${r.followUps > 1 ? 's' : ''}` : ''}</div></div>
+          ${r.classification ? classifHtml(r.classification) : ''}${statusChip(reg, r.status)}
+        </div>`).join('') : '<div class="empty">Rien dans cette liste.</div>'}</div></div>`;
+    document.getElementById('reg-crumb')?.addEventListener('click', opts.back?.go);
+    el.querySelectorAll('[data-f]').forEach((b) => b.addEventListener('click', () => mountRegister(el, deptId, regId, { ...opts, filter: b.dataset.f })));
+    document.getElementById('reg-new')?.addEventListener('click', () => mountRecordForm(el, deptId, regId, null, opts));
+    el.querySelectorAll('[data-open]').forEach((r) => {
+      const open = () => mountRecord(el, deptId, regId, r.dataset.open, opts);
+      r.addEventListener('click', open);
+      r.addEventListener('keydown', (e) => { if (e.key === 'Enter') open(); });
+    });
+  }
+
+  function mountRecordForm(el, deptId, regId, existing, opts = {}) {
+    const reg = registerOf(deptId, regId);
+    const r = existing || {};
+    el.innerHTML = `<button class="crumb" id="rec-back" type="button">${ICONS.back} ${existing ? 'Retour' : esc(reg.label)}</button>
+      <div class="panel report"><div class="panel-head"><h2>${existing ? `Modifier · ${esc(reg.title)}` : esc(reg.title)}</h2><span class="count">${esc(deptName(deptId))}</span></div><div class="panel-body">
+      <form class="form" id="rec-form">
+        <div class="field"><label for="rec-title">Intitulé</label><input type="text" id="rec-title" maxlength="200" required value="${esc(r.title || '')}"></div>
+        <div class="two">
+          ${reg.fields.map((f) => `<div class="field"><label for="rf-${esc(f.key)}">${esc(f.label)}</label><input type="text" id="rf-${esc(f.key)}" maxlength="200" value="${esc(r.fields?.[f.key] || '')}"><div class="hint">${esc(f.hint || '')}</div></div>`).join('')}
+          <div class="field"><label for="rec-classif">Classification</label><select id="rec-classif">${classificationOptions(r.classification || 0)}</select></div>
+        </div>
+        ${reg.sections.map((x) => `<div class="field"><label for="rs-${esc(x.key)}">${esc(x.label)}</label><textarea id="rs-${esc(x.key)}" placeholder="${esc(x.hint || '')}">${esc(r.sections?.[x.key] || '')}</textarea></div>`).join('')}
+        <div class="form-actions"><button class="btn ghost small" type="button" id="rec-cancel">Annuler</button><button class="btn small" type="submit">Enregistrer</button></div>
+      </form></div></div>`;
+    const back = () => (existing ? mountRecord(el, deptId, regId, existing.id, opts) : mountRegister(el, deptId, regId, opts));
+    document.getElementById('rec-back').addEventListener('click', back);
+    document.getElementById('rec-cancel').addEventListener('click', back);
+    document.getElementById('rec-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const body = {
+        title: document.getElementById('rec-title').value,
+        classification: Number(document.getElementById('rec-classif').value),
+        fields: Object.fromEntries(reg.fields.map((f) => [f.key, document.getElementById(`rf-${f.key}`).value])),
+        sections: Object.fromEntries(reg.sections.map((x) => [x.key, document.getElementById(`rs-${x.key}`).value])),
+      };
+      const btn = e.submitter; btn.disabled = true;
+      try {
+        if (existing) { await api(regPath(deptId, regId, existing.id), { method: 'PATCH', body }); toast('Enregistré.', 'success'); mountRecord(el, deptId, regId, existing.id, opts); }
+        else { const { id } = await api(regPath(deptId, regId), { method: 'POST', body }); toast('Déposé.', 'success'); mountRecord(el, deptId, regId, id, opts); }
+      } catch (err) { toast(errText(err), 'error'); btn.disabled = false; }
+    });
+  }
+
+  async function mountRecord(el, deptId, regId, id, opts = {}) {
+    const reg = registerOf(deptId, regId);
+    el.innerHTML = '<div class="empty">Chargement…</div>';
+    let r;
+    try { r = (await api(regPath(deptId, regId, id))).record; } catch (err) { el.innerHTML = `<div class="empty">${esc(errText(err))}</div>`; return; }
+    const others = reg.statuses.filter((x) => x.key !== r.status);
+    el.innerHTML = `<button class="crumb" id="rec-back" type="button">${ICONS.back} ${esc(reg.label)}</button>
+      <article class="report">
+        <div class="report-head"><span class="ref mono" style="color:var(--ink-faint); font-size:12px;">${esc(r.reference)}</span>${classifHtml(r.classification)}${statusChip(reg, r.status)}<h2>${esc(r.title)}</h2></div>
+        <dl class="report-facts">
+          ${reg.fields.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(r.fields?.[f.key] || '-')}</dd></div>`).join('')}
+          <div><dt>Déposé par</dt><dd>${esc(r.authorName)}${r.authorDeptId ? ` · ${esc(deptName(r.authorDeptId))}` : ''}</dd></div>
+          <div><dt>Le</dt><dd>${fmtDateTime(r.createdAt)}</dd></div>
+        </dl>
+        ${reg.sections.map((x) => `<section class="report-section"><h3>${esc(x.label)}</h3><div class="md">${md(r.sections?.[x.key]) || '<p style="color:var(--ink-faint)">-</p>'}</div></section>`).join('')}
+        <section class="report-section"><h3>Suivi</h3>
+          ${(r.log || []).length ? `<div class="timeline" style="margin-top:14px;">${r.log.map((l) => `<div class="tl"><div class="when">${fmtDateTime(l.at)} · ${esc(l.by)}${l.status ? ` · statut → ${esc(statusLabel(reg, l.status))}` : ''}</div>${l.note ? `<div class="what">${esc(l.note)}</div>` : ''}</div>`).join('')}</div>` : '<p class="md" style="color:var(--ink-faint)">Aucun suivi pour l\'instant.</p>'}
+        </section>
+        <div class="form-actions" style="margin-top:24px; justify-content:flex-start;">
+          ${r.canEdit ? '<button class="btn ghost small" id="rec-edit" type="button">Modifier</button>' : ''}
+          ${r.canDelete ? '<button class="btn danger small" id="rec-del" type="button">Supprimer</button>' : ''}
+        </div>
+        ${r.canManage ? `<div class="review-box"><form class="form" id="rec-fu">
+          <div class="field"><label for="rec-note">Ajouter un suivi</label><textarea id="rec-note" maxlength="2000" style="min-height:80px;"></textarea></div>
+          <div class="two"><div class="field"><label for="rec-status">Changer le statut</label><select id="rec-status"><option value="">Inchangé</option>${others.map((x) => `<option value="${esc(x.key)}">${esc(x.label)}</option>`).join('')}</select></div></div>
+          <div class="form-actions"><button class="btn small" type="submit">Enregistrer le suivi</button></div>
+        </form></div>` : ''}
+      </article>`;
+    document.getElementById('rec-back').addEventListener('click', () => mountRegister(el, deptId, regId, opts));
+    document.getElementById('rec-edit')?.addEventListener('click', () => mountRecordForm(el, deptId, regId, r, opts));
+    document.getElementById('rec-del')?.addEventListener('click', async () => {
+      if (!confirm('Supprimer cette entrée ?')) return;
+      try { await api(regPath(deptId, regId, r.id), { method: 'DELETE' }); toast('Supprimé.', 'success'); mountRegister(el, deptId, regId, opts); } catch (err) { toast(errText(err), 'error'); }
+    });
+    document.getElementById('rec-fu')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const status = document.getElementById('rec-status').value || undefined;
+      const btn = e.submitter; btn.disabled = true;
+      try { await api(`${regPath(deptId, regId, r.id)}/follow-ups`, { method: 'POST', body: { note: document.getElementById('rec-note').value, status } }); toast('Suivi enregistré.', 'success'); mountRecord(el, deptId, regId, r.id, opts); } catch (err) { toast(errText(err), 'error'); btn.disabled = false; }
+    });
+  }
+
+  // ---- Guichet : registres ouverts à toute la Zone-17 (renfort, matériel…)
+  async function mountRequests(el) {
+    el.innerHTML = '<div class="empty">Chargement…</div>';
+    let data;
+    try { data = await api('/api/z17/requests'); } catch (err) { el.innerHTML = `<div class="empty">${esc(errText(err))}</div>`; return; }
+    const home = () => mountRequests(el);
+    const dept = (id) => window.Z17?.dept(id) || { name: deptName(id), color: 'var(--glow)' };
+    el.innerHTML = `<div class="toolbar"><span class="eyebrow">Guichet des demandes</span></div>
+      <p style="color:var(--ink-dim); font-size:14px; margin:-4px 0 18px;">Une demande pour un autre département : elle arrive dans son registre, et tu suis ici celles que tu as déposées.</p>
+      <div class="selector-grid">${(data.registers || []).map((r) => {
+        const d = dept(r.deptId);
+        return `<button class="selector-card" type="button" data-dept="${esc(r.deptId)}" data-reg="${esc(r.registerId)}" style="--dept:${esc(d.color)}; text-align:left;">
+          <div class="selector-row">
+            ${d.badge ? `<img src="${esc(window.Z17.asset(d.badge))}" alt="" style="width:40px; height:40px;">` : ''}
+            <div class="selector-main"><div class="selector-title">${esc(r.label)}</div><div class="selector-sub">${esc(d.name)}</div></div>
+            <span class="selector-arrow">›</span>
+          </div></button>`;
+      }).join('')}</div>`;
+    el.querySelectorAll('[data-reg]').forEach((b) => b.addEventListener('click', () => mountRegister(el, b.dataset.dept, b.dataset.reg, { filter: 'mine', back: { label: 'Guichet', go: home } })));
+  }
+
   // Point d'entrée : chaque montage resynchronise le contexte de l'hôte.
   const wrap = (fn) => (...args) => { sync(); return fn(...args); };
   window.Z17APP = {
@@ -334,6 +480,9 @@
     mountDocs: wrap(mountDocs),
     mountReports: wrap(mountReports),
     mountIncidents: wrap(mountIncidents),
+    mountRegister: wrap(mountRegister),
+    mountRequests: wrap(mountRequests),
+    registersOf: (deptId) => { sync(); return (meta?.registers || {})[deptId] || []; },
     accreditationOf: (deptId, rank) => { sync(); return accreditationOf(deptId, rank); },
     accredHtml,
     errText,
