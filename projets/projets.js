@@ -189,9 +189,11 @@
       getJSON('/api/public/game-live').then(function (d) {
         var n = Number(d.players) || 0;
         var s = Number(d.servers) || 0;
-        el('players').textContent = fmtN.format(n);
-        el('players').nextElementSibling.textContent = n > 1 ? 'joueurs en jeu en ce moment' : 'joueur en jeu en ce moment';
-        el('servers').textContent = s ? s + (s > 1 ? ' serveurs ouverts' : ' serveur ouvert') : 'Aucun serveur ouvert';
+        // Aucun serveur n'a donné signe de vie depuis 90 s : serveur fermé, pas « 0 joueur ».
+        el('players').textContent = s ? fmtN.format(n) : 'Fermé';
+        el('players').nextElementSibling.textContent = !s ? 'le serveur est fermé pour l\'instant'
+          : n > 1 ? 'joueurs en jeu en ce moment' : 'joueur en jeu en ce moment';
+        el('servers').textContent = s ? s + (s > 1 ? ' serveurs ouverts' : ' serveur ouvert') : 'Voir les horaires de session';
         el('servers').classList.toggle('off', !s);
         el('discord').textContent = d.discordMembers == null ? '?' : fmtN.format(Number(d.discordMembers) || 0);
       }).catch(function () {

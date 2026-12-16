@@ -862,7 +862,9 @@
     fetch('https://site15-bot.onrender.com/api/public/game-live')
       .then((res) => res.ok ? res.json() : Promise.reject(res.status))
       .then((d) => {
-        homeLive.querySelector('[data-k="players"]').textContent = fmt.format(Number(d.players) || 0);
+        const players = homeLive.querySelector('[data-k="players"]');
+        if (Number(d.servers) > 0) players.textContent = fmt.format(Number(d.players) || 0);
+        else players.parentElement.innerHTML = '<b>Serveur fermé</b>';
         const discord = homeLive.querySelector('[data-k="discord"]');
         if (d.discordMembers == null) discord.parentElement.remove();
         else discord.textContent = fmt.format(Number(d.discordMembers) || 0);
