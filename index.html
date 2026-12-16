@@ -266,6 +266,10 @@
     color:var(--ink-dim); border:1px solid var(--line); padding:5px 9px;
   }
 
+  .project-live{ display:flex; gap:18px; flex-wrap:wrap; margin-top:4px; font-size:13px; color:var(--ink-dim); }
+  .project-live[hidden]{ display:none; }
+  .project-live b{ font-family:'Space Grotesk', sans-serif; font-size:18px; font-weight:600; color:var(--ink); margin-right:4px; font-variant-numeric:tabular-nums; }
+
   .project-cta{
     margin-top:auto; padding-top:18px; font-family:'JetBrains Mono', monospace; font-size:11px;
     letter-spacing:0.06em; text-transform:uppercase; color:var(--line-bright);
@@ -563,6 +567,10 @@
               <span>Discord</span>
               <span>Roleplay</span>
             </div>
+            <div class="project-live" data-home-live hidden>
+              <span><b data-k="players">0</b>en jeu</span>
+              <span><b data-k="discord">0</b>sur le Discord</span>
+            </div>
             <a href="/projets/site-15/" class="project-cta">Découvrir le projet <span>→</span></a>
           </div>
         </div>
@@ -845,6 +853,23 @@
     });
   }, { threshold: 0.15 });
   revealEls.forEach(el => io.observe(el));
+
+  // Carte Site-15 : joueurs en jeu et membres Discord (bot). Reste masqué
+  // si le bot ne répond pas.
+  const homeLive = document.querySelector('[data-home-live]');
+  if (homeLive) {
+    const fmt = new Intl.NumberFormat('fr-FR');
+    fetch('https://site15-bot.onrender.com/api/public/game-live')
+      .then((res) => res.ok ? res.json() : Promise.reject(res.status))
+      .then((d) => {
+        homeLive.querySelector('[data-k="players"]').textContent = fmt.format(Number(d.players) || 0);
+        const discord = homeLive.querySelector('[data-k="discord"]');
+        if (d.discordMembers == null) discord.parentElement.remove();
+        else discord.textContent = fmt.format(Number(d.discordMembers) || 0);
+        homeLive.hidden = false;
+      })
+      .catch(() => {});
+  }
 </script>
 <script src="/assets/auth-menu.js" defer></script>
 

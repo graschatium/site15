@@ -44,6 +44,10 @@
     });
   }
 
+  // Horaires de session : surligne le jour actuel (heure locale du visiteur).
+  var todayEl = document.querySelector('[data-hours] [data-day="' + new Date().getDay() + '"]');
+  if (todayEl) todayEl.classList.add('today');
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -72,6 +76,18 @@
   // ou la description parle de la Zone-17 vont sur sa page, le reste sur
   // celle de Site-15.
   var Z17_RE = /zone[\s-]?17|onyx|\bz17\b/i;
+  // Pôle affiché au-dessus d'une offre, déduit du titre (le bot n'a pas de
+  // champ catégorie). Premier mot-clé trouvé, sinon « Staff ».
+  var POLES = [
+    [/mod[ée]ration|mod[ée]rateur/i, 'Modération'], [/animation|animateur/i, 'Animation'],
+    [/d[ée]veloppe|d[ée]v\b|script|build/i, 'Développement'], [/s[ée]curit[ée]|d\.se/i, 'Sécurité'],
+    [/m[ée]dical|m[ée]decin|infirm/i, 'Médical'], [/scienti|recherche|chercheur/i, 'Scientifique'],
+    [/\bfim\b|intervention/i, 'FIM'], [/administrati|direction|directeur/i, 'Administration']
+  ];
+  function formPole(title) {
+    for (var i = 0; i < POLES.length; i++) if (POLES[i][0].test(title || '')) return POLES[i][1];
+    return 'Staff';
+  }
   var formsEl = document.querySelector('[data-live="forms"]');
   if (formsEl) {
     var site = formsEl.getAttribute('data-site');
@@ -81,7 +97,7 @@
     if (!token) {
       setNote('forms-note', 'Connexion requise', true);
       formsEl.innerHTML =
-        '<div class="empty"><h3>Connecte-toi pour voir les postes ouverts</h3>' +
+        '<div class="empty"><h3>Connecte-toi pour voir les candidatures ouvertes</h3>' +
         '<p>Les formulaires de recrutement sont réservés aux membres connectés avec Discord.</p>' +
         '<a class="btn primary" href="' + esc(loginUrl) + '">Se connecter avec Discord</a></div>';
     } else {
@@ -90,23 +106,24 @@
           var z = Z17_RE.test((f.title || '') + ' ' + (f.description || ''));
           return site === 'zone17' ? z : !z;
         });
-        setNote('forms-note', forms.length + (forms.length > 1 ? ' postes ouverts' : ' poste ouvert'));
+        setNote('forms-note', forms.length + (forms.length > 1 ? ' offres' : ' offre'));
         if (!forms.length) {
           formsEl.innerHTML = site === 'zone17'
             ? '<div class="empty"><h3>Pas encore de recrutement</h3><p>Les départements de la Zone-17 ouvriront leurs recrutements à l\'ouverture. Garde un œil sur le Discord.</p></div>'
-            : '<div class="empty"><h3>Aucun poste ouvert</h3><p>Aucun recrutement n\'est actif pour le moment. Reviens bientôt, les postes ouvrent régulièrement.</p></div>';
+            : '<div class="empty"><h3>Aucune candidature ouverte</h3><p>Aucun recrutement staff n\'est actif pour le moment. Les ouvertures sont annoncées sur le Discord.</p></div>';
           return;
         }
         formsEl.innerHTML = forms.map(function (f) {
           return '<a class="form-item" href="/postuler/?form=' + encodeURIComponent(f.id) + '">' +
+            '<span class="pole">' + esc(formPole(f.title)) + '</span>' +
             '<h3>' + esc(f.title) + '</h3>' +
             (f.description ? '<p>' + esc(f.description) + '</p>' : '') +
-            '<span class="go">Remplir le formulaire →</span></a>';
+            '<span class="go">Postuler →</span></a>';
         }).join('');
       }).catch(function (err) {
         setNote('forms-note', 'Indisponible', true);
         formsEl.innerHTML = err.status === 401
-          ? '<div class="empty"><h3>Session expirée</h3><p>Reconnecte-toi pour voir les postes ouverts.</p><a class="btn primary" href="' + esc(loginUrl) + '">Se reconnecter</a></div>'
+          ? '<div class="empty"><h3>Session expirée</h3><p>Reconnecte-toi pour voir les candidatures ouvertes.</p><a class="btn primary" href="' + esc(loginUrl) + '">Se reconnecter</a></div>'
           : '<div class="empty"><h3>Liste indisponible</h3><p>Impossible de charger les recrutements pour l\'instant. Tu peux passer directement par la page <a href="/postuler/" style="color:var(--accent)">Postuler</a>.</p></div>';
       });
     }
@@ -131,24 +148,61 @@
     });
   }
 
-  // ---------- Chiffres de l'intranet ----------
-  var statsEl = document.querySelector('[data-live="stats"]');
-  if (statsEl) {
-    getJSON('/api/public/stats-wrapped').then(function (d) {
-      var fmt = new Intl.NumberFormat('fr-FR');
-      var rows = [
-        [d.cardScans, 'badges scannés'],
-        [d.microscopeExams, 'examens au microscope'],
-        [d.doctoscpAppointments, 'rendez-vous médicaux'],
-        [(d.securityReports || 0) + (d.scienceReports || 0), 'rapports rédigés'],
-        [d.securityDocs, 'documents de sécurité'],
-        [d.recruitmentApplications, 'candidatures reçues']
-      ];
-      statsEl.innerHTML = rows.map(function (r) {
-        return '<div class="stat"><b>' + fmt.format(Number(r[0]) || 0) + '</b><span>' + r[1] + '</span></div>';
+  // ---------- Affluence moyenne par heure (14 jours, heure de Paris) ----------
+  var affEl = document.querySelector('[data-live="hours"]');
+  if (affEl) {
+    var affNote = document.querySelector('[data-k="aff-note"]');
+    getJSON('/api/public/game-hours').then(function (d) {
+      var hours = (d.hourly || []).map(function (h) { return Number(h.average) || 0; });
+      var max = Math.max.apply(null, hours.concat([0]));
+      if (hours.length !== 24 || !max) {
+        affNote.textContent = 'Pas encore assez de données';
+        affEl.innerHTML = '<p class="panel-msg">Le graphique apparaîtra après quelques jours de sessions.</p>';
+        return;
+      }
+      var fr = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
+      // formatToParts : en fr-FR, format() donne « 19 h », pas un nombre.
+      var nowH = Number((new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hourCycle: 'h23' })
+        .formatToParts(new Date()).find(function (p) { return p.type === 'hour'; }) || {}).value);
+      var peakH = hours.indexOf(max);
+      affNote.textContent = 'Moyenne sur ' + (Number(d.days) || 14) + ' jours';
+      affNote.classList.remove('off');
+      affEl.innerHTML = hours.map(function (v, h) {
+        var tip = h + 'h : ' + fr.format(v) + ' joueur' + (v >= 2 ? 's' : '') + ' en moyenne';
+        return '<div class="hbar' + (h === nowH ? ' now' : '') + (h === peakH ? ' peak' : '') + '" role="listitem" tabindex="0" aria-label="' + tip + '" data-t="' + tip + '">' +
+          '<div class="col"><i style="height:' + Math.max(2, (v / max) * 100).toFixed(1) + '%">' +
+          (h === peakH ? '<em>' + fr.format(v) + '</em>' : '') + '</i></div>' +
+          '<span>' + (h === nowH ? 'maint.' : h % 3 === 0 && Math.abs(h - nowH) > 1 ? h + 'h' : '') + '</span></div>';
       }).join('');
     }).catch(function () {
-      statsEl.innerHTML = '<p class="panel-msg" style="grid-column:1/-1">Chiffres indisponibles pour l\'instant.</p>';
+      affNote.textContent = 'Indisponible';
+      affEl.innerHTML = '<p class="panel-msg">Affluence indisponible pour l\'instant.</p>';
     });
   }
+
+  // ---------- Joueurs en jeu (rafraîchi chaque minute) ----------
+  var onlineEl = document.querySelector('[data-live="online"]');
+  if (onlineEl) {
+    var el = function (k) { return onlineEl.querySelector('[data-k="' + k + '"]'); };
+    var fmtN = new Intl.NumberFormat('fr-FR');
+    var loadOnline = function () {
+      getJSON('/api/public/game-live').then(function (d) {
+        var n = Number(d.players) || 0;
+        var s = Number(d.servers) || 0;
+        el('players').textContent = fmtN.format(n);
+        el('players').nextElementSibling.textContent = n > 1 ? 'joueurs en jeu en ce moment' : 'joueur en jeu en ce moment';
+        el('servers').textContent = s ? s + (s > 1 ? ' serveurs ouverts' : ' serveur ouvert') : 'Aucun serveur ouvert';
+        el('servers').classList.toggle('off', !s);
+        el('discord').textContent = d.discordMembers == null ? '?' : fmtN.format(Number(d.discordMembers) || 0);
+      }).catch(function () {
+        el('players').textContent = '?';
+        el('discord').textContent = '?';
+        el('servers').textContent = 'Indisponible';
+        el('servers').classList.add('off');
+      });
+    };
+    loadOnline();
+    setInterval(loadOnline, 60000);
+  }
+
 })();
