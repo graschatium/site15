@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<script src="/assets/gban-guard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espace affilié · Voidline Studio</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Votre lien d'affilié Voidline Studio, ses clics et les arrivées sur le Discord de Site-15.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://site15-bot.onrender.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="/ressources/voidline.ico" type="image/x-icon">
+<meta name="theme-color" content="#0A0B0E">
+<style>
+  :root{
+    --void:#0A0B0E;
+    --void-2:#101218;
+    --panel:#14161D;
+    --line:#2A2D38;
+    --line-bright:#6E76FF;
+    --accent:#6E76FF;
+    --ink:#ECEDF1;
+    --ink-dim:#9297A8;
+    --ink-faint:#7A8092;
+    --live:#4FD895;
+    --bad:#ED4245;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--void); color:var(--ink); font-family:'Inter', sans-serif; line-height:1.6; overflow-x:hidden; }
+  ::selection{ background:var(--accent); color:var(--void); }
+  a{ color:inherit; text-decoration:none; }
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+  img{ display:block; max-width:100%; }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 32px; }
+
+  /* Fond : la grille carrée du studio, et une lueur derrière l'écran de contrôle */
+  .field{ position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(900px 620px at 76% -8%, rgba(110,118,255,0.14), transparent 62%), var(--void); }
+  .field::before{ content:''; position:absolute; inset:0;
+    background-image:linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                     linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(ellipse 1000px 760px at 70% 0%, black 10%, transparent 72%);
+            mask-image:radial-gradient(ellipse 1000px 760px at 70% 0%, black 10%, transparent 72%); }
+
+  /* ---------- En-tête ---------- */
+  header{ position:fixed; top:0; left:0; right:0; z-index:100; padding:18px 0;
+    background:rgba(10,11,14,0.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid transparent; transition:border-color .3s ease, background .3s ease; }
+  header.scrolled{ background:rgba(10,11,14,0.85); border-bottom-color:var(--line); }
+  .nav-inner{ display:flex; align-items:center; gap:32px; }
+  .nav-inner nav{ margin-left:auto; }
+  .wordmark{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:16px; display:flex; align-items:center; gap:10px; }
+  .wordmark img{ width:28px; height:28px; object-fit:contain; }
+  nav ul{ display:flex; align-items:center; gap:32px; list-style:none; }
+  nav a{ font-size:14px; color:var(--ink-dim); transition:color .2s ease; }
+  nav a:hover, nav a[aria-current]{ color:var(--ink); }
+
+  /* ---------- Auth menu (header) ---------- */
+
+  .auth-menu{ position:relative; }
+
+  .auth-login-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'Inter', sans-serif; font-size:13px; font-weight:600;
+    padding:9px 16px; border-radius:0; border:1px solid var(--line);
+    color:var(--ink); background:transparent;
+    transition:border-color .25s ease, color .25s ease, background .25s ease, transform .2s ease;
+  }
+  .auth-login-btn:hover{ border-color:var(--line-bright); color:var(--line-bright); transform:translateY(-1px); }
+  .auth-login-btn svg{ width:14px; height:14px; }
+
+  .auth-btn{
+    display:flex; align-items:center; gap:9px; cursor:pointer;
+    background:transparent; border:1px solid transparent; padding:5px 10px 5px 6px; border-radius:0;
+    font-family:'Inter', sans-serif; font-size:13px; color:var(--ink-dim);
+    transition:border-color .2s ease, color .2s ease, background .2s ease;
+  }
+  .auth-btn:hover{ color:var(--ink); border-color:var(--line); background:rgba(255,255,255,0.02); }
+  .auth-menu.open .auth-btn{ color:var(--ink); border-color:var(--line); }
+
+  .auth-avatar{
+    width:26px; height:26px; border-radius:50%; overflow:hidden; flex-shrink:0;
+    background:rgba(110,118,255,0.14); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:11px; color:var(--line-bright);
+  }
+  .auth-avatar img{ width:100%; height:100%; object-fit:cover; }
+  .auth-name{ max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  .auth-caret{ width:11px; height:11px; flex-shrink:0; transition:transform .25s ease; }
+  .auth-menu.open .auth-caret{ transform:rotate(180deg); }
+
+  .auth-dropdown{
+    position:absolute; top:calc(100% + 12px); right:0; min-width:210px;
+    background:var(--panel); border:1px solid var(--line); border-radius:0; padding:6px;
+    opacity:0; visibility:hidden; transform:translateY(-8px);
+    transition:opacity .2s ease, transform .2s ease, visibility .2s;
+    box-shadow:0 24px 48px rgba(0,0,0,0.45); z-index:200;
+  }
+  .auth-menu.open .auth-dropdown{ opacity:1; visibility:visible; transform:translateY(0); }
+  .auth-dropdown a, .auth-dropdown button{
+    display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:0;
+    font-family:'Inter', sans-serif; font-size:13px; color:var(--ink-dim);
+    background:transparent; border:none; cursor:pointer; text-align:left;
+    transition:background .15s ease, color .15s ease;
+  }
+  .auth-dropdown a:hover, .auth-dropdown button:hover{ background:var(--void-2); color:var(--ink); }
+  .auth-dropdown button.danger:hover{ color:var(--bad, #ED4245); }
+  .auth-dropdown svg{ width:15px; height:15px; flex-shrink:0; }
+  .auth-dropdown hr{ border:none; border-top:1px solid var(--line); margin:6px 2px; }
+
+  /* ---------- Boutons ---------- */
+  .btn{ display:inline-flex; align-items:center; gap:10px; font:600 14px/1 'Inter', sans-serif;
+    padding:14px 22px; border:1px solid transparent; cursor:pointer;
+    transition:background .2s ease, border-color .2s ease, color .2s ease; }
+  .btn svg{ width:18px; height:18px; flex-shrink:0; }
+  .btn-solid{ background:var(--accent); color:#0A0B0E; }
+  .btn-solid:hover{ background:#8A91FF; }
+  .btn-ghost{ border-color:var(--line); color:var(--ink); background:rgba(10,11,14,0.6); }
+  .btn-ghost:hover{ border-color:var(--accent); color:#B3B8FF; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  .link{ font-weight:600; font-size:15px; color:#B3B8FF; border-bottom:1px solid rgba(110,118,255,0.4);
+    transition:border-color .2s ease, color .2s ease; }
+  .link:hover{ color:var(--ink); border-color:var(--ink); }
+  /* ---------- Sections ---------- */
+  section{ padding:120px 0; border-top:1px solid var(--line); scroll-margin-top:40px; }
+  .section-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:32px; margin-bottom:56px; }
+  .section-title{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:clamp(30px, 3.6vw, 46px);
+    letter-spacing:-0.02em; line-height:1.08; text-wrap:balance; }
+  .section-intro{ max-width:26em; color:var(--ink-dim); font-size:16px; }
+
+  /* ---------- Pied de page ---------- */
+  footer{ border-top:1px solid var(--line); padding:36px 0; font-size:13px; color:var(--ink-faint); }
+  footer .wrap{ display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; }
+  footer .brand{ display:flex; align-items:center; gap:10px; }
+  footer .brand img{ width:20px; height:auto; opacity:0.7; }
+  footer nav{ display:flex; gap:22px; flex-wrap:wrap; }
+  footer a:hover{ color:var(--ink); }
+
+  .space{ padding:140px 0 120px; }
+  .space h1{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:clamp(34px, 4vw, 48px); letter-spacing:-0.025em; line-height:1.05; }
+  .space-intro{ margin-top:14px; color:var(--ink-dim); max-width:36em; }
+  #app{ margin-top:44px; }
+  .muted{ color:var(--ink-dim); }
+
+  /* Panneaux à bordures partagées */
+  .board{ display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .cell{ background:var(--void); padding:28px 30px; min-width:0; }
+  .span-6{ grid-column:span 6; } .span-4{ grid-column:span 4; } .span-3{ grid-column:span 3; } .span-2{ grid-column:span 2; }
+  .cell h2{ font-family:'Space Grotesk', sans-serif; font-size:19px; font-weight:600; }
+  .cell h2 + p{ margin-top:6px; color:var(--ink-dim); font-size:14.5px; }
+
+  .who{ display:flex; gap:20px; align-items:center; background:linear-gradient(150deg, rgba(110,118,255,0.16), var(--void) 55%); }
+  .who img, .who .ini{ width:72px; height:72px; border:1px solid var(--accent); object-fit:cover; flex-shrink:0; }
+  .who .ini{ display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk', sans-serif; font-size:30px; font-weight:600; color:#B3B8FF; background:var(--void-2); }
+  .who strong{ display:block; font-family:'Space Grotesk', sans-serif; font-size:26px; font-weight:600; letter-spacing:-0.01em; }
+  .tags{ display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .tag{ font-size:13px; padding:4px 10px; border:1px solid var(--line); color:var(--ink-dim); }
+  .tag.on{ border-color:var(--accent); color:#B3B8FF; background:rgba(110,118,255,0.12); }
+  .who .since{ margin-left:auto; text-align:right; font-size:13.5px; color:var(--ink-faint); }
+
+  .linkrow{ display:flex; margin-top:18px; border:1px solid var(--line); }
+  .linkrow output, .linkrow .fixed{ flex:1; min-width:0; padding:14px 16px; background:var(--void-2); font-family:ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size:15px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .linkrow .btn{ border:0; border-left:1px solid var(--line); }
+  .linkrow .btn-solid{ border-left-color:var(--accent); }
+  .row-actions{ display:flex; flex-wrap:wrap; gap:12px 28px; align-items:center; margin-top:18px; }
+  .seg{ display:inline-flex; border:1px solid var(--line); }
+  .seg legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .seg label{ position:relative; cursor:pointer; }
+  .seg label + label{ border-left:1px solid var(--line); }
+  .seg input{ position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
+  .seg span{ display:block; padding:9px 14px; font-size:14px; color:var(--ink-dim); }
+  .seg input:checked + span{ background:rgba(110,118,255,0.16); color:var(--ink); box-shadow:inset 0 -2px 0 var(--accent); }
+  .seg input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:-2px; }
+  .row-actions .lbl{ font-size:13.5px; color:var(--ink-faint); margin-right:10px; }
+  .textbtn{ background:none; border:0; color:#B3B8FF; font:inherit; font-size:14px; font-weight:600; cursor:pointer; padding:0; border-bottom:1px solid rgba(179,184,255,0.4); }
+  .textbtn:hover{ color:var(--ink); border-color:var(--ink); }
+  .codeform{ margin-top:16px; }
+  .codeform .fixed{ flex:0 1 auto; color:var(--ink-faint); padding-right:0; }
+  .codeform input{ flex:1; min-width:90px; font:inherit; font-family:ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size:15px; color:var(--ink); background:var(--void-2); border:0; padding:14px 16px 14px 0; outline:none; }
+  .codeform .linkrow:focus-within{ border-color:var(--accent); }
+  .hint{ margin-top:8px; font-size:13.5px; color:var(--ink-faint); }
+  .msg{ margin-top:12px; font-size:14px; }
+  .msg.err{ color:#F4A0A5; } .msg.ok{ color:#A6EBC9; }
+
+  .stat .v{ display:block; font-family:'Space Grotesk', sans-serif; font-size:44px; font-weight:600; letter-spacing:-0.02em; line-height:1; margin-top:14px; }
+  .stat .k{ font-size:14px; color:var(--ink-dim); }
+  .stat .n{ display:block; margin-top:10px; font-size:13px; color:var(--ink-faint); }
+
+  .chart{ position:relative; margin-top:22px; }
+  .chart{ min-height:220px; }
+  .chart svg{ display:block; overflow:visible; }
+  .chart .hit{ fill:transparent; cursor:default; }
+  .chart .hit:focus{ outline:none; }
+  .chart .bar{ fill:var(--accent); }
+  .chart .bar.on{ fill:#B3B8FF; }
+  .chart .grid{ stroke:var(--line); stroke-width:1; }
+  .chart .ax{ fill:var(--ink-faint); font-size:12px; font-family:Inter, sans-serif; }
+  .tip{ position:absolute; pointer-events:none; background:var(--void-2); border:1px solid var(--line); padding:8px 12px; font-size:13px; white-space:nowrap; transform:translate(-50%, calc(-100% - 10px)); }
+  .tip b{ display:block; font-family:'Space Grotesk', sans-serif; font-size:18px; color:var(--ink); }
+  .tip span{ color:var(--ink-dim); }
+  .empty-chart{ position:absolute; inset:0 0 28px; display:flex; align-items:center; justify-content:center; text-align:center; padding:0 24px; color:var(--ink-dim); font-size:14.5px; }
+
+  .kit{ display:grid; gap:14px; margin-top:18px; }
+  .kit-item{ border:1px solid var(--line); background:var(--void-2); }
+  .kit-item header{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 14px; border-bottom:1px solid var(--line); font-size:13.5px; color:var(--ink-faint); position:static; background:none; }
+  .kit-item pre{ padding:14px; font-family:Inter, sans-serif; font-size:14.5px; white-space:pre-wrap; color:var(--ink); line-height:1.6; }
+
+  .perks{ list-style:none; margin-top:14px; border-top:1px solid var(--line); }
+  .perks li{ display:flex; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); font-size:14.5px; }
+  .perks li::before{ content:''; width:6px; height:6px; margin-top:9px; background:var(--accent); flex-shrink:0; }
+  .cell .note{ margin-top:14px; font-size:13.5px; color:var(--ink-faint); }
+
+  /* ---------- Éditeur de la page du lien ---------- */
+  .pg{ display:grid; grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr); gap:32px; margin-top:22px; align-items:start; }
+  .f{ margin-top:20px; }
+  .f:first-child{ margin-top:0; }
+  .f > label, .f > .fl{ display:block; padding:0; font-size:14px; font-weight:500; margin-bottom:8px; }
+  .f .cnt{ float:right; font-weight:400; color:var(--ink-faint); font-size:12.5px; }
+  .f input[type=text], .f textarea{ width:100%; font:inherit; font-size:15px; color:var(--ink); background:var(--void-2); border:1px solid var(--line); border-radius:0; padding:11px 13px; }
+  .f textarea{ min-height:104px; resize:vertical; line-height:1.55; }
+  .f input[type=text]:focus, .f textarea:focus{ outline:none; border-color:var(--accent); }
+  .f fieldset{ border:0; padding:0; margin:0; min-width:0; }
+  .f legend{ font-size:14px; font-weight:500; margin-bottom:8px; padding:0; }
+  .sw{ display:flex; gap:8px; flex-wrap:wrap; }
+  .sw label{ position:relative; width:36px; height:36px; cursor:pointer; }
+  .sw input{ position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
+  .sw span{ position:absolute; inset:0; border:2px solid transparent; }
+  .sw span::after{ content:''; position:absolute; inset:4px; background:var(--c); }
+  .sw input:checked + span{ border-color:var(--ink); }
+  .sw input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:2px; }
+  .socials-in{ display:grid; gap:8px; }
+  .pg-actions{ display:flex; flex-wrap:wrap; gap:12px 20px; align-items:center; margin-top:24px; }
+  .pv-wrap{ position:sticky; top:96px; }
+  .pv{ position:relative; aspect-ratio:1200 / 760; overflow:hidden; border:1px solid var(--line); background:var(--void-2); }
+  .pv iframe{ position:absolute; left:0; top:0; width:1200px; height:760px; border:0; transform-origin:0 0; transform:scale(var(--s, .5)); pointer-events:none; }
+  .pv-cap{ margin-top:10px; font-size:13px; color:var(--ink-faint); }
+  .pv.off::after{ content:'Redirection directe : la page ne s\2019 affiche pas'; position:absolute; inset:auto 0 0 0; padding:9px 12px; font-size:13px; background:rgba(10,11,14,0.88); color:var(--ink-dim); border-top:1px solid var(--line); }
+  @media (max-width:900px){ .pg{ grid-template-columns:1fr; } .pv-wrap{ position:static; order:-1; } }
+
+  .state{ max-width:560px; border:1px solid var(--line); background:var(--void-2); padding:36px 34px; }
+  .state h2{ font-family:'Space Grotesk', sans-serif; font-size:24px; font-weight:600; }
+  .state p{ margin-top:10px; color:var(--ink-dim); }
+  .state .btn{ margin-top:24px; }
+  .reqs{ list-style:none; margin-top:20px; border-top:1px solid var(--line); }
+  .reqs li{ display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--line); font-size:14.5px; }
+  .st{ font-size:13px; padding:2px 9px; border:1px solid; }
+  .st.pending{ color:#F0A83C; } .st.accepted{ color:var(--live); } .st.rejected{ color:#F0525A; }
+  .loading{ color:var(--ink-dim); }
+
+  @media (max-width:900px){
+    .span-4, .span-3, .span-2{ grid-column:span 6; }
+    .who{ flex-wrap:wrap; } .who .since{ margin-left:0; text-align:left; width:100%; }
+  }
+  @media (max-width:720px){
+    .wrap{ padding:0 20px; }
+    .nav-inner{ flex-wrap:wrap; row-gap:12px; justify-content:space-between; }
+    .nav-inner nav{ order:3; margin-left:0; width:100%; overflow-x:auto; scrollbar-width:none; }
+    header nav ul{ gap:22px; width:max-content; }
+    .space{ padding-top:150px; }
+    .cell, .state{ padding:24px 20px; }
+    .linkrow{ flex-wrap:wrap; }
+    .linkrow output{ flex-basis:100%; }
+    .linkrow > .btn{ flex:1; justify-content:center; border-left:0; border-top:1px solid var(--line); }
+    .codeform .linkrow{ flex-wrap:nowrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="field"></div>
+
+<header>
+  <div class="wrap nav-inner">
+    <a href="/" class="wordmark"><img src="/ressources/voidline-logo-white-96.png" width="28" height="24" alt="" aria-hidden="true">Voidline Studio</a>
+    <nav aria-label="Navigation principale">
+      <ul>
+        <li><a href="/">Accueil</a></li>
+        <li><a href="/affiliation/">Le programme</a></li>
+        <li><a href="/affiliation/#regles">Règles</a></li>
+        <li><a href="/affiliation/espace/" aria-current="page">Espace affilié</a></li>
+      </ul>
+    </nav>
+    <div class="auth-menu" id="auth-menu"></div>
+  </div>
+</header>
+
+<main class="space">
+  <div class="wrap">
+    <h1>Espace affilié</h1>
+    <p class="space-intro">Votre lien personnel, ses clics et les arrivées sur le Discord de Site-15. Les chiffres se mettent à jour à chaque visite.</p>
+    <div id="app" aria-live="polite"><p class="loading">Chargement de votre espace…</p></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/ressources/voidline-logo-white-96.png" width="20" height="17" alt="" aria-hidden="true">© 2026 Voidline Studio</span>
+    <nav aria-label="Liens du site">
+      <a href="/statut/">Statut</a>
+      <a href="/postuler/">Postuler</a>
+      <a href="/affiliation/">Affiliation</a>
+      <a href="/cgu/">CGU</a>
+      <a href="/confidentialite/">Confidentialité</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  const header = document.querySelector('header');
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 20);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  (function () {
+    const API = 'https://site15-bot.onrender.com';
+    const TOKEN_KEY = 'vs_token';
+    (function () {
+      const url = new URL(location.href);
+      const t = url.searchParams.get('token');
+      if (t) {
+        localStorage.setItem(TOKEN_KEY, t);
+        url.searchParams.delete('token');
+        history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+      }
+    })();
+    const token = () => localStorage.getItem(TOKEN_KEY);
+    const app = document.getElementById('app');
+    const nf = new Intl.NumberFormat('fr-FR');
+    const SVG = 'http://www.w3.org/2000/svg';
+
+    const el = (tag, attrs, ...kids) => {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs || {})) {
+        if (v === false || v == null) continue;
+        if (k === 'class') n.className = v;
+        else if (k === 'text') n.textContent = v;
+        else n.setAttribute(k, v === true ? '' : v);
+      }
+      n.append(...kids.filter((x) => x != null));
+      return n;
+    };
+    const sv = (tag, attrs) => {
+      const n = document.createElementNS(SVG, tag);
+      for (const [k, v] of Object.entries(attrs || {})) n.setAttribute(k, v);
+      return n;
+    };
+
+    async function api(path, opts = {}) {
+      const res = await fetch(API + path, {
+        ...opts,
+        headers: { ...(opts.body ? { 'Content-Type': 'application/json' } : {}), Authorization: 'Bearer ' + token() },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { const e = new Error(data.error || ''); e.status = res.status; e.detail = data.detail; throw e; }
+      return data;
+    }
+
+    async function copy(text, btn) {
+      try { await navigator.clipboard.writeText(text); }
+      catch (e) {
+        const ta = el('textarea', { style: 'position:fixed;opacity:0' }); ta.value = text; document.body.append(ta); ta.select();
+        document.execCommand('copy'); ta.remove();
+      }
+      const old = btn.textContent; btn.textContent = 'Copié'; setTimeout(() => { btn.textContent = old; }, 1600);
+    }
+
+    const loginUrl = () => `${API}/auth/discord/login?return_to=${encodeURIComponent('/affiliation/espace/')}`;
+    const STATUS = { pending: 'En cours d\u2019étude', accepted: 'Acceptée', rejected: 'Refusée' };
+
+    function stateCard(title, text, action, extra) {
+      app.replaceChildren(el('div', { class: 'state' }, el('h2', { text: title }), el('p', { text }), extra || null, action || null));
+    }
+    function requestsList(reqs) {
+      return el('ul', { class: 'reqs' }, ...reqs.map((r) => el('li', null, el('span', { text: r.title }), el('span', { class: 'st ' + r.status, text: STATUS[r.status] || r.status }))));
+    }
+
+    // ---------- Graphique : clics par jour sur 30 jours ----------
+    function chart(series) {
+      const wrap = el('div', { class: 'chart' });
+      const tip = el('div', { class: 'tip', hidden: true });
+      const max = Math.max(...series.map((d) => d.clicks));
+      const step = max <= 4 ? 1 : max <= 10 ? 2 : Math.ceil(max / 4 / 5) * 5;
+      const yMax = Math.max(step * Math.ceil(max / step), step * 2);
+      const fmtDay = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+      const total = series.reduce((n, d) => n + d.clicks, 0);
+      let svg = null;
+      let lastW = 0;
+
+      // Dessiné à la largeur réelle du bloc (pas d'étirement des textes)
+      function draw() {
+        const W = Math.max(Math.round(wrap.clientWidth), 280);
+        if (W === lastW) return;
+        lastW = W;
+        const H = 220, top = 12, bottom = 28, left = 30;
+        const plotH = H - top - bottom;
+        const next = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `Clics par jour sur les 30 derniers jours, ${nf.format(total)} au total` });
+        for (let v = 0; v <= yMax; v += step) {
+          const y = top + plotH - (v / yMax) * plotH;
+          next.append(sv('line', { x1: left, x2: W, y1: y, y2: y, class: 'grid' }));
+          const t = sv('text', { x: left - 8, y: y + 4, 'text-anchor': 'end', class: 'ax' }); t.textContent = nf.format(v); next.append(t);
+        }
+        const slot = (W - left) / series.length;
+        const gap = slot > 10 ? 2 : 1;
+        const bw = Math.max(slot - gap, 1);
+        series.forEach((d, i) => {
+          const x = left + i * slot + gap / 2;
+          const h = (d.clicks / yMax) * plotH;
+          const bar = sv('rect', { x, y: top + plotH - h, width: bw, height: Math.max(h, d.clicks ? 2 : 0), class: 'bar' });
+          const hit = sv('rect', { x: left + i * slot, y: 0, width: slot, height: H - bottom + 6, class: 'hit', tabindex: '0', 'aria-label': `${fmtDay(d.day)} : ${d.clicks} clic${d.clicks > 1 ? 's' : ''}` });
+          const show = () => {
+            bar.classList.add('on');
+            tip.replaceChildren(el('b', { text: nf.format(d.clicks) + (d.clicks > 1 ? ' clics' : ' clic') }), el('span', { text: fmtDay(d.day) }));
+            tip.hidden = false;
+            tip.style.left = Math.min(Math.max(x + bw / 2, 60), W - 60) + 'px';
+            tip.style.top = (top + plotH - h) + 'px';
+          };
+          const hide = () => { bar.classList.remove('on'); tip.hidden = true; };
+          hit.addEventListener('pointerenter', show); hit.addEventListener('pointerleave', hide);
+          hit.addEventListener('focus', show); hit.addEventListener('blur', hide);
+          next.append(bar, hit);
+        });
+        const marks = W < 420 ? [0, series.length - 1] : [0, 14, series.length - 1];
+        marks.forEach((i) => {
+          const t = sv('text', { x: i === 0 ? left : i === series.length - 1 ? W : left + i * slot + slot / 2, y: H - 8, 'text-anchor': i === 0 ? 'start' : i === series.length - 1 ? 'end' : 'middle', class: 'ax' });
+          t.textContent = i === series.length - 1 ? 'Aujourd\u2019hui' : fmtDay(series[i].day);
+          next.append(t);
+        });
+        if (svg) svg.replaceWith(next); else wrap.prepend(next);
+        svg = next;
+      }
+      wrap.append(tip);
+      new ResizeObserver(draw).observe(wrap);
+      if (!max) wrap.append(el('p', { class: 'empty-chart', text: 'Aucun clic pour le moment. Partagez votre lien : les premiers clics apparaîtront ici.' }));
+      // Les mêmes chiffres, lisibles sans le graphique
+      wrap.append(el('table', { class: 'sr-only' }, el('caption', { text: 'Clics par jour' }),
+        ...series.map((d) => el('tr', null, el('th', { text: fmtDay(d.day) }), el('td', { text: String(d.clicks) })))));
+      return wrap;
+    }
+
+    // ---------- Tableau de bord ----------
+    function dashboard(data) {
+      const a = data.affiliate;
+      const u = data.user || {};
+      const name = u.username || 'Affilié';
+      const since = a.since ? new Date(a.since).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+      const avatar = u.avatar ? el('img', { src: u.avatar + '?size=128', alt: '', width: 72, height: 72 }) : el('span', { class: 'ini', text: name.slice(0, 1).toUpperCase(), 'aria-hidden': 'true' });
+
+      const who = el('div', { class: 'cell span-6 who' }, avatar,
+        el('div', null, el('strong', { text: name }), el('div', { class: 'tags' }, el('span', { class: 'tag on', text: 'Palier ' + a.tierLabel }), el('span', { class: 'tag', text: a.typeLabel }))),
+        since ? el('span', { class: 'since', text: 'Affilié depuis le ' + since }) : null);
+
+      // Lien
+      const copyBtn = el('button', { class: 'btn btn-solid', type: 'button', text: 'Copier le lien' });
+      copyBtn.addEventListener('click', () => copy(a.link, copyBtn));
+      const msg = el('p', { class: 'msg', role: 'status' });
+      const seg = el('fieldset', { class: 'seg' }, el('legend', { text: 'Destination du lien' }),
+        ...[['discord', 'Discord de Site-15'], ['site', 'Site du studio']].map(([v, l]) => el('label', null,
+          el('input', { type: 'radio', name: 'target', value: v, checked: a.target === v }), el('span', { text: l }))));
+      seg.addEventListener('change', (e) => save({ target: e.target.value }, msg));
+      const editBtn = el('button', { class: 'textbtn', type: 'button', 'aria-expanded': 'false', text: 'Personnaliser le lien' });
+      const codeInput = el('input', { id: 'code', name: 'code', value: a.code, maxlength: 24, autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'code-hint' });
+      const codeForm = el('form', { class: 'codeform', hidden: true },
+        el('label', { for: 'code', class: 'sr-only', text: 'Fin de votre lien' }),
+        el('div', { class: 'linkrow' }, el('span', { class: 'fixed', text: 'voidline-studio.com/r/?c=' }), codeInput, el('button', { class: 'btn btn-ghost', type: 'submit', text: 'Enregistrer' })),
+        el('p', { class: 'hint', id: 'code-hint', text: 'De 3 à 24 caractères : lettres minuscules, chiffres et tirets. L\u2019ancien lien cessera de fonctionner.' }));
+      editBtn.addEventListener('click', () => { codeForm.hidden = !codeForm.hidden; editBtn.setAttribute('aria-expanded', String(!codeForm.hidden)); if (!codeForm.hidden) codeInput.focus(); });
+      codeForm.addEventListener('submit', (e) => { e.preventDefault(); save({ code: codeInput.value.trim().toLowerCase() }, msg); });
+
+      const linkCell = el('div', { class: 'cell span-6' },
+        el('h2', { text: 'Votre lien' }),
+        el('p', { text: a.target === 'site' ? 'Il compte chaque clic puis mène au site du studio.' : 'Il compte chaque clic puis mène au Discord de Site-15, avec une invitation à votre nom.' }),
+        el('div', { class: 'linkrow' }, el('output', { text: a.link.replace(/^https:\/\//, '') }), copyBtn),
+        el('div', { class: 'row-actions' }, el('div', null, el('span', { class: 'lbl', text: 'Mène vers' }), seg), editBtn),
+        codeForm, msg);
+
+      // Chiffres
+      const joinsNote = a.target === 'site' ? 'Votre lien mène au site : seules les arrivées par le Discord sont comptées.'
+        : a.joins == null ? 'Le comptage sera disponible dès que le bot pourra lire les invitations.' : 'Membres arrivés par votre invitation.';
+      const stat = (k, v, n) => el('div', { class: 'cell span-2 stat' }, el('span', { class: 'k', text: k }), el('span', { class: 'v', text: v }), n ? el('span', { class: 'n', text: n }) : null);
+      const stats = [
+        stat('Clics au total', nf.format(a.clicks), 'Un visiteur compte une fois par heure.'),
+        stat('Clics sur 30 jours', nf.format(a.clicks30)),
+        stat('Arrivées sur le Discord', a.joins == null ? 'Bientôt' : nf.format(a.joins), joinsNote),
+      ];
+
+      const chartCell = el('div', { class: 'cell span-6' }, el('h2', { text: 'Clics des 30 derniers jours' }), chart(a.series));
+
+      // Kit de partage
+      const texts = [
+        ['Description de vidéo', `🎮 Rejoins Site-15, le roleplay SCP de Voidline Studio sur Roblox :\n${a.link}`],
+        ['Message Discord ou réseaux', `Je joue sur Site-15, un roleplay SCP sur Roblox. Sécurité, chercheurs, Classe-D, confinements qui tournent mal… Viens nous rejoindre : ${a.link}`],
+      ];
+      const kit = el('div', { class: 'kit' }, ...texts.map(([title, text]) => {
+        const b = el('button', { class: 'textbtn', type: 'button', text: 'Copier' });
+        b.addEventListener('click', () => copy(text, b));
+        return el('div', { class: 'kit-item' }, el('header', null, el('span', { text: title }), b), el('pre', { text }));
+      }));
+      const kitCell = el('div', { class: 'cell span-3' }, el('h2', { text: 'Textes prêts à partager' }), el('p', { text: 'Copiez-les tels quels ou adaptez-les à votre ton.' }), kit);
+
+      const PERKS = {
+        createur: ['Rôle Créateur sur le Discord', 'Salon privé avec l\u2019équipe du studio', 'Vos vidéos relayées sur notre Discord', 'Les nouveautés en avant-première'],
+        partenaire: ['Tous les avantages du palier Créateur', 'Votre chaîne mise en avant sur le site', 'Une invitation aux tests fermés avant les sorties', 'Un contact direct avec les développeurs'],
+      };
+      const perksCell = el('div', { class: 'cell span-3' }, el('h2', { text: 'Palier ' + a.tierLabel }),
+        el('p', { text: a.tier === 'partenaire' ? 'Le palier le plus haut du programme.' : 'Le palier d\u2019entrée du programme.' }),
+        el('ul', { class: 'perks' }, ...(PERKS[a.tier] || PERKS.createur).map((p) => el('li', { text: p }))),
+        el('p', { class: 'note' }, a.tier === 'partenaire' ? 'Merci de faire vivre Site-15.' : 'Le passage au palier Partenaire se demande sur votre salon privé, quand votre activité le justifie. ',
+          el('a', { class: 'link', href: '/affiliation/#regles', text: 'Règles du programme' })));
+
+
+      // ---------- Page du lien ----------
+      const P = a.page || {};
+      const opts = a.options || {};
+      const ACC = opts.accents || ['#6E76FF', '#C77DFF', '#4FD895', '#5AA9FF', '#F0A83C', '#FF6B7A'];
+      const ACC_NAMES = { '#6E76FF': 'Violet Voidline', '#C77DFF': 'Mauve', '#4FD895': 'Vert', '#5AA9FF': 'Bleu', '#F0A83C': 'Ambre', '#FF6B7A': 'Corail' };
+      const BG = [['hall', 'Le hall'], ['equipe', 'Hall et personnages'], ['sobre', 'Sobre']];
+      const pgMsg = el('p', { class: 'msg pg-msg', role: 'status' });
+      const titleIn = el('input', { type: 'text', id: 'pg-title', maxlength: 60, placeholder: 'Rejoins-nous sur Site-15', value: P.title || '' });
+      const msgIn = el('textarea', { id: 'pg-msg', maxlength: 400, placeholder: 'Présentez-vous en quelques lignes : qui vous êtes, ce que vous faites sur Site-15, pourquoi vous rejoindre.' });
+      msgIn.value = P.message || '';
+      const cnt = el('span', { class: 'cnt' });
+      const socialIns = [0, 1, 2].map((i) => el('input', { type: 'text', 'aria-label': `Réseau ${i + 1}`, placeholder: ['https://youtube.com/@vous', 'https://twitch.tv/vous', 'https://tiktok.com/@vous'][i], value: (P.socials || [])[i]?.url || '' }));
+      const mode = el('fieldset', { class: 'seg' }, el('legend', { text: 'Quand on ouvre le lien' }),
+        ...[['0', 'Redirection directe'], ['1', 'Page personnalisée']].map(([v, l]) => el('label', null,
+          el('input', { type: 'radio', name: 'pg-mode', value: v, checked: !!P.enabled === (v === '1') }), el('span', { text: l }))));
+      const swatches = el('fieldset', null, el('legend', { text: 'Couleur' }), el('div', { class: 'sw' }, ...ACC.map((c) => el('label', { title: ACC_NAMES[c] || c, style: `--c:${c}` },
+        el('input', { type: 'radio', name: 'pg-accent', value: c, checked: (P.accent || ACC[0]) === c, 'aria-label': ACC_NAMES[c] || c }), el('span')))));
+      const bgs = el('fieldset', { class: 'seg' }, el('legend', { text: 'Fond' }), ...BG.map(([v, l]) => el('label', null,
+        el('input', { type: 'radio', name: 'pg-bg', value: v, checked: (P.background || 'hall') === v }), el('span', { text: l }))));
+
+      const form = el('form', { novalidate: true },
+        el('div', { class: 'f' }, mode),
+        el('div', { class: 'f' }, el('label', { for: 'pg-title', text: 'Titre' }), titleIn),
+        el('div', { class: 'f' }, el('label', { for: 'pg-msg' }, 'Message', cnt), msgIn),
+        el('div', { class: 'f' }, swatches),
+        el('div', { class: 'f' }, el('span', { class: 'fl', 'aria-hidden': 'true', text: 'Fond' }), bgs),
+        el('div', { class: 'f' }, el('span', { class: 'fl', text: 'Vos réseaux (facultatif)' }), el('div', { class: 'socials-in' }, ...socialIns),
+          el('p', { class: 'hint', text: 'Acceptés : ' + (opts.socialHosts || ['YouTube', 'Twitch', 'TikTok', 'Instagram', 'X', 'Kick', 'Roblox']).join(', ') + '.' })),
+        el('div', { class: 'pg-actions' }, el('button', { class: 'btn btn-solid', type: 'submit', text: 'Enregistrer la page' }),
+          el('a', { class: 'textbtn', href: a.link, target: '_blank', rel: 'noopener', text: 'Ouvrir mon lien' })),
+        pgMsg);
+
+      const read = () => ({
+        enabled: form.querySelector('[name=pg-mode]:checked')?.value === '1',
+        title: titleIn.value.trim(),
+        message: msgIn.value.trim(),
+        accent: form.querySelector('[name=pg-accent]:checked')?.value || ACC[0],
+        background: form.querySelector('[name=pg-bg]:checked')?.value || 'hall',
+        socials: socialIns.map((i) => i.value.trim()).filter(Boolean),
+      });
+      const host = (u) => { try { return new URL(/^https?:/i.test(u) ? u : 'https://' + u).hostname.replace(/^(www\.|m\.)/, ''); } catch (e) { return ''; } };
+      const LABELS = { 'youtube.com': 'YouTube', 'youtu.be': 'YouTube', 'twitch.tv': 'Twitch', 'tiktok.com': 'TikTok', 'instagram.com': 'Instagram', 'x.com': 'X', 'twitter.com': 'X', 'kick.com': 'Kick', 'roblox.com': 'Roblox' };
+
+      const frame = el('iframe', { src: '/r/?apercu=1', title: 'Aperçu de votre page', tabindex: '-1', loading: 'lazy' });
+      const pv = el('div', { class: 'pv' }, frame);
+      const pvWrap = el('div', { class: 'pv-wrap' }, pv, el('p', { class: 'pv-cap', text: 'Aperçu en direct. Les visiteurs voient cette page en ouvrant votre lien.' }));
+      new ResizeObserver(() => pv.style.setProperty('--s', String(pv.clientWidth / 1200))).observe(pv);
+      let ready = false;
+      const push = () => {
+        const v = read();
+        cnt.textContent = `${v.message.length} / 400`;
+        pv.classList.toggle('off', !v.enabled);
+        if (!ready) return;
+        frame.contentWindow.postMessage({ type: 'affiliate-preview', payload: {
+          name, avatar: u.avatar, typeLabel: a.typeLabel, destination: a.target, discord: 'https://dsc.gg/site15', site: 'https://voidline-studio.com/',
+          page: { ...v, socials: v.socials.map((url) => ({ url: /^https?:/i.test(url) ? url.replace(/^http:/i, 'https:') : 'https://' + url, label: LABELS[host(url)] || '' })).filter((x) => x.label) },
+        } }, location.origin);
+      };
+      window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data?.type === 'affiliate-preview-ready' && e.source === frame.contentWindow) { ready = true; push(); } });
+      form.addEventListener('input', push);
+      form.addEventListener('change', push);
+      form.addEventListener('submit', (e) => { e.preventDefault(); save({ page: read() }, pgMsg, 'Page enregistrée. Elle est en ligne sur votre lien.', '.pg-msg'); });
+      push();
+      const pageCell = el('div', { class: 'cell span-6' }, el('h2', { text: 'Votre page' }),
+        el('p', { text: 'Choisissez ce que voient les personnes qui ouvrent votre lien : une redirection immédiate vers le Discord, ou une page d\u2019accueil à votre nom.' }),
+        el('div', { class: 'pg' }, form, pvWrap));
+
+      app.replaceChildren(el('div', { class: 'board' }, who, linkCell, pageCell, ...stats, chartCell, kitCell, perksCell));
+    }
+
+    const ERRORS = { code_invalid: 'Ce code n\u2019est pas valide : 3 à 24 caractères, lettres minuscules, chiffres et tirets, sans mot réservé.', code_taken: 'Ce code est déjà utilisé par un autre affilié.', target_invalid: 'Destination inconnue.' };
+    async function save(patch, msg, okText, msgSel) {
+      msg.className = 'msg'; msg.textContent = 'Enregistrement…';
+      try {
+        const data = await api('/api/affiliate/me', { method: 'PATCH', body: JSON.stringify(patch) });
+        dashboard(data);
+        const m = app.querySelector(msgSel || '.msg');
+        m.className = 'msg ok ' + (msgSel ? msgSel.slice(1) : '');
+        m.textContent = okText || (patch.code ? 'Lien modifié. Pensez à remplacer l\u2019ancien là où vous l\u2019aviez partagé.' : 'Destination enregistrée.');
+      } catch (err) {
+        if (err.status === 401) { localStorage.removeItem(TOKEN_KEY); return loggedOut(); }
+        msg.className = 'msg err ' + (msgSel ? msgSel.slice(1) : '');
+        msg.textContent = err.message === 'social_invalid' ? `Ce lien n\u2019est pas accepté : ${err.detail || ''}. Utilisez l\u2019adresse complète d\u2019un réseau de la liste.` : (ERRORS[err.message] || 'L\u2019enregistrement a échoué. Réessayez dans un instant.');
+      }
+    }
+
+    function loggedOut() {
+      stateCard('Connectez-vous', 'Votre espace est lié à votre compte Discord : connectez-vous pour retrouver votre lien et vos chiffres.',
+        el('a', { class: 'btn btn-solid', href: loginUrl(), text: 'Se connecter avec Discord' }));
+    }
+
+    async function init() {
+      if (!token()) return loggedOut();
+      let data;
+      try { data = await api('/api/affiliate/me'); }
+      catch (err) {
+        if (err.status === 401) { localStorage.removeItem(TOKEN_KEY); return loggedOut(); }
+        return stateCard('Espace indisponible', 'Le serveur du studio ne répond pas. Rechargez la page dans un instant.',
+          el('button', { class: 'btn btn-ghost', type: 'button', text: 'Recharger', onclick: 'location.reload()' }));
+      }
+      if (data.affiliate) return dashboard(data);
+      const reqs = data.requests || [];
+      if (!reqs.length) {
+        return stateCard('Pas encore affilié', 'L\u2019espace s\u2019ouvre dès qu\u2019une de vos demandes d\u2019affiliation est acceptée. Créateurs, partenaires et serveurs : faites la vôtre en quelques minutes.',
+          el('a', { class: 'btn btn-solid', href: '/affiliation/#demande', text: 'Faire une demande' }));
+      }
+      if (reqs.some((r) => r.status === 'pending')) {
+        return stateCard('Demande en cours d\u2019étude', 'L\u2019équipe lit votre demande et vous répondra sur Discord. Votre espace s\u2019ouvrira ici dès qu\u2019elle sera acceptée.', null, requestsList(reqs));
+      }
+      return stateCard('Demande non retenue', 'Votre demande n\u2019a pas été retenue. Pour en parler, ouvrez un ticket sur le Discord de Site-15.',
+        el('a', { class: 'btn btn-ghost', href: 'https://dsc.gg/site15', target: '_blank', rel: 'noopener noreferrer', text: 'Ouvrir le Discord' }), requestsList(reqs));
+    }
+    init();
+  })();
+</script>
+<script src="/assets/auth-menu.js" defer></script>
+</body>
+</html>

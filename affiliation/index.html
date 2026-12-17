@@ -340,6 +340,7 @@
         <li><a href="#paliers">Paliers</a></li>
         <li><a href="#regles">Règles</a></li>
         <li><a href="#demande">Faire une demande</a></li>
+        <li><a href="/affiliation/espace/">Espace affilié</a></li>
       </ul>
     </nav>
     <div class="auth-menu" id="auth-menu"></div>
@@ -476,7 +477,7 @@
         </li>
         <li>
           <h3>Lancez-vous</h3>
-          <p>Une fois accepté, vous recevez vos rôles et votre salon. À vous de créer, de partager et de faire grandir la communauté.</p>
+          <p>Une fois accepté, vous recevez vos rôles, votre salon et un <a class="link" href="/affiliation/espace/">espace affilié</a> avec votre lien personnel et ses statistiques.</p>
         </li>
       </ol>
     </div>
@@ -693,7 +694,7 @@
       no: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 7 10 10M17 7 7 17"/></svg>',
     };
     function renderDone(app, justSent) {
-      const st = app.status === 'accepted' ? ['ok', 'Demande acceptée', "Bienvenue dans le programme. L'équipe vous contacte sur Discord pour la suite."]
+      const st = app.status === 'accepted' ? ['ok', 'Demande acceptée', "Bienvenue dans le programme. Votre lien personnel vous attend dans votre espace affilié."]
         : app.status === 'rejected' ? ['no', 'Demande refusée', "Cette demande n'a pas été retenue. Pour en parler, ouvrez un ticket sur le Discord."]
         : justSent ? ['ok', 'Demande envoyée', "L'équipe lit chaque demande et vous répondra sur Discord. Son état s'affichera ici."]
         : ['wait', 'Demande en cours d\u2019étude', "Vous avez déjà envoyé cette demande. L'équipe vous répondra sur Discord."];
@@ -701,7 +702,9 @@
       mark.innerHTML = ICONS[st[0]];
       main.replaceChildren(el('div', { class: 'done' }, mark,
         el('h3', { text: st[1] }), el('p', { text: current.title + '. ' + st[2] }),
-        el('a', { class: 'btn btn-ghost', href: 'https://dsc.gg/site15', target: '_blank', rel: 'noopener noreferrer', text: 'Ouvrir le Discord' })));
+        app.status === 'accepted'
+          ? el('a', { class: 'btn btn-solid', href: '/affiliation/espace/', text: 'Ouvrir mon espace affilié' })
+          : el('a', { class: 'btn btn-ghost', href: 'https://dsc.gg/site15', target: '_blank', rel: 'noopener noreferrer', text: 'Ouvrir le Discord' })));
       if (justSent) main.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
 
