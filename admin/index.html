@@ -848,6 +848,8 @@
     absences: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
     animations: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/></svg>',
     applications: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5h8a1 1 0 0 1 1 1V20l-3-2-2 2-2-2-3 2V4.5a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg>',
+    team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.7-3 2.9-4.6 5.5-4.6s4.8 1.6 5.5 4.6"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.5 14.6c2.3-.2 4.3 1.2 5 4.4"/></svg>',
+    jobs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="1.5"/><path d="M9 7.5V5.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M3.5 12.5h17M12 11.5v2"/></svg>',
     permissions: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="3.5"/><path d="M10.5 13l8-8M15 8l2 2M18 5l2 2"/></svg>',
     rpbans: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M9 15l6-3.5"/></svg>',
     status: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg>',
@@ -867,6 +869,8 @@
     absences: { title: 'Absences', subtitle: 'Déclarations en cours, RP comme Staff, tous serveurs confondus.' },
     animations: { title: 'Animation', subtitle: "Planning des sessions d'animation." },
     applications: { title: 'Candidatures', subtitle: 'Candidatures reçues via les formulaires de recrutement.' },
+    team: { title: 'Équipe', subtitle: "Membres de l'équipe affichés sur la page d'accueil. Réservé au owner." },
+    jobs: { title: 'Postes', subtitle: "Postes de recrutement affichés sur la page d'accueil. Réservé au owner." },
     permissions: { title: 'Permissions', subtitle: 'Droits accordés à chaque rôle du serveur staff.' },
     rpbans: { title: 'Bannis RP', subtitle: "Comptes bannis de l'intranet RP (IRC-15), n'affecte pas le reste du site." },
     status: { title: 'Statut', subtitle: "Gestion de la page de statut publique, composants et incidents." },
@@ -874,7 +878,7 @@
 
   const NAV_GROUPS = [
     { title: 'Supervision', tabs: ['live', 'stats', 'replays'] },
-    { title: 'Personnel', tabs: ['dossier', 'rosters', 'customRosters', 'absences', 'applications'] },
+    { title: 'Personnel', tabs: ['dossier', 'rosters', 'customRosters', 'absences', 'applications', 'jobs', 'team'] },
     { title: 'Modération', tabs: ['sanctions', 'rpbans'] },
     { title: 'Événements', tabs: ['animations'] },
     { title: 'Système', tabs: ['permissions', 'status'] },
@@ -918,6 +922,8 @@
     if (context.canManageAbsences) tabs.push('absences');
     if (context.isAdminAnywhere) tabs.push('animations');
     if (context.canManageApplications) tabs.push('applications');
+    if (context.isOwner) tabs.push('jobs');
+    if (context.isOwner) tabs.push('team');
     if (context.canManagePermissions) tabs.push('permissions');
     if (context.canManagePermissions) tabs.push('rpbans');
     if (context.canManagePermissions) tabs.push('status');
@@ -1020,6 +1026,8 @@
     else if (tabId === 'absences') loadAbsencesTab();
     else if (tabId === 'animations') loadAnimationsTab();
     else if (tabId === 'applications') loadApplicationsTab();
+    else if (tabId === 'jobs') loadJobsTab();
+    else if (tabId === 'team') loadTeamTab();
     else if (tabId === 'permissions') loadPermissionsTab();
     else if (tabId === 'rpbans') loadRpBansTab();
     else if (tabId === 'status') loadStatusTab();
@@ -2731,9 +2739,10 @@
                       <td>${escapeHtml(f.title)} <span class="mono-cell">(${escapeHtml(f.id)})</span></td>
                       <td class="mono-cell">${(f.sections || []).length}</td>
                       <td><span class="status-pill ${f.active ? 'status-actif' : 'status-archivé'}">${f.active ? 'Actif' : 'Archivé'}</span></td>
-                      <td>
+                      <td>${context.isOwner ? `
                         <button class="btn ghost small edit-form-btn" data-form-id="${escapeHtml(f.id)}">Modifier</button>
                         <button class="btn small toggle-form-active-btn" data-form-id="${escapeHtml(f.id)}" data-active="${f.active ? '1' : '0'}">${f.active ? 'Archiver' : 'Réactiver'}</button>
+                        <button class="btn danger small delete-form-btn" data-form-id="${escapeHtml(f.id)}">Supprimer</button>` : ''}
                       </td>
                     </tr>`
                     )
@@ -2742,9 +2751,9 @@
               </table>`
             : '<div class="empty-row">Aucun formulaire.</div>'
         }
-        <div style="margin-top:14px;">
-          <button class="btn ghost small" id="create-form-btn">+ Créer un formulaire</button>
-        </div>
+        ${context.isOwner
+          ? `<div style="margin-top:14px;"><button class="btn ghost small" id="create-form-btn">+ Créer un formulaire</button></div>`
+          : '<p style="margin-top:12px; font-size:12.5px; color:var(--ink-faint);">Seul le owner peut créer ou modifier les formulaires.</p>'}
       </div>
 
       <div class="field-grid" style="max-width:560px;">
@@ -2893,7 +2902,25 @@
     document.getElementById('application-status-filter').addEventListener('change', applyFilters);
     document.getElementById('application-form-filter').addEventListener('change', applyFilters);
 
-    document.getElementById('create-form-btn').addEventListener('click', () => openFormBuilder(null));
+    const createFormBtn = document.getElementById('create-form-btn');
+    if (createFormBtn) createFormBtn.addEventListener('click', () => openFormBuilder(null));
+    body.querySelectorAll('.delete-form-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const form = formsById[btn.dataset.formId];
+        if (!confirm(`Supprimer définitivement le formulaire « ${form ? form.title : btn.dataset.formId} » ?`)) return;
+        try {
+          await apiFetch(`/api/admin/forms/${encodeURIComponent(btn.dataset.formId)}`, { method: 'DELETE' });
+          showToast('Formulaire supprimé.', 'success');
+          loadApplicationsTab();
+        } catch (err) {
+          const msg = {
+            form_used_by_job: "Ce formulaire est utilisé par un poste : change d'abord le poste (onglet Postes).",
+            form_has_applications: 'Ce formulaire a déjà reçu des candidatures : archive-le plutôt que de le supprimer.',
+          }[err.message];
+          showToast(msg || `Erreur : ${err.message}`, 'error');
+        }
+      });
+    });
     body.querySelectorAll('.edit-form-btn').forEach((btn) => {
       btn.addEventListener('click', () => openFormBuilder(formsById[btn.dataset.formId]));
     });
@@ -2911,6 +2938,440 @@
           showToast(`Erreur : ${err.message}`, 'error');
         }
       });
+    });
+  }
+
+
+  // -----------------------------------------------------------------
+  // Postes de recrutement (page d'accueil), owner uniquement. Un poste
+  // ouvert s'affiche avec son bouton Postuler, un poste fermé est cité
+  // dans « Fermés pour le moment », un poste masqué ne s'affiche nulle part.
+  // -----------------------------------------------------------------
+  const JOB_STATUS_LABELS = {
+    open: { label: 'Ouvert', cls: 'status-actif' },
+    closed: { label: 'Fermé', cls: 'status-inactif' },
+    hidden: { label: 'Masqué', cls: 'status-archivé' },
+  };
+  const JOB_ERRORS = {
+    title_required: 'Le titre est obligatoire.',
+    invalid_url: 'Le lien doit être une adresse complète en https://.',
+    form_required: 'Choisis le formulaire du poste.',
+    form_not_found: "Ce formulaire n'existe plus.",
+    owner_only: 'Réservé au owner.',
+  };
+  const jobError = (err) => JOB_ERRORS[err.message] || `Erreur : ${err.message}`;
+
+  async function loadJobsTab() {
+    const body = document.getElementById('console-body');
+    body.innerHTML = '<div class="center-msg">Chargement des postes…</div>';
+
+    let jobs;
+    let forms;
+    try {
+      const [jobsData, formsData] = await Promise.all([apiFetch('/api/admin/jobs'), apiFetch('/api/admin/forms')]);
+      jobs = jobsData.jobs || [];
+      forms = formsData.forms || [];
+    } catch (err) {
+      body.innerHTML = `<div class="center-msg">Erreur : ${escapeHtml(err.message)}</div>`;
+      return;
+    }
+    const formsById = Object.fromEntries(forms.map((f) => [f.id, f]));
+
+    function applyCell(job) {
+      const a = job.apply || { type: 'none' };
+      if (a.type === 'form') {
+        const f = formsById[a.formId];
+        if (!f) return '<span style="color:var(--bad);">Formulaire introuvable</span>';
+        return `Formulaire : ${escapeHtml(f.title)}${f.active ? '' : ' <span style="color:var(--warn, #F0A83C);">(archivé, bouton masqué)</span>'}`;
+      }
+      if (a.type === 'link') {
+        let host = a.url;
+        try { host = new URL(a.url).host; } catch (e) { /* adresse brute */ }
+        return `Lien : <a href="${escapeHtml(a.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">${escapeHtml(host)}</a>`;
+      }
+      return '<span style="color:var(--ink-faint);">Aucune</span>';
+    }
+
+    body.innerHTML = `
+      <div class="card">
+        <p><strong>Ouvert</strong> : affiché sur la page d'accueil avec un bouton Postuler. <strong>Fermé</strong> : cité dans « Fermés pour le moment ». <strong>Masqué</strong> : affiché nulle part.</p>
+        <p>Les changements apparaissent sur la page d'accueil en une minute environ.</p>
+      </div>
+      <div class="record-block">
+        <div class="record-block-head"><h2>Postes</h2><span class="count">${jobs.length}</span></div>
+        ${jobs.length
+          ? `<table>
+              <thead><tr><th>Ordre</th><th>Poste</th><th>Statut</th><th>Candidature</th><th></th></tr></thead>
+              <tbody>
+                ${jobs.map((j, i) => {
+                  const st = JOB_STATUS_LABELS[j.status] || JOB_STATUS_LABELS.hidden;
+                  return `<tr>
+                    <td style="white-space:nowrap;">
+                      <button class="btn ghost small job-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button>
+                      <button class="btn ghost small job-move" data-i="${i}" data-dir="1" ${i === jobs.length - 1 ? 'disabled' : ''} aria-label="Descendre">↓</button>
+                    </td>
+                    <td><strong>${escapeHtml(j.title)}</strong>${j.description ? `<div style="font-size:12px; color:var(--ink-faint); margin-top:3px; max-width:46ch;">${escapeHtml(j.description.length > 110 ? j.description.slice(0, 110) + '…' : j.description)}</div>` : ''}</td>
+                    <td><span class="status-pill ${st.cls}">${st.label}</span></td>
+                    <td>${applyCell(j)}</td>
+                    <td style="white-space:nowrap;">
+                      <button class="btn ghost small job-edit" data-id="${escapeHtml(j.id)}">Modifier</button>
+                      <button class="btn danger small job-delete" data-id="${escapeHtml(j.id)}">Supprimer</button>
+                    </td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>`
+          : '<div class="empty-row">Aucun poste. La section Recrutement de la page d\'accueil sera vide.</div>'}
+        <div style="margin-top:14px;"><button class="btn ghost small" id="job-create">+ Créer un poste</button></div>
+      </div>
+      <div id="job-editor"></div>
+    `;
+
+    const jobsById = Object.fromEntries(jobs.map((j) => [j.id, j]));
+    document.getElementById('job-create').addEventListener('click', () => openJobEditor(null, forms));
+    body.querySelectorAll('.job-edit').forEach((b) => b.addEventListener('click', () => openJobEditor(jobsById[b.dataset.id], forms)));
+
+    body.querySelectorAll('.job-delete').forEach((b) => b.addEventListener('click', async () => {
+      const job = jobsById[b.dataset.id];
+      if (!confirm(`Supprimer le poste « ${job.title} » ? Il disparaîtra de la page d'accueil.`)) return;
+      try {
+        await apiFetch(`/api/admin/jobs/${encodeURIComponent(job.id)}`, { method: 'DELETE' });
+        showToast('Poste supprimé.', 'success');
+        loadJobsTab();
+      } catch (err) {
+        showToast(jobError(err), 'error');
+      }
+    }));
+
+    body.querySelectorAll('.job-move').forEach((b) => b.addEventListener('click', async () => {
+      const i = Number(b.dataset.i);
+      const j = i + Number(b.dataset.dir);
+      if (j < 0 || j >= jobs.length) return;
+      const next = jobs.slice();
+      [next[i], next[j]] = [next[j], next[i]];
+      body.querySelectorAll('.job-move').forEach((x) => { x.disabled = true; });
+      try {
+        // Réécrit l'ordre 0..n-1 des postes dont la position a changé.
+        await Promise.all(next.map((job, k) => (job.order === k ? null : apiFetch(`/api/admin/jobs/${encodeURIComponent(job.id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ order: k }),
+        }))));
+        loadJobsTab();
+      } catch (err) {
+        showToast(jobError(err), 'error');
+        loadJobsTab();
+      }
+    }));
+  }
+
+  function openJobEditor(job, forms) {
+    const editor = document.getElementById('job-editor');
+    const a = (job && job.apply) || { type: forms.some((f) => f.active) ? 'form' : 'link' };
+    const formOptions = forms
+      .map((f) => `<option value="${escapeHtml(f.id)}" ${a.formId === f.id ? 'selected' : ''}>${escapeHtml(f.title)}${f.active ? '' : ' (archivé)'}</option>`)
+      .join('');
+
+    editor.innerHTML = `
+      <div class="record-block">
+        <div class="record-block-head"><h2>${job ? `Modifier « ${escapeHtml(job.title)} »` : 'Nouveau poste'}</h2></div>
+        <div class="card">
+          <div class="field-grid">
+            <div class="field-row"><label for="job-title">Titre</label><input id="job-title" maxlength="80" value="${escapeHtml(job ? job.title : '')}" placeholder="Modérateur·rice"></div>
+            <div class="field-row"><label for="job-status">Statut</label>
+              <select id="job-status">
+                <option value="open" ${!job || job.status === 'open' ? 'selected' : ''}>Ouvert : affiché avec un bouton Postuler</option>
+                <option value="closed" ${job && job.status === 'closed' ? 'selected' : ''}>Fermé : cité dans « Fermés pour le moment »</option>
+                <option value="hidden" ${job && job.status === 'hidden' ? 'selected' : ''}>Masqué : affiché nulle part</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row"><label for="job-desc">Description</label><textarea id="job-desc" rows="3" maxlength="600" placeholder="Une ou deux phrases sur le poste.">${escapeHtml(job ? job.description || '' : '')}</textarea></div>
+          <div class="field-grid">
+            <div class="field-row"><label for="job-apply">Candidature</label>
+              <select id="job-apply">
+                <option value="form" ${a.type === 'form' ? 'selected' : ''}>Formulaire du site</option>
+                <option value="link" ${a.type === 'link' ? 'selected' : ''}>Lien externe (Google Forms…)</option>
+                <option value="none" ${a.type === 'none' ? 'selected' : ''}>Aucune</option>
+              </select>
+            </div>
+            <div class="field-row" id="job-form-row"><label for="job-form">Formulaire</label>
+              ${forms.length ? `<select id="job-form">${formOptions}</select>` : '<div style="font-size:13px; color:var(--ink-faint); padding-top:8px;">Aucun formulaire : crée-en un dans l\'onglet Candidatures.</div>'}
+            </div>
+            <div class="field-row" id="job-link-row"><label for="job-link">Lien</label><input id="job-link" type="url" value="${escapeHtml(a.type === 'link' ? a.url : '')}" placeholder="https://forms.gle/…"></div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:6px;">
+            <button class="btn" id="job-save">${job ? 'Enregistrer' : 'Créer le poste'}</button>
+            <button class="btn ghost" id="job-cancel">Annuler</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const applySel = document.getElementById('job-apply');
+    const syncApplyRows = () => {
+      document.getElementById('job-form-row').style.display = applySel.value === 'form' ? '' : 'none';
+      document.getElementById('job-link-row').style.display = applySel.value === 'link' ? '' : 'none';
+    };
+    applySel.addEventListener('change', syncApplyRows);
+    syncApplyRows();
+    document.getElementById('job-title').focus();
+    editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    document.getElementById('job-cancel').addEventListener('click', () => { editor.innerHTML = ''; });
+    document.getElementById('job-save').addEventListener('click', async (e) => {
+      const type = applySel.value;
+      const formSel = document.getElementById('job-form');
+      const payload = {
+        title: document.getElementById('job-title').value,
+        description: document.getElementById('job-desc').value,
+        status: document.getElementById('job-status').value,
+        apply: type === 'form'
+          ? { type, formId: formSel ? formSel.value : '' }
+          : type === 'link' ? { type, url: document.getElementById('job-link').value.trim() } : { type },
+      };
+      e.target.disabled = true;
+      try {
+        if (job) {
+          await apiFetch(`/api/admin/jobs/${encodeURIComponent(job.id)}`, { method: 'PATCH', body: JSON.stringify(payload) });
+          showToast('Poste enregistré.', 'success');
+        } else {
+          await apiFetch('/api/admin/jobs', { method: 'POST', body: JSON.stringify(payload) });
+          showToast('Poste créé.', 'success');
+        }
+        loadJobsTab();
+      } catch (err) {
+        e.target.disabled = false;
+        showToast(jobError(err), 'error');
+      }
+    });
+  }
+
+
+  // -----------------------------------------------------------------
+  // Équipe (page d'accueil), owner uniquement. La photo est recadrée en
+  // carré et réduite à 128 px dans le navigateur avant l'envoi.
+  // -----------------------------------------------------------------
+  const TEAM_ERRORS = {
+    name_required: "Le nom est obligatoire (ou coche « Poste vacant »).",
+    role_required: 'Le rôle est obligatoire.',
+    invalid_avatar: "Cette image n'est pas acceptée : utilise une image WebP, PNG ou JPEG.",
+    avatar_too_large: 'Image trop lourde, même réduite.',
+    owner_only: 'Réservé au owner.',
+  };
+  const teamError = (err) => TEAM_ERRORS[err.message] || `Erreur : ${err.message}`;
+  const VACANT_AVATAR = '/ressources/equipe/vacant.webp';
+  const SITE_ORIGIN = location.origin;
+
+  function teamAvatarHtml(m, size) {
+    const src = m.vacant ? VACANT_AVATAR : m.avatar;
+    const style = `width:${size}px; height:${size}px; border-radius:50%; flex-shrink:0; overflow:hidden; border:1px ${m.vacant ? 'dashed' : 'solid'} var(--line); background:rgba(110,118,255,0.10); display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk',sans-serif; font-weight:600; color:#B3B8FF;`;
+    if (src) {
+      const url = src.startsWith('/') ? SITE_ORIGIN + src : src;
+      return `<span style="${style}"><img src="${escapeHtml(url)}" alt="" style="width:100%; height:100%; object-fit:cover; ${m.vacant ? 'opacity:.55;' : ''}"></span>`;
+    }
+    return `<span style="${style}">${escapeHtml((m.name || '?').trim().charAt(0).toUpperCase() || '?')}</span>`;
+  }
+
+  // Lit un fichier image, le recadre au centre en carré 128 x 128 et le
+  // renvoie en data URL WebP (JPEG si le navigateur ne sait pas faire de WebP).
+  function resizeAvatar(file) {
+    return new Promise((resolve, reject) => {
+      if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) { reject(new Error('invalid_avatar')); return; }
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        const canvas = document.createElement('canvas');
+        canvas.width = 128; canvas.height = 128;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 128, 128);
+        URL.revokeObjectURL(url);
+        let data = canvas.toDataURL('image/webp', 0.85);
+        if (!data.startsWith('data:image/webp')) data = canvas.toDataURL('image/jpeg', 0.86);
+        resolve(data);
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('invalid_avatar')); };
+      img.src = url;
+    });
+  }
+
+  async function loadTeamTab() {
+    const body = document.getElementById('console-body');
+    body.innerHTML = "<div class=\"center-msg\">Chargement de l'équipe…</div>";
+
+    let members;
+    try {
+      members = (await apiFetch('/api/admin/team')).members || [];
+    } catch (err) {
+      body.innerHTML = `<div class="center-msg">Erreur : ${escapeHtml(err.message)}</div>`;
+      return;
+    }
+
+    body.innerHTML = `
+      <div class="card">
+        <p>Les membres s'affichent dans cet ordre dans la section « L'équipe » de la page d'accueil. Un <strong>poste vacant</strong> s'affiche avec l'avatar gris et « Poste vacant » à la place du nom.</p>
+        <p>Les changements apparaissent sur la page d'accueil en une minute environ.</p>
+      </div>
+      <div class="record-block">
+        <div class="record-block-head"><h2>Membres</h2><span class="count">${members.length}</span></div>
+        ${members.length
+          ? `<table>
+              <thead><tr><th>Ordre</th><th>Membre</th><th>Rôle</th><th></th></tr></thead>
+              <tbody>
+                ${members.map((m, i) => `<tr>
+                  <td style="white-space:nowrap;">
+                    <button class="btn ghost small team-move" data-i="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button>
+                    <button class="btn ghost small team-move" data-i="${i}" data-dir="1" ${i === members.length - 1 ? 'disabled' : ''} aria-label="Descendre">↓</button>
+                  </td>
+                  <td><div style="display:flex; align-items:center; gap:12px;">${teamAvatarHtml(m, 36)}<div>
+                    <strong style="${m.vacant ? 'color:var(--ink-dim);' : ''}">${m.vacant ? 'Poste vacant' : escapeHtml(m.name)}</strong>
+                    ${m.description ? `<div style="font-size:12px; color:var(--ink-faint); margin-top:2px; max-width:46ch;">${escapeHtml(m.description)}</div>` : ''}
+                  </div></div></td>
+                  <td>${escapeHtml(m.role)}</td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn ghost small team-edit" data-id="${escapeHtml(m.id)}">Modifier</button>
+                    <button class="btn danger small team-delete" data-id="${escapeHtml(m.id)}">Retirer</button>
+                  </td>
+                </tr>`).join('')}
+              </tbody>
+            </table>`
+          : "<div class=\"empty-row\">Aucun membre. La section « L'équipe » de la page d'accueil sera vide.</div>"}
+        <div style="margin-top:14px; display:flex; gap:10px;">
+          <button class="btn ghost small" id="team-create">+ Ajouter un membre</button>
+          <button class="btn ghost small" id="team-create-vacant">+ Ajouter un poste vacant</button>
+        </div>
+      </div>
+      <div id="team-editor"></div>
+    `;
+
+    const byId = Object.fromEntries(members.map((m) => [m.id, m]));
+    document.getElementById('team-create').addEventListener('click', () => openTeamEditor(null, false));
+    document.getElementById('team-create-vacant').addEventListener('click', () => openTeamEditor(null, true));
+    body.querySelectorAll('.team-edit').forEach((b) => b.addEventListener('click', () => openTeamEditor(byId[b.dataset.id])));
+
+    body.querySelectorAll('.team-delete').forEach((b) => b.addEventListener('click', async () => {
+      const m = byId[b.dataset.id];
+      const label = m.vacant ? `le poste vacant « ${m.role} »` : `${m.name} (${m.role})`;
+      if (!confirm(`Retirer ${label} de la page d'accueil ?`)) return;
+      try {
+        await apiFetch(`/api/admin/team/${encodeURIComponent(m.id)}`, { method: 'DELETE' });
+        showToast('Membre retiré.', 'success');
+        loadTeamTab();
+      } catch (err) {
+        showToast(teamError(err), 'error');
+      }
+    }));
+
+    body.querySelectorAll('.team-move').forEach((b) => b.addEventListener('click', async () => {
+      const i = Number(b.dataset.i);
+      const j = i + Number(b.dataset.dir);
+      if (j < 0 || j >= members.length) return;
+      const next = members.slice();
+      [next[i], next[j]] = [next[j], next[i]];
+      body.querySelectorAll('.team-move').forEach((x) => { x.disabled = true; });
+      try {
+        await Promise.all(next.map((m, k) => (m.order === k ? null : apiFetch(`/api/admin/team/${encodeURIComponent(m.id)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ order: k }),
+        }))));
+      } catch (err) {
+        showToast(teamError(err), 'error');
+      }
+      loadTeamTab();
+    }));
+  }
+
+  function openTeamEditor(member, vacantDefault) {
+    const editor = document.getElementById('team-editor');
+    const draft = member
+      ? { ...member }
+      : { name: '', role: '', description: '', avatar: '', vacant: !!vacantDefault };
+    let avatar = draft.avatar || '';
+
+    editor.innerHTML = `
+      <div class="record-block">
+        <div class="record-block-head"><h2>${member ? `Modifier « ${escapeHtml(member.vacant ? member.role : member.name)} »` : (draft.vacant ? 'Nouveau poste vacant' : 'Nouveau membre')}</h2></div>
+        <div class="card">
+          <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-family:'Inter',sans-serif; font-size:13px; color:var(--ink); margin-bottom:16px; letter-spacing:0;">
+            <input type="checkbox" id="team-vacant" ${draft.vacant ? 'checked' : ''}> Poste vacant (place à pourvoir)
+          </label>
+          <div style="display:flex; gap:22px; align-items:flex-start; flex-wrap:wrap;">
+            <div id="team-photo-col" style="display:flex; flex-direction:column; align-items:center; gap:10px; width:120px;">
+              <div id="team-preview"></div>
+              <label class="btn ghost small" style="margin:0; text-transform:none; letter-spacing:0; font-family:'Inter',sans-serif; font-size:12px; color:var(--ink-dim); cursor:pointer;">
+                Choisir une photo<input type="file" id="team-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+              </label>
+              <button class="btn danger small" id="team-photo-clear" type="button">Retirer la photo</button>
+            </div>
+            <div style="flex:1; min-width:260px;">
+              <div class="field-grid">
+                <div class="field-row" id="team-name-row"><label for="team-name">Nom</label><input id="team-name" maxlength="60" value="${escapeHtml(draft.name || '')}" placeholder="Pseudo"></div>
+                <div class="field-row"><label for="team-role">Rôle</label><input id="team-role" maxlength="60" value="${escapeHtml(draft.role || '')}" placeholder="Administrateur, Site-15"></div>
+              </div>
+              <div class="field-row"><label for="team-desc">Description</label><textarea id="team-desc" rows="2" maxlength="300" placeholder="Ce que fait ce membre, en une phrase.">${escapeHtml(draft.description || '')}</textarea></div>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:8px;">
+            <button class="btn" id="team-save">${member ? 'Enregistrer' : 'Ajouter'}</button>
+            <button class="btn ghost" id="team-cancel">Annuler</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const vacantBox = document.getElementById('team-vacant');
+    const nameInput = document.getElementById('team-name');
+    const renderPreview = () => {
+      const vacant = vacantBox.checked;
+      document.getElementById('team-preview').innerHTML = teamAvatarHtml({ vacant, avatar, name: nameInput.value }, 88);
+      document.getElementById('team-name-row').style.display = vacant ? 'none' : '';
+      document.getElementById('team-photo-col').querySelectorAll('label, button').forEach((el) => { el.style.display = vacant ? 'none' : ''; });
+      document.getElementById('team-photo-clear').style.display = vacant || !avatar ? 'none' : '';
+    };
+    vacantBox.addEventListener('change', renderPreview);
+    nameInput.addEventListener('input', renderPreview);
+    renderPreview();
+    (vacantBox.checked ? document.getElementById('team-role') : nameInput).focus();
+    editor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    document.getElementById('team-file').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        avatar = await resizeAvatar(file);
+        renderPreview();
+      } catch (err) {
+        showToast(teamError(err), 'error');
+      }
+      e.target.value = '';
+    });
+    document.getElementById('team-photo-clear').addEventListener('click', () => { avatar = ''; renderPreview(); });
+    document.getElementById('team-cancel').addEventListener('click', () => { editor.innerHTML = ''; });
+
+    document.getElementById('team-save').addEventListener('click', async (e) => {
+      const vacant = vacantBox.checked;
+      const payload = {
+        vacant,
+        name: vacant ? '' : nameInput.value,
+        role: document.getElementById('team-role').value,
+        description: document.getElementById('team-desc').value,
+        avatar: vacant ? '' : avatar,
+      };
+      e.target.disabled = true;
+      try {
+        if (member) {
+          await apiFetch(`/api/admin/team/${encodeURIComponent(member.id)}`, { method: 'PATCH', body: JSON.stringify(payload) });
+          showToast('Membre enregistré.', 'success');
+        } else {
+          await apiFetch('/api/admin/team', { method: 'POST', body: JSON.stringify(payload) });
+          showToast(vacant ? 'Poste vacant ajouté.' : 'Membre ajouté.', 'success');
+        }
+        loadTeamTab();
+      } catch (err) {
+        e.target.disabled = false;
+        showToast(teamError(err), 'error');
+      }
     });
   }
 

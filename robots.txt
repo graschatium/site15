@@ -1,0 +1,26 @@
+# robots.txt de voidline-studio.com
+#
+# Les pages publiques (accueil, projets, postuler, statut, CGU,
+# confidentialité) restent ouvertes aux moteurs de recherche.
+# Les espaces connectés et les liens privés ne doivent pas être indexés.
+# Attention : ce fichier est une consigne, pas une protection. Les pages
+# privées doivent rester protégées par la connexion Discord.
+
+User-agent: *
+
+# Espaces connectés
+Disallow: /admin/
+Disallow: /account/
+Disallow: /rp/
+Disallow: /plainiene/admin/
+Disallow: /plainiene/gestion/
+
+# Zone-17 : intranet privé, mais le logo sert à la page d'accueil
+Disallow: /zone17/
+Allow: /zone17/assets/
+
+# Liens de partage (évaluations, formations) et pages internes
+Disallow: /e/
+Disallow: /f/
+Disallow: /outils/
+Disallow: /system/
