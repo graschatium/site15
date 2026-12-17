@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Espace affilié · Voidline Studio</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Votre lien d'affilié Voidline Studio, ses clics et les arrivées sur le Discord de Site-15.">
+<meta name="description" content="Votre lien d'affilié Voidline Studio, ses clics et les arrivées sur le Discord.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://site15-bot.onrender.com" crossorigin>
@@ -193,6 +193,58 @@
 
   .stat .v{ display:block; font-family:'Space Grotesk', sans-serif; font-size:44px; font-weight:600; letter-spacing:-0.02em; line-height:1; margin-top:14px; }
   .stat .k{ font-size:14px; color:var(--ink-dim); }
+  .prj{ display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line); margin-top:18px; }
+  .prj label{ cursor:pointer; background:var(--void-2); display:flex; }
+  .prj-tile{ flex:1; }
+  .prj input{ position:absolute; opacity:0; pointer-events:none; }
+  .prj-tile{ display:flex; align-items:center; gap:16px; padding:18px 20px; border-bottom:2px solid transparent; transition:background .15s ease; }
+  .prj-tile img{ width:44px; height:44px; object-fit:contain; flex-shrink:0; }
+  .prj-tile strong{ display:block; font-family:'Space Grotesk', sans-serif; font-size:18px; font-weight:600; }
+  .prj-tile small{ display:block; font-size:13.5px; color:var(--ink-faint); margin-top:2px; }
+  .prj label:hover .prj-tile{ background:rgba(255,255,255,0.03); }
+  .prj input:checked + .prj-tile{ background:var(--panel, #14161D); border-bottom-color:var(--accent); }
+  .prj-zone17 input:checked + .prj-tile{ background:linear-gradient(90deg, rgba(29,74,53,0.55), rgba(16,35,27,0.4)); border-bottom-color:#8fd9ae; }
+  .prj input:focus-visible + .prj-tile{ outline:2px solid var(--accent); outline-offset:-2px; }
+  @media (max-width:720px){ .prj{ grid-template-columns:1fr; } }
+  .pg form[data-mode=libre] .simple-only, .pg form[data-mode=simple] .free-only{ display:none; }
+  .pv.tall{ aspect-ratio:1200 / 1500; }
+  .pv.tall iframe{ height:1500px; }
+  .cpicks{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .cpick{ display:flex !important; margin:0 !important; font-weight:400 !important; align-items:center; gap:10px; padding:10px 12px; background:var(--void-2); cursor:pointer; font-size:13.5px; color:var(--ink-dim); }
+  .cpick input{ -webkit-appearance:none; appearance:none; flex-shrink:0; width:28px; height:28px; padding:0; margin:0; border:1px solid var(--line); background:none; cursor:pointer; }
+  .cpick input::-moz-color-swatch{ border:0; }
+  .cpick input::-webkit-color-swatch-wrapper{ padding:0; } .cpick input::-webkit-color-swatch{ border:0; }
+  .bf{ display:block !important; margin-top:12px; font-weight:400 !important; }
+  .bf > span{ display:block; font-size:13px; color:var(--ink-dim); margin-bottom:6px; }
+  .bf input[type=text], .bf textarea, .bf select, .blk-add select{ width:100%; font:inherit; font-size:14.5px; color:var(--ink); background:var(--void-2); border:1px solid var(--line); border-radius:0; padding:9px 11px; }
+  .bf input[type=range]{ width:100%; accent-color:var(--accent); }
+  .bf input:focus, .bf textarea:focus, .bf select:focus{ outline:none; border-color:var(--accent); }
+  .blks{ display:grid; gap:1px; background:var(--line); border:1px solid var(--line); margin-top:14px; }
+  .blk{ background:var(--void-2); padding:14px 16px 16px; }
+  .blk-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .blk-h strong{ font-family:'Space Grotesk', sans-serif; font-size:14.5px; font-weight:600; }
+  .blk-act{ display:flex; border:1px solid var(--line); }
+  .blk-act button{ display:flex; align-items:center; justify-content:center; width:32px; height:30px; background:var(--void); color:var(--ink-dim); border:0; cursor:pointer; }
+  .blk-act svg{ width:14px; height:14px; }
+  .blk-act button + button{ border-left:1px solid var(--line); }
+  .blk-act button:hover:not(:disabled){ color:var(--ink); background:rgba(255,255,255,0.05); }
+  .blk-act button:disabled{ opacity:.35; cursor:default; }
+  .blk-act button:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+  .bcol{ border-left:2px solid var(--line); padding-left:12px; margin-top:12px; }
+  .brow{ display:flex; gap:18px; margin-top:10px; }
+  .blk-add{ display:flex; margin-top:12px; border:1px solid var(--line); }
+  .blk-add select{ border:0; flex:1; }
+  .blk-add .btn{ border:0; border-left:1px solid var(--line); }
+  @media (max-width:720px){ .cpicks{ grid-template-columns:1fr 1fr; } }
+  .review{ border:1px solid var(--line); border-left:3px solid var(--ink-faint); background:var(--void-2); padding:14px 16px; margin-top:22px; }
+  .review strong{ font-family:'Space Grotesk', sans-serif; font-size:15px; }
+  .review p{ margin-top:4px; font-size:13.5px; color:var(--ink-dim); }
+  .review.pending{ border-left-color:#F0A83C; } .review.pending strong{ color:#F0A83C; }
+  .review.rejected{ border-left-color:#FF6B7A; } .review.rejected strong{ color:#FF6B7A; }
+  .review.ok{ border-left-color:#4FD895; } .review.ok strong{ color:#4FD895; }
+  .page-state{ margin-top:12px; font-size:13.5px; }
+  .page-state.on{ color:var(--live, #4FD895); }
+  .page-state.off{ color:var(--ink-faint); }
   .stat .n{ display:block; margin-top:10px; font-size:13px; color:var(--ink-faint); }
 
   .chart{ position:relative; margin-top:22px; }
@@ -324,7 +376,7 @@
 <main class="space">
   <div class="wrap">
     <h1>Espace affilié</h1>
-    <p class="space-intro">Votre lien personnel, ses clics et les arrivées sur le Discord de Site-15. Les chiffres se mettent à jour à chaque visite.</p>
+    <p class="space-intro">Votre lien de parrainage, votre page, leurs clics et les arrivées sur le Discord. Les chiffres se mettent à jour à chaque visite.</p>
     <div id="app" aria-live="polite"><p class="loading">Chargement de votre espace…</p></div>
   </div>
 </main>
@@ -413,14 +465,36 @@
 
     // Badges donnés par le staff (mêmes icônes que la page du lien)
     const BADGE_ICONS = {
-      star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
-      crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
-      shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/>',
-      check: '<path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
-      flame: '<path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 0 2 1 3 2 3-1-3 0-6 .5-9z"/>',
-      bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
-      heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"/>',
-      video: '<path d="M3 6h13v12H3z"/><path d="m16 10.5 5-2.5v8l-5-2.5z"/>',
+      star: "<path d=\"m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z\"/>",
+      crown: "<path d=\"M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z\"/><path d=\"M5.6 16h12.8\" stroke=\"#0A0B0E\" stroke-width=\"1.3\" opacity=\".6\"/>",
+      shield: "<path d=\"M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z\"/><path d=\"M12 6.5v11.8c3-1 5-3.4 5-6.3V8.4z\" fill=\"#0A0B0E\" opacity=\".3\"/>",
+      check: "<path d=\"m5 12.5 4.5 4.5L19 7.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+      flame: "<path d=\"M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 0 2 1 3 2 3-1-3 0-6 .5-9z\"/><path d=\"M12 13c.8 1.6 2 2.2 2 3.6a2 2 0 0 1-4 0c0-1 .6-1.6 1-2 .1.8.5 1.1 1 1.2-.3-1-.2-1.9 0-2.8z\" fill=\"#0A0B0E\" opacity=\".35\"/>",
+      bolt: "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>",
+      heart: "<path d=\"M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z\"/>",
+      video: "<path d=\"M3 6h13v12H3z\"/><path d=\"m16 10.5 5-2.5v8l-5-2.5z\"/>",
+      gem: "<path d=\"M7 3h10l4 6-9 12L3 9z\"/><path d=\"M3 9h18M12 21 8 9l4-6 4 6z\" fill=\"none\" stroke=\"#0A0B0E\" stroke-width=\"1.2\" stroke-linejoin=\"round\" opacity=\".45\"/>",
+      trophy: "<path d=\"M7 3h10v5a5 5 0 0 1-10 0z\"/><path d=\"M7 5H3.8v1.4A3.6 3.6 0 0 0 7.4 10M17 5h3.2v1.4A3.6 3.6 0 0 1 16.6 10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M10.5 13h3v4h-3zM7.5 17h9v3.5h-9z\"/>",
+      rocket: "<path d=\"M12 2c3.5 2 5 6 5 10l-2 4H9l-2-4c0-4 1.5-8 5-10z\"/><circle cx=\"12\" cy=\"9\" r=\"1.8\" fill=\"#0A0B0E\"/><path d=\"M7 11.5 4 16l3 1zM17 11.5l3 4.5-3 1z\" opacity=\".7\"/><path d=\"M10 17h4l-2 5z\" opacity=\".6\"/>",
+      medal: "<path d=\"M7 2h4l2 6H9zM13 2h4l-2 6h-2z\" opacity=\".6\"/><circle cx=\"12\" cy=\"15\" r=\"6\"/><path d=\"m12 11.8 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z\" fill=\"#0A0B0E\" opacity=\".55\"/>",
+      sparkles: "<path d=\"M10 3l1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8zM18 13.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z\"/>",
+      target: "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"6\" fill=\"#0A0B0E\"/><circle cx=\"12\" cy=\"12\" r=\"3.4\"/>",
+      mic: "<path d=\"M9 3h6v10a3 3 0 0 1-6 0z\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>",
+      controller: "<path d=\"M7 7h10a4 4 0 0 1 4 4l.8 5.5a2.5 2.5 0 0 1-4.5 1.8L15.5 16h-7l-1.8 2.3a2.5 2.5 0 0 1-4.5-1.8L3 11a4 4 0 0 1 4-4z\"/><path d=\"M8 10v4M6 12h4\" stroke=\"#0A0B0E\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"15.5\" cy=\"11\" r=\"1.1\" fill=\"#0A0B0E\"/><circle cx=\"17.6\" cy=\"13\" r=\"1.1\" fill=\"#0A0B0E\"/>",
+      code: "<path d=\"M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+      bricks: "<path d=\"M3 4h8v4.5H3zM13 4h8v4.5h-8zM3 10.5h4V15H3zM9 10.5h6V15H9zM17 10.5h4V15h-4zM3 17h8v3.5H3zM13 17h8v3.5h-8z\"/>",
+      palette: "<path d=\"M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1.4\" fill=\"#0A0B0E\"/><circle cx=\"10\" cy=\"7\" r=\"1.4\" fill=\"#0A0B0E\"/><circle cx=\"15\" cy=\"7.5\" r=\"1.4\" fill=\"#0A0B0E\"/>",
+      flask: "<path d=\"M9.5 3h5v6l5.5 9.5a1.7 1.7 0 0 1-1.5 2.5h-13A1.7 1.7 0 0 1 4 18.5L9.5 9z\"/><path d=\"M7 15h10\" stroke=\"#0A0B0E\" stroke-width=\"1.4\" opacity=\".55\"/><path d=\"M8.5 3h7\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>",
+      radiation: "<path d=\"M10.30 9.06 L7.25 3.77 A9.5 9.5 0 0 1 16.75 3.77 L13.70 9.06 A3.4 3.4 0 0 0 10.30 9.06Z M15.40 12.00 L21.50 12.00 A9.5 9.5 0 0 1 16.75 20.23 L13.70 14.94 A3.4 3.4 0 0 0 15.40 12.00Z M10.30 14.94 L7.25 20.23 A9.5 9.5 0 0 1 2.50 12.00 L8.60 12.00 A3.4 3.4 0 0 0 10.30 14.94Z\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>",
+      keycard: "<path d=\"M3 6h18v12H3z\"/><path d=\"M3 9.2h18\" stroke=\"#0A0B0E\" stroke-width=\"1.6\"/><path d=\"M6 13h5M6 15.5h3\" stroke=\"#0A0B0E\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path d=\"M14.5 12h4v3.5h-4z\" fill=\"#0A0B0E\" opacity=\".5\"/>",
+      eye: "<path d=\"M12 5c5 0 8.5 4 10 7-1.5 3-5 7-10 7S3.5 15 2 12c1.5-3 5-7 10-7z\"/><circle cx=\"12\" cy=\"12\" r=\"3.6\" fill=\"#0A0B0E\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/>",
+      skull: "<path d=\"M12 2a8 8 0 0 0-8 8c0 3 1.5 5 3 6v4h10v-4c1.5-1 3-3 3-6a8 8 0 0 0-8-8z\"/><circle cx=\"8.8\" cy=\"11\" r=\"2\" fill=\"#0A0B0E\"/><circle cx=\"15.2\" cy=\"11\" r=\"2\" fill=\"#0A0B0E\"/><path d=\"M10 20v-2.5M14 20v-2.5M12 20v-2.5\" stroke=\"#0A0B0E\" stroke-width=\"1.2\"/>",
+      ghost: "<path d=\"M12 3a7 7 0 0 0-7 7v11l2.3-2 2.4 2 2.3-2 2.3 2 2.4-2 2.3 2V10a7 7 0 0 0-7-7z\"/><circle cx=\"9.5\" cy=\"10.5\" r=\"1.5\" fill=\"#0A0B0E\"/><circle cx=\"14.5\" cy=\"10.5\" r=\"1.5\" fill=\"#0A0B0E\"/>",
+      moon: "<path d=\"M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z\"/><path d=\"M17.5 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z\" opacity=\".7\"/>",
+      gift: "<path d=\"M3 8h18v4H3zM5 12h14v9H5z\"/><path d=\"M12 8v13\" stroke=\"#0A0B0E\" stroke-width=\"1.6\"/><path d=\"M12 8C10 4 6.5 4 6.5 6S9 8 12 8zm0 0c2-4 5.5-4 5.5-2S15 8 12 8z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/>",
+      users: "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0z\"/><circle cx=\"17\" cy=\"9\" r=\"2.8\" opacity=\".6\"/><path d=\"M15.6 13.4A5.6 5.6 0 0 1 22 19h-4.6c-.3-2.1-.9-4-1.8-5.6z\" opacity=\".6\"/>",
+      link: "<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>",
+      sword: "<path d=\"M20.5 3.5 10 14\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"square\" fill=\"none\"/><path d=\"M20.5 3.5h-3l3-0z\"/><path d=\"M6.2 11.3l6.5 6.5M8.8 15.2l-4.6 4.6\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"3.8\" cy=\"20.2\" r=\"1.7\"/>",
     };
     function badgeEl(b) {
       const color = /^#[0-9A-F]{6}$/i.test(b.color) ? b.color : '#6E76FF';
@@ -500,6 +574,9 @@
       const a = data.affiliate;
       const u = data.user || {};
       const name = u.username || 'Affilié';
+      const opts = a.options || {};
+      const isZ17 = a.project === 'zone17';
+      const PN = a.projectName || (isZ17 ? 'Zone-17' : 'Site-15');
       const since = a.since ? new Date(a.since).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
       const avatar = u.avatar ? el('img', { src: u.avatar + '?size=128', alt: '', width: 72, height: 72 }) : el('span', { class: 'ini', text: name.slice(0, 1).toUpperCase(), 'aria-hidden': 'true' });
 
@@ -510,12 +587,28 @@
           el('div', { class: 'tags' }, el('span', { class: 'tag on' + (a.tier === 'partenaire' ? ' gold' : ''), text: 'Palier ' + a.tierLabel }), el('span', { class: 'tag', text: a.typeLabel }))),
         since ? el('span', { class: 'since', text: 'Affilié depuis le ' + since }) : null);
 
+      // Projet sponsorisé
+      const projectMsg = el('p', { class: 'msg prj-msg', role: 'status' });
+      const PROJECT_INFO = {
+        site15: { logo: '/ressources/tag-site15.png', line: 'Le roleplay SCP ouvert : sécurité, chercheurs, Classe-D, confinements.' },
+        zone17: { logo: '/zone17/assets/zone17-logo.svg', line: 'Le centre de recherche en pleine jungle, en préparation.' },
+      };
+      const projectSeg = el('fieldset', { class: 'prj' }, el('legend', { class: 'sr-only', text: 'Projet sponsorisé' }),
+        ...(opts.projects || [{ id: 'site15', name: 'Site-15' }, { id: 'zone17', name: 'Zone-17' }]).map((x) => el('label', { class: 'prj-' + x.id },
+          el('input', { type: 'radio', name: 'project', value: x.id, checked: (a.project || 'site15') === x.id }),
+          el('span', { class: 'prj-tile' }, el('img', { src: PROJECT_INFO[x.id]?.logo, alt: '', width: 44, height: 44 }),
+            el('span', null, el('strong', { text: x.name }), el('small', { text: PROJECT_INFO[x.id]?.line || '' }))))));
+      projectSeg.addEventListener('change', (e) => save({ project: e.target.value }, projectMsg, `Vous sponsorisez maintenant ${e.target.value === 'zone17' ? 'Zone-17' : 'Site-15'}. Vos deux liens et votre page suivent.`, '.prj-msg'));
+      const projectCell = el('div', { class: 'cell span-6' }, el('h2', { text: 'Projet que vous sponsorisez' }),
+        el('p', { text: 'Il décide des textes, des visuels de votre page et de la page projet vers laquelle mènent vos liens. Le Discord reste le même, avec votre invitation.' }),
+        projectSeg, projectMsg);
+
       // Lien
       const copyBtn = el('button', { class: 'btn btn-solid', type: 'button', text: 'Copier le lien' });
       copyBtn.addEventListener('click', () => copy(a.link, copyBtn));
       const msg = el('p', { class: 'msg', role: 'status' });
       const seg = el('fieldset', { class: 'seg' }, el('legend', { text: 'Destination du lien' }),
-        ...[['discord', 'Discord de Site-15'], ['site', 'Site du studio']].map(([v, l]) => el('label', null,
+        ...[['discord', 'Discord'], ['site', 'Page ' + PN]].map(([v, l]) => el('label', null,
           el('input', { type: 'radio', name: 'target', value: v, checked: a.target === v }), el('span', { text: l }))));
       seg.addEventListener('change', (e) => save({ target: e.target.value }, msg));
       const editBtn = el('button', { class: 'textbtn', type: 'button', 'aria-expanded': 'false', text: 'Personnaliser le lien' });
@@ -523,33 +616,45 @@
       const codeForm = el('form', { class: 'codeform', hidden: true },
         el('label', { for: 'code', class: 'sr-only', text: 'Fin de votre lien' }),
         el('div', { class: 'linkrow' }, el('span', { class: 'fixed', text: 'voidline-studio.com/r/?c=' }), codeInput, el('button', { class: 'btn btn-ghost', type: 'submit', text: 'Enregistrer' })),
-        el('p', { class: 'hint', id: 'code-hint', text: 'De 3 à 24 caractères : lettres minuscules, chiffres et tirets. L\u2019ancien lien cessera de fonctionner.' }));
+        el('p', { class: 'hint', id: 'code-hint', text: 'De 3 à 24 caractères : lettres minuscules, chiffres et tirets. Le code sert aux deux liens ; les anciens liens cesseront de fonctionner.' }));
       editBtn.addEventListener('click', () => { codeForm.hidden = !codeForm.hidden; editBtn.setAttribute('aria-expanded', String(!codeForm.hidden)); if (!codeForm.hidden) codeInput.focus(); });
       codeForm.addEventListener('submit', (e) => { e.preventDefault(); save({ code: codeInput.value.trim().toLowerCase() }, msg); });
 
-      const linkCell = el('div', { class: 'cell span-6' },
-        el('h2', { text: 'Votre lien' }),
-        el('p', { text: a.target === 'site' ? 'Il compte chaque clic puis mène au site du studio.' : 'Il compte chaque clic puis mène au Discord de Site-15, avec une invitation à votre nom.' }),
+      const pageLink = a.pageLink || a.link.replace('/r/?', '/p/?');
+      const pageOn = !!(a.page && a.page.enabled) && !a.pageBlocked;
+      const copyPage = el('button', { class: 'btn ' + (pageOn ? 'btn-solid' : 'btn-ghost'), type: 'button', text: 'Copier le lien' });
+      copyPage.addEventListener('click', () => copy(pageLink, copyPage));
+      const linkCell = el('div', { class: 'cell span-3' },
+        el('h2', { text: 'Lien de parrainage' }),
+        el('p', { text: a.target === 'site' ? `Redirection directe vers la page ${PN} du site. Chaque clic est compté.` : `Redirection directe vers le Discord, avec une invitation à votre nom : chaque clic et chaque arrivée sont comptés. Le lien à mettre partout pour faire connaître ${PN}.` }),
         el('div', { class: 'linkrow' }, el('output', { text: a.link.replace(/^https:\/\//, '') }), copyBtn),
         el('div', { class: 'row-actions' }, el('div', null, el('span', { class: 'lbl', text: 'Mène vers' }), seg), editBtn),
         codeForm, msg);
+      const pageLinkCell = el('div', { class: 'cell span-3' },
+        el('h2', { text: 'Lien de votre page' }),
+        el('p', { text: 'Ouvre votre page personnalisée : présentation, vidéo, réseaux. Son bouton mène à votre invitation, donc les arrivées sont comptées aussi. Idéal en bio de chaîne ou de profil.' }),
+        el('div', { class: 'linkrow' }, el('output', { text: pageLink.replace(/^https:\/\//, '') }), copyPage),
+        el('p', { class: 'page-state ' + (pageOn ? 'on' : 'off'), text: a.pageBlocked ? 'Page masquée par l\u2019équipe : ce lien redirige vers le Discord.'
+          : pageOn ? 'Page activée.' : 'Page désactivée : ce lien redirige vers le Discord. Activez-la plus bas.' }),
+        el('div', { class: 'row-actions' }, el('a', { class: 'textbtn', href: pageLink, target: '_blank', rel: 'noopener', text: 'Ouvrir ma page' })));
 
       // Chiffres
       const joinsNote = a.target === 'site' ? 'Votre lien mène au site : seules les arrivées par le Discord sont comptées.'
         : a.joins == null ? 'Le comptage sera disponible dès que le bot pourra lire les invitations.' : 'Membres arrivés par votre invitation.';
       const stat = (k, v, n) => el('div', { class: 'cell span-2 stat' }, el('span', { class: 'k', text: k }), el('span', { class: 'v', text: v }), n ? el('span', { class: 'n', text: n }) : null);
       const stats = [
-        stat('Clics au total', nf.format(a.clicks), 'Un visiteur compte une fois par heure.'),
-        stat('Clics sur 30 jours', nf.format(a.clicks30)),
+        stat('Clics de parrainage', nf.format(a.clicks), `${nf.format(a.clicks30)} sur 30 jours. Un visiteur compte une fois par heure.`),
+        stat('Vues de votre page', nf.format(a.views || 0), `${nf.format(a.views30 || 0)} sur 30 jours.`),
         stat('Arrivées sur le Discord', a.joins == null ? 'Bientôt' : nf.format(a.joins), joinsNote),
       ];
 
-      const chartCell = el('div', { class: 'cell span-6' }, el('h2', { text: 'Clics des 30 derniers jours' }), chart(a.series));
+      const chartCell = el('div', { class: 'cell span-6' }, el('h2', { text: 'Clics de parrainage des 30 derniers jours' }), chart(a.series));
 
       // Kit de partage
       const texts = [
-        ['Description de vidéo', `🎮 Rejoins Site-15, le roleplay SCP de Voidline Studio sur Roblox :\n${a.link}`],
-        ['Message Discord ou réseaux', `Je joue sur Site-15, un roleplay SCP sur Roblox. Sécurité, chercheurs, Classe-D, confinements qui tournent mal… Viens nous rejoindre : ${a.link}`],
+        ['Description de vidéo', isZ17 ? `🌿 Rejoins la Zone-17 « Onyx », le centre de recherche SCP en pleine jungle de Voidline Studio sur Roblox :\n${a.link}` : `🎮 Rejoins Site-15, le roleplay SCP de Voidline Studio sur Roblox :\n${a.link}`],
+        ['Bio de chaîne ou de profil', `Ma page ${PN} : ${pageLink}`],
+        ['Message Discord ou réseaux', isZ17 ? `La Zone-17 « Onyx » arrive sur Roblox : un centre de recherche SCP en pleine jungle, huit départements à rejoindre. Suis l\u2019ouverture avec moi : ${a.link}` : `Je joue sur Site-15, un roleplay SCP sur Roblox. Sécurité, chercheurs, Classe-D, confinements qui tournent mal… Viens nous rejoindre : ${a.link}`],
       ];
       const kit = el('div', { class: 'kit' }, ...texts.map(([title, text]) => {
         const b = el('button', { class: 'textbtn', type: 'button', text: 'Copier' });
@@ -565,22 +670,22 @@
       const perksCell = el('div', { class: 'cell span-3' }, el('h2', { text: 'Palier ' + a.tierLabel }),
         el('p', { text: a.tier === 'partenaire' ? 'Le palier le plus haut du programme.' : 'Le palier d\u2019entrée du programme.' }),
         el('ul', { class: 'perks' }, ...(PERKS[a.tier] || PERKS.createur).map((p) => el('li', { text: p }))),
-        el('p', { class: 'note' }, a.tier === 'partenaire' ? 'Merci de faire vivre Site-15.' : 'Le passage au palier Partenaire se demande sur votre salon privé, quand votre activité le justifie. ',
+        el('p', { class: 'note' }, a.tier === 'partenaire' ? `Merci de faire vivre ${PN}.` : 'Le passage au palier Partenaire se demande sur votre salon privé, quand votre activité le justifie. ',
           el('a', { class: 'link', href: '/affiliation/#regles', text: 'Règles du programme' })));
 
 
       // ---------- Page du lien ----------
       const P = a.page || {};
-      const opts = a.options || {};
       const ACC = opts.accents || ['#6E76FF'];
       const LOCKED = opts.lockedAccents || [];
       const ACC_NAMES = { '#6E76FF': 'Violet Voidline', '#C77DFF': 'Mauve', '#4FD895': 'Vert', '#5AA9FF': 'Bleu', '#F0A83C': 'Ambre', '#FF6B7A': 'Corail', '#4FD2D8': 'Turquoise', '#ECEDF1': 'Blanc', '#E8C66A': 'Or (Partenaires)' };
-      const BG = [['hall', 'Le hall'], ['equipe', 'Les deux personnages'], ['homme', 'Agent'], ['femme', 'Chercheuse'], ['sobre', 'Sobre']];
+      const BG_NAMES = { hall: 'Le hall', equipe: 'Les deux personnages', homme: 'Agent', femme: 'Chercheuse', embleme: 'Emblème', sobre: 'Sobre' };
+      const BG = (opts.backgrounds || ['hall', 'sobre']).map((v) => [v, BG_NAMES[v] || v]);
       const pgMsg = el('p', { class: 'msg pg-msg', role: 'status' });
       const input = (id, max, ph, val) => el('input', { type: 'text', id, maxlength: max, placeholder: ph, value: val || '' });
-      const taglineIn = input('pg-tagline', 40, 'Créateur Site-15 depuis 2026', P.tagline);
-      const titleIn = input('pg-title', 60, 'Rejoins-nous sur Site-15', P.title);
-      const msgIn = el('textarea', { id: 'pg-msg', maxlength: 400, placeholder: 'Présentez-vous en quelques lignes : qui vous êtes, ce que vous faites sur Site-15, pourquoi vous rejoindre.' });
+      const taglineIn = input('pg-tagline', 40, `Créateur ${PN} depuis 2026`, P.tagline);
+      const titleIn = input('pg-title', 60, isZ17 ? 'Rejoins la Zone-17' : 'Rejoins-nous sur Site-15', P.title);
+      const msgIn = el('textarea', { id: 'pg-msg', maxlength: 400, placeholder: `Présentez-vous en quelques lignes : qui vous êtes, ce que vous faites sur ${PN}, pourquoi vous rejoindre.` });
       msgIn.value = P.message || '';
       const buttonIn = input('pg-button', 28, 'Rejoindre le Discord', P.button);
       const videoIn = input('pg-video', 200, 'https://youtube.com/watch?v=…', P.video ? 'https://youtu.be/' + P.video : '');
@@ -589,9 +694,9 @@
       const socialIns = [0, 1, 2].map((i) => el('input', { type: 'text', 'aria-label': `Réseau ${i + 1}`, placeholder: ['https://youtube.com/@vous', 'https://twitch.tv/vous', 'https://tiktok.com/@vous'][i], value: (P.socials || [])[i]?.url || '' }));
       const segOf = (name, legend, items, current) => el('fieldset', { class: 'seg' }, el('legend', { text: legend }),
         ...items.map(([v, l]) => el('label', null, el('input', { type: 'radio', name, value: v, checked: current === v }), el('span', { text: l }))));
-      const mode = segOf('pg-mode', 'Quand on ouvre le lien', [['0', 'Redirection directe'], ['1', 'Page personnalisée']], P.enabled ? '1' : '0');
+      const mode = segOf('pg-mode', 'Votre page', [['0', 'Désactivée'], ['1', 'Activée']], P.enabled ? '1' : '0');
       const layout = segOf('pg-layout', 'Mise en page', [['gauche', 'Texte à gauche'], ['centre', 'Centrée']], P.layout || 'gauche');
-      const bgs = segOf('pg-bg', 'Fond', BG, P.background || 'hall');
+      const bgs = segOf('pg-bg', 'Fond', BG, P.background || BG[0][0]);
       const swatches = el('fieldset', null, el('legend', { text: 'Couleur' }), el('div', { class: 'sw' },
         ...ACC.map((c) => el('label', { title: ACC_NAMES[c] || c, style: `--c:${c}` },
           el('input', { type: 'radio', name: 'pg-accent', value: c, checked: (P.accent || ACC[0]) === c, 'aria-label': ACC_NAMES[c] || c }), el('span'))),
@@ -601,8 +706,149 @@
       const field = (labelFor, label, control, extra) => el('div', { class: 'f' }, el('label', { for: labelFor }, label, extra || null), control);
 
       const blocked = a.pageBlocked ? el('p', { class: 'msg err', text: 'Votre page a été masquée par l\u2019équipe : les visiteurs sont redirigés directement. Ouvrez un ticket sur le Discord pour en savoir plus.' }) : null;
-      const form = el('form', { novalidate: true },
+      // ---------- Page libre : thème + blocs (Partenaires et affiliés choisis par le staff) ----------
+      const FO = opts.free || {};
+      const BLOCK_NAMES = { heading: 'Titre', text: 'Texte', button: 'Bouton', image: 'Image', video: 'Vidéo YouTube', quote: 'Citation', list: 'Liste', columns: 'Colonnes', socials: 'Mes réseaux', stats: 'Compteur d\u2019arrivées', badges: 'Mes badges', divider: 'Séparateur', spacer: 'Espace' };
+      const clone = (x) => JSON.parse(JSON.stringify(x));
+      const starter = () => ({
+        theme: { bg: '#0A0B0E', surface: '#14161D', text: '#ECEDF1', accent: ACC.includes(P.accent) ? P.accent : '#6E76FF', font: 'grotesk', bgPreset: isZ17 ? 'zone17' : 'hall', bgImage: '', overlay: 70, align: 'gauche', width: 'normale', showHeader: true },
+        blocks: [
+          { type: 'badges' },
+          { type: 'heading', size: 'xl', text: P.title || (isZ17 ? 'Rejoins la Zone-17' : 'Rejoins-nous sur Site-15') },
+          { type: 'text', text: P.message || '' },
+          { type: 'button', label: P.button || 'Rejoindre le Discord', url: 'invite', style: 'solid' },
+          { type: 'button', label: 'Découvrir ' + PN, url: 'site', style: 'ghost' },
+          { type: 'stats' }, { type: 'socials' },
+        ],
+      });
+      const base = P.freeDraft && Array.isArray(P.freeDraft.blocks) ? P.freeDraft : P.free;
+      const FS = base && Array.isArray(base.blocks) ? clone(base) : starter();
+      FS.blocks.forEach((b) => { if (b.type === 'video' && /^[\w-]{11}$/.test(b.video || '')) b.video = 'https://youtu.be/' + b.video; });
+      const T = FS.theme;
+      const freeBox = el('div', { class: 'free-only' });
+      const blocksBox = el('div', { class: 'blks' });
+
+      const fTxt = (label, get, set, max, multi) => {
+        const inp = multi ? el('textarea', { maxlength: max, rows: 3 }) : el('input', { type: 'text', maxlength: max });
+        inp.value = get() || '';
+        inp.addEventListener('input', () => set(inp.value));
+        return el('label', { class: 'bf' }, el('span', { text: label }), inp);
+      };
+      const fSel = (label, get, set, items) => {
+        const s = el('select', null, ...items.map(([v, l]) => el('option', { value: v, text: l, selected: get() === v })));
+        s.addEventListener('change', () => set(s.value));
+        return el('label', { class: 'bf' }, el('span', { text: label }), s);
+      };
+      const blockFields = (b) => {
+        const set = (k) => (v) => { b[k] = v; };
+        switch (b.type) {
+          case 'heading': return [fTxt('Texte', () => b.text, set('text'), 90), fSel('Taille', () => b.size || 'l', set('size'), [['s', 'Petit'], ['m', 'Moyen'], ['l', 'Grand'], ['xl', 'Très grand']])];
+          case 'text': return [fTxt('Texte', () => b.text, set('text'), 1000, true)];
+          case 'button': {
+            const kind = ['invite', 'site'].includes(b.url || 'invite') ? (b.url || 'invite') : 'autre';
+            const custom = fTxt('Adresse (réseau ou voidline-studio.com)', () => (kind === 'autre' ? b.url : ''), set('url'), 300);
+            custom.hidden = kind !== 'autre';
+            const k = fSel('Mène vers', () => kind, (v) => { custom.hidden = v !== 'autre'; b.url = v === 'autre' ? (custom.querySelector('input').value || '') : v; }, [['invite', 'Mon invitation Discord'], ['site', 'La page ' + PN], ['autre', 'Un de mes réseaux ou une page du site']]);
+            return [fTxt('Texte du bouton', () => b.label, set('label'), 40), k, custom, fSel('Style', () => b.style || 'solid', set('style'), [['solid', 'Plein'], ['ghost', 'Contour']])];
+          }
+          case 'image': return [fTxt('Adresse de l\u2019image', () => b.url, set('url'), 300), fTxt('Description (pour les lecteurs d\u2019écran)', () => b.alt, set('alt'), 120), fTxt('Légende', () => b.caption, set('caption'), 140),
+            el('p', { class: 'hint', text: 'Hébergeurs acceptés : Imgur (i.imgur.com), Discord, YouTube, Roblox.' })];
+          case 'video': return [fTxt('Lien YouTube', () => b.video, set('video'), 200)];
+          case 'quote': return [fTxt('Citation', () => b.text, set('text'), 300, true), fTxt('Auteur', () => b.author, set('author'), 40)];
+          case 'list': return [fTxt('Un élément par ligne (8 au plus)', () => (b.items || []).join('\n'), (v) => { b.items = v.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 8); }, 900, true)];
+          case 'columns': {
+            b.items = b.items && b.items.length ? b.items : [{ title: '', text: '' }, { title: '', text: '' }];
+            return [...b.items.map((it, n) => el('div', { class: 'bcol' }, fTxt(`Colonne ${n + 1} : titre`, () => it.title, (v) => { it.title = v; }, 40), fTxt('Texte', () => it.text, (v) => { it.text = v; }, 240, true))),
+              el('div', { class: 'brow' },
+                b.items.length < 3 ? el('button', { class: 'textbtn', type: 'button', text: '+ Colonne', onclick: null, 'data-act': 'col-add' }) : null,
+                b.items.length > 1 ? el('button', { class: 'textbtn', type: 'button', text: '- Colonne', 'data-act': 'col-del' }) : null)];
+          }
+          case 'spacer': return [fSel('Hauteur', () => b.size || 'm', set('size'), [['s', 'Petite'], ['m', 'Moyenne'], ['l', 'Grande']])];
+          case 'socials': return [el('p', { class: 'hint', text: 'Affiche les réseaux renseignés plus bas.' })];
+          case 'stats': return [el('p', { class: 'hint', text: 'Affiche le nombre de joueurs arrivés par votre invitation (dès qu\u2019il y en a au moins un).' })];
+          case 'badges': return [el('p', { class: 'hint', text: 'Affiche les badges que l\u2019équipe vous a donnés.' })];
+          default: return [];
+        }
+      };
+      const renderBlocks = () => {
+        blocksBox.replaceChildren(...FS.blocks.map((b, i) => {
+          const move = (d) => () => { const j = i + d; if (j < 0 || j >= FS.blocks.length) return; [FS.blocks[i], FS.blocks[j]] = [FS.blocks[j], FS.blocks[i]]; renderBlocks(); push(); };
+          const card = el('div', { class: 'blk' },
+            el('div', { class: 'blk-h' }, el('strong', { text: `${i + 1}. ${BLOCK_NAMES[b.type] || b.type}` }),
+              el('span', { class: 'blk-act' },
+                el('button', { type: 'button', 'aria-label': 'Monter', title: 'Monter', disabled: i === 0 }),
+                el('button', { type: 'button', 'aria-label': 'Descendre', title: 'Descendre', disabled: i === FS.blocks.length - 1 }),
+                el('button', { type: 'button', 'aria-label': 'Supprimer', title: 'Supprimer' }))),
+            ...blockFields(b));
+          const [up, down, del] = card.querySelectorAll('.blk-act button');
+          up.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>'; down.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'; del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+          up.addEventListener('click', move(-1));
+          down.addEventListener('click', move(1));
+          del.addEventListener('click', () => { FS.blocks.splice(i, 1); renderBlocks(); push(); });
+          card.querySelector('[data-act=col-add]')?.addEventListener('click', () => { b.items.push({ title: '', text: '' }); renderBlocks(); push(); });
+          card.querySelector('[data-act=col-del]')?.addEventListener('click', () => { b.items.pop(); renderBlocks(); push(); });
+          return card;
+        }));
+        addRow.hidden = FS.blocks.length >= (FO.maxBlocks || 24);
+      };
+      const addSel = el('select', { 'aria-label': 'Type de bloc' }, ...(FO.blockTypes || Object.keys(BLOCK_NAMES)).map((x) => el('option', { value: x, text: BLOCK_NAMES[x] || x })));
+      const addBtn = el('button', { class: 'btn btn-ghost', type: 'button', text: 'Ajouter le bloc' });
+      const addRow = el('div', { class: 'blk-add' }, addSel, addBtn);
+      addBtn.addEventListener('click', () => {
+        const type = addSel.value;
+        const b = { type };
+        if (type === 'heading') Object.assign(b, { text: '', size: 'l' });
+        if (type === 'button') Object.assign(b, { label: 'Rejoindre le Discord', url: 'invite', style: 'solid' });
+        FS.blocks.push(b); renderBlocks(); push();
+        blocksBox.lastElementChild?.querySelector('input, textarea, select')?.focus();
+      });
+
+      const colorIn = (label, key) => {
+        const c = el('input', { type: 'color', value: (T[key] || '#000000').toLowerCase(), 'aria-label': label });
+        c.addEventListener('input', () => { T[key] = c.value.toUpperCase(); });
+        return el('label', { class: 'cpick' }, c, el('span', { text: label }));
+      };
+      const tSeg = (nm, legend, items, key) => {
+        const fs = segOf(nm, legend, items, T[key]);
+        fs.addEventListener('change', (e) => { T[key] = e.target.value; });
+        return el('div', { class: 'f' }, el('span', { class: 'fl', 'aria-hidden': 'true', text: legend }), fs);
+      };
+      const ovIn = el('input', { type: 'range', min: 0, max: 95, step: 5, value: T.overlay ?? 70, 'aria-label': 'Assombrir le fond' });
+      const ovOut = el('output', { text: `${T.overlay ?? 70} %` });
+      ovIn.addEventListener('input', () => { T.overlay = Number(ovIn.value); ovOut.textContent = `${ovIn.value} %`; });
+      const headIn = el('input', { type: 'checkbox', checked: T.showHeader !== false });
+      headIn.addEventListener('change', () => { T.showHeader = headIn.checked; });
+      const R = P.freeReview || null;
+      const fmtDate = (ms) => (ms ? new Date(ms).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '');
+      const review = R && R.status === 'pending' ? el('div', { class: 'review pending' }, el('strong', { text: 'En attente de validation' }),
+          el('p', { text: `Envoyée le ${fmtDate(R.submittedAt)}. L\u2019équipe la relit avant sa mise en ligne. ${P.free ? 'En attendant, la version validée précédente reste en ligne.' : 'En attendant, votre page simple reste en ligne.'}` }))
+        : R && R.status === 'rejected' ? el('div', { class: 'review rejected' }, el('strong', { text: 'Modifications refusées' }),
+          el('p', { text: `Motif : ${R.reason || 'non précisé'}` }), el('p', { text: `Corrigez puis renvoyez : ${P.free ? 'la version validée précédente' : 'votre page simple'} reste en ligne en attendant.` }))
+        : P.free ? el('div', { class: 'review ok' }, el('strong', { text: 'Page validée et en ligne' }), el('p', { text: 'Chaque nouvelle modification sera relue par l\u2019équipe avant d\u2019être publiée.' }))
+        : el('div', { class: 'review' }, el('strong', { text: 'Validation par l\u2019équipe' }), el('p', { text: 'Votre page libre sera relue par l\u2019équipe avant d\u2019être publiée, puis à chaque modification.' }));
+      freeBox.append(
+        review,
+        el('h3', { class: 'fh', text: 'Thème' }),
+        el('div', { class: 'f cpicks' }, colorIn('Fond', 'bg'), colorIn('Encadrés', 'surface'), colorIn('Texte', 'text'), colorIn('Accent', 'accent')),
+        el('div', { class: 'f' }, fSel('Police des titres', () => T.font, (v) => { T.font = v; }, [['grotesk', 'Space Grotesk (Voidline)'], ['inter', 'Inter (sobre)'], ['serif', 'Fraunces (élégante)'], ['mono', 'JetBrains Mono (terminal)'], ['display', 'Archivo Black (affiche)']])),
+        tSeg('fr-bg', 'Image de fond', [['aucun', 'Aucune'], ['hall', 'Hall de Site-15'], ['zone17', 'Emblème Zone-17']], 'bgPreset'),
+        el('div', { class: 'f' }, fTxt('Ou votre propre image de fond (Imgur, Discord…)', () => T.bgImage, (v) => { T.bgImage = v.trim(); }, 300)),
+        el('div', { class: 'f' }, el('label', { class: 'bf' }, el('span', null, 'Assombrir le fond : ', ovOut), ovIn)),
+        tSeg('fr-align', 'Alignement', [['gauche', 'À gauche'], ['centre', 'Centré']], 'align'),
+        tSeg('fr-width', 'Largeur du contenu', [['etroite', 'Étroite'], ['normale', 'Normale'], ['large', 'Large']], 'width'),
+        el('div', { class: 'f' }, el('label', { class: 'check' }, headIn, el('span', { text: 'Afficher le bandeau « Invité par » en haut' }))),
+        el('h3', { class: 'fh', text: 'Blocs' }),
+        el('p', { class: 'hint', text: 'Composez votre page bloc par bloc, dans l\u2019ordre où ils s\u2019affichent. Les textes passent par le filtre de contenu.' }),
+        blocksBox, addRow);
+      renderBlocks();
+      const freePayload = (forPreview) => ({ theme: { ...T }, blocks: FS.blocks.map((b) => (forPreview && b.type === 'video' ? { ...b, video: ytId(b.video) } : clone(b))) });
+      const kindSeg = a.freePage ? segOf('pg-kind', 'Type de page', [['simple', 'Page simple'], ['libre', 'Page libre (100 % personnalisable)']], P.mode === 'libre' ? 'libre' : 'simple') : null;
+      const form = el('form', { novalidate: true, 'data-mode': a.freePage && P.mode === 'libre' ? 'libre' : 'simple' },
         el('div', { class: 'f' }, mode),
+        kindSeg ? el('div', { class: 'f' }, el('span', { class: 'fl', 'aria-hidden': 'true', text: 'Type de page' }), kindSeg) : null,
+        a.freePage ? null : el('p', { class: 'hint', text: 'La page libre, entièrement personnalisable, est réservée aux Partenaires et aux affiliés choisis par l\u2019équipe.' }),
+        freeBox,
+        el('div', { class: 'simple-only' },
         el('h3', { class: 'fh', text: 'Textes' }),
         field('pg-tagline', 'Accroche', taglineIn, el('span', { class: 'cnt', text: '40 max.' })),
         field('pg-title', 'Titre', titleIn),
@@ -614,11 +860,11 @@
         el('div', { class: 'f' }, el('span', { class: 'fl', 'aria-hidden': 'true', text: 'Mise en page' }), layout),
         el('h3', { class: 'fh', text: 'Contenus' }),
         field('pg-video', 'Vidéo YouTube mise en avant', videoIn),
-        el('div', { class: 'f' }, el('label', { class: 'check', for: 'pg-stats' }, statsIn, el('span', { text: 'Afficher le nombre de joueurs arrivés grâce à moi' }))),
+        el('div', { class: 'f' }, el('label', { class: 'check', for: 'pg-stats' }, statsIn, el('span', { text: 'Afficher le nombre de joueurs arrivés grâce à moi' })))),
         el('div', { class: 'f' }, el('span', { class: 'fl', text: 'Vos réseaux (facultatif)' }), el('div', { class: 'socials-in' }, ...socialIns),
           el('p', { class: 'hint', text: 'Acceptés : ' + (opts.socialHosts || ['YouTube', 'Twitch', 'TikTok', 'Instagram', 'X', 'Kick', 'Roblox']).join(', ') + '.' })),
-        el('div', { class: 'pg-actions' }, el('button', { class: 'btn btn-solid', type: 'submit', text: 'Enregistrer la page' }),
-          el('a', { class: 'textbtn', href: a.link, target: '_blank', rel: 'noopener', text: 'Ouvrir mon lien' })),
+        el('div', { class: 'pg-actions' }, el('button', { class: 'btn btn-solid pg-submit', type: 'submit', text: 'Enregistrer la page' }),
+          el('a', { class: 'textbtn', href: pageLink, target: '_blank', rel: 'noopener', text: 'Ouvrir ma page' })),
         pgMsg);
 
       const ytId = (url) => {
@@ -638,29 +884,36 @@
         message: msgIn.value.trim(),
         button: buttonIn.value.trim(),
         accent: form.querySelector('[name=pg-accent]:checked')?.value || ACC[0],
-        background: form.querySelector('[name=pg-bg]:checked')?.value || 'hall',
+        background: form.querySelector('[name=pg-bg]:checked')?.value || BG[0][0],
         layout: form.querySelector('[name=pg-layout]:checked')?.value || 'gauche',
         video: videoIn.value.trim(),
         showStats: statsIn.checked,
         socials: socialIns.map((i) => i.value.trim()).filter(Boolean),
+        // La page libre n'est envoyée (donc soumise à validation) que si elle est choisie
+        ...(a.freePage ? { mode: form.dataset.mode, ...(form.dataset.mode === 'libre' ? { free: freePayload(false) } : {}) } : {}),
       });
       const host = (x) => { try { return new URL(/^https?:/i.test(x) ? x : 'https://' + x).hostname.replace(/^(www\.|m\.)/, ''); } catch (e) { return ''; } };
       const LABELS = { 'youtube.com': 'YouTube', 'youtu.be': 'YouTube', 'twitch.tv': 'Twitch', 'tiktok.com': 'TikTok', 'instagram.com': 'Instagram', 'x.com': 'X', 'twitter.com': 'X', 'kick.com': 'Kick', 'roblox.com': 'Roblox' };
 
-      const frame = el('iframe', { src: '/r/?apercu=1', title: 'Aperçu de votre page', tabindex: '-1', loading: 'lazy' });
+      const frame = el('iframe', { src: '/p/?apercu=1', title: 'Aperçu de votre page', tabindex: '-1', loading: 'lazy' });
       const pv = el('div', { class: 'pv' }, frame);
-      const pvWrap = el('div', { class: 'pv-wrap' }, pv, el('p', { class: 'pv-cap', text: 'Aperçu en direct. Les visiteurs voient cette page en ouvrant votre lien.' }));
+      const pvCap = el('p', { class: 'pv-cap', text: 'Aperçu en direct. Les visiteurs voient cette page en ouvrant le lien de votre page.' });
+      const pvWrap = el('div', { class: 'pv-wrap' }, pv, pvCap);
       new ResizeObserver(() => pv.style.setProperty('--s', String(pv.clientWidth / 1200))).observe(pv);
       let ready = false;
       const push = () => {
         const v = read();
         cnt.textContent = `${v.message.length} / 400`;
         pv.classList.toggle('off', !v.enabled || a.pageBlocked);
+        if (kindSeg) form.dataset.mode = form.querySelector('[name=pg-kind]:checked')?.value || 'simple';
+        pv.classList.toggle('tall', form.dataset.mode === 'libre');
+        form.querySelector('.pg-submit').textContent = form.dataset.mode === 'libre' ? 'Envoyer en validation' : 'Enregistrer la page';
+        pvCap.textContent = form.dataset.mode === 'libre' ? 'Aperçu de votre version en cours. Elle sera visible par tous une fois validée par l\u2019équipe.' : 'Aperçu en direct. Les visiteurs voient cette page en ouvrant le lien de votre page.';
         if (!ready) return;
         frame.contentWindow.postMessage({ type: 'affiliate-preview', payload: {
           name, avatar: u.avatar, typeLabel: a.typeLabel, tier: a.tier, title: a.title, badges: a.badges || [], joins: a.joins,
-          destination: a.target, discord: 'https://dsc.gg/site15', site: 'https://voidline-studio.com/',
-          page: { ...v, video: ytId(v.video), socials: v.socials.map((x) => ({ url: /^https?:/i.test(x) ? x.replace(/^http:/i, 'https:') : 'https://' + x, label: LABELS[host(x)] || '' })).filter((x) => x.label) },
+          destination: a.target, discord: 'https://dsc.gg/site15', site: `https://voidline-studio.com/projets/${isZ17 ? 'zone-17' : 'site-15'}/`, project: a.project, projectName: PN,
+          page: { ...v, ...(form.dataset.mode === 'libre' ? { mode: 'libre', free: freePayload(true) } : { mode: 'simple' }), video: ytId(v.video), socials: v.socials.map((x) => ({ url: /^https?:/i.test(x) ? x.replace(/^http:/i, 'https:') : 'https://' + x, label: LABELS[host(x)] || '' })).filter((x) => x.label) },
         } }, location.origin);
       };
       // Un seul écouteur, remplacé à chaque nouveau rendu du tableau de bord
@@ -669,17 +922,17 @@
       window.addEventListener('message', window.__pvListener);
       form.addEventListener('input', push);
       form.addEventListener('change', push);
-      form.addEventListener('submit', (e) => { e.preventDefault(); save({ page: read() }, pgMsg, 'Page enregistrée. Elle est en ligne sur votre lien.', '.pg-msg'); });
+      form.addEventListener('submit', (e) => { e.preventDefault(); save({ page: read() }, pgMsg, (res) => (res.reviewSubmitted ? 'Modifications envoyées à l\u2019équipe : elles seront en ligne une fois validées.' : 'Page enregistrée. Elle est en ligne sur le lien de votre page.'), '.pg-msg'); });
       push();
       const pageCell = el('div', { class: 'cell span-6' }, el('h2', { text: 'Votre page' }),
-        el('p', { text: 'Choisissez ce que voient les personnes qui ouvrent votre lien : une redirection immédiate vers le Discord, ou une page d\u2019accueil à votre nom.' }),
+        el('p', { text: 'Elle s\u2019affiche sur le lien de votre page. Désactivée, ce lien redirige simplement vers le Discord ; votre lien de parrainage, lui, redirige toujours.' }),
         blocked,
         el('div', { class: 'pg' }, form, pvWrap));
 
-      app.replaceChildren(el('div', { class: 'board' }, who, linkCell, pageCell, ...stats, chartCell, kitCell, perksCell));
+      app.replaceChildren(el('div', { class: 'board' }, who, projectCell, linkCell, pageLinkCell, pageCell, ...stats, chartCell, kitCell, perksCell));
     }
 
-    const ERRORS = { code_invalid: 'Ce code n\u2019est pas valide : 3 à 24 caractères, lettres minuscules, chiffres et tirets, sans mot réservé.', code_taken: 'Ce code est déjà utilisé par un autre affilié.', target_invalid: 'Destination inconnue.' };
+    const ERRORS = { free_not_allowed: 'La page libre est réservée aux Partenaires et aux affiliés choisis par l\u2019équipe.', content_blocked: 'Ce texte contient un mot interdit. Les pages des affiliés doivent convenir à tous les publics : retirez les insultes, propos sexuels ou haineux.', video_invalid: 'Ce lien vidéo n\u2019est pas accepté : utilisez l\u2019adresse d\u2019une vidéo YouTube.', project_invalid: 'Projet inconnu.', code_invalid: 'Ce code n\u2019est pas valide : 3 à 24 caractères, lettres minuscules, chiffres et tirets, sans mot réservé ni grossier.', code_taken: 'Ce code est déjà utilisé par un autre affilié.', target_invalid: 'Destination inconnue.' };
     async function save(patch, msg, okText, msgSel) {
       msg.className = 'msg'; msg.textContent = 'Enregistrement…';
       try {
@@ -687,11 +940,11 @@
         dashboard(data);
         const m = app.querySelector(msgSel || '.msg');
         m.className = 'msg ok ' + (msgSel ? msgSel.slice(1) : '');
-        m.textContent = okText || (patch.code ? 'Lien modifié. Pensez à remplacer l\u2019ancien là où vous l\u2019aviez partagé.' : 'Destination enregistrée.');
+        m.textContent = (typeof okText === 'function' ? okText(data) : okText) || (patch.code ? 'Lien modifié. Pensez à remplacer l\u2019ancien là où vous l\u2019aviez partagé.' : 'Destination enregistrée.');
       } catch (err) {
         if (err.status === 401) { localStorage.removeItem(TOKEN_KEY); return loggedOut(); }
         msg.className = 'msg err ' + (msgSel ? msgSel.slice(1) : '');
-        msg.textContent = err.message === 'social_invalid' ? `Ce lien n\u2019est pas accepté : ${err.detail || ''}. Utilisez l\u2019adresse complète d\u2019un réseau de la liste.` : (ERRORS[err.message] || 'L\u2019enregistrement a échoué. Réessayez dans un instant.');
+        msg.textContent = err.message === 'social_invalid' ? `Ce lien n\u2019est pas accepté : ${err.detail || ''}. Utilisez l\u2019adresse complète d\u2019un réseau de la liste.` : (err.message === 'image_invalid' ? `Cette image n\u2019est pas acceptée : ${err.detail || ''}. Hébergeurs acceptés : Imgur (i.imgur.com), Discord, YouTube, Roblox.` : err.message === 'button_url_invalid' ? `Ce lien de bouton n\u2019est pas accepté : ${err.detail || ''}. Un bouton peut mener à votre invitation, à la page du projet, à un de vos réseaux ou à une page de voidline-studio.com.` : err.message === 'content_blocked' ? `Mot interdit dans ${err.detail || 'un des textes'}. Votre page doit convenir à tous les publics : retirez les insultes, propos sexuels ou haineux.` : ERRORS[err.message] || 'L\u2019enregistrement a échoué. Réessayez dans un instant.');
       }
     }
 

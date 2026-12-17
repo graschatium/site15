@@ -749,6 +749,14 @@
     .console-body, .toast.show{ animation:none; }
   }
   /* ---------- Affiliés ---------- */
+  .aff-reviews{ display:grid; gap:14px; }
+  .aff-review{ display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:20px; border:1px solid var(--line); background:var(--panel); padding:18px 20px; }
+  .aff-rv-pv{ position:relative; aspect-ratio:1200 / 1000; overflow:hidden; border:1px solid var(--line); background:#0A0B0E; }
+  .aff-rv-pv iframe{ position:absolute; left:0; top:0; width:1200px; height:1000px; border:0; transform-origin:0 0; transform:scale(var(--s, .4)); pointer-events:none; }
+  .aff-rv-side strong{ font-size:16px; }
+  .aff-rv-hint{ font-size:13px; color:var(--ink-faint); margin:10px 0 12px; }
+  @media (max-width:900px){ .aff-review{ grid-template-columns:1fr; } }
+
   .aff-badge{ font-family:'Inter', sans-serif !important; letter-spacing:0 !important; text-transform:none !important; display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--ink); white-space:nowrap; }
   .aff-ico{ display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border:1px solid var(--line); background:rgba(10,11,14,0.65); color:var(--c); }
   .aff-ico svg{ width:18px; height:18px; filter:drop-shadow(0 0 5px color-mix(in srgb, var(--c) 55%, transparent)); }
@@ -3226,17 +3234,39 @@
   // est géré ici ; les rôles des paliers sont réservés au owner.
   // -------------------------------------------------------------------
   const AFF_ICONS = {
-    star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
-    crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
-    shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/>',
-    check: '<path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
-    flame: '<path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 0 2 1 3 2 3-1-3 0-6 .5-9z"/>',
-    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
-    heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"/>',
-    video: '<path d="M3 6h13v12H3z"/><path d="m16 10.5 5-2.5v8l-5-2.5z"/>',
+    star: "<path d=\"m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z\"/>",
+    crown: "<path d=\"M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z\"/><path d=\"M5.6 16h12.8\" stroke=\"#0A0B0E\" stroke-width=\"1.3\" opacity=\".6\"/>",
+    shield: "<path d=\"M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z\"/><path d=\"M12 6.5v11.8c3-1 5-3.4 5-6.3V8.4z\" fill=\"#0A0B0E\" opacity=\".3\"/>",
+    check: "<path d=\"m5 12.5 4.5 4.5L19 7.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    flame: "<path d=\"M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 0 2 1 3 2 3-1-3 0-6 .5-9z\"/><path d=\"M12 13c.8 1.6 2 2.2 2 3.6a2 2 0 0 1-4 0c0-1 .6-1.6 1-2 .1.8.5 1.1 1 1.2-.3-1-.2-1.9 0-2.8z\" fill=\"#0A0B0E\" opacity=\".35\"/>",
+    bolt: "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>",
+    heart: "<path d=\"M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z\"/>",
+    video: "<path d=\"M3 6h13v12H3z\"/><path d=\"m16 10.5 5-2.5v8l-5-2.5z\"/>",
+    gem: "<path d=\"M7 3h10l4 6-9 12L3 9z\"/><path d=\"M3 9h18M12 21 8 9l4-6 4 6z\" fill=\"none\" stroke=\"#0A0B0E\" stroke-width=\"1.2\" stroke-linejoin=\"round\" opacity=\".45\"/>",
+    trophy: "<path d=\"M7 3h10v5a5 5 0 0 1-10 0z\"/><path d=\"M7 5H3.8v1.4A3.6 3.6 0 0 0 7.4 10M17 5h3.2v1.4A3.6 3.6 0 0 1 16.6 10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M10.5 13h3v4h-3zM7.5 17h9v3.5h-9z\"/>",
+    rocket: "<path d=\"M12 2c3.5 2 5 6 5 10l-2 4H9l-2-4c0-4 1.5-8 5-10z\"/><circle cx=\"12\" cy=\"9\" r=\"1.8\" fill=\"#0A0B0E\"/><path d=\"M7 11.5 4 16l3 1zM17 11.5l3 4.5-3 1z\" opacity=\".7\"/><path d=\"M10 17h4l-2 5z\" opacity=\".6\"/>",
+    medal: "<path d=\"M7 2h4l2 6H9zM13 2h4l-2 6h-2z\" opacity=\".6\"/><circle cx=\"12\" cy=\"15\" r=\"6\"/><path d=\"m12 11.8 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z\" fill=\"#0A0B0E\" opacity=\".55\"/>",
+    sparkles: "<path d=\"M10 3l1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8zM18 13.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z\"/>",
+    target: "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"6\" fill=\"#0A0B0E\"/><circle cx=\"12\" cy=\"12\" r=\"3.4\"/>",
+    mic: "<path d=\"M9 3h6v10a3 3 0 0 1-6 0z\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>",
+    controller: "<path d=\"M7 7h10a4 4 0 0 1 4 4l.8 5.5a2.5 2.5 0 0 1-4.5 1.8L15.5 16h-7l-1.8 2.3a2.5 2.5 0 0 1-4.5-1.8L3 11a4 4 0 0 1 4-4z\"/><path d=\"M8 10v4M6 12h4\" stroke=\"#0A0B0E\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"15.5\" cy=\"11\" r=\"1.1\" fill=\"#0A0B0E\"/><circle cx=\"17.6\" cy=\"13\" r=\"1.1\" fill=\"#0A0B0E\"/>",
+    code: "<path d=\"M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+    bricks: "<path d=\"M3 4h8v4.5H3zM13 4h8v4.5h-8zM3 10.5h4V15H3zM9 10.5h6V15H9zM17 10.5h4V15h-4zM3 17h8v3.5H3zM13 17h8v3.5h-8z\"/>",
+    palette: "<path d=\"M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1.4\" fill=\"#0A0B0E\"/><circle cx=\"10\" cy=\"7\" r=\"1.4\" fill=\"#0A0B0E\"/><circle cx=\"15\" cy=\"7.5\" r=\"1.4\" fill=\"#0A0B0E\"/>",
+    flask: "<path d=\"M9.5 3h5v6l5.5 9.5a1.7 1.7 0 0 1-1.5 2.5h-13A1.7 1.7 0 0 1 4 18.5L9.5 9z\"/><path d=\"M7 15h10\" stroke=\"#0A0B0E\" stroke-width=\"1.4\" opacity=\".55\"/><path d=\"M8.5 3h7\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>",
+    radiation: "<path d=\"M10.30 9.06 L7.25 3.77 A9.5 9.5 0 0 1 16.75 3.77 L13.70 9.06 A3.4 3.4 0 0 0 10.30 9.06Z M15.40 12.00 L21.50 12.00 A9.5 9.5 0 0 1 16.75 20.23 L13.70 14.94 A3.4 3.4 0 0 0 15.40 12.00Z M10.30 14.94 L7.25 20.23 A9.5 9.5 0 0 1 2.50 12.00 L8.60 12.00 A3.4 3.4 0 0 0 10.30 14.94Z\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>",
+    keycard: "<path d=\"M3 6h18v12H3z\"/><path d=\"M3 9.2h18\" stroke=\"#0A0B0E\" stroke-width=\"1.6\"/><path d=\"M6 13h5M6 15.5h3\" stroke=\"#0A0B0E\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path d=\"M14.5 12h4v3.5h-4z\" fill=\"#0A0B0E\" opacity=\".5\"/>",
+    eye: "<path d=\"M12 5c5 0 8.5 4 10 7-1.5 3-5 7-10 7S3.5 15 2 12c1.5-3 5-7 10-7z\"/><circle cx=\"12\" cy=\"12\" r=\"3.6\" fill=\"#0A0B0E\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/>",
+    skull: "<path d=\"M12 2a8 8 0 0 0-8 8c0 3 1.5 5 3 6v4h10v-4c1.5-1 3-3 3-6a8 8 0 0 0-8-8z\"/><circle cx=\"8.8\" cy=\"11\" r=\"2\" fill=\"#0A0B0E\"/><circle cx=\"15.2\" cy=\"11\" r=\"2\" fill=\"#0A0B0E\"/><path d=\"M10 20v-2.5M14 20v-2.5M12 20v-2.5\" stroke=\"#0A0B0E\" stroke-width=\"1.2\"/>",
+    ghost: "<path d=\"M12 3a7 7 0 0 0-7 7v11l2.3-2 2.4 2 2.3-2 2.3 2 2.4-2 2.3 2V10a7 7 0 0 0-7-7z\"/><circle cx=\"9.5\" cy=\"10.5\" r=\"1.5\" fill=\"#0A0B0E\"/><circle cx=\"14.5\" cy=\"10.5\" r=\"1.5\" fill=\"#0A0B0E\"/>",
+    moon: "<path d=\"M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z\"/><path d=\"M17.5 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z\" opacity=\".7\"/>",
+    gift: "<path d=\"M3 8h18v4H3zM5 12h14v9H5z\"/><path d=\"M12 8v13\" stroke=\"#0A0B0E\" stroke-width=\"1.6\"/><path d=\"M12 8C10 4 6.5 4 6.5 6S9 8 12 8zm0 0c2-4 5.5-4 5.5-2S15 8 12 8z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/>",
+    users: "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0z\"/><circle cx=\"17\" cy=\"9\" r=\"2.8\" opacity=\".6\"/><path d=\"M15.6 13.4A5.6 5.6 0 0 1 22 19h-4.6c-.3-2.1-.9-4-1.8-5.6z\" opacity=\".6\"/>",
+    link: "<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>",
+    sword: "<path d=\"M20.5 3.5 10 14\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"square\" fill=\"none\"/><path d=\"M20.5 3.5h-3l3-0z\"/><path d=\"M6.2 11.3l6.5 6.5M8.8 15.2l-4.6 4.6\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"3.8\" cy=\"20.2\" r=\"1.7\"/>",
   };
-  const AFF_ICON_NAMES = { star: 'Étoile', crown: 'Couronne', shield: 'Bouclier', check: 'Validé', flame: 'Flamme', bolt: 'Éclair', heart: 'Cœur', video: 'Vidéo' };
-  const AFF_COLOR_NAMES = { '#6E76FF': 'Violet', '#C77DFF': 'Mauve', '#4FD895': 'Vert', '#5AA9FF': 'Bleu', '#F0A83C': 'Ambre', '#FF6B7A': 'Corail', '#E8C66A': 'Or', '#ECEDF1': 'Blanc' };
+  const AFF_ICON_NAMES = {"star": "Étoile", "crown": "Couronne", "shield": "Bouclier", "check": "Validé", "flame": "Flamme", "bolt": "Éclair", "heart": "Cœur", "video": "Vidéo", "gem": "Diamant", "trophy": "Trophée", "rocket": "Fusée", "medal": "Médaille", "sparkles": "Étincelles", "target": "Cible", "mic": "Micro", "controller": "Manette", "code": "Code", "bricks": "Briques", "palette": "Palette", "flask": "Fiole", "radiation": "Radiation", "keycard": "Carte d’accès", "eye": "Œil", "skull": "Crâne", "ghost": "Fantôme", "moon": "Lune", "gift": "Cadeau", "users": "Communauté", "link": "Lien", "sword": "Épée"};
+  const AFF_COLOR_NAMES = {"#6E76FF": "Violet", "#C77DFF": "Mauve", "#4FD895": "Vert", "#5AA9FF": "Bleu", "#F0A83C": "Ambre", "#FF6B7A": "Corail", "#E8C66A": "Or", "#ECEDF1": "Blanc", "#4FD2D8": "Turquoise", "#FF8FD0": "Rose", "#A8E05F": "Citron", "#FF4D5E": "Rouge"};
   const AFF_ERRORS = {
     roles_not_configured: "Palier enregistré. Aucun rôle Discord n'est encore associé aux paliers (réglage du owner, plus haut).",
     guild_not_found: "Palier enregistré, mais le bot ne trouve pas le serveur principal de Site-15 : rôle non donné.",
@@ -3244,6 +3274,8 @@
     missing_permissions: "Palier enregistré, mais le bot n'a pas pu changer le rôle : il lui faut « Gérer les rôles », et son rôle doit être au-dessus de ceux des paliers.",
     owner_only: 'Seul le owner peut choisir les rôles des paliers.',
     badge_label_required: 'Chaque badge doit avoir un nom.',
+    nothing_to_review: 'Cette page a déjà été traitée.',
+    reason_required: 'Indiquez le motif du refus.',
   };
   const affBadgeHtml = (b) => `<span class="aff-badge"><span class="aff-ico" style="--c:${/^#[0-9A-F]{6}$/i.test(b.color) ? b.color : '#6E76FF'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${AFF_ICONS[b.icon] || AFF_ICONS.star}</svg></span>${escapeHtml(b.label)}</span>`;
 
@@ -3258,6 +3290,7 @@
       return;
     }
     const { affiliates, config, roles, options, isOwner } = data;
+    const pending = affiliates.filter((a) => a.freeReview && a.freeReview.status === 'pending' && a.freeDraft);
     let catalog = (config.badges || []).map((b) => ({ ...b }));
     const roleName = (id) => roles.find((r) => r.id === id)?.name || '';
     const roleOptions = (current) => `<option value="">Aucun rôle</option>${roles.map((r) => `<option value="${r.id}" ${r.id === current ? 'selected' : ''} ${r.assignable ? '' : 'disabled'}>${escapeHtml(r.name)}${r.assignable ? '' : ' (au-dessus du bot)'}</option>`).join('')}`;
@@ -3266,8 +3299,28 @@
     body.innerHTML = `
       <div class="card">
         <p>Une personne devient affiliée quand sa demande d'affiliation est acceptée dans l'onglet Candidatures : son lien, son invitation Discord et le rôle du palier Créateur sont créés à ce moment.</p>
-        <p>Ici, vous réglez ce qu'elle ne peut pas changer elle-même : son <strong>palier</strong> (Partenaire débloque l'or et la coche vérifiée sur sa page, et donne le rôle Discord du palier), un <strong>titre</strong> affiché sous son nom, ses <strong>badges</strong>, et vous pouvez <strong>masquer sa page</strong>.</p>
+        <p>Ici, vous réglez ce qu'elle ne peut pas changer elle-même : son <strong>palier</strong> (Partenaire débloque l'or et la coche vérifiée sur sa page, et donne le rôle Discord du palier), un <strong>titre</strong> affiché sous son nom, ses <strong>badges</strong>, l'accès à la <strong>page 100 % personnalisable</strong> (constructeur par blocs, automatique pour les Partenaires), et vous pouvez <strong>masquer sa page</strong>.</p>
       </div>
+
+      ${pending.length ? `<div class="record-block">
+        <div class="record-block-head"><h2>Pages libres à valider</h2><span class="count">${pending.length}</span></div>
+        <p style="margin:-6px 0 14px; color:var(--ink-faint); font-size:13px;">Chaque modification d'une page libre attend votre accord. Tant qu'elle n'est pas validée, la version précédente (ou la page simple) reste en ligne.</p>
+        <div class="aff-reviews">${pending.map((a) => `
+          <div class="aff-review" data-id="${escapeHtml(a.discordId)}">
+            <div class="aff-rv-pv"><iframe src="/p/?apercu=1" title="Aperçu de la page de ${escapeHtml(a.username)}" tabindex="-1" loading="lazy"></iframe></div>
+            <div class="aff-rv-side">
+              <strong>${escapeHtml(a.username || a.discordId)}</strong>
+              <div class="aff-meta">Envoyée le ${new Date(a.freeReview.submittedAt || Date.now()).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} · ${a.hasPublishedFree ? 'remplace une version déjà en ligne' : 'première version'} · ${a.freeDraft.blocks.length} blocs</div>
+              <p class="aff-rv-hint">Vérifiez les textes, les images et les liens des boutons. Le filtre automatique a déjà écarté les mots grossiers, mais il ne voit pas les images.</p>
+              <div class="field-row"><label>Motif en cas de refus</label><textarea class="aff-rv-reason" rows="3" maxlength="300" placeholder="Ex. : image inappropriée dans le bloc 4"></textarea></div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button class="btn small aff-rv-ok" type="button">Valider et publier</button>
+                <button class="btn danger small aff-rv-no" type="button">Refuser</button>
+                <a class="btn ghost small" href="${escapeHtml(a.pageLink || '#')}" target="_blank" rel="noopener">Version en ligne</a>
+              </div>
+            </div>
+          </div>`).join('')}</div>
+      </div>` : ''}
 
       <div class="record-block">
         <div class="record-block-head"><h2>Rôles Discord des paliers</h2></div>
@@ -3290,6 +3343,7 @@
           <div id="aff-badges"></div>
           <div style="display:flex; gap:10px; margin-top:14px;">
             <button class="btn ghost small" id="aff-badge-add" type="button">+ Nouveau badge</button>
+            <button class="btn ghost small" id="aff-badge-pack" type="button">Ajouter la collection Voidline</button>
             <button class="btn small" id="aff-badges-save" type="button">Enregistrer les badges</button>
           </div>
         </div>
@@ -3303,7 +3357,7 @@
               ${a.avatar ? `<img src="${escapeHtml(a.avatar)}?size=64" alt="" width="40" height="40">` : `<span class="aff-ini">${escapeHtml((a.username || '?').slice(0, 1).toUpperCase())}</span>`}
               <div>
                 <strong>${escapeHtml(a.username || a.discordId)}</strong>
-                <div class="aff-meta">${escapeHtml(a.typeLabel)} · <a href="${escapeHtml(a.link)}" target="_blank" rel="noopener">${escapeHtml(a.code)}</a> · ${fmt.format(a.clicks30)} clics sur 30 j · ${a.joins == null ? 'arrivées non comptées' : fmt.format(a.joins) + ' arrivées'}</div>
+                <div class="aff-meta">${escapeHtml(a.typeLabel)} · sponsorise ${escapeHtml(a.projectName || 'Site-15')} · <a href="${escapeHtml(a.link)}" target="_blank" rel="noopener" title="Lien de parrainage">${escapeHtml(a.code)}</a> · <a href="${escapeHtml(a.pageLink || a.link.replace('/r/?', '/p/?'))}" target="_blank" rel="noopener">sa page</a> · ${fmt.format(a.clicks30)} clics de parrainage et ${fmt.format(a.views30 || 0)} vues de page sur 30 j · ${a.joins == null ? 'arrivées non comptées' : fmt.format(a.joins) + ' arrivées'}</div>
               </div>
             </div>
             <div class="field-grid">
@@ -3312,13 +3366,45 @@
             </div>
             <div class="field-row"><label>Badges</label><div class="aff-pick">${catalog.length ? catalog.map((b) => `<label class="aff-pick-item"><input type="checkbox" value="${escapeHtml(b.id)}" ${a.badgeIds.includes(b.id) ? 'checked' : ''}>${affBadgeHtml(b)}</label>`).join('') : '<span style="color:var(--ink-faint); font-size:12.5px;">Aucun badge dans le catalogue.</span>'}</div></div>
             <div class="aff-foot">
-              <label class="aff-block"><input type="checkbox" class="aff-blocked" ${a.pageBlocked ? 'checked' : ''}> Masquer sa page (les visiteurs sont redirigés directement)</label>
-              <span class="aff-state">${a.pageBlocked ? 'Page masquée' : a.pageEnabled ? 'Page personnalisée active' : 'Redirection directe'}</span>
+              <label class="aff-block"><input type="checkbox" class="aff-free" ${a.freePage ? 'checked' : ''}> Page 100 % personnalisable${a.tier === 'partenaire' ? ' (déjà incluse avec le palier Partenaire)' : ''}</label>
+              <label class="aff-block"><input type="checkbox" class="aff-blocked" ${a.pageBlocked ? 'checked' : ''}> Masquer sa page (le lien de sa page redirige alors vers le Discord)</label>
+              <span class="aff-state">${a.pageBlocked ? 'Page masquée' : a.freeReview && a.freeReview.status === 'pending' ? 'Page libre en attente de validation' : a.pageEnabled ? (a.pageMode === 'libre' && a.hasPublishedFree ? 'Page libre en ligne' : 'Page simple en ligne') : 'Page désactivée'}</span>
               <button class="btn small aff-save" type="button">Enregistrer</button>
             </div>
           </div>`).join('')}</div>`
         : '<div class="empty-row">Aucun affilié pour l\u2019instant. Acceptez une demande d\u2019affiliation dans l\u2019onglet Candidatures.</div>'}
       </div>`;
+
+    // Pages libres à valider : aperçu dans /p/?apercu=1 (même origine), puis décision
+    body.querySelectorAll('.aff-review').forEach((card) => {
+      const a = pending.find((x) => x.discordId === card.dataset.id);
+      const frame = card.querySelector('iframe');
+      const box = card.querySelector('.aff-rv-pv');
+      new ResizeObserver(() => box.style.setProperty('--s', String(box.clientWidth / 1200))).observe(box);
+      const send = () => frame.contentWindow.postMessage({ type: 'affiliate-preview', payload: {
+        name: a.username, avatar: a.avatar, typeLabel: a.typeLabel, tier: a.tier, title: a.title, badges: a.badges || [], joins: a.joins,
+        project: a.project, projectName: a.projectName, destination: 'discord', discord: 'https://dsc.gg/site15', site: 'https://voidline-studio.com/',
+        page: { mode: 'libre', free: a.freeDraft, socials: a.socials || [] },
+      } }, location.origin);
+      const onReady = (e) => { if (e.origin === location.origin && e.source === frame.contentWindow && e.data && e.data.type === 'affiliate-preview-ready') send(); };
+      window.addEventListener('message', onReady);
+      const decide = async (decision, btn) => {
+        const reason = card.querySelector('.aff-rv-reason').value.trim();
+        if (decision === 'reject' && !reason) { showToast('Indiquez le motif du refus : l\u2019affilié le verra dans son espace.', 'error'); card.querySelector('.aff-rv-reason').focus(); return; }
+        btn.disabled = true;
+        try {
+          await apiFetch(`/api/admin/affiliates/${encodeURIComponent(a.discordId)}/page-review`, { method: 'POST', body: JSON.stringify({ decision, reason }) });
+          showToast(decision === 'approve' ? `Page de ${a.username} validée et publiée.` : `Modifications de ${a.username} refusées.`, 'success');
+          window.removeEventListener('message', onReady);
+          loadAffiliatesTab();
+        } catch (err) {
+          showToast(AFF_ERRORS[err.message] || `Erreur : ${err.message}`, 'error');
+          btn.disabled = false;
+        }
+      };
+      card.querySelector('.aff-rv-ok').addEventListener('click', (e) => decide('approve', e.currentTarget));
+      card.querySelector('.aff-rv-no').addEventListener('click', (e) => decide('reject', e.currentTarget));
+    });
 
     // Rôles des paliers (owner)
     document.getElementById('aff-roles-save')?.addEventListener('click', async () => {
@@ -3364,6 +3450,17 @@
       renderCatalog();
       badgesBox.querySelector('.aff-cat:last-child .aff-cat-label')?.focus();
     });
+    // Collection de départ : ajoute les badges Voidline absents du catalogue (à enregistrer ensuite)
+    document.getElementById('aff-badge-pack').addEventListener('click', () => {
+      const have = new Set(catalog.map((b) => b.id));
+      const missing = (options.defaultBadges || []).filter((b) => !have.has(b.id));
+      if (!missing.length) { showToast('Toute la collection Voidline est déjà dans le catalogue.', 'success'); return; }
+      const room = (options.maxCatalog || 30) - catalog.length;
+      if (room <= 0) { showToast(`Le catalogue est plein (${options.maxCatalog || 30} badges).`, 'error'); return; }
+      catalog.push(...missing.slice(0, room).map((b) => ({ ...b })));
+      renderCatalog();
+      showToast(`${Math.min(missing.length, room)} badges ajoutés. Pensez à enregistrer.`, 'success');
+    });
     document.getElementById('aff-badges-save').addEventListener('click', async () => {
       try {
         await apiFetch('/api/admin/affiliate-config', { method: 'PUT', body: JSON.stringify({ badges: catalog }) });
@@ -3389,6 +3486,7 @@
             title: row.querySelector('.aff-title').value,
             badges: [...row.querySelectorAll('.aff-pick input:checked')].map((x) => x.value),
             pageBlocked: row.querySelector('.aff-blocked').checked,
+            freePage: row.querySelector('.aff-free').checked,
           }) });
           const sync = res.roleSync;
           if (sync && !sync.ok) showToast(AFF_ERRORS[sync.reason] || 'Enregistré, mais le rôle Discord n\u2019a pas pu être changé.', 'error');

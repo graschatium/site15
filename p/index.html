@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voidline Studio</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Rejoignez Site-15, le jeu de roleplay SCP de Voidline Studio.">
+<meta property="og:site_name" content="Voidline Studio">
+<meta property="og:title" content="Rejoignez Site-15">
+<meta property="og:description" content="Le jeu de roleplay SCP de Voidline Studio, sur Roblox. Rejoignez la communauté sur Discord.">
+<meta property="og:image" content="https://voidline-studio.com/ressources/og-voidline.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0A0B0E">
+<link rel="icon" href="/ressources/voidline.ico" type="image/x-icon">
+<link rel="preconnect" href="https://site15-bot.onrender.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  :root{ --void:#0A0B0E; --line:#2A2D38; --ink:#ECEDF1; --dim:#9297A8; --faint:#7A8092; --accent:#6E76FF; }
+  html,body{ min-height:100%; }
+  body{ background:var(--void); color:var(--ink); font-family:Inter, system-ui, sans-serif; font-size:16px; line-height:1.6; -webkit-font-smoothing:antialiased; }
+  a{ color:inherit; }
+
+  /* ---------- Redirection ---------- */
+  .wait{ min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .box{ width:min(440px, 100%); border:1px solid var(--line); background:#101218; padding:36px 32px; }
+  .box img{ display:block; margin-bottom:26px; }
+  .box h1{ font-family:'Space Grotesk', sans-serif; font-size:24px; font-weight:600; letter-spacing:-0.01em; }
+  .box p{ margin-top:10px; color:var(--dim); font-size:15px; }
+  .box a{ color:#B3B8FF; }
+  .bar{ margin-top:26px; height:2px; background:var(--line); overflow:hidden; }
+  .bar i{ display:block; height:100%; width:30%; background:var(--accent); animation:slide 1.1s ease-in-out infinite; }
+  @keyframes slide{ from{ transform:translateX(-100%); } to{ transform:translateX(340%); } }
+
+  /* ---------- Page personnalisée ---------- */
+  .page{ position:relative; min-height:100vh; display:flex; flex-direction:column; overflow:hidden; }
+  .bg{ position:absolute; inset:0; z-index:0; }
+  .bg img{ position:absolute; }
+  .bg .hall{ inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 58%; }
+  .bg .shade{ position:absolute; inset:0; background:linear-gradient(90deg, rgba(10,11,14,0.96) 0%, rgba(10,11,14,0.86) 42%, rgba(10,11,14,0.35) 100%); }
+  .bg .tint{ position:absolute; inset:0; background:radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 60%); }
+  .bg .grid{ position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size:44px 44px; }
+  .bg .cast{ bottom:0; height:76%; max-height:680px; width:auto; display:none; }
+  .bg .cast.h{ right:-1%; } .bg .cast.f{ right:17%; height:68%; max-height:610px; }
+  .page[data-bg="equipe"] .cast{ display:block; }
+  .page[data-bg="homme"] .cast.h, .page[data-bg="femme"] .cast.f{ display:block; right:4%; height:82%; max-height:720px; }
+  .page[data-bg="sobre"] .hall, .page[data-bg="embleme"] .hall{ display:none; }
+  /* Zone-17 : emblème en grand sur fond de jungle */
+  .bg .emblem{ display:none; right:5%; top:50%; transform:translateY(-50%); width:min(46vw, 620px); height:auto; opacity:.9; filter:drop-shadow(0 30px 80px rgba(0,0,0,0.6)); }
+  .page[data-bg="embleme"] .emblem{ display:block; }
+  .page[data-bg="embleme"]{ background:radial-gradient(ellipse at 78% 50%, #1d4a35 0%, #10231b 38%, #0b1a14 70%); }
+  .page[data-bg="embleme"] .shade{ background:linear-gradient(90deg, rgba(11,26,20,0.95) 0%, rgba(11,26,20,0.8) 45%, rgba(11,26,20,0.1) 100%); }
+  .page[data-project="zone17"][data-bg="sobre"]{ background:#0b1a14; }
+  .page[data-layout="centre"] .emblem{ right:50%; transform:translate(50%, -50%); opacity:.14; width:min(80vw, 760px); }
+  .page[data-bg="equipe"] .shade, .page[data-bg="homme"] .shade, .page[data-bg="femme"] .shade{ background:linear-gradient(90deg, rgba(10,11,14,0.97) 0%, rgba(10,11,14,0.9) 45%, rgba(10,11,14,0.55) 100%); }
+  @media (max-width:1180px){ .bg .cast{ opacity:.45; } .bg .emblem{ opacity:.35; } }
+
+  /* Mise en page centrée : pas de personnages, tout au milieu */
+  .page[data-layout="centre"] .cast{ display:none !important; }
+  .page[data-layout="centre"] .shade{ background:radial-gradient(ellipse at 50% 45%, rgba(10,11,14,0.78), rgba(10,11,14,0.95) 70%) !important; }
+  .page[data-layout="centre"] .main{ justify-content:center; text-align:center; }
+  .page[data-layout="centre"] .card{ margin:0 auto; }
+  .page[data-layout="centre"] .msg{ margin-left:auto; margin-right:auto; }
+  .page[data-layout="centre"] .cta{ justify-content:center; }
+  .page[data-layout="centre"] .socials{ margin-left:auto; margin-right:auto; }
+  .page[data-layout="centre"] .video{ margin-left:auto; margin-right:auto; }
+
+  .top, .main, .foot{ position:relative; z-index:1; width:min(1200px, 100%); margin:0 auto; padding-left:40px; padding-right:40px; }
+  .top{ display:flex; align-items:center; justify-content:space-between; gap:16px; padding-top:26px; }
+  .brand{ display:flex; align-items:center; gap:10px; font-family:'Space Grotesk', sans-serif; font-weight:600; text-decoration:none; }
+  .main{ flex:1; display:flex; align-items:center; padding-top:48px; padding-bottom:48px; }
+  .card{ width:min(600px, 100%); }
+  .host{ display:flex; align-items:center; gap:14px; text-align:left; }
+  .host .av{ width:56px; height:56px; border:1px solid var(--accent); object-fit:cover; background:#14161D; display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:24px; color:var(--accent); flex-shrink:0; }
+  .host small{ display:block; font-size:13.5px; color:var(--dim); }
+  .host strong{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; font-family:'Space Grotesk', sans-serif; font-size:19px; font-weight:600; }
+  .verified{ width:18px; height:18px; color:#E8C66A; flex-shrink:0; }
+  .host .role{ display:block; font-size:13px; color:var(--accent); font-weight:500; }
+
+  .tagline{ display:inline-block; margin-top:28px; padding:5px 11px; border:1px solid color-mix(in srgb, var(--accent) 60%, transparent); background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--ink); font-size:13.5px; font-weight:500; }
+  .page h1{ margin-top:18px; font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:clamp(38px, 5.4vw, 64px); line-height:1.03; letter-spacing:-0.025em; overflow-wrap:anywhere; }
+  .page .card > h1:first-child{ margin-top:0; }
+  .msg{ margin-top:20px; font-size:17.5px; color:#C9CCD6; white-space:pre-line; max-width:32em; overflow-wrap:anywhere; }
+  /* Badges façon Discord : icônes seules, nom dans une infobulle */
+  .dbs{ display:inline-flex; align-items:center; gap:1px; padding:2px 3px; border:1px solid var(--line); background:rgba(10,11,14,0.65); vertical-align:middle; }
+  .db{ position:relative; display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; color:var(--c); cursor:default; outline:none; }
+  .db svg{ width:19px; height:19px; filter:drop-shadow(0 0 5px color-mix(in srgb, var(--c) 55%, transparent)); transition:transform .15s ease; }
+  .db:hover svg, .db:focus-visible svg{ transform:scale(1.12); }
+  .db:focus-visible{ box-shadow:0 0 0 2px var(--c); }
+  .db::after{ content:attr(data-tip); position:absolute; top:calc(100% + 9px); left:50%; transform:translate(-50%, -4px); z-index:20;
+    background:#111214; color:#F2F3F5; font:600 13.5px/1.3 Inter, system-ui, sans-serif; letter-spacing:0; text-transform:none; padding:7px 11px; white-space:nowrap;
+    box-shadow:0 8px 24px rgba(0,0,0,0.45); opacity:0; pointer-events:none; transition:opacity .12s ease, transform .12s ease; }
+  .db::before{ content:''; position:absolute; top:calc(100% + 3px); left:50%; transform:translateX(-50%); z-index:21; border:6px solid transparent; border-top:0; border-bottom-color:#111214; opacity:0; transition:opacity .12s ease; }
+  .db:last-child::after{ left:auto; right:-4px; transform:translateY(-4px); }
+  .db:hover::after, .db:focus-visible::after{ opacity:1; transform:translate(-50%, 0); }
+  .db:last-child:hover::after, .db:last-child:focus-visible::after{ transform:none; }
+  .db:hover::before, .db:focus-visible::before{ opacity:1; }
+  @media (prefers-reduced-motion: reduce){ .db svg, .db::after, .db::before{ transition:none; } }
+  .stat{ margin-top:22px; font-size:15px; color:var(--dim); }
+  .stat b{ color:var(--ink); font-family:'Space Grotesk', sans-serif; font-size:18px; margin-right:6px; }
+  .video{ margin-top:26px; width:min(520px, 100%); aspect-ratio:16 / 9; border:1px solid var(--line); background:#000; }
+  .video iframe{ width:100%; height:100%; border:0; display:block; }
+  .cta{ margin-top:30px; display:flex; flex-wrap:wrap; gap:12px; }
+  .btn{ display:inline-flex; align-items:center; gap:10px; padding:14px 22px; font-weight:600; font-size:15px; text-decoration:none; border:1px solid var(--line); transition:filter .2s ease, background .2s ease; }
+  .btn.solid{ background:var(--accent); border-color:var(--accent); color:#0A0B0E; }
+  .btn.solid:hover{ filter:brightness(1.12); }
+  .btn.ghost{ background:rgba(10,11,14,0.55); }
+  .btn.ghost:hover{ background:rgba(20,22,29,0.9); }
+  .btn svg{ width:18px; height:18px; }
+  .socials{ margin-top:30px; display:flex; flex-wrap:wrap; border:1px solid var(--line); width:max-content; max-width:100%; background:rgba(10,11,14,0.6); }
+  .socials a{ padding:10px 16px; font-size:14px; color:var(--dim); text-decoration:none; }
+  .socials a + a{ border-left:1px solid var(--line); }
+  .socials a:hover{ color:var(--ink); background:rgba(255,255,255,0.04); }
+  .socials span{ padding:10px 16px; font-size:13px; color:var(--faint); border-right:1px solid var(--line); }
+  .foot{ padding-top:18px; padding-bottom:22px; font-size:12.5px; color:var(--faint); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 24px; border-top:1px solid rgba(42,45,56,0.7); }
+  .foot a{ color:var(--dim); }
+
+  .page > *{ animation:rise .8s cubic-bezier(.16,1,.3,1) both; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(10px); } }
+  @media (prefers-reduced-motion: reduce){ .bar i, .page > *{ animation:none; } .bar i{ width:100%; } }
+  @media (max-width:760px){
+    .top, .main, .foot{ padding-left:22px; padding-right:22px; }
+    .page .bg .shade{ background:linear-gradient(180deg, rgba(10,11,14,0.6) 0%, rgba(10,11,14,0.92) 40%, rgba(10,11,14,0.98) 100%) !important; }
+    .bg .cast{ height:46% !important; opacity:.35; } .bg .cast.f{ right:40%; }
+    .main{ align-items:flex-end; }
+    .btn{ flex:1 1 100%; justify-content:center; }
+    .brand span{ display:none; }
+  }
+  /* ---------- Page libre (constructeur par blocs) ---------- */
+  .free{ position:relative; min-height:100vh; display:flex; flex-direction:column; background:var(--f-bg); color:var(--f-text); font-family:var(--f-font); overflow:hidden; }
+  .free .f-bgimg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+  .free .f-emblem{ position:absolute; right:6%; top:50%; transform:translateY(-50%); width:min(44vw, 600px); z-index:0; }
+  .free .f-ov{ position:absolute; inset:0; z-index:0; background:var(--f-bg); opacity:var(--f-ov); }
+  .free > header, .free > main, .free > footer{ position:relative; z-index:1; width:min(var(--f-w), 100%); margin:0 auto; padding-left:32px; padding-right:32px; }
+  .free > header{ display:flex; align-items:center; justify-content:space-between; gap:16px; padding-top:26px; width:min(1200px, 100%); }
+  .free > main{ flex:1; padding-top:56px; padding-bottom:64px; display:flex; flex-direction:column; gap:22px; }
+  .free[data-align="centre"] > main{ text-align:center; align-items:center; }
+  .free .f-h{ font-family:var(--f-head); font-weight:600; line-height:1.05; letter-spacing:-0.02em; overflow-wrap:anywhere; }
+  .free .f-h.s{ font-size:22px; } .free .f-h.m{ font-size:30px; } .free .f-h.l{ font-size:clamp(34px, 4.6vw, 52px); } .free .f-h.xl{ font-size:clamp(42px, 7vw, 84px); }
+  .free .f-p{ font-size:17.5px; line-height:1.65; white-space:pre-line; color:color-mix(in srgb, var(--f-text) 82%, transparent); max-width:38em; overflow-wrap:anywhere; }
+  .free .f-btns{ display:flex; flex-wrap:wrap; gap:12px; }
+  .free[data-align="centre"] .f-btns{ justify-content:center; }
+  .free .f-btn{ display:inline-flex; align-items:center; gap:10px; padding:14px 22px; font-weight:600; font-size:15px; text-decoration:none; border:1px solid var(--f-accent); font-family:Inter, system-ui, sans-serif; }
+  .free .f-btn.solid{ background:var(--f-accent); color:var(--f-on); }
+  .free .f-btn.ghost{ background:transparent; color:var(--f-text); border-color:color-mix(in srgb, var(--f-text) 30%, transparent); }
+  .free .f-btn:hover{ filter:brightness(1.1); }
+  .free .f-btn svg{ width:18px; height:18px; }
+  .free figure{ width:100%; }
+  .free figure img{ display:block; width:100%; max-height:560px; object-fit:cover; border:1px solid color-mix(in srgb, var(--f-text) 14%, transparent); }
+  .free figcaption{ margin-top:8px; font-size:13.5px; color:color-mix(in srgb, var(--f-text) 60%, transparent); }
+  .free .f-video{ width:100%; aspect-ratio:16 / 9; background:#000; border:1px solid color-mix(in srgb, var(--f-text) 14%, transparent); }
+  .free .f-video iframe{ width:100%; height:100%; border:0; display:block; }
+  .free blockquote{ border-left:3px solid var(--f-accent); padding:6px 0 6px 20px; font-size:21px; line-height:1.45; font-family:var(--f-head); white-space:pre-line; text-align:left; max-width:34em; }
+  .free[data-align="centre"] blockquote{ text-align:center; border-left:0; border-top:3px solid var(--f-accent); padding:18px 0 0; }
+  .free blockquote cite{ display:block; margin-top:10px; font-size:14px; font-style:normal; font-family:Inter, system-ui, sans-serif; color:color-mix(in srgb, var(--f-text) 62%, transparent); }
+  .free .f-list{ list-style:none; display:grid; gap:10px; text-align:left; }
+  .free .f-list li{ display:flex; gap:12px; align-items:baseline; font-size:16.5px; }
+  .free .f-list li::before{ content:''; width:8px; height:8px; background:var(--f-accent); flex-shrink:0; transform:translateY(-2px); }
+  .free .f-cols{ width:100%; display:grid; grid-template-columns:repeat(var(--n), minmax(0, 1fr)); gap:1px; background:color-mix(in srgb, var(--f-text) 14%, transparent); border:1px solid color-mix(in srgb, var(--f-text) 14%, transparent); text-align:left; }
+  .free .f-cols > div{ background:var(--f-surface); padding:20px 22px; }
+  .free .f-cols strong{ display:block; font-family:var(--f-head); font-size:18px; color:var(--f-accent); }
+  .free .f-cols p{ margin-top:6px; font-size:14.5px; white-space:pre-line; color:color-mix(in srgb, var(--f-text) 78%, transparent); }
+  .free hr{ width:100%; border:0; border-top:1px solid color-mix(in srgb, var(--f-text) 16%, transparent); }
+  .free .f-sp.s{ height:8px; } .free .f-sp.m{ height:28px; } .free .f-sp.l{ height:64px; }
+  .free .f-stat{ font-size:15.5px; color:color-mix(in srgb, var(--f-text) 72%, transparent); }
+  .free .f-stat b{ font-family:var(--f-head); font-size:26px; color:var(--f-text); margin-right:8px; }
+  .free .socials{ margin-top:0; }
+  .free .dbs{ padding:4px 6px; } .free .f-badges .db{ width:34px; height:34px; } .free .f-badges .db svg{ width:24px; height:24px; }
+  .free > footer{ padding-top:18px; padding-bottom:22px; font-size:12.5px; color:color-mix(in srgb, var(--f-text) 55%, transparent); border-top:1px solid color-mix(in srgb, var(--f-text) 12%, transparent); width:min(1200px, 100%); }
+  .free > footer a{ color:inherit; }
+  @media (max-width:760px){ .free > header, .free > main, .free > footer{ padding-left:20px; padding-right:20px; } .free .f-cols{ grid-template-columns:1fr; } .free .f-btn{ flex:1 1 100%; justify-content:center; } .free .f-emblem{ opacity:.25; } .free .brand span{ display:none; } }
+</style>
+</head>
+<body>
+  <main class="wait" id="wait">
+    <div class="box">
+      <img src="/ressources/voidline-logo-white-96.png" width="34" height="29" alt="Voidline Studio">
+      <h1 id="t">Ouverture de la page…</h1>
+      <p>La page d’un membre du programme d’affiliation de Voidline Studio. Si rien ne s’affiche, <a id="go" href="https://dsc.gg/site15">rejoignez le Discord</a>.</p>
+      <div class="bar" aria-hidden="true"><i></i></div>
+    </div>
+  </main>
+<script>
+  // Page d'un affilié (/p/?c=<code>). Le bot compte la vue et renvoie la page
+  // si l'affilié l'a activée et que le staff ne l'a pas masquée ; sinon on
+  // redirige vers son invitation. Sans réponse en 7 s, on part sur le Discord.
+  // Le lien de parrainage (/r/) est séparé : il redirige toujours.
+  // ?apercu=1 : mode aperçu de l'espace affilié, la page est dessinée avec
+  // les réglages envoyés par postMessage (même origine), sans compter de clic.
+  (function () {
+    const FALLBACK = 'https://dsc.gg/site15';
+    const params = new URLSearchParams(location.search);
+    const preview = params.get('apercu') === '1';
+    const code = (params.get('c') || '').toLowerCase();
+    const okUrl = (u) => /^https:\/\/(discord\.gg\/[\w-]+|dsc\.gg\/site15|voidline-studio\.com\/[^\s]*)$/.test(u || '');
+    const ACCENTS = ['#6E76FF', '#C77DFF', '#4FD895', '#5AA9FF', '#F0A83C', '#FF6B7A', '#4FD2D8', '#ECEDF1', '#E8C66A'];
+    const SOCIAL = /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be|twitch\.tv|tiktok\.com|instagram\.com|x\.com|twitter\.com|kick\.com|roblox\.com)\//i;
+    const HEX = /^#[0-9A-F]{6}$/i;
+    // Projet sponsorisé : textes par défaut et fonds proposés
+    const PROJECTS = {
+      site15: { name: 'Site-15', title: 'Rejoins-nous sur Site-15', backgrounds: ['hall', 'equipe', 'homme', 'femme', 'sobre'],
+        message: 'Site-15 est un roleplay SCP sur Roblox : agents de sécurité, chercheurs, Classe-D et confinements qui tournent mal. Rejoins la communauté sur Discord pour commencer.' },
+      zone17: { name: 'Zone-17', title: 'Rejoins la Zone-17', backgrounds: ['embleme', 'sobre'],
+        message: 'La Zone-17 « Onyx » est un centre de recherche SCP perdu en pleine jungle, sur Roblox. Elle est en préparation : rejoins le Discord pour suivre son ouverture et réserver ta place.' },
+    };
+    let done = false;
+
+    const go = (url) => {
+      if (done || preview) return;
+      done = true;
+      const target = okUrl(url) ? url : FALLBACK;
+      document.getElementById('go').href = target;
+      location.replace(target);
+    };
+
+    const el = (tag, attrs, ...kids) => {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs || {})) {
+        if (v == null || v === false) continue;
+        if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+      }
+      n.append(...kids.filter((x) => x != null));
+      return n;
+    };
+    const svg = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+    const ICON_DISCORD = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.9A18 18 0 0 0 15.9 3.5c-.2.4-.5.9-.6 1.3a16.7 16.7 0 0 0-5 0c-.2-.4-.4-.9-.6-1.3a18 18 0 0 0-4.4 1.4C2.8 8.6 2.1 12.2 2.4 15.8a18.1 18.1 0 0 0 5.5 2.8c.4-.6.8-1.3 1.1-2a11.6 11.6 0 0 1-1.8-.9l.4-.3a12.9 12.9 0 0 0 10.8 0l.4.3c-.6.3-1.2.6-1.8.9.3.7.7 1.3 1.1 2a18 18 0 0 0 5.5-2.8c.4-4.2-.6-7.7-2.3-10.9ZM9.7 13.6c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7Zm4.6 0c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7Z"/></svg>';
+    const ICON_VERIFIED = '<svg class="verified" viewBox="0 0 24 24" fill="currentColor" role="img" aria-label="Partenaire vérifié"><path d="M12 2l2.4 2.1 3.2-.3.9 3.1 2.8 1.6-1.2 3 1.2 3-2.8 1.6-.9 3.1-3.2-.3L12 22l-2.4-2.1-3.2.3-.9-3.1-2.8-1.6 1.2-3-1.2-3 2.8-1.6.9-3.1 3.2.3z"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8" fill="none" stroke="#0A0B0E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    // Icônes des badges (mêmes noms que dans la console)
+    const BADGE_ICONS = {
+      star: "<path d=\"m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z\"/>",
+      crown: "<path d=\"M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z\"/><path d=\"M5.6 16h12.8\" stroke=\"#0A0B0E\" stroke-width=\"1.3\" opacity=\".6\"/>",
+      shield: "<path d=\"M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z\"/><path d=\"M12 6.5v11.8c3-1 5-3.4 5-6.3V8.4z\" fill=\"#0A0B0E\" opacity=\".3\"/>",
+      check: "<path d=\"m5 12.5 4.5 4.5L19 7.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+      flame: "<path d=\"M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 0 2 1 3 2 3-1-3 0-6 .5-9z\"/><path d=\"M12 13c.8 1.6 2 2.2 2 3.6a2 2 0 0 1-4 0c0-1 .6-1.6 1-2 .1.8.5 1.1 1 1.2-.3-1-.2-1.9 0-2.8z\" fill=\"#0A0B0E\" opacity=\".35\"/>",
+      bolt: "<path d=\"M13 2 4 14h7l-1 8 9-12h-7z\"/>",
+      heart: "<path d=\"M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z\"/>",
+      video: "<path d=\"M3 6h13v12H3z\"/><path d=\"m16 10.5 5-2.5v8l-5-2.5z\"/>",
+      gem: "<path d=\"M7 3h10l4 6-9 12L3 9z\"/><path d=\"M3 9h18M12 21 8 9l4-6 4 6z\" fill=\"none\" stroke=\"#0A0B0E\" stroke-width=\"1.2\" stroke-linejoin=\"round\" opacity=\".45\"/>",
+      trophy: "<path d=\"M7 3h10v5a5 5 0 0 1-10 0z\"/><path d=\"M7 5H3.8v1.4A3.6 3.6 0 0 0 7.4 10M17 5h3.2v1.4A3.6 3.6 0 0 1 16.6 10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/><path d=\"M10.5 13h3v4h-3zM7.5 17h9v3.5h-9z\"/>",
+      rocket: "<path d=\"M12 2c3.5 2 5 6 5 10l-2 4H9l-2-4c0-4 1.5-8 5-10z\"/><circle cx=\"12\" cy=\"9\" r=\"1.8\" fill=\"#0A0B0E\"/><path d=\"M7 11.5 4 16l3 1zM17 11.5l3 4.5-3 1z\" opacity=\".7\"/><path d=\"M10 17h4l-2 5z\" opacity=\".6\"/>",
+      medal: "<path d=\"M7 2h4l2 6H9zM13 2h4l-2 6h-2z\" opacity=\".6\"/><circle cx=\"12\" cy=\"15\" r=\"6\"/><path d=\"m12 11.8 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z\" fill=\"#0A0B0E\" opacity=\".55\"/>",
+      sparkles: "<path d=\"M10 3l1.8 5.2L17 10l-5.2 1.8L10 17l-1.8-5.2L3 10l5.2-1.8zM18 13.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z\"/>",
+      target: "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"6\" fill=\"#0A0B0E\"/><circle cx=\"12\" cy=\"12\" r=\"3.4\"/>",
+      mic: "<path d=\"M9 3h6v10a3 3 0 0 1-6 0z\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"/>",
+      controller: "<path d=\"M7 7h10a4 4 0 0 1 4 4l.8 5.5a2.5 2.5 0 0 1-4.5 1.8L15.5 16h-7l-1.8 2.3a2.5 2.5 0 0 1-4.5-1.8L3 11a4 4 0 0 1 4-4z\"/><path d=\"M8 10v4M6 12h4\" stroke=\"#0A0B0E\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><circle cx=\"15.5\" cy=\"11\" r=\"1.1\" fill=\"#0A0B0E\"/><circle cx=\"17.6\" cy=\"13\" r=\"1.1\" fill=\"#0A0B0E\"/>",
+      code: "<path d=\"M8.5 7 3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+      bricks: "<path d=\"M3 4h8v4.5H3zM13 4h8v4.5h-8zM3 10.5h4V15H3zM9 10.5h6V15H9zM17 10.5h4V15h-4zM3 17h8v3.5H3zM13 17h8v3.5h-8z\"/>",
+      palette: "<path d=\"M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.5-4-8-9-8z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1.4\" fill=\"#0A0B0E\"/><circle cx=\"10\" cy=\"7\" r=\"1.4\" fill=\"#0A0B0E\"/><circle cx=\"15\" cy=\"7.5\" r=\"1.4\" fill=\"#0A0B0E\"/>",
+      flask: "<path d=\"M9.5 3h5v6l5.5 9.5a1.7 1.7 0 0 1-1.5 2.5h-13A1.7 1.7 0 0 1 4 18.5L9.5 9z\"/><path d=\"M7 15h10\" stroke=\"#0A0B0E\" stroke-width=\"1.4\" opacity=\".55\"/><path d=\"M8.5 3h7\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>",
+      radiation: "<path d=\"M10.30 9.06 L7.25 3.77 A9.5 9.5 0 0 1 16.75 3.77 L13.70 9.06 A3.4 3.4 0 0 0 10.30 9.06Z M15.40 12.00 L21.50 12.00 A9.5 9.5 0 0 1 16.75 20.23 L13.70 14.94 A3.4 3.4 0 0 0 15.40 12.00Z M10.30 14.94 L7.25 20.23 A9.5 9.5 0 0 1 2.50 12.00 L8.60 12.00 A3.4 3.4 0 0 0 10.30 14.94Z\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/>",
+      keycard: "<path d=\"M3 6h18v12H3z\"/><path d=\"M3 9.2h18\" stroke=\"#0A0B0E\" stroke-width=\"1.6\"/><path d=\"M6 13h5M6 15.5h3\" stroke=\"#0A0B0E\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><path d=\"M14.5 12h4v3.5h-4z\" fill=\"#0A0B0E\" opacity=\".5\"/>",
+      eye: "<path d=\"M12 5c5 0 8.5 4 10 7-1.5 3-5 7-10 7S3.5 15 2 12c1.5-3 5-7 10-7z\"/><circle cx=\"12\" cy=\"12\" r=\"3.6\" fill=\"#0A0B0E\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\"/>",
+      skull: "<path d=\"M12 2a8 8 0 0 0-8 8c0 3 1.5 5 3 6v4h10v-4c1.5-1 3-3 3-6a8 8 0 0 0-8-8z\"/><circle cx=\"8.8\" cy=\"11\" r=\"2\" fill=\"#0A0B0E\"/><circle cx=\"15.2\" cy=\"11\" r=\"2\" fill=\"#0A0B0E\"/><path d=\"M10 20v-2.5M14 20v-2.5M12 20v-2.5\" stroke=\"#0A0B0E\" stroke-width=\"1.2\"/>",
+      ghost: "<path d=\"M12 3a7 7 0 0 0-7 7v11l2.3-2 2.4 2 2.3-2 2.3 2 2.4-2 2.3 2V10a7 7 0 0 0-7-7z\"/><circle cx=\"9.5\" cy=\"10.5\" r=\"1.5\" fill=\"#0A0B0E\"/><circle cx=\"14.5\" cy=\"10.5\" r=\"1.5\" fill=\"#0A0B0E\"/>",
+      moon: "<path d=\"M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z\"/><path d=\"M17.5 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z\" opacity=\".7\"/>",
+      gift: "<path d=\"M3 8h18v4H3zM5 12h14v9H5z\"/><path d=\"M12 8v13\" stroke=\"#0A0B0E\" stroke-width=\"1.6\"/><path d=\"M12 8C10 4 6.5 4 6.5 6S9 8 12 8zm0 0c2-4 5.5-4 5.5-2S15 8 12 8z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/>",
+      users: "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0z\"/><circle cx=\"17\" cy=\"9\" r=\"2.8\" opacity=\".6\"/><path d=\"M15.6 13.4A5.6 5.6 0 0 1 22 19h-4.6c-.3-2.1-.9-4-1.8-5.6z\" opacity=\".6\"/>",
+      link: "<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"/>",
+      sword: "<path d=\"M20.5 3.5 10 14\" stroke=\"currentColor\" stroke-width=\"3.2\" stroke-linecap=\"square\" fill=\"none\"/><path d=\"M20.5 3.5h-3l3-0z\"/><path d=\"M6.2 11.3l6.5 6.5M8.8 15.2l-4.6 4.6\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"3.8\" cy=\"20.2\" r=\"1.7\"/>",
+    };
+    const badgeEl = (b) => {
+      const color = HEX.test(b.color) ? b.color : '#6E76FF';
+      const label = String(b.label || '').slice(0, 24);
+      const span = el('span', { class: 'db', style: `--c:${color}`, 'data-tip': label, role: 'img', 'aria-label': label, tabindex: '0' });
+      span.append(svg(`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${BADGE_ICONS[b.icon] || BADGE_ICONS.star}</svg>`));
+      return span;
+    };
+
+    // d : { name, avatar, typeLabel, tier, title, badges, joins, discord, site, destination,
+    //       page:{ tagline, title, message, button, accent, background, layout, video, showStats, socials } }
+    // ---------- Page libre ----------
+    const FONTS = {
+      grotesk: ["'Space Grotesk', sans-serif", null], inter: ['Inter, system-ui, sans-serif', null],
+      serif: ["'Fraunces', Georgia, serif", 'Fraunces:wght@500;600'], mono: ["'JetBrains Mono', ui-monospace, monospace", 'JetBrains+Mono:wght@500;700'],
+      display: ["'Archivo Black', 'Space Grotesk', sans-serif", 'Archivo+Black'],
+    };
+    const BG_IMAGES = { hall: '/ressources/site15-hall-1280.webp' };
+    const IMG_OK = /^https:\/\/(i\.imgur\.com|cdn\.discordapp\.com|media\.discordapp\.net|i\.ytimg\.com|tr\.rbxcdn\.com|(www\.)?voidline-studio\.com)\//i;
+    const loadFont = (spec) => {
+      if (!spec || document.querySelector(`link[data-font="${spec}"]`)) return;
+      document.head.append(el('link', { rel: 'stylesheet', 'data-font': spec, href: `https://fonts.googleapis.com/css2?family=${spec}&display=swap` }));
+    };
+    const onColor = (h) => { const n = parseInt(h.slice(1), 16); const l = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; return l > 0.6 ? '#0A0B0E' : '#FFFFFF'; };
+
+    function renderFree(d) {
+      const f = d.page.free || {};
+      const t = f.theme || {};
+      const col = (v, def) => (HEX.test(v || '') ? v : def);
+      const name = String(d.name || 'Un affilié').slice(0, 40);
+      const project = d.project === 'zone17' ? 'zone17' : 'site15';
+      const P = PROJECTS[project];
+      const discord = okUrl(d.discord) ? d.discord : FALLBACK;
+      const site = okUrl(d.site) ? d.site : 'https://voidline-studio.com/';
+      const accent = col(t.accent, '#6E76FF');
+      const font = FONTS[t.font] || FONTS.grotesk;
+      loadFont(font[1]);
+      const root = el('div', { class: 'free', 'data-align': t.align === 'centre' ? 'centre' : 'gauche' });
+      const widths = { etroite: '720px', normale: '920px', large: '1180px' };
+      root.style.cssText = `--f-bg:${col(t.bg, '#0A0B0E')};--f-surface:${col(t.surface, '#14161D')};--f-text:${col(t.text, '#ECEDF1')};--f-accent:${accent};--f-on:${onColor(accent)};`
+        + `--f-font:${t.font === 'mono' ? font[0] : 'Inter, system-ui, sans-serif'};--f-head:${font[0]};--f-w:${widths[t.width] || widths.normale};--f-ov:${Math.max(0, Math.min(95, Number(t.overlay) || 0)) / 100};`;
+      document.documentElement.style.setProperty('--accent', accent);
+      // Fond : image libre (hébergeur autorisé), sinon visuel prédéfini
+      const bgUrl = IMG_OK.test(t.bgImage || '') ? t.bgImage : BG_IMAGES[t.bgPreset];
+      if (bgUrl) root.append(el('img', { class: 'f-bgimg', src: bgUrl, alt: '', referrerpolicy: 'no-referrer' }));
+      else if (t.bgPreset === 'zone17') root.append(el('img', { class: 'f-emblem', src: '/zone17/assets/zone17-logo.svg', alt: '' }));
+      root.append(el('div', { class: 'f-ov', 'aria-hidden': 'true' }));
+
+      if (t.showHeader !== false) {
+        const av = d.avatar && /^https:\/\/cdn\.discordapp\.com\//.test(d.avatar)
+          ? el('img', { class: 'av', src: d.avatar + '?size=128', alt: '', width: 56, height: 56 })
+          : el('span', { class: 'av', 'aria-hidden': 'true', text: name.slice(0, 1).toUpperCase() });
+        const nameEl = el('strong', { text: name });
+        if (d.tier === 'partenaire') nameEl.append(svg(ICON_VERIFIED));
+        root.append(el('header', null,
+          el('a', { class: 'brand', href: site, 'aria-label': 'Voidline Studio' }, el('img', { src: '/ressources/voidline-logo-white-96.png', width: 26, height: 22, alt: '' }), el('span', { text: 'Voidline Studio' })),
+          el('span', { class: 'host' }, av, el('span', null, el('small', { text: 'Invité par' }), nameEl, d.title ? el('span', { class: 'role', text: String(d.title).slice(0, 32) }) : null))));
+      }
+
+      const main = el('main');
+      let firstHeading = true;
+      let btnRow = null;
+      const target = (u) => (u === 'site' ? site : u === 'invite' || !u ? discord : (okUrl(u) || SOCIAL.test(u) ? u : discord));
+      for (const b of (f.blocks || []).slice(0, 24)) {
+        if (b.type !== 'button') btnRow = null;
+        switch (b.type) {
+          case 'heading': {
+            const h = el(firstHeading ? 'h1' : 'h2', { class: 'f-h ' + (['s', 'm', 'l', 'xl'].includes(b.size) ? b.size : 'l'), text: b.text || '' });
+            firstHeading = false; main.append(h); break;
+          }
+          case 'text': main.append(el('p', { class: 'f-p', text: b.text || '' })); break;
+          case 'button': {
+            if (!btnRow) { btnRow = el('div', { class: 'f-btns' }); main.append(btnRow); }
+            const href = target(b.url);
+            const a = el('a', { class: 'f-btn ' + (b.style === 'ghost' ? 'ghost' : 'solid'), href }, b.label || 'Rejoindre');
+            if (/discord\.gg|dsc\.gg/.test(href)) a.insertAdjacentHTML('afterbegin', ICON_DISCORD);
+            if (!/voidline-studio\.com|discord\.gg|dsc\.gg/.test(href)) { a.target = '_blank'; a.rel = 'noopener noreferrer nofollow'; }
+            btnRow.append(a); break;
+          }
+          case 'image':
+            if (IMG_OK.test(b.url || '')) main.append(el('figure', null, el('img', { src: b.url, alt: b.alt || '', loading: 'lazy', referrerpolicy: 'no-referrer' }), b.caption ? el('figcaption', { text: b.caption }) : null));
+            break;
+          case 'video':
+            if (/^[\w-]{11}$/.test(b.video || '')) main.append(el('div', { class: 'f-video' }, el('iframe', { src: `https://www.youtube-nocookie.com/embed/${b.video}?rel=0`, title: `Vidéo de ${name}`, loading: 'lazy', allow: 'accelerometer; encrypted-media; gyroscope; picture-in-picture', allowfullscreen: '', referrerpolicy: 'strict-origin-when-cross-origin' })));
+            break;
+          case 'quote': main.append(el('blockquote', null, b.text || '', b.author ? el('cite', { text: b.author }) : null)); break;
+          case 'list': main.append(el('ul', { class: 'f-list' }, ...(b.items || []).slice(0, 8).map((x) => el('li', { text: x })))); break;
+          case 'columns': {
+            const items = (b.items || []).slice(0, 3);
+            if (items.length) { const g = el('div', { class: 'f-cols' }, ...items.map((x) => el('div', null, el('strong', { text: x.title || '' }), el('p', { text: x.text || '' })))); g.style.setProperty('--n', items.length); main.append(g); }
+            break;
+          }
+          case 'socials': {
+            const socials = (d.page.socials || []).filter((s) => s && SOCIAL.test(s.url)).slice(0, 3);
+            if (socials.length) main.append(el('nav', { class: 'socials', 'aria-label': `Les réseaux de ${name}` }, el('span', { text: 'Suivre ' + name }), ...socials.map((s) => el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer nofollow', text: s.label }))));
+            break;
+          }
+          case 'stats':
+            if (Number.isFinite(d.joins) && d.joins > 0) main.append(el('p', { class: 'f-stat' }, el('b', { text: new Intl.NumberFormat('fr-FR').format(d.joins) }), `${d.joins > 1 ? 'joueurs ont' : 'joueur a'} rejoint ${P.name} grâce à ${name}`));
+            break;
+          case 'badges': {
+            const badges = (d.badges || []).slice(0, 4);
+            if (badges.length) main.append(el('div', { class: 'f-badges' }, el('span', { class: 'dbs', role: 'list', 'aria-label': 'Badges' }, ...badges.map((x) => { const n = badgeEl(x); n.setAttribute('role', 'listitem'); return n; }))));
+            break;
+          }
+          case 'divider': main.append(el('hr')); break;
+          case 'spacer': main.append(el('div', { class: 'f-sp ' + (['s', 'm', 'l'].includes(b.size) ? b.size : 'm'), 'aria-hidden': 'true' })); break;
+          default: break;
+        }
+      }
+      const firstH = main.querySelector('h1');
+      document.title = `${firstH ? firstH.textContent : name} · ${P.name}`;
+      root.append(main, el('footer', null, `Page de ${name}, membre du programme d\u2019affiliation. ${P.name}, un jeu `, el('a', { href: 'https://voidline-studio.com/', text: 'Voidline Studio' }), '.'));
+      document.body.replaceChildren(root);
+    }
+
+    function render(d) {
+      if (d.page && d.page.mode === 'libre' && d.page.free) return renderFree(d);
+      const p = d.page || {};
+      const accent = ACCENTS.includes(p.accent) ? p.accent : ACCENTS[0];
+      document.documentElement.style.setProperty('--accent', accent);
+      const name = String(d.name || 'Un affilié').slice(0, 40);
+      const discord = okUrl(d.discord) ? d.discord : FALLBACK;
+      const site = okUrl(d.site) ? d.site : 'https://voidline-studio.com/';
+      const project = d.project === 'zone17' ? 'zone17' : 'site15';
+      const P = PROJECTS[project];
+      const title = p.title || P.title;
+      document.title = `${title} · ${P.name}`;
+
+      const av = d.avatar && /^https:\/\/cdn\.discordapp\.com\//.test(d.avatar)
+        ? el('img', { class: 'av', src: d.avatar + '?size=128', alt: '', width: 56, height: 56 })
+        : el('span', { class: 'av', 'aria-hidden': 'true', text: name.slice(0, 1).toUpperCase() });
+      const nameEl = el('strong', { text: name });
+      if (d.tier === 'partenaire') nameEl.append(svg(ICON_VERIFIED));
+      const badges = (d.badges || []).slice(0, 4);
+      if (badges.length) nameEl.append(el('span', { class: 'dbs', role: 'list', 'aria-label': 'Badges' }, ...badges.map((b) => { const x = badgeEl(b); x.setAttribute('role', 'listitem'); x.setAttribute('aria-label', x.dataset.tip); return x; })));
+
+      const joinBtn = el('a', { class: 'btn solid', href: discord });
+      joinBtn.innerHTML = ICON_DISCORD;
+      joinBtn.append(p.button || 'Rejoindre le Discord');
+      const siteBtn = el('a', { class: 'btn ghost', href: site, text: 'Découvrir ' + P.name });
+      const buttons = d.destination === 'site' ? [siteBtn, joinBtn] : [joinBtn, siteBtn];
+      if (d.destination === 'site') { siteBtn.className = 'btn solid'; joinBtn.className = 'btn ghost'; }
+
+      const socials = (p.socials || []).filter((s) => s && SOCIAL.test(s.url)).slice(0, 3);
+      const video = /^[\w-]{11}$/.test(p.video || '') ? el('div', { class: 'video' },
+        el('iframe', { src: `https://www.youtube-nocookie.com/embed/${p.video}?rel=0`, title: `Vidéo de ${name}`, loading: 'lazy',
+          allow: 'accelerometer; encrypted-media; gyroscope; picture-in-picture', allowfullscreen: '', referrerpolicy: 'strict-origin-when-cross-origin' })) : null;
+      const stat = p.showStats && Number.isFinite(d.joins) && d.joins > 0
+        ? el('p', { class: 'stat' }, el('b', { text: new Intl.NumberFormat('fr-FR').format(d.joins) }), `${d.joins > 1 ? 'joueurs ont' : 'joueur a'} rejoint ${P.name} grâce à ${name}`) : null;
+
+      const page = el('div', { class: 'page', 'data-bg': P.backgrounds.includes(p.background) ? p.background : P.backgrounds[0], 'data-project': project, 'data-layout': p.layout === 'centre' ? 'centre' : 'gauche' },
+        el('div', { class: 'bg', 'aria-hidden': 'true' },
+          el('img', { class: 'hall', src: '/ressources/site15-hall-1280.webp', srcset: '/ressources/site15-hall-800.webp 800w, /ressources/site15-hall-1280.webp 1280w, /ressources/site15-hall-1732.webp 1732w', sizes: '100vw', alt: '' }),
+          el('div', { class: 'shade' }), el('div', { class: 'tint' }), el('div', { class: 'grid' }),
+          el('img', { class: 'cast f', src: '/ressources/perso-femme-960.webp', alt: '' }),
+          el('img', { class: 'cast h', src: '/ressources/perso-homme-960.webp', alt: '' }),
+          project === 'zone17' ? el('img', { class: 'emblem', src: '/zone17/assets/zone17-logo.svg', alt: '' }) : null),
+        el('header', { class: 'top' },
+          el('a', { class: 'brand', href: site, 'aria-label': 'Voidline Studio' }, el('img', { src: '/ressources/voidline-logo-white-96.png', width: 26, height: 22, alt: '' }), el('span', { text: 'Voidline Studio' })),
+          el('span', { class: 'host' }, av, el('span', null, el('small', { text: 'Invité par' }), nameEl,
+            d.title ? el('span', { class: 'role', text: String(d.title).slice(0, 32) }) : null))),
+        el('main', { class: 'main' }, el('div', { class: 'card' },
+          p.tagline ? el('span', { class: 'tagline', text: p.tagline }) : null,
+          el('h1', { text: title }),
+          el('p', { class: 'msg', text: p.message || P.message }),
+          stat,
+          video,
+          el('div', { class: 'cta' }, ...buttons),
+          socials.length ? el('nav', { class: 'socials', 'aria-label': `Les réseaux de ${name}` },
+            el('span', { text: 'Suivre ' + name }), ...socials.map((s) => el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer nofollow', text: s.label }))) : null)),
+        el('footer', { class: 'foot' },
+          el('span', { text: `Page personnalisée par ${name}, ${String(d.typeLabel || 'affilié').toLowerCase()} du programme d'affiliation.` }),
+          el('span', null, P.name + ', un jeu ', el('a', { href: 'https://voidline-studio.com/', text: 'Voidline Studio' }))));
+      document.body.replaceChildren(page);
+    }
+
+    if (preview) {
+      window.addEventListener('message', (e) => {
+        if (e.origin !== location.origin || !e.data || e.data.type !== 'affiliate-preview') return;
+        render(e.data.payload);
+      });
+      if (window.parent !== window) window.parent.postMessage({ type: 'affiliate-preview-ready' }, location.origin);
+      return;
+    }
+
+    if (!/^[a-z0-9-]{3,24}$/.test(code)) { go(FALLBACK); return; }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => { ctrl.abort(); go(FALLBACK); }, 7000);
+    fetch('https://site15-bot.onrender.com/api/public/ref/' + encodeURIComponent(code) + '?mode=page', { signal: ctrl.signal })
+      .then((r) => r.json())
+      .then((d) => {
+        clearTimeout(timer);
+        if (d && d.page && !done) { done = true; render(d); return; }
+        document.getElementById('t').textContent = 'Direction ' + (d && d.projectName === 'Zone-17' ? 'Zone-17' : 'Site-15') + '…';
+        go(d && d.target);
+      })
+      .catch(() => go(FALLBACK));
+  })();
+</script>
+</body>
+</html>
