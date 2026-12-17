@@ -748,6 +748,26 @@
   @media (prefers-reduced-motion:reduce){
     .console-body, .toast.show{ animation:none; }
   }
+  /* ---------- Affiliés ---------- */
+  .aff-badge{ font-family:'Inter', sans-serif !important; letter-spacing:0 !important; text-transform:none !important; display:inline-flex; align-items:center; gap:8px; font-size:13px; font-weight:600; color:var(--ink); white-space:nowrap; }
+  .aff-ico{ display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border:1px solid var(--line); background:rgba(10,11,14,0.65); color:var(--c); }
+  .aff-ico svg{ width:18px; height:18px; filter:drop-shadow(0 0 5px color-mix(in srgb, var(--c) 55%, transparent)); }
+  .aff-cat{ display:grid; grid-template-columns:minmax(150px, 0.8fr) minmax(140px, 1fr) 120px 130px auto; gap:10px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+  .aff-cat input, .aff-cat select{ margin:0; }
+  .aff-list{ display:grid; gap:14px; }
+  .aff-row{ border:1px solid var(--line); background:var(--panel); padding:18px 20px; }
+  .aff-who{ display:flex; gap:12px; align-items:center; margin-bottom:14px; }
+  .aff-who img, .aff-ini{ width:40px; height:40px; object-fit:cover; flex-shrink:0; border:1px solid var(--line); }
+  .aff-ini{ display:flex; align-items:center; justify-content:center; font-weight:600; color:var(--accent-2, #B3B8FF); background:var(--void-2, #101218); }
+  .aff-meta{ font-size:12.5px; color:var(--ink-faint); margin-top:2px; }
+  .aff-meta a{ color:var(--accent-2, #B3B8FF); }
+  .aff-pick{ display:flex; flex-wrap:wrap; gap:8px; }
+  .aff-pick-item{ display:inline-flex !important; align-items:center; gap:6px; cursor:pointer; text-transform:none !important; letter-spacing:0 !important; margin:0 !important; }
+  .aff-pick-item input{ margin:0; }
+  .aff-foot{ display:flex; flex-wrap:wrap; gap:10px 18px; align-items:center; margin-top:6px; }
+  .aff-block{ display:inline-flex !important; align-items:center; gap:8px; text-transform:none !important; letter-spacing:0 !important; font-size:13px !important; color:var(--ink) !important; margin:0 !important; font-family:'Inter', sans-serif !important; }
+  .aff-state{ font-size:12.5px; color:var(--ink-faint); margin-left:auto; }
+  @media (max-width:900px){ .aff-cat{ grid-template-columns:1fr 1fr; } .aff-cat-prev{ grid-column:1 / -1; } }
 </style>
 </head>
 <body>
@@ -849,6 +869,7 @@
     animations: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/></svg>',
     applications: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5h8a1 1 0 0 1 1 1V20l-3-2-2 2-2-2-3 2V4.5a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg>',
     team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.7-3 2.9-4.6 5.5-4.6s4.8 1.6 5.5 4.6"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.5 14.6c2.3-.2 4.3 1.2 5 4.4"/></svg>',
+    affiliates: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4.5"/><circle cx="16" cy="12" r="4.5"/></svg>',
     jobs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="1.5"/><path d="M9 7.5V5.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M3.5 12.5h17M12 11.5v2"/></svg>',
     permissions: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="3.5"/><path d="M10.5 13l8-8M15 8l2 2M18 5l2 2"/></svg>',
     rpbans: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M9 15l6-3.5"/></svg>',
@@ -870,6 +891,7 @@
     animations: { title: 'Animation', subtitle: "Planning des sessions d'animation." },
     applications: { title: 'Candidatures', subtitle: 'Candidatures reçues via les formulaires de recrutement.' },
     team: { title: 'Équipe', subtitle: "Membres de l'équipe affichés sur la page d'accueil. Réservé au owner." },
+    affiliates: { title: 'Affiliés', subtitle: 'Paliers, rôles Discord, titres, badges exclusifs et pages des affiliés.' },
     jobs: { title: 'Postes', subtitle: "Postes de recrutement affichés sur la page d'accueil. Réservé au owner." },
     permissions: { title: 'Permissions', subtitle: 'Droits accordés à chaque rôle du serveur staff.' },
     rpbans: { title: 'Bannis RP', subtitle: "Comptes bannis de l'intranet RP (IRC-15), n'affecte pas le reste du site." },
@@ -878,7 +900,7 @@
 
   const NAV_GROUPS = [
     { title: 'Supervision', tabs: ['live', 'stats', 'replays'] },
-    { title: 'Personnel', tabs: ['dossier', 'rosters', 'customRosters', 'absences', 'applications', 'jobs', 'team'] },
+    { title: 'Personnel', tabs: ['dossier', 'rosters', 'customRosters', 'absences', 'applications', 'affiliates', 'jobs', 'team'] },
     { title: 'Modération', tabs: ['sanctions', 'rpbans'] },
     { title: 'Événements', tabs: ['animations'] },
     { title: 'Système', tabs: ['permissions', 'status'] },
@@ -922,6 +944,7 @@
     if (context.canManageAbsences) tabs.push('absences');
     if (context.isAdminAnywhere) tabs.push('animations');
     if (context.canManageApplications) tabs.push('applications');
+    if (context.canManageApplications) tabs.push('affiliates');
     if (context.isOwner) tabs.push('jobs');
     if (context.isOwner) tabs.push('team');
     if (context.canManagePermissions) tabs.push('permissions');
@@ -1028,6 +1051,7 @@
     else if (tabId === 'applications') loadApplicationsTab();
     else if (tabId === 'jobs') loadJobsTab();
     else if (tabId === 'team') loadTeamTab();
+    else if (tabId === 'affiliates') loadAffiliatesTab();
     else if (tabId === 'permissions') loadPermissionsTab();
     else if (tabId === 'rpbans') loadRpBansTab();
     else if (tabId === 'status') loadStatusTab();
@@ -3193,6 +3217,188 @@
       };
       img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('invalid_avatar')); };
       img.src = url;
+    });
+  }
+
+  // -------------------------------------------------------------------
+  // Affiliés : palier (Créateur / Partenaire, avec le rôle Discord associé),
+  // titre affiché, badges exclusifs et page masquée. Le catalogue de badges
+  // est géré ici ; les rôles des paliers sont réservés au owner.
+  // -------------------------------------------------------------------
+  const AFF_ICONS = {
+    star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
+    crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+    shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    flame: '<path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 0 2 1 3 2 3-1-3 0-6 .5-9z"/>',
+    bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"/>',
+    video: '<path d="M3 6h13v12H3z"/><path d="m16 10.5 5-2.5v8l-5-2.5z"/>',
+  };
+  const AFF_ICON_NAMES = { star: 'Étoile', crown: 'Couronne', shield: 'Bouclier', check: 'Validé', flame: 'Flamme', bolt: 'Éclair', heart: 'Cœur', video: 'Vidéo' };
+  const AFF_COLOR_NAMES = { '#6E76FF': 'Violet', '#C77DFF': 'Mauve', '#4FD895': 'Vert', '#5AA9FF': 'Bleu', '#F0A83C': 'Ambre', '#FF6B7A': 'Corail', '#E8C66A': 'Or', '#ECEDF1': 'Blanc' };
+  const AFF_ERRORS = {
+    roles_not_configured: "Palier enregistré. Aucun rôle Discord n'est encore associé aux paliers (réglage du owner, plus haut).",
+    guild_not_found: "Palier enregistré, mais le bot ne trouve pas le serveur principal de Site-15 : rôle non donné.",
+    member_not_found: "Palier enregistré, mais cette personne n'est pas sur le serveur Discord : rôle non donné.",
+    missing_permissions: "Palier enregistré, mais le bot n'a pas pu changer le rôle : il lui faut « Gérer les rôles », et son rôle doit être au-dessus de ceux des paliers.",
+    owner_only: 'Seul le owner peut choisir les rôles des paliers.',
+    badge_label_required: 'Chaque badge doit avoir un nom.',
+  };
+  const affBadgeHtml = (b) => `<span class="aff-badge"><span class="aff-ico" style="--c:${/^#[0-9A-F]{6}$/i.test(b.color) ? b.color : '#6E76FF'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${AFF_ICONS[b.icon] || AFF_ICONS.star}</svg></span>${escapeHtml(b.label)}</span>`;
+
+  async function loadAffiliatesTab() {
+    const body = document.getElementById('console-body');
+    body.innerHTML = '<div class="center-msg">Chargement des affiliés…</div>';
+    let data;
+    try {
+      data = await apiFetch('/api/admin/affiliates');
+    } catch (err) {
+      body.innerHTML = `<div class="center-msg">Erreur : ${escapeHtml(err.message)}</div>`;
+      return;
+    }
+    const { affiliates, config, roles, options, isOwner } = data;
+    let catalog = (config.badges || []).map((b) => ({ ...b }));
+    const roleName = (id) => roles.find((r) => r.id === id)?.name || '';
+    const roleOptions = (current) => `<option value="">Aucun rôle</option>${roles.map((r) => `<option value="${r.id}" ${r.id === current ? 'selected' : ''} ${r.assignable ? '' : 'disabled'}>${escapeHtml(r.name)}${r.assignable ? '' : ' (au-dessus du bot)'}</option>`).join('')}`;
+    const fmt = new Intl.NumberFormat('fr-FR');
+
+    body.innerHTML = `
+      <div class="card">
+        <p>Une personne devient affiliée quand sa demande d'affiliation est acceptée dans l'onglet Candidatures : son lien, son invitation Discord et le rôle du palier Créateur sont créés à ce moment.</p>
+        <p>Ici, vous réglez ce qu'elle ne peut pas changer elle-même : son <strong>palier</strong> (Partenaire débloque l'or et la coche vérifiée sur sa page, et donne le rôle Discord du palier), un <strong>titre</strong> affiché sous son nom, ses <strong>badges</strong>, et vous pouvez <strong>masquer sa page</strong>.</p>
+      </div>
+
+      <div class="record-block">
+        <div class="record-block-head"><h2>Rôles Discord des paliers</h2></div>
+        <div class="card">
+          ${isOwner ? `
+            <div class="field-grid">
+              <div class="field-row"><label for="aff-role-createur">Palier Créateur</label><select id="aff-role-createur">${roleOptions(config.roles.createur)}</select></div>
+              <div class="field-row"><label for="aff-role-partenaire">Palier Partenaire</label><select id="aff-role-partenaire">${roleOptions(config.roles.partenaire)}</select></div>
+            </div>
+            <p style="font-size:12.5px; color:var(--ink-faint); margin:-4px 0 14px;">Le bot donne le rôle du palier et retire celui de l'autre. Il lui faut la permission « Gérer les rôles », et son propre rôle doit être placé au-dessus.</p>
+            <button class="btn small" id="aff-roles-save">Enregistrer les rôles</button>`
+          : `<p>Créateur : <strong>${escapeHtml(roleName(config.roles.createur) || 'aucun rôle')}</strong> · Partenaire : <strong>${escapeHtml(roleName(config.roles.partenaire) || 'aucun rôle')}</strong>. Seul le owner peut changer ces rôles.</p>`}
+        </div>
+      </div>
+
+      <div class="record-block">
+        <div class="record-block-head"><h2>Badges exclusifs</h2><span class="count">${catalog.length}</span></div>
+        <div class="card">
+          <p style="margin-bottom:14px;">Créez les badges ici, puis donnez-les aux affiliés dans la liste plus bas (${options.maxBadges} par personne au plus). Comme sur Discord, ils s'affichent en icônes à côté du nom de l'affilié, sur sa page et dans son espace ; le nom du badge apparaît au survol.</p>
+          <div id="aff-badges"></div>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <button class="btn ghost small" id="aff-badge-add" type="button">+ Nouveau badge</button>
+            <button class="btn small" id="aff-badges-save" type="button">Enregistrer les badges</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="record-block">
+        <div class="record-block-head"><h2>Affiliés</h2><span class="count">${affiliates.length}</span></div>
+        ${affiliates.length ? `<div class="aff-list">${affiliates.map((a) => `
+          <div class="aff-row" data-id="${escapeHtml(a.discordId)}">
+            <div class="aff-who">
+              ${a.avatar ? `<img src="${escapeHtml(a.avatar)}?size=64" alt="" width="40" height="40">` : `<span class="aff-ini">${escapeHtml((a.username || '?').slice(0, 1).toUpperCase())}</span>`}
+              <div>
+                <strong>${escapeHtml(a.username || a.discordId)}</strong>
+                <div class="aff-meta">${escapeHtml(a.typeLabel)} · <a href="${escapeHtml(a.link)}" target="_blank" rel="noopener">${escapeHtml(a.code)}</a> · ${fmt.format(a.clicks30)} clics sur 30 j · ${a.joins == null ? 'arrivées non comptées' : fmt.format(a.joins) + ' arrivées'}</div>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field-row"><label>Palier</label><select class="aff-tier"><option value="createur" ${a.tier === 'createur' ? 'selected' : ''}>Créateur</option><option value="partenaire" ${a.tier === 'partenaire' ? 'selected' : ''}>Partenaire</option></select></div>
+              <div class="field-row"><label>Titre affiché</label><input class="aff-title" maxlength="32" value="${escapeHtml(a.title)}" placeholder="Ambassadeur Site-15"></div>
+            </div>
+            <div class="field-row"><label>Badges</label><div class="aff-pick">${catalog.length ? catalog.map((b) => `<label class="aff-pick-item"><input type="checkbox" value="${escapeHtml(b.id)}" ${a.badgeIds.includes(b.id) ? 'checked' : ''}>${affBadgeHtml(b)}</label>`).join('') : '<span style="color:var(--ink-faint); font-size:12.5px;">Aucun badge dans le catalogue.</span>'}</div></div>
+            <div class="aff-foot">
+              <label class="aff-block"><input type="checkbox" class="aff-blocked" ${a.pageBlocked ? 'checked' : ''}> Masquer sa page (les visiteurs sont redirigés directement)</label>
+              <span class="aff-state">${a.pageBlocked ? 'Page masquée' : a.pageEnabled ? 'Page personnalisée active' : 'Redirection directe'}</span>
+              <button class="btn small aff-save" type="button">Enregistrer</button>
+            </div>
+          </div>`).join('')}</div>`
+        : '<div class="empty-row">Aucun affilié pour l\u2019instant. Acceptez une demande d\u2019affiliation dans l\u2019onglet Candidatures.</div>'}
+      </div>`;
+
+    // Rôles des paliers (owner)
+    document.getElementById('aff-roles-save')?.addEventListener('click', async () => {
+      try {
+        await apiFetch('/api/admin/affiliate-config', { method: 'PUT', body: JSON.stringify({ roles: {
+          createur: document.getElementById('aff-role-createur').value,
+          partenaire: document.getElementById('aff-role-partenaire').value,
+        } }) });
+        showToast('Rôles des paliers enregistrés.', 'success');
+      } catch (err) {
+        showToast(AFF_ERRORS[err.message] || `Erreur : ${err.message}`, 'error');
+      }
+    });
+
+    // Catalogue de badges
+    const badgesBox = document.getElementById('aff-badges');
+    const renderCatalog = () => {
+      badgesBox.innerHTML = catalog.length ? catalog.map((b, i) => `
+        <div class="aff-cat" data-i="${i}">
+          <span class="aff-cat-prev">${affBadgeHtml(b)}</span>
+          <input class="aff-cat-label" maxlength="24" value="${escapeHtml(b.label)}" placeholder="Nom du badge" aria-label="Nom du badge">
+          <select class="aff-cat-color" aria-label="Couleur">${options.badgeColors.map((c) => `<option value="${c}" ${c === b.color ? 'selected' : ''}>${AFF_COLOR_NAMES[c] || c}</option>`).join('')}</select>
+          <select class="aff-cat-icon" aria-label="Icône">${options.badgeIcons.map((ic) => `<option value="${ic}" ${ic === b.icon ? 'selected' : ''}>${AFF_ICON_NAMES[ic] || ic}</option>`).join('')}</select>
+          <button class="btn danger small aff-cat-del" type="button">Supprimer</button>
+        </div>`).join('') : '<div class="empty-row">Aucun badge. Créez-en un, par exemple « Top recruteur » ou « Créateur vérifié ».</div>';
+      badgesBox.querySelectorAll('.aff-cat').forEach((row) => {
+        const i = Number(row.dataset.i);
+        const sync = () => {
+          catalog[i] = { ...catalog[i], label: row.querySelector('.aff-cat-label').value, color: row.querySelector('.aff-cat-color').value, icon: row.querySelector('.aff-cat-icon').value };
+          row.querySelector('.aff-cat-prev').innerHTML = affBadgeHtml({ ...catalog[i], label: catalog[i].label || 'Badge' });
+        };
+        row.querySelectorAll('input, select').forEach((x) => x.addEventListener('input', sync));
+        row.querySelector('.aff-cat-del').addEventListener('click', () => {
+          if (catalog[i].id && !confirm(`Supprimer le badge « ${catalog[i].label} » ? Il sera retiré de tous les affiliés.`)) return;
+          catalog.splice(i, 1);
+          renderCatalog();
+        });
+      });
+    };
+    renderCatalog();
+    document.getElementById('aff-badge-add').addEventListener('click', () => {
+      catalog.push({ label: '', color: options.badgeColors[0], icon: 'star' });
+      renderCatalog();
+      badgesBox.querySelector('.aff-cat:last-child .aff-cat-label')?.focus();
+    });
+    document.getElementById('aff-badges-save').addEventListener('click', async () => {
+      try {
+        await apiFetch('/api/admin/affiliate-config', { method: 'PUT', body: JSON.stringify({ badges: catalog }) });
+        showToast('Badges enregistrés.', 'success');
+        loadAffiliatesTab();
+      } catch (err) {
+        showToast(AFF_ERRORS[err.message] || `Erreur : ${err.message}`, 'error');
+      }
+    });
+
+    // Affiliés
+    body.querySelectorAll('.aff-row').forEach((row) => {
+      const max = options.maxBadges;
+      row.querySelectorAll('.aff-pick input').forEach((cb) => cb.addEventListener('change', () => {
+        if (row.querySelectorAll('.aff-pick input:checked').length > max) { cb.checked = false; showToast(`${max} badges au plus par affilié.`, 'error'); }
+      }));
+      row.querySelector('.aff-save').addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        try {
+          const res = await apiFetch(`/api/admin/affiliates/${encodeURIComponent(row.dataset.id)}`, { method: 'PATCH', body: JSON.stringify({
+            tier: row.querySelector('.aff-tier').value,
+            title: row.querySelector('.aff-title').value,
+            badges: [...row.querySelectorAll('.aff-pick input:checked')].map((x) => x.value),
+            pageBlocked: row.querySelector('.aff-blocked').checked,
+          }) });
+          const sync = res.roleSync;
+          if (sync && !sync.ok) showToast(AFF_ERRORS[sync.reason] || 'Enregistré, mais le rôle Discord n\u2019a pas pu être changé.', 'error');
+          else showToast('Affilié enregistré.', 'success');
+          row.querySelector('.aff-state').textContent = row.querySelector('.aff-blocked').checked ? 'Page masquée' : 'Enregistré';
+        } catch (err) {
+          showToast(AFF_ERRORS[err.message] || `Erreur : ${err.message}`, 'error');
+        }
+        btn.disabled = false;
+      });
     });
   }
 

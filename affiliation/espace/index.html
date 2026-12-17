@@ -246,6 +246,34 @@
   .pv.off::after{ content:'Redirection directe : la page ne s\2019 affiche pas'; position:absolute; inset:auto 0 0 0; padding:9px 12px; font-size:13px; background:rgba(10,11,14,0.88); color:var(--ink-dim); border-top:1px solid var(--line); }
   @media (max-width:900px){ .pg{ grid-template-columns:1fr; } .pv-wrap{ position:static; order:-1; } }
 
+  .fh{ margin-top:30px; padding-top:18px; border-top:1px solid var(--line); font-family:'Space Grotesk', sans-serif; font-size:13px; font-weight:600; color:#B3B8FF; }
+  .check{ display:flex !important; gap:10px; align-items:flex-start; cursor:pointer; font-weight:400 !important; color:var(--ink-dim); }
+  .check input{ width:17px; height:17px; margin-top:3px; accent-color:var(--accent); flex-shrink:0; }
+  .sw label.locked{ cursor:not-allowed; opacity:.45; }
+  .sw label.locked span::before{ content:''; position:absolute; inset:0; background:repeating-linear-gradient(135deg, transparent 0 5px, rgba(10,11,14,0.55) 5px 7px); z-index:1; }
+  .hint.gold{ color:#E8C66A; }
+  .tag.gold{ border-color:#E8C66A; color:#E8C66A; background:rgba(232,198,106,0.1); }
+  /* Badges façon Discord : icônes seules, nom dans une infobulle */
+  .dbs{ display:inline-flex; align-items:center; gap:1px; padding:2px 3px; border:1px solid var(--line); background:rgba(10,11,14,0.65); vertical-align:middle; }
+  .db{ position:relative; display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; color:var(--c); cursor:default; outline:none; }
+  .db svg{ width:19px; height:19px; filter:drop-shadow(0 0 5px color-mix(in srgb, var(--c) 55%, transparent)); transition:transform .15s ease; }
+  .db:hover svg, .db:focus-visible svg{ transform:scale(1.12); }
+  .db:focus-visible{ box-shadow:0 0 0 2px var(--c); }
+  .db::after{ content:attr(data-tip); position:absolute; top:calc(100% + 9px); left:50%; transform:translate(-50%, -4px); z-index:20;
+    background:#111214; color:#F2F3F5; font:600 13.5px/1.3 Inter, system-ui, sans-serif; letter-spacing:0; text-transform:none; padding:7px 11px; white-space:nowrap;
+    box-shadow:0 8px 24px rgba(0,0,0,0.45); opacity:0; pointer-events:none; transition:opacity .12s ease, transform .12s ease; }
+  .db::before{ content:''; position:absolute; top:calc(100% + 3px); left:50%; transform:translateX(-50%); z-index:21; border:6px solid transparent; border-top:0; border-bottom-color:#111214; opacity:0; transition:opacity .12s ease; }
+  .db:last-child::after{ left:auto; right:-4px; transform:translateY(-4px); }
+  .db:hover::after, .db:focus-visible::after{ opacity:1; transform:translate(-50%, 0); }
+  .db:last-child:hover::after, .db:last-child:focus-visible::after{ transform:none; }
+  .db:hover::before, .db:focus-visible::before{ opacity:1; }
+  @media (prefers-reduced-motion: reduce){ .db svg, .db::after, .db::before{ transition:none; } }
+  .who-name{ display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; }
+  .staff-title{ display:block; font-size:14px; color:#B3B8FF; margin-top:2px; }
+  .pg .f fieldset.seg{ display:flex; flex-wrap:wrap; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .pg .seg label{ flex:1 1 108px; background:var(--void); border:0 !important; }
+  .pg .seg span{ text-align:center; }
+
   .state{ max-width:560px; border:1px solid var(--line); background:var(--void-2); padding:36px 34px; }
   .state h2{ font-family:'Space Grotesk', sans-serif; font-size:24px; font-weight:600; }
   .state p{ margin-top:10px; color:var(--ink-dim); }
@@ -383,6 +411,27 @@
       return el('ul', { class: 'reqs' }, ...reqs.map((r) => el('li', null, el('span', { text: r.title }), el('span', { class: 'st ' + r.status, text: STATUS[r.status] || r.status }))));
     }
 
+    // Badges donnés par le staff (mêmes icônes que la page du lien)
+    const BADGE_ICONS = {
+      star: '<path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/>',
+      crown: '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',
+      shield: '<path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/>',
+      check: '<path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+      flame: '<path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5 0 2 1 3 2 3-1-3 0-6 .5-9z"/>',
+      bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+      heart: '<path d="M12 20s-7.5-4.6-7.5-10A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"/>',
+      video: '<path d="M3 6h13v12H3z"/><path d="m16 10.5 5-2.5v8l-5-2.5z"/>',
+    };
+    function badgeEl(b) {
+      const color = /^#[0-9A-F]{6}$/i.test(b.color) ? b.color : '#6E76FF';
+      const span = el('span', { class: 'db', style: `--c:${color}`, 'data-tip': b.label, role: 'listitem', 'aria-label': b.label, tabindex: '0' });
+      const icon = document.createElementNS(SVG, 'svg');
+      icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('fill', 'currentColor'); icon.setAttribute('aria-hidden', 'true');
+      icon.innerHTML = BADGE_ICONS[b.icon] || BADGE_ICONS.star;
+      span.append(icon);
+      return span;
+    }
+
     // ---------- Graphique : clics par jour sur 30 jours ----------
     function chart(series) {
       const wrap = el('div', { class: 'chart' });
@@ -455,7 +504,10 @@
       const avatar = u.avatar ? el('img', { src: u.avatar + '?size=128', alt: '', width: 72, height: 72 }) : el('span', { class: 'ini', text: name.slice(0, 1).toUpperCase(), 'aria-hidden': 'true' });
 
       const who = el('div', { class: 'cell span-6 who' }, avatar,
-        el('div', null, el('strong', { text: name }), el('div', { class: 'tags' }, el('span', { class: 'tag on', text: 'Palier ' + a.tierLabel }), el('span', { class: 'tag', text: a.typeLabel }))),
+        el('div', null, el('div', { class: 'who-name' }, el('strong', { text: name }),
+            (a.badges || []).length ? el('span', { class: 'dbs', role: 'list', 'aria-label': 'Vos badges' }, ...a.badges.map(badgeEl)) : null),
+          a.title ? el('span', { class: 'staff-title', text: a.title }) : null,
+          el('div', { class: 'tags' }, el('span', { class: 'tag on' + (a.tier === 'partenaire' ? ' gold' : ''), text: 'Palier ' + a.tierLabel }), el('span', { class: 'tag', text: a.typeLabel }))),
         since ? el('span', { class: 'since', text: 'Affilié depuis le ' + since }) : null);
 
       // Lien
@@ -520,44 +572,79 @@
       // ---------- Page du lien ----------
       const P = a.page || {};
       const opts = a.options || {};
-      const ACC = opts.accents || ['#6E76FF', '#C77DFF', '#4FD895', '#5AA9FF', '#F0A83C', '#FF6B7A'];
-      const ACC_NAMES = { '#6E76FF': 'Violet Voidline', '#C77DFF': 'Mauve', '#4FD895': 'Vert', '#5AA9FF': 'Bleu', '#F0A83C': 'Ambre', '#FF6B7A': 'Corail' };
-      const BG = [['hall', 'Le hall'], ['equipe', 'Hall et personnages'], ['sobre', 'Sobre']];
+      const ACC = opts.accents || ['#6E76FF'];
+      const LOCKED = opts.lockedAccents || [];
+      const ACC_NAMES = { '#6E76FF': 'Violet Voidline', '#C77DFF': 'Mauve', '#4FD895': 'Vert', '#5AA9FF': 'Bleu', '#F0A83C': 'Ambre', '#FF6B7A': 'Corail', '#4FD2D8': 'Turquoise', '#ECEDF1': 'Blanc', '#E8C66A': 'Or (Partenaires)' };
+      const BG = [['hall', 'Le hall'], ['equipe', 'Les deux personnages'], ['homme', 'Agent'], ['femme', 'Chercheuse'], ['sobre', 'Sobre']];
       const pgMsg = el('p', { class: 'msg pg-msg', role: 'status' });
-      const titleIn = el('input', { type: 'text', id: 'pg-title', maxlength: 60, placeholder: 'Rejoins-nous sur Site-15', value: P.title || '' });
+      const input = (id, max, ph, val) => el('input', { type: 'text', id, maxlength: max, placeholder: ph, value: val || '' });
+      const taglineIn = input('pg-tagline', 40, 'Créateur Site-15 depuis 2026', P.tagline);
+      const titleIn = input('pg-title', 60, 'Rejoins-nous sur Site-15', P.title);
       const msgIn = el('textarea', { id: 'pg-msg', maxlength: 400, placeholder: 'Présentez-vous en quelques lignes : qui vous êtes, ce que vous faites sur Site-15, pourquoi vous rejoindre.' });
       msgIn.value = P.message || '';
+      const buttonIn = input('pg-button', 28, 'Rejoindre le Discord', P.button);
+      const videoIn = input('pg-video', 200, 'https://youtube.com/watch?v=…', P.video ? 'https://youtu.be/' + P.video : '');
+      const statsIn = el('input', { type: 'checkbox', id: 'pg-stats', checked: !!P.showStats });
       const cnt = el('span', { class: 'cnt' });
       const socialIns = [0, 1, 2].map((i) => el('input', { type: 'text', 'aria-label': `Réseau ${i + 1}`, placeholder: ['https://youtube.com/@vous', 'https://twitch.tv/vous', 'https://tiktok.com/@vous'][i], value: (P.socials || [])[i]?.url || '' }));
-      const mode = el('fieldset', { class: 'seg' }, el('legend', { text: 'Quand on ouvre le lien' }),
-        ...[['0', 'Redirection directe'], ['1', 'Page personnalisée']].map(([v, l]) => el('label', null,
-          el('input', { type: 'radio', name: 'pg-mode', value: v, checked: !!P.enabled === (v === '1') }), el('span', { text: l }))));
-      const swatches = el('fieldset', null, el('legend', { text: 'Couleur' }), el('div', { class: 'sw' }, ...ACC.map((c) => el('label', { title: ACC_NAMES[c] || c, style: `--c:${c}` },
-        el('input', { type: 'radio', name: 'pg-accent', value: c, checked: (P.accent || ACC[0]) === c, 'aria-label': ACC_NAMES[c] || c }), el('span')))));
-      const bgs = el('fieldset', { class: 'seg' }, el('legend', { text: 'Fond' }), ...BG.map(([v, l]) => el('label', null,
-        el('input', { type: 'radio', name: 'pg-bg', value: v, checked: (P.background || 'hall') === v }), el('span', { text: l }))));
+      const segOf = (name, legend, items, current) => el('fieldset', { class: 'seg' }, el('legend', { text: legend }),
+        ...items.map(([v, l]) => el('label', null, el('input', { type: 'radio', name, value: v, checked: current === v }), el('span', { text: l }))));
+      const mode = segOf('pg-mode', 'Quand on ouvre le lien', [['0', 'Redirection directe'], ['1', 'Page personnalisée']], P.enabled ? '1' : '0');
+      const layout = segOf('pg-layout', 'Mise en page', [['gauche', 'Texte à gauche'], ['centre', 'Centrée']], P.layout || 'gauche');
+      const bgs = segOf('pg-bg', 'Fond', BG, P.background || 'hall');
+      const swatches = el('fieldset', null, el('legend', { text: 'Couleur' }), el('div', { class: 'sw' },
+        ...ACC.map((c) => el('label', { title: ACC_NAMES[c] || c, style: `--c:${c}` },
+          el('input', { type: 'radio', name: 'pg-accent', value: c, checked: (P.accent || ACC[0]) === c, 'aria-label': ACC_NAMES[c] || c }), el('span'))),
+        ...LOCKED.map((c) => el('label', { class: 'locked', title: 'Réservé au palier Partenaire', style: `--c:${c}` },
+          el('input', { type: 'radio', name: 'pg-accent', value: c, disabled: true, 'aria-label': (ACC_NAMES[c] || c) + ', réservé au palier Partenaire' }), el('span')))),
+        LOCKED.length ? el('p', { class: 'hint', text: 'L\u2019or est réservé au palier Partenaire.' }) : el('p', { class: 'hint gold', text: 'Palier Partenaire : l\u2019or est débloqué.' }));
+      const field = (labelFor, label, control, extra) => el('div', { class: 'f' }, el('label', { for: labelFor }, label, extra || null), control);
 
+      const blocked = a.pageBlocked ? el('p', { class: 'msg err', text: 'Votre page a été masquée par l\u2019équipe : les visiteurs sont redirigés directement. Ouvrez un ticket sur le Discord pour en savoir plus.' }) : null;
       const form = el('form', { novalidate: true },
         el('div', { class: 'f' }, mode),
-        el('div', { class: 'f' }, el('label', { for: 'pg-title', text: 'Titre' }), titleIn),
-        el('div', { class: 'f' }, el('label', { for: 'pg-msg' }, 'Message', cnt), msgIn),
+        el('h3', { class: 'fh', text: 'Textes' }),
+        field('pg-tagline', 'Accroche', taglineIn, el('span', { class: 'cnt', text: '40 max.' })),
+        field('pg-title', 'Titre', titleIn),
+        field('pg-msg', 'Message', msgIn, cnt),
+        field('pg-button', 'Texte du bouton Discord', buttonIn),
+        el('h3', { class: 'fh', text: 'Apparence' }),
         el('div', { class: 'f' }, swatches),
         el('div', { class: 'f' }, el('span', { class: 'fl', 'aria-hidden': 'true', text: 'Fond' }), bgs),
+        el('div', { class: 'f' }, el('span', { class: 'fl', 'aria-hidden': 'true', text: 'Mise en page' }), layout),
+        el('h3', { class: 'fh', text: 'Contenus' }),
+        field('pg-video', 'Vidéo YouTube mise en avant', videoIn),
+        el('div', { class: 'f' }, el('label', { class: 'check', for: 'pg-stats' }, statsIn, el('span', { text: 'Afficher le nombre de joueurs arrivés grâce à moi' }))),
         el('div', { class: 'f' }, el('span', { class: 'fl', text: 'Vos réseaux (facultatif)' }), el('div', { class: 'socials-in' }, ...socialIns),
           el('p', { class: 'hint', text: 'Acceptés : ' + (opts.socialHosts || ['YouTube', 'Twitch', 'TikTok', 'Instagram', 'X', 'Kick', 'Roblox']).join(', ') + '.' })),
         el('div', { class: 'pg-actions' }, el('button', { class: 'btn btn-solid', type: 'submit', text: 'Enregistrer la page' }),
           el('a', { class: 'textbtn', href: a.link, target: '_blank', rel: 'noopener', text: 'Ouvrir mon lien' })),
         pgMsg);
 
+      const ytId = (url) => {
+        const t = String(url || '').trim();
+        if (!t) return '';
+        try {
+          const x = new URL(/^https?:/i.test(t) ? t : 'https://' + t);
+          const h = x.hostname.replace(/^(www\.|m\.|music\.)/, '');
+          const id = h === 'youtu.be' ? x.pathname.split('/')[1] : (h === 'youtube.com' ? (x.searchParams.get('v') || (x.pathname.match(/^\/(?:shorts|live|embed)\/([^/?#]+)/) || [])[1]) : null);
+          return id && /^[\w-]{11}$/.test(id) ? id : '';
+        } catch (e) { return ''; }
+      };
       const read = () => ({
         enabled: form.querySelector('[name=pg-mode]:checked')?.value === '1',
+        tagline: taglineIn.value.trim(),
         title: titleIn.value.trim(),
         message: msgIn.value.trim(),
+        button: buttonIn.value.trim(),
         accent: form.querySelector('[name=pg-accent]:checked')?.value || ACC[0],
         background: form.querySelector('[name=pg-bg]:checked')?.value || 'hall',
+        layout: form.querySelector('[name=pg-layout]:checked')?.value || 'gauche',
+        video: videoIn.value.trim(),
+        showStats: statsIn.checked,
         socials: socialIns.map((i) => i.value.trim()).filter(Boolean),
       });
-      const host = (u) => { try { return new URL(/^https?:/i.test(u) ? u : 'https://' + u).hostname.replace(/^(www\.|m\.)/, ''); } catch (e) { return ''; } };
+      const host = (x) => { try { return new URL(/^https?:/i.test(x) ? x : 'https://' + x).hostname.replace(/^(www\.|m\.)/, ''); } catch (e) { return ''; } };
       const LABELS = { 'youtube.com': 'YouTube', 'youtu.be': 'YouTube', 'twitch.tv': 'Twitch', 'tiktok.com': 'TikTok', 'instagram.com': 'Instagram', 'x.com': 'X', 'twitter.com': 'X', 'kick.com': 'Kick', 'roblox.com': 'Roblox' };
 
       const frame = el('iframe', { src: '/r/?apercu=1', title: 'Aperçu de votre page', tabindex: '-1', loading: 'lazy' });
@@ -568,20 +655,25 @@
       const push = () => {
         const v = read();
         cnt.textContent = `${v.message.length} / 400`;
-        pv.classList.toggle('off', !v.enabled);
+        pv.classList.toggle('off', !v.enabled || a.pageBlocked);
         if (!ready) return;
         frame.contentWindow.postMessage({ type: 'affiliate-preview', payload: {
-          name, avatar: u.avatar, typeLabel: a.typeLabel, destination: a.target, discord: 'https://dsc.gg/site15', site: 'https://voidline-studio.com/',
-          page: { ...v, socials: v.socials.map((url) => ({ url: /^https?:/i.test(url) ? url.replace(/^http:/i, 'https:') : 'https://' + url, label: LABELS[host(url)] || '' })).filter((x) => x.label) },
+          name, avatar: u.avatar, typeLabel: a.typeLabel, tier: a.tier, title: a.title, badges: a.badges || [], joins: a.joins,
+          destination: a.target, discord: 'https://dsc.gg/site15', site: 'https://voidline-studio.com/',
+          page: { ...v, video: ytId(v.video), socials: v.socials.map((x) => ({ url: /^https?:/i.test(x) ? x.replace(/^http:/i, 'https:') : 'https://' + x, label: LABELS[host(x)] || '' })).filter((x) => x.label) },
         } }, location.origin);
       };
-      window.addEventListener('message', (e) => { if (e.origin === location.origin && e.data?.type === 'affiliate-preview-ready' && e.source === frame.contentWindow) { ready = true; push(); } });
+      // Un seul écouteur, remplacé à chaque nouveau rendu du tableau de bord
+      if (window.__pvListener) window.removeEventListener('message', window.__pvListener);
+      window.__pvListener = (e) => { if (e.origin === location.origin && e.data?.type === 'affiliate-preview-ready' && e.source === frame.contentWindow) { ready = true; push(); } };
+      window.addEventListener('message', window.__pvListener);
       form.addEventListener('input', push);
       form.addEventListener('change', push);
       form.addEventListener('submit', (e) => { e.preventDefault(); save({ page: read() }, pgMsg, 'Page enregistrée. Elle est en ligne sur votre lien.', '.pg-msg'); });
       push();
       const pageCell = el('div', { class: 'cell span-6' }, el('h2', { text: 'Votre page' }),
         el('p', { text: 'Choisissez ce que voient les personnes qui ouvrent votre lien : une redirection immédiate vers le Discord, ou une page d\u2019accueil à votre nom.' }),
+        blocked,
         el('div', { class: 'pg' }, form, pvWrap));
 
       app.replaceChildren(el('div', { class: 'board' }, who, linkCell, pageCell, ...stats, chartCell, kitCell, perksCell));
