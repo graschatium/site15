@@ -243,6 +243,8 @@
   .team li.vacant strong{ color:var(--ink-dim); }
   .team li.vacant .avatar{ background:#0e0f13; border-style:dashed; }
   .team li.vacant .avatar img{ opacity:0.55; }
+  .team .propose{ display:inline-block; margin-top:12px; font-size:13px; font-weight:500; color:#B3B8FF; text-decoration:underline; text-underline-offset:3px; text-decoration-color:rgba(179,184,255,.4); }
+  .team .propose:hover{ color:var(--ink); text-decoration-color:currentColor; }
 
   /* ---------- Recrutement ---------- */
   /* Recrutement : l'agent et la chercheuse se tiennent sur le bord de la liste des postes */
@@ -355,6 +357,7 @@
         <li><a href="#projets">Projets</a></li>
         <li><a href="#studio">Le studio</a></li>
         <li><a href="#recrutement">Recrutement</a></li>
+        <li><a href="/affiliation/">Affiliation</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
@@ -494,7 +497,7 @@
         <li><span class="avatar"><img src="/ressources/equipe/noctyra.webp" alt="" width="56" height="56" loading="lazy"></span><div><strong>Noctyra</strong><span class="role">Propriétaire</span><p>A fondé Voidline Studio et en fixe le cap.</p></div></li>
         <li><span class="avatar"><img src="/ressources/equipe/esta.webp" alt="" width="56" height="56" loading="lazy"></span><div><strong>Esta</strong><span class="role">Administrateur, Site-15</span><p>Administre Site-15 et veille à son bon fonctionnement.</p></div></li>
         <li><span class="avatar"><img src="/ressources/equipe/roman.webp" alt="" width="56" height="56" loading="lazy"></span><div><strong>Roman</strong><span class="role">Administrateur, Zone-17</span><p>Administre Zone-17 «&nbsp;Onyx&nbsp;» et veille à son bon fonctionnement.</p></div></li>
-        <li class="vacant"><span class="avatar"><img src="/ressources/equipe/vacant.webp" alt="" width="56" height="56" loading="lazy"></span><div><strong>Poste vacant</strong><span class="role">Community Manager</span><p>S'occupe des réseaux sociaux et de la communication du studio.</p></div></li>
+        <li class="vacant"><span class="avatar"><img src="/ressources/equipe/vacant.webp" alt="" width="56" height="56" loading="lazy"></span><div><strong>Poste vacant</strong><span class="role">Community Manager</span><p>S'occupe des réseaux sociaux et de la communication du studio.</p><a class="propose" href="/postuler/?form=community_manager">Se proposer<span class="sr-only"> comme Community Manager</span></a></div></li>
         <li><span class="avatar"><img src="/ressources/equipe/sans_argent.webp" alt="" width="56" height="56" loading="lazy"></span><div><strong>Sans_Argent</strong><span class="role">Développeur, Buildeur</span><p>Construit les décors et les bâtiments de nos projets.</p></div></li>
       </ul>
     </div>
@@ -505,7 +508,7 @@
       <div class="section-head recruit-head">
         <div>
           <h2 class="section-title">Rejoindre l'équipe de Site-15</h2>
-          <p class="section-intro" data-jobs-intro>Deux postes sont ouverts en ce moment. La candidature se fait par formulaire.</p>
+          <p class="section-intro" data-jobs-intro>Trois postes sont ouverts en ce moment. La candidature se fait par formulaire.</p>
         </div>
         <div class="cast" aria-hidden="true">
           <img src="/ressources/perso-homme-480.webp" srcset="/ressources/perso-homme-480.webp 1x, /ressources/perso-homme-960.webp 2x" width="282" height="480" alt="" loading="lazy" decoding="async">
@@ -523,6 +526,11 @@
           <h3>Animateur·rice</h3>
           <p>De l'énergie, des idées et le goût de l'animation&nbsp;? Organisez des événements sur Site-15 et faites vivre la communauté.</p>
           <a href="https://forms.gle/bpkm8AaDmvXhgyM99" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">Postuler<span class="sr-only"> comme animateur·rice (nouvel onglet)</span></a>
+        </li>
+        <li>
+          <h3>Community Manager</h3>
+          <p>Réseaux sociaux, annonces et communication du studio&nbsp;: faites connaître Site-15 et la Zone-17 et donnez envie de nous rejoindre.</p>
+          <a href="/postuler/?form=community_manager" class="btn btn-ghost">Postuler<span class="sr-only"> comme Community Manager</span></a>
         </li>
       </ul>
       <p class="jobs-closed" data-jobs-closed><strong>Fermés pour le moment&nbsp;:</strong> scénariste (écrire les scénarios et l'univers de nos projets) et développeur (build, script, VFX ou modélisation sur Roblox Studio). Toutes les candidatures sont aussi sur la <a href="/postuler/">page Postuler</a>.</p>
@@ -574,6 +582,7 @@
     <nav aria-label="Liens du site">
       <a href="/statut/">Statut</a>
       <a href="/postuler/">Postuler</a>
+      <a href="/affiliation/">Affiliation</a>
       <a href="/cgu/">CGU</a>
       <a href="/confidentialite/">Confidentialité</a>
     </nav>
@@ -723,9 +732,20 @@
       return n;
     };
 
-    fetch(BOT + '/api/public/team')
-      .then((res) => res.ok ? res.json() : Promise.reject(res.status))
-      .then(({ members }) => {
+    // « Se proposer » mène au formulaire du poste de même nom s'il est ouvert,
+    // sinon à la page Postuler.
+    const jobsReq = fetch(BOT + '/api/public/jobs')
+      .then((res) => res.ok ? res.json() : { jobs: [] })
+      .catch(() => ({ jobs: [] }));
+    const applyFor = (jobs, role) => {
+      const key = (role || '').trim().toLowerCase();
+      const job = (jobs || []).find((j) => (j.title || '').trim().toLowerCase() === key && j.applyUrl);
+      const url = job && job.applyUrl;
+      return url && (url.startsWith('/postuler/') || url.startsWith('https://')) ? url : '/postuler/';
+    };
+
+    Promise.all([fetch(BOT + '/api/public/team').then((res) => res.ok ? res.json() : Promise.reject(res.status)), jobsReq])
+      .then(([{ members }, { jobs }]) => {
         if (!Array.isArray(members) || !members.length) return;
         list.replaceChildren(...members.map((m) => {
           const li = el('li', m.vacant ? 'vacant' : null);
@@ -742,6 +762,13 @@
           const text = el('div');
           text.append(el('strong', null, m.vacant ? 'Poste vacant' : m.name), el('span', 'role', m.role));
           if (m.description) text.append(el('p', null, m.description));
+          if (m.vacant) {
+            const a = el('a', 'propose', 'Se proposer');
+            a.href = applyFor(jobs, m.role);
+            if (a.href.startsWith('https://') && !a.href.startsWith(location.origin)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+            a.append(el('span', 'sr-only', ' comme ' + (m.role || 'membre')));
+            text.append(a);
+          }
           li.append(av, text);
           return li;
         }));

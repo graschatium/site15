@@ -3401,6 +3401,7 @@
         title: existingForm.title || '',
         description: existingForm.description || '',
         active: existingForm.active !== false,
+        kind: existingForm.kind === 'affiliation' ? 'affiliation' : 'recruitment',
         summaryQuestionIds: existingForm.summaryQuestionIds || [],
         sections: (existingForm.sections || []).map((s) => ({
           title: s.title || '',
@@ -3415,7 +3416,7 @@
         })),
       };
     } else {
-      builderState = { id: null, title: '', description: '', active: true, summaryQuestionIds: [], sections: [emptySection()] };
+      builderState = { id: null, title: '', description: '', active: true, kind: 'recruitment', summaryQuestionIds: [], sections: [emptySection()] };
     }
 
     document.getElementById('console-title').textContent = existingForm ? 'Modifier le formulaire' : 'Nouveau formulaire';
@@ -3439,6 +3440,7 @@
     builderState.title = root.querySelector('#builder-title')?.value ?? builderState.title;
     builderState.description = root.querySelector('#builder-description')?.value ?? builderState.description;
     builderState.active = root.querySelector('#builder-active')?.checked ?? builderState.active;
+    builderState.kind = root.querySelector('#builder-kind')?.value ?? builderState.kind;
 
     builderState.sections.forEach((section, si) => {
       const sectionEl = root.querySelector(`[data-section-index="${si}"]`);
@@ -3476,6 +3478,12 @@
     root.innerHTML = `
       <div class="field-row"><label>Titre du formulaire *</label><input type="text" id="builder-title" value="${escapeHtml(builderState.title)}"></div>
       <div class="field-row"><label>Description</label><textarea id="builder-description" rows="2">${escapeHtml(builderState.description)}</textarea></div>
+      <div class="field-row"><label for="builder-kind">Type de formulaire</label>
+        <select id="builder-kind">
+          <option value="recruitment" ${builderState.kind !== 'affiliation' ? 'selected' : ''}>Candidature à un poste (page Postuler)</option>
+          <option value="affiliation" ${builderState.kind === 'affiliation' ? 'selected' : ''}>Demande d'affiliation (page Affiliation)</option>
+        </select>
+      </div>
       <div class="field-row" style="display:flex; align-items:center; gap:8px;">
         <input type="checkbox" id="builder-active" ${builderState.active ? 'checked' : ''}>
         <label style="margin:0; text-transform:none; font-family:'Inter',sans-serif; font-size:13px; color:var(--ink);">Formulaire actif (visible sur /postuler/)</label>
@@ -3607,6 +3615,7 @@
         title: builderState.title.trim(),
         description: builderState.description.trim(),
         active: builderState.active,
+        kind: builderState.kind,
         summaryQuestionIds: builderState.summaryQuestionIds,
         sections: builderState.sections.map((s) => ({
           title: s.title.trim(),

@@ -237,7 +237,7 @@
 <main>
   <div class="wrap">
     <div class="page-head">
-      <span class="eyebrow">Recrutement</span>
+      <span class="eyebrow" id="page-eyebrow">Recrutement</span>
       <h1 id="page-title">Postuler</h1>
       <p id="page-subtitle">Chargement…</p>
     </div>
@@ -306,9 +306,30 @@
   const ERROR_MESSAGES = {
     internal_error: 'Le serveur est momentanément indisponible. Réessaie dans quelques minutes.',
     not_authenticated: 'Ta session a expiré : reconnecte-toi.',
-    form_not_found: "Ce formulaire de recrutement n'existe pas ou n'est plus ouvert.",
-    already_applied: 'Tu as déjà envoyé une candidature pour ce poste.',
+    form_not_found: "Ce formulaire n'existe pas ou n'est plus ouvert.",
+    already_applied: 'Tu as déjà envoyé ce formulaire.',
   };
+
+  // Vocabulaire selon le type de formulaire : candidature à un poste, ou
+  // demande d'affiliation (création de contenu, partenariat, serveur).
+  const WORDS = {
+    recruitment: {
+      eyebrow: 'Recrutement', submit: 'Envoyer ma candidature', sent: 'Candidature envoyée !',
+      already: 'Tu as déjà soumis une candidature pour ce poste, une seule candidature par personne est acceptée. Voici un rappel de tes réponses :',
+      accepted: '🟢 Candidature acceptée', rejected: '🔴 Candidature refusée',
+    },
+    affiliation: {
+      eyebrow: 'Affiliation', submit: 'Envoyer ma demande', sent: 'Demande envoyée !',
+      already: "Tu as déjà envoyé cette demande, l'équipe te répondra sur Discord. Voici un rappel de tes réponses :",
+      accepted: '🟢 Demande acceptée', rejected: '🔴 Demande refusée',
+    },
+  };
+  const wordsFor = (form) => WORDS[form && form.kind === 'affiliation' ? 'affiliation' : 'recruitment'];
+  function setHead(form) {
+    document.getElementById('page-eyebrow').textContent = wordsFor(form).eyebrow;
+    document.getElementById('page-title').textContent = form.title;
+    document.getElementById('page-subtitle').textContent = form.description;
+  }
   function errorText(err) {
     if (err instanceof TypeError) return 'Impossible de joindre le serveur (il démarre peut-être). Réessaie dans une minute.';
     if (/RESOURCE_EXHAUSTED|quota/i.test(err.message)) return ERROR_MESSAGES.internal_error;
@@ -343,7 +364,10 @@
   }
 
   function renderAlreadyApplied(form, application) {
-    const status = STATUS_META[application.status] || STATUS_META.pending;
+    const w = wordsFor(form);
+    const status = { ...(STATUS_META[application.status] || STATUS_META.pending) };
+    if (application.status === 'accepted') status.label = w.accepted;
+    if (application.status === 'rejected') status.label = w.rejected;
     const questionsById = {};
     form.sections.forEach((s) => s.questions.forEach((q) => { questionsById[q.id] = q; }));
 
@@ -359,7 +383,7 @@
         <div style="text-align:center;">
           <span class="status-banner ${status.cls}">${status.label}</span>
         </div>
-        <p style="text-align:center;">Tu as déjà soumis une candidature pour ce poste, une seule candidature par personne est acceptée. Voici un rappel de tes réponses :</p>
+        <p style="text-align:center;">${escapeHtml(w.already)}</p>
         <div class="answers-review">${answersHtml}</div>
       </div>
     `;
@@ -440,8 +464,8 @@
   }
 
   function renderForm(form) {
-    document.getElementById('page-title').textContent = form.title;
-    document.getElementById('page-subtitle').textContent = form.description;
+    setHead(form);
+    const w = wordsFor(form);
 
     formRoot.innerHTML = `
       <form id="application-form">
@@ -455,7 +479,7 @@
         `
           )
           .join('')}
-        <button class="btn" type="submit">Envoyer ma candidature</button>
+        <button class="btn" type="submit">${escapeHtml(w.submit)}</button>
       </form>
     `;
 
@@ -496,14 +520,14 @@
           method: 'POST',
           body: JSON.stringify({ answers }),
         });
-        showToast('Candidature envoyée !', 'success');
+        showToast(w.sent, 'success');
         window.scrollTo({ top: 0, behavior: 'smooth' });
         loadFormAndState(form.id);
       } catch (err) {
         if (handleAuthError(err)) return;
         showToast(errorText(err), 'error');
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Envoyer ma candidature';
+        submitBtn.textContent = w.submit;
       }
     });
   }
@@ -522,8 +546,7 @@
 
     const { form, application } = data;
     if (application) {
-      document.getElementById('page-title').textContent = form.title;
-      document.getElementById('page-subtitle').textContent = form.description;
+      setHead(form);
       renderAlreadyApplied(form, application);
     } else {
       renderForm(form);
@@ -571,7 +594,9 @@
       return;
     }
 
-    const forms = listData.forms || [];
+    // Les demandes d'affiliation ont leur propre page (/affiliation/) :
+    // le sélecteur ne montre que les postes.
+    const forms = (listData.forms || []).filter((f) => f.kind !== 'affiliation');
     if (!forms.length) {
       document.getElementById('page-subtitle').textContent = 'Aucun poste ouvert au recrutement actuellement.';
       formRoot.innerHTML = `

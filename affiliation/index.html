@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<script src="/assets/gban-guard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Affiliation · Voidline Studio</title>
+<meta name="description" content="Créateurs de contenu, partenaires et serveurs Discord : le programme d'affiliation de Voidline Studio pour Site-15 et la Zone-17.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://site15-bot.onrender.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="/ressources/voidline.ico" type="image/x-icon">
+<link rel="canonical" href="https://voidline-studio.com/affiliation/">
+<meta name="theme-color" content="#0A0B0E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Voidline Studio">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://voidline-studio.com/affiliation/">
+<meta property="og:title" content="Programme d'affiliation : Voidline Studio">
+<meta property="og:description" content="Créateurs de contenu, partenaires et serveurs Discord : grandissez avec Site-15.">
+<meta property="og:image" content="https://voidline-studio.com/ressources/og-voidline.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" type="image/webp" imagesrcset="/ressources/site15-hall-800.webp 800w, /ressources/site15-hall-1280.webp 1280w" imagesizes="(max-width: 980px) 92vw, 560px">
+<style>
+  :root{
+    --void:#0A0B0E;
+    --void-2:#101218;
+    --panel:#14161D;
+    --line:#2A2D38;
+    --line-bright:#6E76FF;
+    --accent:#6E76FF;
+    --ink:#ECEDF1;
+    --ink-dim:#9297A8;
+    --ink-faint:#7A8092;
+    --live:#4FD895;
+    --bad:#ED4245;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--void); color:var(--ink); font-family:'Inter', sans-serif; line-height:1.6; overflow-x:hidden; }
+  ::selection{ background:var(--accent); color:var(--void); }
+  a{ color:inherit; text-decoration:none; }
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+  img{ display:block; max-width:100%; }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 32px; }
+
+  /* Fond : la grille carrée du studio, et une lueur derrière l'écran de contrôle */
+  .field{ position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(900px 620px at 76% -8%, rgba(110,118,255,0.14), transparent 62%), var(--void); }
+  .field::before{ content:''; position:absolute; inset:0;
+    background-image:linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                     linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(ellipse 1000px 760px at 70% 0%, black 10%, transparent 72%);
+            mask-image:radial-gradient(ellipse 1000px 760px at 70% 0%, black 10%, transparent 72%); }
+
+  /* ---------- En-tête ---------- */
+  header{ position:fixed; top:0; left:0; right:0; z-index:100; padding:18px 0;
+    background:rgba(10,11,14,0.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid transparent; transition:border-color .3s ease, background .3s ease; }
+  header.scrolled{ background:rgba(10,11,14,0.85); border-bottom-color:var(--line); }
+  .nav-inner{ display:flex; align-items:center; gap:32px; }
+  .nav-inner nav{ margin-left:auto; }
+  .wordmark{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:16px; display:flex; align-items:center; gap:10px; }
+  .wordmark img{ width:28px; height:28px; object-fit:contain; }
+  nav ul{ display:flex; align-items:center; gap:32px; list-style:none; }
+  nav a{ font-size:14px; color:var(--ink-dim); transition:color .2s ease; }
+  nav a:hover, nav a[aria-current]{ color:var(--ink); }
+
+  /* ---------- Auth menu (header) ---------- */
+
+  .auth-menu{ position:relative; }
+
+  .auth-login-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'Inter', sans-serif; font-size:13px; font-weight:600;
+    padding:9px 16px; border-radius:0; border:1px solid var(--line);
+    color:var(--ink); background:transparent;
+    transition:border-color .25s ease, color .25s ease, background .25s ease, transform .2s ease;
+  }
+  .auth-login-btn:hover{ border-color:var(--line-bright); color:var(--line-bright); transform:translateY(-1px); }
+  .auth-login-btn svg{ width:14px; height:14px; }
+
+  .auth-btn{
+    display:flex; align-items:center; gap:9px; cursor:pointer;
+    background:transparent; border:1px solid transparent; padding:5px 10px 5px 6px; border-radius:0;
+    font-family:'Inter', sans-serif; font-size:13px; color:var(--ink-dim);
+    transition:border-color .2s ease, color .2s ease, background .2s ease;
+  }
+  .auth-btn:hover{ color:var(--ink); border-color:var(--line); background:rgba(255,255,255,0.02); }
+  .auth-menu.open .auth-btn{ color:var(--ink); border-color:var(--line); }
+
+  .auth-avatar{
+    width:26px; height:26px; border-radius:50%; overflow:hidden; flex-shrink:0;
+    background:rgba(110,118,255,0.14); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:11px; color:var(--line-bright);
+  }
+  .auth-avatar img{ width:100%; height:100%; object-fit:cover; }
+  .auth-name{ max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  .auth-caret{ width:11px; height:11px; flex-shrink:0; transition:transform .25s ease; }
+  .auth-menu.open .auth-caret{ transform:rotate(180deg); }
+
+  .auth-dropdown{
+    position:absolute; top:calc(100% + 12px); right:0; min-width:210px;
+    background:var(--panel); border:1px solid var(--line); border-radius:0; padding:6px;
+    opacity:0; visibility:hidden; transform:translateY(-8px);
+    transition:opacity .2s ease, transform .2s ease, visibility .2s;
+    box-shadow:0 24px 48px rgba(0,0,0,0.45); z-index:200;
+  }
+  .auth-menu.open .auth-dropdown{ opacity:1; visibility:visible; transform:translateY(0); }
+  .auth-dropdown a, .auth-dropdown button{
+    display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:0;
+    font-family:'Inter', sans-serif; font-size:13px; color:var(--ink-dim);
+    background:transparent; border:none; cursor:pointer; text-align:left;
+    transition:background .15s ease, color .15s ease;
+  }
+  .auth-dropdown a:hover, .auth-dropdown button:hover{ background:var(--void-2); color:var(--ink); }
+  .auth-dropdown button.danger:hover{ color:var(--bad, #ED4245); }
+  .auth-dropdown svg{ width:15px; height:15px; flex-shrink:0; }
+  .auth-dropdown hr{ border:none; border-top:1px solid var(--line); margin:6px 2px; }
+
+  /* ---------- Boutons ---------- */
+  .btn{ display:inline-flex; align-items:center; gap:10px; font:600 14px/1 'Inter', sans-serif;
+    padding:14px 22px; border:1px solid transparent; cursor:pointer;
+    transition:background .2s ease, border-color .2s ease, color .2s ease; }
+  .btn svg{ width:18px; height:18px; flex-shrink:0; }
+  .btn-solid{ background:var(--accent); color:#0A0B0E; }
+  .btn-solid:hover{ background:#8A91FF; }
+  .btn-ghost{ border-color:var(--line); color:var(--ink); background:rgba(10,11,14,0.6); }
+  .btn-ghost:hover{ border-color:var(--accent); color:#B3B8FF; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  .link{ font-weight:600; font-size:15px; color:#B3B8FF; border-bottom:1px solid rgba(110,118,255,0.4);
+    transition:border-color .2s ease, color .2s ease; }
+  .link:hover{ color:var(--ink); border-color:var(--ink); }
+  /* ---------- Sections ---------- */
+  section{ padding:120px 0; border-top:1px solid var(--line); scroll-margin-top:40px; }
+  .section-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:32px; margin-bottom:56px; }
+  .section-title{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:clamp(30px, 3.6vw, 46px);
+    letter-spacing:-0.02em; line-height:1.08; text-wrap:balance; }
+  .section-intro{ max-width:26em; color:var(--ink-dim); font-size:16px; }
+
+  /* ---------- Pied de page ---------- */
+  footer{ border-top:1px solid var(--line); padding:36px 0; font-size:13px; color:var(--ink-faint); }
+  footer .wrap{ display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; }
+  footer .brand{ display:flex; align-items:center; gap:10px; }
+  footer .brand img{ width:20px; height:auto; opacity:0.7; }
+  footer nav{ display:flex; gap:22px; flex-wrap:wrap; }
+  footer a:hover{ color:var(--ink); }
+  .monitor{ position:relative; background:#050608; border:1px solid var(--line);
+    box-shadow:0 50px 90px -40px rgba(0,0,0,0.9), 0 0 120px -40px rgba(143,200,90,0.18); }
+  .tick{ position:absolute; width:14px; height:14px; border-color:var(--ink-faint); border-style:solid; border-width:0; }
+  .tick.tl{ top:-8px; left:-8px; border-top-width:1px; border-left-width:1px; }
+  .tick.tr{ top:-8px; right:-8px; border-top-width:1px; border-right-width:1px; }
+  .tick.bl{ bottom:-8px; left:-8px; border-bottom-width:1px; border-left-width:1px; }
+  .tick.br{ bottom:-8px; right:-8px; border-bottom-width:1px; border-right-width:1px; }
+  .monitor-top, .monitor-bar{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:11px 14px; }
+  .monitor-top{ border-bottom:1px solid var(--line); font-family:ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    font-size:12px; color:var(--ink-faint); letter-spacing:0.02em; }
+  .monitor-top time{ color:var(--ink-dim); font-variant-numeric:tabular-nums; }
+  .monitor-screen{ position:relative; overflow:hidden; aspect-ratio:16/9; background:#0d1209; }
+  .monitor-screen img{ width:100%; height:100%; object-fit:cover; }
+
+  /* ---------- Ouverture ---------- */
+  .intro{ padding:156px 0 112px; }
+  .intro-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:72px; align-items:center; }
+  .intro h1{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:clamp(36px, 4.3vw, 54px);
+    line-height:1.04; letter-spacing:-0.025em; text-wrap:balance; }
+  .intro-sub{ margin-top:24px; max-width:31em; font-size:17px; color:var(--ink-dim); }
+  .intro-actions{ margin-top:36px; display:flex; flex-wrap:wrap; gap:12px; }
+  .intro-grid > *{ animation:rise .9s cubic-bezier(.16,1,.3,1) both; }
+  .intro-grid > .monitor{ animation-delay:.15s; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(14px); } }
+  .monitor-top{ display:flex; justify-content:space-between; gap:16px; padding:11px 14px; border-bottom:1px solid var(--line);
+    font-family:ui-monospace, 'Cascadia Mono', Consolas, monospace; font-size:12px; color:var(--ink-faint); }
+  .monitor-screen::after{ content:''; position:absolute; inset:0; pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.45)); }
+  .monitor-tracks{ display:grid; grid-template-columns:repeat(3, 1fr); border-top:1px solid var(--line); }
+  .monitor-tracks a{ padding:14px 16px; font-size:13px; color:var(--ink-dim); transition:background .2s ease, color .2s ease; }
+  .monitor-tracks a + a{ border-left:1px solid var(--line); }
+  .monitor-tracks a:hover{ background:var(--void-2); color:var(--ink); }
+  .monitor-tracks b{ display:block; font-family:'Space Grotesk', sans-serif; font-size:15px; color:var(--ink); font-weight:600; }
+
+  /* ---------- Parcours : trois colonnes à bordures partagées ---------- */
+  .tracks{ display:grid; grid-template-columns:repeat(3, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .track{ background:var(--void); padding:36px 32px 32px; display:flex; flex-direction:column; scroll-margin-top:110px; }
+  .track-mark{ width:40px; height:40px; border:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:#B3B8FF; margin-bottom:26px; }
+  .track-mark svg{ width:20px; height:20px; }
+  .track h3{ font-family:'Space Grotesk', sans-serif; font-size:24px; font-weight:600; letter-spacing:-0.01em; }
+  .track .for{ margin-top:10px; color:var(--ink-dim); font-size:15px; }
+  .track h4{ margin-top:28px; font-size:13px; font-weight:600; color:var(--ink-faint); }
+  .gets{ list-style:none; margin-top:12px; border-top:1px solid var(--line); }
+  .gets li{ display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); font-size:14.5px; }
+  .gets li::before{ content:''; width:6px; height:6px; margin-top:9px; background:var(--accent); flex-shrink:0; }
+  .track .gets{ margin-bottom:30px; }
+  .track .btn{ margin-top:auto; align-self:flex-start; }
+
+  /* ---------- Paliers ---------- */
+  .tiers{ display:grid; grid-template-columns:repeat(2, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .tier{ background:var(--void); padding:36px 32px; }
+  .tier.up{ background:linear-gradient(160deg, rgba(110,118,255,0.14), var(--void) 60%); }
+  .tier-head{ display:flex; justify-content:space-between; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  .tier h3{ font-family:'Space Grotesk', sans-serif; font-size:26px; font-weight:600; }
+  .tier .how{ font-size:13px; color:var(--ink-faint); }
+  .tier > p{ margin-top:10px; color:var(--ink-dim); max-width:34em; }
+  .tier .gets{ margin-top:22px; }
+  .tiers-note{ margin-top:18px; font-size:14px; color:var(--ink-faint); }
+
+  /* ---------- Étapes : une suite, donc numérotée ---------- */
+  .steps{ list-style:none; display:grid; grid-template-columns:repeat(3, 1fr); border:1px solid var(--line); counter-reset:step; }
+  .steps li{ padding:34px 32px; counter-increment:step; }
+  .steps li + li{ border-left:1px solid var(--line); }
+  .steps li::before{ content:counter(step); display:flex; align-items:center; justify-content:center; width:36px; height:36px;
+    border:1px solid var(--accent); color:#B3B8FF; font-family:'Space Grotesk', sans-serif; font-weight:600; margin-bottom:22px; }
+  .steps h3{ font-family:'Space Grotesk', sans-serif; font-size:20px; font-weight:600; }
+  .steps p{ margin-top:8px; color:var(--ink-dim); font-size:15px; }
+
+  /* ---------- Règles ---------- */
+  .rules-grid{ display:grid; grid-template-columns:minmax(0,0.8fr) minmax(0,1.2fr); gap:64px; align-items:start; }
+  .rules{ list-style:none; border-top:1px solid var(--line); }
+  .rules li{ padding:18px 0; border-bottom:1px solid var(--line); color:var(--ink-dim); display:flex; gap:14px; }
+  .rules li::before{ content:''; width:6px; height:6px; margin-top:10px; background:var(--ink-faint); flex-shrink:0; }
+  .rules strong{ color:var(--ink); font-weight:600; }
+
+  /* ---------- Demande : formulaire intégré ---------- */
+  .ask{ display:grid; grid-template-columns:minmax(0,0.85fr) minmax(0,1.4fr); gap:1px; background:var(--line); border:1px solid var(--line); align-items:stretch; }
+  .ask-side{ background:linear-gradient(165deg, rgba(110,118,255,0.16), var(--panel) 48%); padding:40px 36px; }
+  .ask-side-in{ position:sticky; top:104px; }
+  .ask-side h2{ font-family:'Space Grotesk', sans-serif; font-size:clamp(28px, 3vw, 36px); font-weight:600; letter-spacing:-0.02em; line-height:1.1; }
+  .ask-side-in > p{ margin-top:12px; color:var(--ink-dim); font-size:15px; }
+  .ask-side .note{ margin-top:22px; font-size:14px; color:var(--ink-faint); }
+  .ask-side .link{ font-size:14px; }
+
+  .kinds{ margin:28px 0 0; padding:0; border:1px solid var(--line); min-width:0; }
+  .kinds legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .kind{ position:relative; display:block; padding:16px 18px 16px 48px; cursor:pointer; background:rgba(10,11,14,0.35); transition:background .2s ease; }
+  .kind + .kind{ border-top:1px solid var(--line); }
+  .kind:hover{ background:rgba(10,11,14,0.7); }
+  .kind input{ position:absolute; opacity:0; inset:0; margin:0; cursor:pointer; }
+  .kind::before{ content:''; position:absolute; left:18px; top:21px; width:14px; height:14px; border:1px solid var(--ink-faint); box-sizing:border-box; }
+  .kind:has(input:checked){ background:var(--void); box-shadow:inset 3px 0 0 var(--accent); }
+  .kind:has(input:checked)::before{ border-color:var(--accent); background:var(--accent) content-box; padding:3px; }
+  .kind:has(input:focus-visible){ outline:2px solid var(--accent); outline-offset:-2px; }
+  .kind strong{ display:block; font-family:'Space Grotesk', sans-serif; font-size:17px; font-weight:600; }
+  .kind span{ display:block; margin-top:3px; font-size:13.5px; color:var(--ink-dim); }
+
+  .ask-main{ background:var(--void); min-width:0; }
+  .ask-head{ padding:30px 36px 26px; border-bottom:1px solid var(--line); }
+  .ask-head h3{ font-family:'Space Grotesk', sans-serif; font-size:24px; font-weight:600; letter-spacing:-0.01em; }
+  .ask-head p{ margin-top:6px; color:var(--ink-dim); font-size:15px; max-width:40em; }
+  .fs{ border:0; padding:28px 36px 30px; margin:0; min-width:0; }
+  .fs + .fs{ border-top:1px solid var(--line); }
+  .fs > legend{ float:left; width:100%; padding:0; font-family:'Space Grotesk', sans-serif; font-size:13px; font-weight:600; color:#B3B8FF; }
+  .fs > legend + *{ clear:both; }
+  .q{ margin-top:20px; border:0; padding:0; min-width:0; }
+  .q > label, .q > .ql{ display:block; padding:0; font-size:14.5px; font-weight:500; margin-bottom:9px; }
+  .q .opt{ color:var(--ink-faint); font-weight:400; }
+  .q input[type=text], .q textarea{ width:100%; font:inherit; font-size:15px; color:var(--ink); background:var(--void-2);
+    border:1px solid var(--line); border-radius:0; padding:12px 14px; transition:border-color .2s ease; }
+  .q textarea{ min-height:112px; resize:vertical; line-height:1.55; }
+  .q input[type=text]:focus, .q textarea:focus{ outline:none; border-color:var(--accent); }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .chip{ position:relative; }
+  .chip input{ position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
+  .chip span{ display:block; padding:9px 14px; border:1px solid var(--line); font-size:14px; color:var(--ink-dim); background:var(--void-2); transition:border-color .2s ease, color .2s ease; }
+  .chip:hover span{ border-color:var(--ink-faint); color:var(--ink); }
+  .chip input:checked + span{ border-color:var(--accent); background:rgba(110,118,255,0.16); color:var(--ink); }
+  .chip input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:2px; }
+  .q > .agree{ display:flex; gap:12px; align-items:flex-start; padding:16px; border:1px solid var(--line); background:var(--void-2); cursor:pointer; }
+  .agree input{ width:17px; height:17px; margin-top:2px; accent-color:var(--accent); flex-shrink:0; }
+  .agree span{ font-size:14.5px; color:var(--ink-dim); }
+  .agree b{ display:block; margin-top:4px; color:var(--ink); font-weight:600; }
+
+  .ask-foot{ display:flex; flex-wrap:wrap; gap:16px 24px; align-items:center; justify-content:space-between; padding:24px 36px; border-top:1px solid var(--line); background:var(--void-2); }
+  .ask-foot p{ font-size:14px; color:var(--ink-dim); max-width:28em; }
+  .ask-foot p b{ color:var(--ink); font-weight:600; }
+  .ask-foot .btn[disabled]{ opacity:.6; cursor:progress; }
+  .ask-msg{ margin:22px 36px 0; padding:14px 16px; border:1px solid var(--line); font-size:14.5px; }
+  .ask-msg.err{ border-color:rgba(240,82,90,0.6); color:#F4A0A5; background:rgba(240,82,90,0.08); }
+  .ask-msg.ok{ border-color:rgba(79,216,149,0.5); color:#A6EBC9; background:rgba(79,216,149,0.08); }
+
+  .done{ padding:56px 36px; }
+  .state-mark{ width:44px; height:44px; border:1px solid var(--live); color:var(--live); display:flex; align-items:center; justify-content:center; margin-bottom:24px; }
+  .state-mark.wait{ border-color:#F0A83C; color:#F0A83C; }
+  .state-mark.no{ border-color:#F0525A; color:#F0525A; }
+  .done h3{ font-family:'Space Grotesk', sans-serif; font-size:26px; font-weight:600; }
+  .done p{ margin-top:10px; color:var(--ink-dim); max-width:34em; }
+  .done .btn{ margin-top:26px; }
+  .noscript{ padding:36px; color:var(--ink-dim); }
+
+  @media (prefers-reduced-motion: reduce){
+    .intro-grid > *{ animation:none; }
+    html{ scroll-behavior:auto; }
+  }
+  @media (max-width:980px){
+    .intro{ padding-top:128px; }
+    .intro-grid, .rules-grid, .ask{ grid-template-columns:1fr; }
+    .ask-side-in{ position:static; }
+    .intro-grid{ gap:56px; }
+    .rules-grid{ gap:28px; }
+    .tracks, .steps{ grid-template-columns:1fr; }
+    .steps li + li{ border-left:0; border-top:1px solid var(--line); }
+    .section-head{ flex-direction:column; align-items:flex-start; gap:14px; }
+  }
+  @media (max-width:720px){
+    .wrap{ padding:0 20px; }
+    .nav-inner{ flex-wrap:wrap; row-gap:12px; justify-content:space-between; }
+    .nav-inner nav{ order:3; margin-left:0; width:100%; overflow-x:auto; scrollbar-width:none; }
+    header nav ul{ gap:22px; width:max-content; }
+    .intro{ padding-top:150px; padding-bottom:84px; }
+    section{ padding:84px 0; }
+    .tiers{ grid-template-columns:1fr; }
+    .track, .tier, .steps li, .ask-side{ padding:28px 22px; }
+    .ask-head, .fs, .ask-foot, .done{ padding-left:22px; padding-right:22px; }
+    .ask-msg{ margin-left:22px; margin-right:22px; }
+    .ask-foot .btn{ width:100%; justify-content:center; }
+    .monitor-tracks{ grid-template-columns:1fr; }
+    .monitor-tracks a + a{ border-left:0; border-top:1px solid var(--line); }
+    .tick{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="field"></div>
+
+<header>
+  <div class="wrap nav-inner">
+    <a href="/" class="wordmark"><img src="/ressources/voidline-logo-white-96.png" width="28" height="24" alt="" aria-hidden="true">Voidline Studio</a>
+    <nav aria-label="Navigation principale">
+      <ul>
+        <li><a href="/">Accueil</a></li>
+        <li><a href="#parcours">Parcours</a></li>
+        <li><a href="#paliers">Paliers</a></li>
+        <li><a href="#regles">Règles</a></li>
+        <li><a href="#demande">Faire une demande</a></li>
+      </ul>
+    </nav>
+    <div class="auth-menu" id="auth-menu"></div>
+  </div>
+</header>
+
+<main>
+  <div class="intro">
+    <div class="wrap intro-grid">
+      <div>
+        <h1>Faites grandir votre communauté avec Site-15.</h1>
+        <p class="intro-sub">Vous créez du contenu, vous animez une communauté ou vous gérez un serveur Discord&nbsp;? Le programme d'affiliation de Voidline Studio met en avant ceux qui font vivre Site-15 et la Zone-17.</p>
+        <div class="intro-actions">
+          <a class="btn btn-solid" href="#demande">Faire une demande</a>
+          <a class="btn btn-ghost" href="#etapes">Comment ça marche</a>
+        </div>
+      </div>
+
+      <figure class="monitor">
+        <span class="tick tl"></span><span class="tick tr"></span><span class="tick bl"></span><span class="tick br"></span>
+        <div class="monitor-top"><span>CAM-15 / hall principal</span><span>Programme d'affiliation</span></div>
+        <div class="monitor-screen">
+          <img src="/ressources/site15-hall-1280.webp" srcset="/ressources/site15-hall-800.webp 800w, /ressources/site15-hall-1280.webp 1280w" sizes="(max-width: 980px) 92vw, 560px" alt="Le hall de Site-15, ses piliers éclairés et le logo de la Fondation au sol" width="1280" height="671" fetchpriority="high">
+        </div>
+        <nav class="monitor-tracks" aria-label="Les trois parcours">
+          <a href="#createurs"><b>Créateurs</b>Vidéos, shorts, lives</a>
+          <a href="#partenariats"><b>Partenariats</b>Projets communs</a>
+          <a href="#serveurs"><b>Serveurs</b>Affiliation Discord</a>
+        </nav>
+      </figure>
+    </div>
+  </div>
+
+  <section id="parcours">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="section-title">Trois façons de s'associer</h2>
+        <p class="section-intro">Chaque demande est lue par l'équipe du studio. Choisissez le parcours qui vous ressemble.</p>
+      </div>
+
+      <div class="tracks">
+        <article class="track" id="createurs">
+          <span class="track-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12"/><path d="M16 10.5 21 8v8l-5-2.5"/></svg></span>
+          <h3>Créateurs de contenu</h3>
+          <p class="for">Pour les vidéastes, streamers et créateurs de shorts qui veulent tourner sur Site-15 ou la Zone-17.</p>
+          <h4>Ce que tu obtiens</h4>
+          <ul class="gets">
+            <li>Le rôle Créateur sur le Discord de Site-15</li>
+            <li>Un salon privé avec l'équipe du studio</li>
+            <li>Tes vidéos relayées sur notre Discord</li>
+            <li>Les nouveautés en avant-première pour préparer tes vidéos</li>
+          </ul>
+          <a class="btn btn-ghost" href="#demande" data-pick="affil_createur">Devenir créateur</a>
+        </article>
+
+        <article class="track" id="partenariats">
+          <span class="track-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/></svg></span>
+          <h3>Partenariats</h3>
+          <p class="for">Pour les studios, communautés, associations et marques qui veulent monter un projet avec nous.</p>
+          <h4>Ce que vous obtenez</h4>
+          <ul class="gets">
+            <li>Un interlocuteur attitré dans l'équipe</li>
+            <li>Des événements communs, en jeu ou sur Discord</li>
+            <li>Une visibilité croisée sur nos réseaux</li>
+            <li>Un projet construit ensemble, à votre mesure</li>
+          </ul>
+          <a class="btn btn-ghost" href="#demande" data-pick="affil_partenariat">Proposer un partenariat</a>
+        </article>
+
+        <article class="track" id="serveurs">
+          <span class="track-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7"/><rect x="4" y="13" width="16" height="7"/><path d="M8 7.5h.01M8 16.5h.01"/></svg></span>
+          <h3>Serveurs affiliés</h3>
+          <p class="for">Pour les serveurs Discord SCP, roleplay ou Roblox qui veulent échanger leur visibilité avec Site-15.</p>
+          <h4>Ce que vous obtenez</h4>
+          <ul class="gets">
+            <li>Votre serveur dans notre salon des affiliés</li>
+            <li>Le rôle Partenaire pour votre représentant</li>
+            <li>Des annonces croisées lors des grandes mises à jour</li>
+            <li>Un contact direct avec la direction de Site-15</li>
+          </ul>
+          <a class="btn btn-ghost" href="#demande" data-pick="affil_serveur">Affilier mon serveur</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="paliers">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="section-title">Deux paliers pour les créateurs</h2>
+        <p class="section-intro">Tout le monde commence Créateur. Les plus réguliers passent Partenaire et gardent tous leurs avantages.</p>
+      </div>
+
+      <div class="tiers">
+        <article class="tier">
+          <div class="tier-head"><h3>Créateur</h3><span class="how">Dès que ta demande est acceptée</span></div>
+          <p>Le palier d'entrée, pour lancer tes premiers contenus sur nos jeux avec le soutien de l'équipe.</p>
+          <ul class="gets">
+            <li>Rôle Créateur sur le Discord</li>
+            <li>Salon privé avec l'équipe du studio</li>
+            <li>Tes vidéos relayées sur notre Discord</li>
+            <li>Les nouveautés en avant-première</li>
+          </ul>
+        </article>
+        <article class="tier up">
+          <div class="tier-head"><h3>Partenaire</h3><span class="how">Sur décision de l'équipe</span></div>
+          <p>Pour les créateurs qui publient régulièrement sur nos jeux et font grandir la communauté.</p>
+          <ul class="gets">
+            <li>Tous les avantages du palier Créateur</li>
+            <li>Ta chaîne mise en avant sur le site</li>
+            <li>Une invitation aux tests fermés avant les sorties</li>
+            <li>Un contact direct avec les développeurs</li>
+          </ul>
+        </article>
+      </div>
+      <p class="tiers-note">Le passage au palier Partenaire se demande sur ton salon privé, quand ton activité le justifie.</p>
+    </div>
+  </section>
+
+  <section id="etapes">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="section-title">Comment ça marche</h2>
+        <p class="section-intro">De la demande à la réponse, tout passe par votre compte Discord.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Faites votre demande</h3>
+          <p>Connectez votre compte Discord, choisissez votre parcours et remplissez le formulaire. Comptez cinq minutes.</p>
+        </li>
+        <li>
+          <h3>L'équipe l'étudie</h3>
+          <p>Le studio lit chaque demande et vous répond sur Discord. Vous retrouvez son état sur la page du formulaire.</p>
+        </li>
+        <li>
+          <h3>Lancez-vous</h3>
+          <p>Une fois accepté, vous recevez vos rôles et votre salon. À vous de créer, de partager et de faire grandir la communauté.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="regles">
+    <div class="wrap rules-grid">
+      <div>
+        <h2 class="section-title">Les règles du programme</h2>
+        <p class="section-intro" style="margin-top:18px;">Elles valent pour les trois parcours. L'équipe peut retirer un statut d'affilié si elles ne sont pas respectées.</p>
+      </div>
+      <ul class="rules">
+        <li><span><strong>Rester exemplaire.</strong> Le règlement de Site-15 s'applique en jeu, sur Discord et sur vos réseaux.</span></li>
+        <li><span><strong>Publier ses propres contenus.</strong> Pas de vidéos reprises d'autres créateurs, pas de fausses promesses à votre communauté.</span></li>
+        <li><span><strong>Rester actif.</strong> Une longue inactivité, sans nouvelles, peut mettre fin à l'affiliation.</span></li>
+        <li><span><strong>Garder les secrets.</strong> Ce que vous voyez en avant-première ou en test fermé reste privé jusqu'à l'annonce officielle.</span></li>
+        <li><span><strong>Respecter Discord.</strong> Les serveurs affiliés respectent les conditions d'utilisation de Discord et restent accessibles aux mineurs.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="demande">
+    <div class="wrap">
+      <div class="ask">
+        <div class="ask-side">
+          <div class="ask-side-in">
+            <h2>Faire une demande</h2>
+            <p>Remplissez le formulaire ici même. Vous connecterez votre compte Discord au moment d'envoyer&nbsp;: vos réponses restent en place.</p>
+            <fieldset class="kinds" id="kinds">
+              <legend>Type de demande</legend>
+              <label class="kind"><input type="radio" name="kind" value="affil_createur" checked><strong>Créateur de contenu</strong><span>Présente ta chaîne et tes idées de vidéos.</span></label>
+              <label class="kind"><input type="radio" name="kind" value="affil_partenariat"><strong>Partenariat</strong><span>Un projet commun, un événement, une collaboration.</span></label>
+              <label class="kind"><input type="radio" name="kind" value="affil_serveur"><strong>Affiliation de serveur</strong><span>Échangeons nos visibilités entre serveurs Discord.</span></label>
+            </fieldset>
+            <p class="note">Une question avant de vous lancer&nbsp;? Ouvrez un ticket sur le <a class="link" href="https://dsc.gg/site15" target="_blank" rel="noopener noreferrer">Discord de Site-15<span class="sr-only"> (nouvel onglet)</span></a>.</p>
+          </div>
+        </div>
+
+        <div class="ask-main" id="ask-main" aria-live="polite">
+          <noscript><p class="noscript">Le formulaire a besoin de JavaScript. Vous pouvez aussi faire votre demande depuis la <a class="link" href="/postuler/?form=affil_createur">page Postuler</a>.</p></noscript>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/ressources/voidline-logo-white-96.png" width="20" height="17" alt="" aria-hidden="true">© 2026 Voidline Studio</span>
+    <nav aria-label="Liens du site">
+      <a href="/statut/">Statut</a>
+      <a href="/postuler/">Postuler</a>
+      <a href="/affiliation/" aria-current="page">Affiliation</a>
+      <a href="/cgu/">CGU</a>
+      <a href="/confidentialite/">Confidentialité</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // En-tête : fond plein après défilement
+  const header = document.querySelector('header');
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 20);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ---------- Formulaire de demande ----------
+  // Les questions viennent de la console (formulaires de type « Demande
+  // d'affiliation »). FALLBACK reprend les formulaires créés par le bot,
+  // pour que la page reste utilisable si l'API ne répond pas.
+  (function () {
+    const API = 'https://site15-bot.onrender.com';
+    const TOKEN_KEY = 'vs_token';
+    const DRAFT_KEY = 'vs_affiliation_draft';
+    const FALLBACK = [{"id":"affil_createur","title":"Créateur de contenu","description":"Tu publies des vidéos, des shorts ou des lives ? Présente ta chaîne et ce que tu veux faire sur Site-15 ou la Zone-17.","short":"Présente ta chaîne et tes idées de vidéos.","sections":[{"title":"Ta chaîne","questions":[{"id":"ac1","type":"choice","label":"Sur quelle plateforme publies-tu le plus ?","options":["YouTube","TikTok","Twitch","Instagram","Autre"],"required":true},{"id":"ac2","type":"short","label":"Lien de ta chaîne principale","required":true},{"id":"ac3","type":"choice","label":"Combien d'abonnés as-tu sur cette plateforme ?","options":["Moins de 1 000","De 1 000 à 10 000","De 10 000 à 100 000","Plus de 100 000"],"required":true},{"id":"ac5","type":"long","label":"Tes autres réseaux, s'il y en a (un lien par ligne)","required":false}]},{"title":"Ton projet","questions":[{"id":"ac4","type":"long","label":"Quel contenu veux-tu faire sur nos jeux ? Donne une ou deux idées de vidéos.","required":true},{"id":"ac6","type":"choice","label":"À quel rythme penses-tu publier sur nos jeux ?","options":["Plusieurs fois par semaine","Une fois par semaine","Quelques fois par mois","Ponctuellement"],"required":true}]},{"title":"Engagement","questions":[{"id":"ac7","type":"checkbox","label":"Je publie uniquement mes propres contenus et je respecte le règlement du serveur, en jeu comme sur mes réseaux.","checkboxLabel":"Je m'engage","required":true}]}]},{"id":"affil_partenariat","title":"Partenariat","description":"Un studio, une communauté, une association ou une marque : proposez-nous un projet commun, un événement ou une collaboration.","short":"Un projet commun, un événement, une collaboration.","sections":[{"title":"Votre projet","questions":[{"id":"ap1","type":"short","label":"Nom du projet ou de l'organisation","required":true},{"id":"ap2","type":"choice","label":"De quel type de projet s'agit-il ?","options":["Serveur Discord","Jeu Roblox","Studio ou groupe de développement","Association ou événement","Marque ou entreprise","Autre"],"required":true},{"id":"ap4","type":"short","label":"Lien principal (site, jeu, serveur, réseau)","required":true},{"id":"ap5","type":"short","label":"Taille de votre communauté (membres, joueurs, abonnés)","required":false}]},{"title":"La proposition","questions":[{"id":"ap3","type":"long","label":"Que proposez-vous à Voidline Studio, et qu'attendez-vous en retour ?","required":true},{"id":"ap6","type":"long","label":"Avez-vous déjà mené des partenariats ? Lesquels ?","required":false}]},{"title":"Engagement","questions":[{"id":"ap7","type":"checkbox","label":"Je suis habilité·e à représenter ce projet et les informations données sont exactes.","checkboxLabel":"Je confirme","required":true}]}]},{"id":"affil_serveur","title":"Affiliation de serveur","description":"Vous gérez un serveur Discord ? Échangeons nos visibilités : votre serveur dans nos affiliés, Site-15 dans les vôtres.","short":"Échangeons nos visibilités entre serveurs Discord.","sections":[{"title":"Votre serveur","questions":[{"id":"as1","type":"short","label":"Nom du serveur","required":true},{"id":"as2","type":"short","label":"Lien d'invitation permanent","required":true},{"id":"as3","type":"choice","label":"Combien de membres compte-t-il ?","options":["Moins de 100","De 100 à 500","De 500 à 2 000","Plus de 2 000"],"required":true},{"id":"as5","type":"choice","label":"Quel est son thème principal ?","options":["SCP","Roleplay","Roblox","Communauté généraliste","Autre"],"required":true},{"id":"as4","type":"choice","label":"Quel est votre rôle sur ce serveur ?","options":["Fondateur·rice","Administrateur·rice","Responsable des partenariats","Autre"],"required":true}]},{"title":"L'affiliation","questions":[{"id":"as6","type":"long","label":"Pourquoi souhaitez-vous vous affilier à Site-15 ?","required":true},{"id":"as7","type":"choice","label":"Avez-vous un salon dédié aux partenaires ?","options":["Oui","Non, mais nous pouvons en créer un","Non"],"required":true}]},{"title":"Engagement","questions":[{"id":"as8","type":"checkbox","label":"Le serveur respecte les conditions d'utilisation de Discord et ne contient pas de contenu interdit aux mineurs.","checkboxLabel":"Je confirme","required":true}]}]}];
+
+    // Retour de connexion Discord : le jeton arrive dans l'URL.
+    (function () {
+      const url = new URL(location.href);
+      const t = url.searchParams.get('token');
+      if (t) {
+        localStorage.setItem(TOKEN_KEY, t);
+        url.searchParams.delete('token');
+        history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+      }
+    })();
+    const token = () => localStorage.getItem(TOKEN_KEY);
+
+    const main = document.getElementById('ask-main');
+    const kinds = document.getElementById('kinds');
+    let forms = FALLBACK;
+    let current = null;
+    let note = null;
+
+    const el = (tag, attrs, ...kids) => {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs || {})) {
+        if (v === false || v == null) continue;
+        if (k === 'class') n.className = v;
+        else if (k === 'text') n.textContent = v;
+        else n.setAttribute(k, v === true ? '' : v);
+      }
+      n.append(...kids.filter((x) => x != null));
+      return n;
+    };
+
+    async function api(path, opts = {}) {
+      const res = await fetch(API + path, {
+        ...opts,
+        headers: { ...(opts.body ? { 'Content-Type': 'application/json' } : {}), Authorization: 'Bearer ' + token() },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) { const e = new Error(data.error || ''); e.status = res.status; throw e; }
+      return data;
+    }
+
+    function questionEl(q) {
+      const id = 'q-' + q.id;
+      const opt = q.required ? null : el('span', { class: 'opt', text: ' (facultatif)' });
+      if (q.type === 'checkbox') {
+        return el('div', { class: 'q' }, el('label', { class: 'agree' },
+          el('input', { type: 'checkbox', name: q.id, required: !!q.required }),
+          el('span', { text: q.label }, el('b', { text: q.checkboxLabel || "J'accepte" }))));
+      }
+      if (q.type === 'choice' || q.type === 'scale') {
+        const opts = q.type === 'scale' ? Array.from({ length: 10 }, (_, i) => String(i + 1)) : (q.options || []);
+        return el('fieldset', { class: 'q' },
+          el('legend', { class: 'ql', text: q.label }, opt),
+          el('div', { class: 'chips' }, ...opts.map((o) => el('label', { class: 'chip' },
+            el('input', { type: 'radio', name: q.id, value: o, required: !!q.required }), el('span', { text: o })))));
+      }
+      const field = q.type === 'long'
+        ? el('textarea', { id, name: q.id, required: !!q.required, maxlength: 2000 })
+        : el('input', { id, name: q.id, type: 'text', required: !!q.required, maxlength: 300, autocomplete: 'off' });
+      return el('div', { class: 'q' }, el('label', { for: id, text: q.label }, opt), field);
+    }
+
+    function collect(formEl) {
+      const answers = {};
+      for (const s of current.sections) for (const q of s.questions) {
+        const sel = `[name="${CSS.escape(q.id)}"]`;
+        if (q.type === 'checkbox') answers[q.id] = !!formEl.querySelector(sel)?.checked;
+        else if (q.type === 'choice' || q.type === 'scale') answers[q.id] = formEl.querySelector(sel + ':checked')?.value || '';
+        else answers[q.id] = (formEl.querySelector(sel)?.value || '').trim();
+      }
+      return answers;
+    }
+
+    function fill(formEl, answers) {
+      for (const [k, v] of Object.entries(answers || {})) {
+        formEl.querySelectorAll(`[name="${CSS.escape(k)}"]`).forEach((f) => {
+          if (f.type === 'checkbox') f.checked = !!v;
+          else if (f.type === 'radio') f.checked = f.value === v;
+          else f.value = v;
+        });
+      }
+    }
+
+    const message = (text, kind) => el('p', { class: 'ask-msg ' + kind, role: kind === 'err' ? 'alert' : null, text });
+
+    function renderForm(draft) {
+      const f = current;
+      const formEl = el('form');
+      formEl.append(el('div', { class: 'ask-head' }, el('h3', { text: f.title }), f.description ? el('p', { text: f.description }) : null));
+      if (note) { formEl.append(message(note.text, note.kind)); note = null; }
+      for (const s of f.sections) {
+        formEl.append(el('fieldset', { class: 'fs' }, el('legend', { text: s.title || 'Questions' }), ...s.questions.map(questionEl)));
+      }
+      const logged = !!token();
+      const btn = el('button', { class: 'btn btn-solid', type: 'submit', text: logged ? 'Envoyer ma demande' : 'Continuer avec Discord' });
+      const info = logged
+        ? el('p', { text: 'La demande sera envoyée avec votre compte Discord.' })
+        : el('p', null, el('b', { text: 'Connexion à l\u2019étape suivante.' }), ' Vos réponses sont gardées pendant que vous vous connectez.');
+      formEl.append(el('div', { class: 'ask-foot' }, info, btn));
+      if (draft) fill(formEl, draft);
+      formEl.addEventListener('submit', (e) => onSubmit(e, formEl, btn));
+      main.replaceChildren(formEl);
+    }
+
+    async function onSubmit(e, formEl, btn) {
+      e.preventDefault();
+      if (!formEl.reportValidity()) return;
+      const answers = collect(formEl);
+      if (!token()) {
+        sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ formId: current.id, answers }));
+        location.href = `${API}/auth/discord/login?return_to=${encodeURIComponent('/affiliation/?demande=' + current.id)}`;
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = 'Envoi…';
+      try {
+        await api(`/api/forms/${encodeURIComponent(current.id)}/submit`, { method: 'POST', body: JSON.stringify({ answers }) });
+        sessionStorage.removeItem(DRAFT_KEY);
+        renderDone({ status: 'pending' }, true);
+      } catch (err) {
+        if (err.status === 401) {
+          localStorage.removeItem(TOKEN_KEY);
+          note = { kind: 'err', text: 'Votre session Discord a expiré. Reconnectez-vous pour envoyer la demande : vos réponses sont gardées.' };
+          renderForm(answers);
+          return;
+        }
+        btn.disabled = false;
+        btn.textContent = 'Envoyer ma demande';
+        formEl.querySelector('.ask-msg')?.remove();
+        const msg = message(err.message || "La demande n'a pas pu être envoyée. Réessayez dans un instant.", 'err');
+        formEl.querySelector('.ask-head').after(msg);
+        msg.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
+
+    const ICONS = {
+      ok: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+      wait: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/></svg>',
+      no: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 7 10 10M17 7 7 17"/></svg>',
+    };
+    function renderDone(app, justSent) {
+      const st = app.status === 'accepted' ? ['ok', 'Demande acceptée', "Bienvenue dans le programme. L'équipe vous contacte sur Discord pour la suite."]
+        : app.status === 'rejected' ? ['no', 'Demande refusée', "Cette demande n'a pas été retenue. Pour en parler, ouvrez un ticket sur le Discord."]
+        : justSent ? ['ok', 'Demande envoyée', "L'équipe lit chaque demande et vous répondra sur Discord. Son état s'affichera ici."]
+        : ['wait', 'Demande en cours d\u2019étude', "Vous avez déjà envoyé cette demande. L'équipe vous répondra sur Discord."];
+      const mark = el('span', { class: 'state-mark' + (st[0] === 'ok' ? '' : ' ' + st[0]), 'aria-hidden': 'true' });
+      mark.innerHTML = ICONS[st[0]];
+      main.replaceChildren(el('div', { class: 'done' }, mark,
+        el('h3', { text: st[1] }), el('p', { text: current.title + '. ' + st[2] }),
+        el('a', { class: 'btn btn-ghost', href: 'https://dsc.gg/site15', target: '_blank', rel: 'noopener noreferrer', text: 'Ouvrir le Discord' })));
+      if (justSent) main.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+
+    let seq = 0;
+    async function select(id, draft) {
+      current = forms.find((f) => f.id === id) || forms[0];
+      const radio = kinds.querySelector(`input[value="${CSS.escape(current.id)}"]`);
+      if (radio) radio.checked = true;
+      const mine = ++seq;
+      if (token()) {
+        try {
+          const { application } = await api(`/api/forms/${encodeURIComponent(current.id)}`);
+          if (mine !== seq) return;
+          if (application) { renderDone(application, false); return; }
+        } catch (err) {
+          if (mine !== seq) return;
+          if (err.status === 401) localStorage.removeItem(TOKEN_KEY);
+        }
+      }
+      if (mine === seq) renderForm(draft);
+    }
+
+    function renderKinds() {
+      kinds.replaceChildren(el('legend', { text: 'Type de demande' }), ...forms.map((f) => el('label', { class: 'kind' },
+        el('input', { type: 'radio', name: 'kind', value: f.id }), el('strong', { text: f.title }),
+        f.short ? el('span', { text: f.short }) : null)));
+    }
+
+    kinds.addEventListener('change', (e) => { if (e.target.name === 'kind') select(e.target.value); });
+    document.querySelectorAll('[data-pick]').forEach((a) => a.addEventListener('click', () => select(a.dataset.pick)));
+
+    // Brouillon gardé pendant la connexion Discord
+    let draft = null;
+    try { draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { draft = null; }
+    const wanted = new URLSearchParams(location.search).get('demande');
+    const start = (draft && draft.formId) || wanted || 'affil_createur';
+    if (draft && token()) note = { kind: 'ok', text: 'Vous êtes connecté. Vérifiez vos réponses puis envoyez la demande.' };
+    select(start, draft && draft.formId === start ? draft.answers : null);
+    if (draft || wanted) requestAnimationFrame(() => document.getElementById('demande').scrollIntoView({ block: 'start' }));
+
+    fetch(API + '/api/public/affiliation')
+      .then((res) => res.ok ? res.json() : Promise.reject(res.status))
+      .then((data) => {
+        const live = (data.forms || []).filter((f) => Array.isArray(f.sections) && f.sections.length);
+        if (!live.length) return;
+        const formEl = main.querySelector('form');
+        const kept = formEl && current ? collect(formEl) : null;
+        const shortOf = (id) => (FALLBACK.find((x) => x.id === id) || {}).short;
+        forms = live.map((f) => ({ ...f, short: shortOf(f.id) || f.description }));
+        renderKinds();
+        if (formEl) select(current.id, kept);
+        else {
+          const r = kinds.querySelector(`input[value="${CSS.escape(current.id)}"]`);
+          if (r) r.checked = true;
+        }
+      })
+      .catch(() => {});
+  })();
+</script>
+<script src="/assets/auth-menu.js" defer></script>
+</body>
+</html>
