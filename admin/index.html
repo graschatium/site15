@@ -784,6 +784,198 @@
   .aff-block{ display:inline-flex !important; align-items:center; gap:8px; text-transform:none !important; letter-spacing:0 !important; font-size:13px !important; color:var(--ink) !important; margin:0 !important; font-family:'Inter', sans-serif !important; }
   .aff-state{ font-size:12.5px; color:var(--ink-faint); margin-left:auto; }
   @media (max-width:900px){ .aff-cat{ grid-template-columns:1fr 1fr; } .aff-cat-prev{ grid-column:1 / -1; } }
+
+  /* ===== Outils de l'en-tête ===== */
+  .head-tools{ display:flex; gap:8px; align-items:center; }
+  .head-btn{ display:inline-flex; align-items:center; gap:8px; height:34px; padding:0 12px; border:1px solid var(--line); border-radius:999px;
+    background:var(--panel); color:var(--ink-dim); font:500 12.5px 'Inter', sans-serif; cursor:pointer; transition:color .15s ease, border-color .15s ease; }
+  .head-btn:hover, .head-btn:focus-visible{ color:var(--ink); border-color:rgba(124,131,255,0.5); }
+  .head-btn svg{ width:15px; height:15px; }
+  .head-btn.icon{ width:34px; padding:0; justify-content:center; }
+  .head-btn kbd{ font:500 10.5px 'JetBrains Mono', monospace; color:var(--ink-faint); border:1px solid var(--line); border-radius:5px; padding:1px 5px; }
+  @media (max-width:900px){ .head-btn span, .head-btn kbd{ display:none; } .head-btn{ width:34px; padding:0; justify-content:center; } }
+
+  /* ===== Disposition : Compacte (icônes seules) ===== */
+  @media (min-width:901px){
+    .console.layout-compacte .sidebar{ width:76px; padding:20px 12px; align-items:center; overflow:visible; }
+    .console.layout-compacte .sidebar-brand > span:last-child, .console.layout-compacte .clearance-card, .console.layout-compacte .sidebar-footer{ display:none; }
+    .console.layout-compacte .sidebar-brand{ padding:0; }
+    .console.layout-compacte .sidebar-nav{ gap:10px; width:100%; }
+    .console.layout-compacte .nav-group + .nav-group{ padding-top:10px; border-top:1px solid var(--line-soft); }
+    .console.layout-compacte .nav-group-title{ display:none; }
+    .console.layout-compacte .nav-item{ justify-content:center; padding:10px 0; }
+    .console.layout-compacte .nav-item > span:not(.nav-pill){ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+    .console.layout-compacte .nav-item.active::before{ left:-12px; }
+    .console.layout-compacte .nav-item .nav-pill{ position:absolute; top:3px; right:3px; min-width:16px; height:16px; font-size:10px; padding:0 4px; margin:0; }
+    .console.layout-compacte .nav-item::after{ content:attr(data-label); position:absolute; left:calc(100% + 12px); top:50%; transform:translateY(-50%);
+      background:#0B0D12; color:var(--ink); border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:12.5px; white-space:nowrap;
+      pointer-events:none; opacity:0; transition:opacity .12s ease; z-index:30; box-shadow:0 10px 30px -10px rgba(0,0,0,0.8); }
+    .console.layout-compacte .nav-item:hover::after, .console.layout-compacte .nav-item:focus-visible::after{ opacity:1; }
+
+    /* ===== Disposition : Barre du haut ===== */
+    .console.layout-haut{ flex-direction:column; }
+    .console.layout-haut .sidebar{ width:auto; height:auto; position:sticky; top:64px; z-index:20; flex-direction:row; align-items:center;
+      padding:10px 28px; gap:20px; border-right:0; border-bottom:1px solid var(--line); overflow:visible; align-self:stretch; }
+    .console.layout-haut .clearance-card, .console.layout-haut .sidebar-footer, .console.layout-haut .sidebar-brand small{ display:none; }
+    .console.layout-haut .sidebar-brand{ flex-shrink:0; padding:0; }
+    .console.layout-haut .sidebar-nav{ flex-direction:row; gap:0; overflow-x:auto; scrollbar-width:thin; min-width:0; }
+    .console.layout-haut .nav-group{ flex-direction:row; gap:2px; padding:0 10px; flex-shrink:0; }
+    .console.layout-haut .nav-group + .nav-group{ border-left:1px solid var(--line); }
+    .console.layout-haut .nav-group-title{ display:none; }
+    .console.layout-haut .nav-item{ white-space:nowrap; width:auto; padding:8px 11px; }
+    .console.layout-haut .nav-item.active::before{ left:12px; right:12px; top:auto; bottom:-11px; width:auto; height:2px; transform:none; border-radius:2px; }
+    .console.layout-haut .console-main{ max-width:1500px; width:100%; margin:0 auto; }
+
+    /* ===== Disposition : Focus (aucun menu) ===== */
+    .console.layout-focus .sidebar{ display:none; }
+    .console.layout-focus .console-main{ max-width:1400px; margin:0 auto; }
+  }
+
+  /* ===== Densité ===== */
+  .console.density-dense .console-main{ padding:22px 30px 60px; }
+  .console.density-dense .console-header{ margin-bottom:18px; padding-bottom:16px; }
+  .console.density-dense .console-header .page-icon{ width:40px; height:40px; border-radius:12px; }
+  .console.density-dense .console-header h1{ font-size:23px; }
+  .console.density-dense .console-header p{ margin-top:3px; font-size:13px; }
+  .console.density-dense .sidebar-nav{ gap:8px; }
+  .console.density-dense .nav-item{ padding:6px 10px; font-size:13px; }
+  .console.density-dense .record-block{ margin-bottom:22px; }
+  .console.density-dense .card{ padding:14px 16px; }
+  .console.density-dense td, .console.density-dense th{ padding-top:7px; padding-bottom:7px; }
+
+  /* ===== Aller à (Ctrl+K) ===== */
+  .cmdk{ margin:12vh auto auto; width:min(560px, calc(100% - 32px)); padding:0; border:1px solid var(--line); border-radius:16px;
+    background:#0F1117; color:var(--ink); box-shadow:0 30px 80px -20px rgba(0,0,0,0.9); overflow:hidden; }
+  .cmdk::backdrop{ background:rgba(5,6,9,0.6); backdrop-filter:blur(3px); }
+  .cmdk-in{ display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid var(--line); }
+  .cmdk-in svg{ width:18px; height:18px; color:var(--ink-faint); flex-shrink:0; }
+  .cmdk-in input{ flex:1; border:0; background:none; padding:0; font:500 15px 'Inter', sans-serif; color:var(--ink); box-shadow:none; }
+  .cmdk-in input:focus{ outline:none; box-shadow:none; border:0; }
+  .cmdk-in kbd{ font:500 10.5px 'JetBrains Mono', monospace; color:var(--ink-faint); border:1px solid var(--line); border-radius:5px; padding:2px 6px; }
+  .cmdk-list{ list-style:none; margin:0; padding:6px; max-height:min(420px, 60vh); overflow-y:auto; }
+  .cmdk-list li{ display:grid; grid-template-columns:18px 1fr auto; align-items:center; gap:12px; padding:9px 12px; border-radius:9px; cursor:pointer; font-size:14px; color:var(--ink-dim); }
+  .cmdk-list li svg{ width:18px; height:18px; }
+  .cmdk-list li.on{ background:rgba(124,131,255,0.14); color:var(--ink); }
+  .cmdk-list li.cur .cmdk-t::after{ content:' (ouvert)'; color:var(--ink-faint); font-size:12.5px; }
+  .cmdk-g{ font-size:12px; color:var(--ink-faint); }
+  .cmdk-empty{ display:block !important; cursor:default !important; color:var(--ink-faint) !important; text-align:center; padding:18px !important; }
+
+  /* ===== Fenêtre Disposition ===== */
+  .lay-dlg label, .lay-dlg h3 label{ display:revert; font:inherit; text-transform:none; letter-spacing:normal; color:inherit; margin:0; }
+  .lay-dlg .lay-opt{ display:flex; }
+  .lay-dlg .lay-seg label{ display:block; }
+  .lay-dlg{ margin:auto; width:min(860px, calc(100% - 32px)); max-height:calc(100vh - 48px); padding:0; border:1px solid var(--line); border-radius:18px;
+    background:#0F1117; color:var(--ink); box-shadow:0 30px 90px -20px rgba(0,0,0,0.9); }
+  .lay-dlg::backdrop{ background:rgba(5,6,9,0.55); }
+  .lay{ display:flex; flex-direction:column; max-height:calc(100vh - 50px); }
+  .lay-head{ padding:22px 26px 16px; border-bottom:1px solid var(--line-soft); }
+  .lay-head h2{ font-family:'Space Grotesk', sans-serif; font-size:20px; font-weight:600; }
+  .lay-head p{ margin-top:4px; font-size:13px; color:var(--ink-dim); max-width:600px; }
+  .lay-body{ padding:6px 26px 18px; overflow-y:auto; }
+  .lay-body section{ padding:18px 0; border-bottom:1px solid var(--line-soft); }
+  .lay-body section:last-child{ border-bottom:0; }
+  .lay-body h3{ font-size:13px; font-weight:600; color:var(--ink); margin-bottom:10px; }
+  .lay-opts{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
+  @media (max-width:700px){ .lay-opts{ grid-template-columns:1fr 1fr; } }
+  .lay-opt{ position:relative; display:flex; flex-direction:column; gap:3px; padding:10px; border:1px solid var(--line); border-radius:12px; cursor:pointer; background:rgba(255,255,255,0.02); }
+  .lay-opt input{ position:absolute; opacity:0; pointer-events:none; }
+  .lay-opt:hover{ border-color:rgba(124,131,255,0.4); }
+  .lay-opt:has(input:checked){ border-color:var(--accent); background:rgba(124,131,255,0.10); box-shadow:inset 0 0 0 1px var(--accent); }
+  .lay-opt:has(input:focus-visible){ outline:2px solid var(--accent); outline-offset:2px; }
+  .lay-name{ font-size:13.5px; font-weight:600; margin-top:6px; }
+  .lay-desc{ font-size:12px; color:var(--ink-faint); line-height:1.4; }
+  /* Miniatures des dispositions */
+  .wf{ position:relative; display:block; height:64px; border-radius:7px; background:#0A0B10; border:1px solid var(--line-soft); overflow:hidden; }
+  .wf i{ position:absolute; display:block; }
+  .wf-side{ left:0; top:0; bottom:0; width:26%; background:rgba(124,131,255,0.22); }
+  .wf-top{ left:0; right:0; top:0; height:0; background:rgba(124,131,255,0.22); }
+  .wf-main{ left:30%; right:6%; top:14%; bottom:12%; display:grid !important; gap:4px; align-content:start; }
+  .wf-main b{ display:block; height:7px; border-radius:2px; background:rgba(255,255,255,0.12); }
+  .wf-main b:first-child{ width:55%; background:rgba(255,255,255,0.22); }
+  .wf-compacte .wf-side{ width:10%; } .wf-compacte .wf-main{ left:16%; }
+  .wf-haut .wf-side{ display:none; } .wf-haut .wf-top{ height:16%; } .wf-haut .wf-main{ left:8%; right:8%; top:28%; }
+  .wf-focus .wf-side{ display:none; } .wf-focus .wf-main{ left:14%; right:14%; }
+  .lay-row{ display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  @media (max-width:700px){ .lay-row{ grid-template-columns:1fr; } }
+  .lay-seg{ display:flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .lay-seg label{ flex:1; position:relative; cursor:pointer; }
+  .lay-seg input{ position:absolute; opacity:0; }
+  .lay-seg span{ display:block; text-align:center; padding:9px 10px; font-size:13px; color:var(--ink-dim); }
+  .lay-seg label + label span{ border-left:1px solid var(--line); }
+  .lay-seg input:checked + span{ background:rgba(124,131,255,0.16); color:var(--ink); }
+  .lay-seg input:focus-visible + span{ outline:2px solid var(--accent); outline-offset:-2px; }
+  .lay-h3row{ display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:10px; }
+  .lay-h3row h3{ margin:0; }
+  .lay-tip{ font-size:12px; color:var(--ink-faint); }
+  .org{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; margin-bottom:12px; }
+  @media (max-width:700px){ .org{ grid-template-columns:1fr; } }
+  .org-g{ border:1px solid var(--line); border-radius:12px; background:rgba(255,255,255,0.015); }
+  .org-gh{ display:flex; align-items:center; gap:4px; padding:8px; border-bottom:1px solid var(--line-soft); }
+  .org-title{ flex:1; min-width:0; margin:0 !important; padding:6px 9px !important; font-weight:600; font-size:13px !important; }
+  .org-list{ list-style:none; margin:0; padding:6px; min-height:44px; border-radius:0 0 12px 12px; }
+  .org-list.drop-in{ background:rgba(124,131,255,0.08); box-shadow:inset 0 0 0 1px rgba(124,131,255,0.5); }
+  .org-it{ position:relative; display:grid; grid-template-columns:14px 16px 1fr auto auto auto auto; align-items:center; gap:7px; padding:5px 4px 5px 6px; border-radius:8px; font-size:13px; }
+  .org-it:hover{ background:rgba(255,255,255,0.03); }
+  .org-it > svg{ width:16px; height:16px; color:var(--ink-dim); }
+  .org-it.hid .org-name, .org-it.hid > svg{ opacity:0.4; }
+  .org-it.hid .org-name{ text-decoration:line-through; }
+  .org-it.dragging{ opacity:0.35; }
+  .org-it.drop-before::before, .org-it.drop-after::after{ content:''; position:absolute; left:6px; right:6px; height:2px; border-radius:2px; background:var(--accent); }
+  .org-it.drop-before::before{ top:-1px; } .org-it.drop-after::after{ bottom:-1px; }
+  .org-grip{ cursor:grab; color:var(--ink-faint); display:flex; }
+  .org-grip svg{ width:14px; height:14px; }
+  .org-name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .org-move{ width:auto !important; max-width:110px; margin:0 !important; padding:4px 22px 4px 8px !important; font-size:11.5px !important; }
+  .org-ico{ width:26px; height:26px; display:grid; place-items:center; border:0; border-radius:7px; background:none; color:var(--ink-faint); cursor:pointer; }
+  .org-ico svg{ width:15px; height:15px; }
+  .org-ico:hover:not(:disabled), .org-ico:focus-visible{ background:rgba(255,255,255,0.06); color:var(--ink); }
+  .org-ico.danger:hover:not(:disabled){ color:var(--bad); }
+  .org-ico:disabled{ opacity:0.3; cursor:default; }
+  .org-ico[aria-pressed="true"]{ color:var(--warn); }
+  .org-empty{ font-size:12px; color:var(--ink-faint); padding:10px; text-align:center; }
+  .lay-foot{ display:flex; align-items:center; gap:8px; padding:14px 26px; border-top:1px solid var(--line-soft); }
+  .lay-sp{ flex:1; }
+
+  /* ===== Roster find ===== */
+  .rf-bar{ display:grid; grid-template-columns:minmax(220px, 320px) minmax(0, 1fr); gap:14px; margin-bottom:22px; max-width:900px; }
+  @media (max-width:700px){ .rf-bar{ grid-template-columns:1fr; } }
+  .rf-bar .field-row{ margin:0; }
+  .rf-q input{ font-size:15px; }
+  #rf-out{ transition:opacity .15s ease; }
+  #rf-out.rf-loading{ opacity:0.55; }
+  .rf-empty{ padding:28px; border:1px dashed var(--line); border-radius:var(--radius); color:var(--ink-dim); font-size:14px; max-width:900px; }
+  .rf-empty code{ font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--accent-2); }
+  .rf-layout{ display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(260px, 1fr); gap:16px; align-items:start; max-width:1100px; }
+  .rf-layout.single{ grid-template-columns:minmax(0, 1fr); max-width:760px; }
+  @media (max-width:1000px){ .rf-layout{ grid-template-columns:1fr; } }
+  .rf-card{ border:1px solid var(--line); border-left:3px solid var(--dc); border-radius:var(--radius); background:var(--panel); padding:18px 20px; }
+  .rf-head{ display:flex; align-items:center; gap:9px; font-size:13px; color:var(--ink-dim); margin-bottom:14px; }
+  .rf-dot{ width:9px; height:9px; border-radius:50%; background:var(--dc); flex-shrink:0; }
+  .rf-tag{ margin-left:auto; font-size:11px; font-weight:600; color:var(--good); border:1px solid rgba(79,216,149,0.35); background:rgba(79,216,149,0.08); padding:2px 8px; border-radius:999px; }
+  .rf-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:14px 20px; }
+  .rf-f{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+  .rf-k{ font-size:11.5px; color:var(--ink-faint); }
+  .rf-v{ font-size:15px; font-weight:600; overflow-wrap:anywhere; }
+  .rf-v.mono{ font-family:'JetBrains Mono', monospace; font-weight:500; font-size:14px; }
+  .rf-none{ color:var(--ink-faint); font-weight:400; font-size:13.5px; }
+  .rf-cmd{ margin-top:18px; }
+  .rf-cmd-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+  .rf-code{ margin:0; padding:12px 14px; background:#0A0B10; border:1px solid var(--line-soft); border-radius:10px; font:500 13px/1.55 'JetBrains Mono', monospace;
+    color:#D6D9FF; white-space:pre-wrap; overflow-wrap:anywhere; max-height:240px; overflow:auto; }
+  .rf-notes{ margin-top:16px; }
+  .rf-notes dl{ display:grid; grid-template-columns:auto 1fr; gap:6px 14px; margin-top:6px; font-size:13.5px; }
+  .rf-notes dt{ font-weight:600; }
+  .rf-notes dd{ margin:0; color:var(--ink-dim); }
+  .rf-foot{ margin-top:16px; padding-top:12px; border-top:1px solid var(--line-soft); font-size:12px; color:var(--ink-faint); }
+  .rf-others h3{ font-size:12.5px; font-weight:600; color:var(--ink-dim); margin-bottom:8px; }
+  .rf-others ul{ list-style:none; margin:0; padding:4px; border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); max-height:460px; overflow-y:auto; }
+  .rf-others li{ display:grid; grid-template-columns:9px auto 1fr auto; align-items:center; gap:10px; padding:8px 10px; border-radius:8px; cursor:pointer; font-size:13px; }
+  .rf-others li:hover{ background:rgba(255,255,255,0.03); }
+  .rf-others li.on{ background:rgba(124,131,255,0.14); }
+  .rf-others li:focus-visible{ outline:2px solid var(--accent); outline-offset:-2px; }
+  .rf-others .mono{ font-family:'JetBrains Mono', monospace; font-size:12.5px; }
+  .rf-rp{ color:var(--ink-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .rf-dn{ color:var(--ink-faint); font-size:11.5px; white-space:nowrap; }
 </style>
 </head>
 <body>
@@ -892,6 +1084,7 @@
     status: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-7 4 14 2-7h6"/></svg>',
     stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
     replays: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4-2.5-4-2.5z"/></svg>',
+    rosterFind: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="12" height="15" rx="2"/><path d="M7 8.5h5M7 12h3"/><circle cx="16.5" cy="15.5" r="3.2"/><path d="M18.8 17.8L21 20"/></svg>',
     live: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></svg>',
   };
 
@@ -901,6 +1094,7 @@
     live: { title: 'En direct', subtitle: "Serveurs ouverts, joueurs par équipe, code d'alerte, raids, brèches et derniers évènements du site." },
     dossier: { title: 'Dossier', subtitle: "Recherche croisée d'un joueur : rosters, sanctions et absences réunis." },
     rosters: { title: 'Rosters', subtitle: "Effectifs par département, avec la commande de rôle prête à copier." },
+    rosterFind: { title: 'Roster find', subtitle: 'Retrouver la commande d\u2019un agent par son pseudo Roblox, comme /roster find sur Discord.' },
     customRosters: { title: 'Rosters manuels', subtitle: 'Compléments des rosters par département (partie de morph, précisions), modifiables case par case.' },
     sanctions: { title: 'Sanctions', subtitle: 'Historique des sanctions : ajout, modification et retrait selon ton grade.' },
     absences: { title: 'Absences', subtitle: 'Déclarations en cours, RP comme Staff, tous serveurs confondus.' },
@@ -915,12 +1109,388 @@
   };
 
   const NAV_GROUPS = [
-    { title: 'Supervision', tabs: ['live', 'stats', 'replays'] },
-    { title: 'Personnel', tabs: ['dossier', 'rosters', 'customRosters', 'absences', 'applications', 'affiliates', 'jobs', 'team'] },
-    { title: 'Modération', tabs: ['sanctions', 'rpbans'] },
-    { title: 'Événements', tabs: ['animations'] },
-    { title: 'Système', tabs: ['permissions', 'status'] },
+    { id: 'supervision', title: 'Supervision', tabs: ['live', 'stats', 'replays'] },
+    { id: 'personnel', title: 'Personnel', tabs: ['dossier', 'rosters', 'rosterFind', 'customRosters', 'absences', 'applications', 'affiliates', 'jobs', 'team'] },
+    { id: 'moderation', title: 'Modération', tabs: ['sanctions', 'rpbans'] },
+    { id: 'evenements', title: 'Événements', tabs: ['animations'] },
+    { id: 'systeme', title: 'Système', tabs: ['permissions', 'status'] },
   ];
+
+  // -----------------------------------------------------------------
+  // Disposition et rangement de la console (préférences par compte)
+  // -----------------------------------------------------------------
+  const LAYOUTS = [
+    { id: 'classique', name: 'Classique', desc: 'Menu latéral avec ses catégories.' },
+    { id: 'compacte', name: 'Compacte', desc: 'Menu réduit aux icônes, plus de place pour le contenu.' },
+    { id: 'haut', name: 'Barre du haut', desc: 'Onglets en haut, contenu sur toute la largeur.' },
+    { id: 'focus', name: 'Focus', desc: 'Aucun menu visible : on change d\u2019onglet avec Ctrl+K.' },
+  ];
+  const PREFS_KEY = 'vs_console_prefs';
+  const UI_ICONS = {
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg>',
+    layout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15M9.5 10h11"/></svg>',
+    grip: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>',
+    up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
+    eyeOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16"/><path d="M9.9 5.8A9.8 9.8 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.9 3.7M6.5 7.6A16.7 16.7 0 0 0 2.5 12s3.5 6.5 9.5 6.5a9.6 9.6 0 0 0 4.1-.9"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l1 12.5h9l1-12.5M9.5 7V4.5h5V7"/></svg>',
+  };
+
+  let allowedTabs = [];
+  let prefs = null;
+  let affPillCount = 0;
+
+  const clonePrefs = (p) => JSON.parse(JSON.stringify(p));
+  function defaultPrefs() {
+    return { v: 1, layout: 'classique', density: 'confort', start: '', hidden: [],
+      groups: NAV_GROUPS.map((g) => ({ id: g.id, title: g.title, tabs: [...g.tabs] })) };
+  }
+  function normalizePrefs(p) {
+    const d = defaultPrefs();
+    if (!p || typeof p !== 'object') return d;
+    return {
+      v: 1,
+      layout: LAYOUTS.some((l) => l.id === p.layout) ? p.layout : d.layout,
+      density: p.density === 'dense' ? 'dense' : 'confort',
+      start: typeof p.start === 'string' ? p.start : '',
+      hidden: Array.isArray(p.hidden) ? p.hidden.filter((t) => TAB_META[t]) : [],
+      groups: Array.isArray(p.groups) && p.groups.length
+        ? p.groups.map((g, i) => ({ id: String(g.id || `g${i}`), title: String(g.title || 'Sans titre').slice(0, 32), tabs: (g.tabs || []).filter((t) => TAB_META[t]) }))
+        : d.groups,
+    };
+  }
+  // Catégories telles qu'affichées : seulement les onglets autorisés, et les
+  // onglets autorisés absents du rangement (nouveaux) dans leur catégorie d'origine.
+  function effectiveGroups(p = prefs) {
+    const placed = new Set();
+    const groups = p.groups.map((g) => ({ ...g, tabs: g.tabs.filter((t) => allowedTabs.includes(t) && !placed.has(t) && placed.add(t)) }));
+    allowedTabs.filter((t) => !placed.has(t)).forEach((t) => {
+      const home = NAV_GROUPS.find((g) => g.tabs.includes(t));
+      let g = groups.find((x) => x.id === home?.id) || groups[groups.length - 1];
+      if (!g) { g = { id: 'autres', title: 'Autres', tabs: [] }; groups.push(g); }
+      g.tabs.push(t);
+    });
+    return groups;
+  }
+  const visibleTabs = () => effectiveGroups().flatMap((g) => g.tabs).filter((t) => !prefs.hidden.includes(t));
+  const groupOf = (tabId) => effectiveGroups().find((g) => g.tabs.includes(tabId));
+
+  function loadLocalPrefs() {
+    try { prefs = normalizePrefs(JSON.parse(localStorage.getItem(PREFS_KEY) || 'null')); } catch (e) { prefs = defaultPrefs(); }
+  }
+  let prefsSaveTimer = null;
+  function savePrefs() {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    clearTimeout(prefsSaveTimer);
+    prefsSaveTimer = setTimeout(() => {
+      apiFetch('/api/admin/prefs', { method: 'PUT', body: JSON.stringify({ prefs }) })
+        .catch(() => showToast('Disposition gardée sur cet appareil seulement : la synchronisation a échoué.', 'error'));
+    }, 400);
+  }
+  // Les préférences du compte priment sur la copie locale (autre appareil)
+  async function syncPrefsFromServer() {
+    try {
+      const { prefs: remote } = await apiFetch('/api/admin/prefs');
+      if (!remote) return;
+      const next = normalizePrefs(remote);
+      if (JSON.stringify(next) === JSON.stringify(prefs)) return;
+      prefs = next;
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      applyLayout();
+    } catch (e) { /* hors ligne : la copie locale suffit */ }
+  }
+
+  function applyLayout() {
+    LAYOUTS.forEach((l) => consoleRoot.classList.toggle(`layout-${l.id}`, prefs.layout === l.id));
+    consoleRoot.classList.toggle('density-dense', prefs.density === 'dense');
+    renderNav();
+  }
+
+  function renderNav() {
+    const nav = consoleRoot.querySelector('.sidebar-nav');
+    if (!nav) return;
+    // Tout masqué (possible en Focus) : le menu affiche quand même tout
+    const hidden = visibleTabs().length ? prefs.hidden : [];
+    nav.innerHTML = effectiveGroups()
+      .map((g) => ({ ...g, tabs: g.tabs.filter((t) => !hidden.includes(t)) }))
+      .filter((g) => g.tabs.length)
+      .map((g) => `<div class="nav-group">
+        <div class="nav-group-title">${escapeHtml(g.title)}</div>
+        ${g.tabs.map((id) => `<button class="nav-item${id === activeTab ? ' active' : ''}" data-tab="${id}" data-label="${escapeHtml(TAB_META[id].title)}">${ICONS[id]}<span>${TAB_META[id].title}</span></button>`).join('')}
+      </div>`).join('');
+    nav.querySelectorAll('.nav-item').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    if (affPillCount) setAffiliatesPill(affPillCount);
+    if (activeTab) updateCrumb(activeTab);
+  }
+  function updateCrumb(tabId) {
+    const g = groupOf(tabId);
+    const crumb = document.getElementById('console-crumb');
+    if (crumb) crumb.textContent = `Console / ${g ? g.title : ''}`;
+  }
+
+  // ---------- Aller à un onglet (Ctrl+K) ----------
+  function openPalette() {
+    if (document.querySelector('.cmdk')) return;
+    const items = effectiveGroups().flatMap((g) => g.tabs.map((id) => ({ id, group: g.title, hidden: prefs.hidden.includes(id) })));
+    const dlg = document.createElement('dialog');
+    dlg.className = 'cmdk';
+    dlg.setAttribute('aria-label', 'Aller à un onglet');
+    dlg.innerHTML = `<div class="cmdk-in">${UI_ICONS.search}<input type="text" placeholder="Aller à un onglet…" aria-label="Rechercher un onglet" role="combobox" aria-expanded="true" aria-controls="cmdk-list" autocomplete="off"><kbd>Échap</kbd></div>
+      <ul class="cmdk-list" id="cmdk-list" role="listbox"></ul>`;
+    document.body.append(dlg);
+    const input = dlg.querySelector('input');
+    const list = dlg.querySelector('ul');
+    let shown = [];
+    let sel = 0;
+    const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const draw = () => {
+      const q = norm(input.value.trim());
+      // Le nom de l'onglet compte plus que sa catégorie, puis que sa description
+      const rank = (it) => {
+        if (!q) return 0;
+        const t = norm(TAB_META[it.id].title);
+        if (t.startsWith(q)) return 1;
+        if (t.includes(q)) return 2;
+        if (norm(it.group).includes(q)) return 3;
+        return norm(TAB_META[it.id].subtitle).includes(q) ? 4 : -1;
+      };
+      shown = items.map((it, i) => ({ it, r: rank(it), i })).filter((x) => x.r >= 0).sort((x, y) => x.r - y.r || x.i - y.i).map((x) => x.it);
+      sel = Math.min(sel, Math.max(shown.length - 1, 0));
+      list.innerHTML = shown.length ? shown.map((it, i) => `<li role="option" id="cmdk-${it.id}" data-tab="${it.id}" aria-selected="${i === sel}" class="${i === sel ? 'on' : ''}${it.id === activeTab ? ' cur' : ''}">
+          ${ICONS[it.id]}<span class="cmdk-t">${escapeHtml(TAB_META[it.id].title)}</span>
+          <span class="cmdk-g">${escapeHtml(it.group)}${it.hidden ? ' · masqué du menu' : ''}</span></li>`).join('')
+        : '<li class="cmdk-empty">Aucun onglet ne correspond.</li>';
+      input.setAttribute('aria-activedescendant', shown[sel] ? `cmdk-${shown[sel].id}` : '');
+      list.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
+    };
+    const go = (id) => { dlg.close(); if (id) switchTab(id); };
+    input.addEventListener('input', () => { sel = 0; draw(); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, shown.length - 1); draw(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); draw(); }
+      else if (e.key === 'Enter') { e.preventDefault(); go(shown[sel]?.id); }
+    });
+    list.addEventListener('click', (e) => { const li = e.target.closest('[data-tab]'); if (li) go(li.dataset.tab); });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => dlg.remove());
+    draw();
+    dlg.showModal();
+    input.focus();
+  }
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && consoleRoot.querySelector('.sidebar-nav')) {
+      e.preventDefault();
+      openPalette();
+    }
+  });
+
+  // ---------- Disposition et rangement du menu ----------
+  function openLayoutDialog() {
+    if (document.querySelector('.lay-dlg')) return;
+    const saved = clonePrefs(prefs);
+    // Brouillon : les catégories avec seulement les onglets autorisés
+    const draft = clonePrefs(prefs);
+    draft.groups = effectiveGroups(draft).map((g) => ({ ...g, tabs: [...g.tabs] }));
+    let committed = false;
+    const dlg = document.createElement('dialog');
+    dlg.className = 'lay-dlg';
+    dlg.setAttribute('aria-labelledby', 'lay-title');
+    document.body.append(dlg);
+
+    const preview = () => { prefs = clonePrefs(draft); applyLayout(); };
+    const wire = (id) => `<span class="wf wf-${id}" aria-hidden="true"><i class="wf-side"></i><i class="wf-top"></i><i class="wf-main"><b></b><b></b><b></b></i></span>`;
+
+    function render() {
+      const startOpts = draft.groups.flatMap((g) => g.tabs);
+      dlg.innerHTML = `<form method="dialog" class="lay">
+        <div class="lay-head"><h2 id="lay-title">Disposition de la console</h2>
+          <p>Vos réglages sont enregistrés sur votre compte et vous suivent sur tous vos appareils. Les autres membres de l\u2019équipe gardent les leurs.</p></div>
+        <div class="lay-body">
+          <section><h3>Disposition</h3>
+            <div class="lay-opts" role="radiogroup" aria-label="Disposition">
+              ${LAYOUTS.map((l) => `<label class="lay-opt"><input type="radio" name="layout" value="${l.id}" ${draft.layout === l.id ? 'checked' : ''}>
+                ${wire(l.id)}<span class="lay-name">${l.name}</span><span class="lay-desc">${l.desc}</span></label>`).join('')}
+            </div></section>
+          <section class="lay-row">
+            <div><h3>Densité</h3><div class="lay-seg" role="radiogroup" aria-label="Densité">
+              <label><input type="radio" name="density" value="confort" ${draft.density === 'confort' ? 'checked' : ''}><span>Confortable</span></label>
+              <label><input type="radio" name="density" value="dense" ${draft.density === 'dense' ? 'checked' : ''}><span>Dense</span></label></div></div>
+            <div><h3><label for="lay-start">Onglet à l\u2019ouverture</label></h3>
+              <select id="lay-start"><option value="">Le premier du menu</option>
+                ${startOpts.map((t) => `<option value="${t}" ${draft.start === t ? 'selected' : ''}>${escapeHtml(TAB_META[t].title)}</option>`).join('')}</select></div>
+          </section>
+          <section><div class="lay-h3row"><h3>Menu</h3><span class="lay-tip">Glissez les onglets par la poignée, ou utilisez les flèches. L\u2019œil masque un onglet du menu ; il reste accessible avec Ctrl+K.</span></div>
+            <div class="org">${draft.groups.map((g, gi) => `<div class="org-g" data-g="${gi}">
+              <div class="org-gh">
+                <input class="org-title" type="text" value="${escapeHtml(g.title)}" maxlength="32" aria-label="Nom de la catégorie ${gi + 1}">
+                <button type="button" class="org-ico" data-act="gup" ${gi === 0 ? 'disabled' : ''} aria-label="Monter la catégorie ${escapeHtml(g.title)}" title="Monter la catégorie">${UI_ICONS.up}</button>
+                <button type="button" class="org-ico" data-act="gdown" ${gi === draft.groups.length - 1 ? 'disabled' : ''} aria-label="Descendre la catégorie ${escapeHtml(g.title)}" title="Descendre la catégorie">${UI_ICONS.down}</button>
+                <button type="button" class="org-ico danger" data-act="gdel" ${g.tabs.length ? 'disabled title="Videz la catégorie pour la supprimer"' : 'title="Supprimer la catégorie"'} aria-label="Supprimer la catégorie ${escapeHtml(g.title)}">${UI_ICONS.trash}</button>
+              </div>
+              <ul class="org-list" data-g="${gi}">
+                ${g.tabs.map((t, ti) => {
+                  const hid = draft.hidden.includes(t);
+                  return `<li class="org-it${hid ? ' hid' : ''}" draggable="true" data-tab="${t}" data-g="${gi}" data-i="${ti}">
+                    <span class="org-grip" aria-hidden="true">${UI_ICONS.grip}</span>${ICONS[t]}<span class="org-name">${escapeHtml(TAB_META[t].title)}</span>
+                    <select class="org-move" aria-label="Catégorie de ${escapeHtml(TAB_META[t].title)}">${draft.groups.map((x, xi) => `<option value="${xi}" ${xi === gi ? 'selected' : ''}>${escapeHtml(x.title)}</option>`).join('')}</select>
+                    <button type="button" class="org-ico" data-act="up" ${gi === 0 && ti === 0 ? 'disabled' : ''} aria-label="Monter ${escapeHtml(TAB_META[t].title)}" title="Monter">${UI_ICONS.up}</button>
+                    <button type="button" class="org-ico" data-act="down" ${gi === draft.groups.length - 1 && ti === g.tabs.length - 1 ? 'disabled' : ''} aria-label="Descendre ${escapeHtml(TAB_META[t].title)}" title="Descendre">${UI_ICONS.down}</button>
+                    <button type="button" class="org-ico" data-act="hide" aria-pressed="${hid}" aria-label="${hid ? 'Afficher' : 'Masquer'} ${escapeHtml(TAB_META[t].title)} dans le menu" title="${hid ? 'Afficher dans le menu' : 'Masquer du menu'}">${hid ? UI_ICONS.eyeOff : UI_ICONS.eye}</button>
+                  </li>`;
+                }).join('')}
+                ${g.tabs.length ? '' : '<li class="org-empty">Catégorie vide : glissez-y un onglet.</li>'}
+              </ul></div>`).join('')}
+            </div>
+            <button type="button" class="btn small ghost" data-act="gadd" ${draft.groups.length >= 12 ? 'disabled' : ''}>Ajouter une catégorie</button>
+          </section>
+        </div>
+        <div class="lay-foot">
+          <button type="button" class="btn small ghost" data-act="reset">Revenir aux réglages d\u2019origine</button>
+          <span class="lay-sp"></span>
+          <button type="button" class="btn small ghost" data-act="cancel">Annuler</button>
+          <button type="submit" class="btn small" data-act="save">Enregistrer</button>
+        </div>
+      </form>`;
+    }
+
+    // Déplace l'onglet (g, i) vers la catégorie tg, à la position ti
+    const move = (g, i, tg, ti) => {
+      const [t] = draft.groups[g].tabs.splice(i, 1);
+      draft.groups[tg].tabs.splice(Math.max(0, Math.min(ti, draft.groups[tg].tabs.length)), 0, t);
+      return t;
+    };
+    const rerender = (focusSel) => {
+      render(); preview();
+      if (focusSel) dlg.querySelector(focusSel)?.focus();
+    };
+
+    dlg.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.name === 'layout') { draft.layout = t.value; preview(); }
+      else if (t.name === 'density') { draft.density = t.value; preview(); }
+      else if (t.id === 'lay-start') { draft.start = t.value; }
+      else if (t.classList.contains('org-move')) {
+        const li = t.closest('.org-it');
+        const tab = move(+li.dataset.g, +li.dataset.i, +t.value, Infinity);
+        rerender(`.org-it[data-tab="${tab}"] .org-move`);
+      }
+    });
+    dlg.addEventListener('input', (e) => {
+      if (!e.target.classList.contains('org-title')) return;
+      const gi = +e.target.closest('.org-g').dataset.g;
+      draft.groups[gi].title = e.target.value.slice(0, 32) || 'Sans titre';
+      // Les listes « catégorie » des onglets suivent le nouveau nom
+      dlg.querySelectorAll(`.org-move option[value="${gi}"]`).forEach((o) => { o.textContent = draft.groups[gi].title; });
+      preview();
+    });
+    dlg.addEventListener('focusout', (e) => {
+      // Met à jour les listes « catégorie » après un renommage
+      if (e.target.classList?.contains('org-title')) { const v = e.target.closest('.org-g').dataset.g; render(); dlg.querySelector(`.org-g[data-g="${v}"] .org-title`); }
+    });
+    dlg.addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-act]');
+      if (!b || b.disabled) return;
+      const act = b.dataset.act;
+      const li = b.closest('.org-it');
+      const gEl = b.closest('.org-g');
+      if (act === 'up' || act === 'down') {
+        const g = +li.dataset.g, i = +li.dataset.i;
+        if (act === 'up') { if (i > 0) move(g, i, g, i - 1); else move(g, i, g - 1, Infinity); }
+        else if (i < draft.groups[g].tabs.length - 1) move(g, i, g, i + 1); else move(g, i, g + 1, 0);
+        rerender(`.org-it[data-tab="${li.dataset.tab}"] [data-act="${act}"]:not([disabled])`);
+      } else if (act === 'hide') {
+        const t = li.dataset.tab;
+        draft.hidden = draft.hidden.includes(t) ? draft.hidden.filter((x) => x !== t) : [...draft.hidden, t];
+        if (!draft.groups.flatMap((g) => g.tabs).some((x) => !draft.hidden.includes(x)) && draft.layout !== 'focus') {
+          draft.hidden = draft.hidden.filter((x) => x !== t);
+          showToast('Gardez au moins un onglet dans le menu.', 'error');
+        }
+        rerender(`.org-it[data-tab="${t}"] [data-act="hide"]`);
+      } else if (act === 'gup' || act === 'gdown') {
+        const gi = +gEl.dataset.g, to = act === 'gup' ? gi - 1 : gi + 1;
+        [draft.groups[gi], draft.groups[to]] = [draft.groups[to], draft.groups[gi]];
+        rerender(`.org-g[data-g="${to}"] [data-act="${act}"]:not([disabled])`);
+      } else if (act === 'gdel') {
+        draft.groups.splice(+gEl.dataset.g, 1);
+        rerender('[data-act="gadd"]');
+      } else if (act === 'gadd') {
+        let n = draft.groups.length + 1;
+        while (draft.groups.some((g) => g.id === `perso${n}`)) n += 1;
+        draft.groups.push({ id: `perso${n}`, title: 'Nouvelle catégorie', tabs: [] });
+        rerender(`.org-g[data-g="${draft.groups.length - 1}"] .org-title`);
+        dlg.querySelector(`.org-g[data-g="${draft.groups.length - 1}"] .org-title`)?.select();
+      } else if (act === 'reset') {
+        if (!confirm('Revenir à la disposition classique et au menu d\u2019origine ?')) return;
+        Object.assign(draft, defaultPrefs());
+        draft.groups = effectiveGroups(draft).map((g) => ({ ...g, tabs: [...g.tabs] }));
+        rerender();
+      } else if (act === 'cancel') {
+        dlg.close();
+      }
+    });
+
+    // Glisser-déposer des onglets, entre catégories comprises
+    let dragged = null;
+    dlg.addEventListener('dragstart', (e) => {
+      const li = e.target.closest?.('.org-it');
+      if (!li) return;
+      dragged = { g: +li.dataset.g, i: +li.dataset.i, tab: li.dataset.tab };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', li.dataset.tab);
+      requestAnimationFrame(() => li.classList.add('dragging'));
+    });
+    dlg.addEventListener('dragend', () => { dragged = null; dlg.querySelectorAll('.drop-before, .drop-after, .drop-in, .dragging').forEach((x) => x.classList.remove('drop-before', 'drop-after', 'drop-in', 'dragging')); });
+    const target = (e) => {
+      const list = e.target.closest?.('.org-list');
+      if (!list) return null;
+      const li = e.target.closest('.org-it');
+      if (!li) return { g: +list.dataset.g, i: Infinity, el: list, where: 'in' };
+      const r = li.getBoundingClientRect();
+      const after = e.clientY > r.top + r.height / 2;
+      return { g: +li.dataset.g, i: +li.dataset.i + (after ? 1 : 0), el: li, where: after ? 'after' : 'before' };
+    };
+    dlg.addEventListener('dragover', (e) => {
+      if (!dragged) return;
+      const t = target(e);
+      if (!t) return;
+      e.preventDefault();
+      dlg.querySelectorAll('.drop-before, .drop-after, .drop-in').forEach((x) => x.classList.remove('drop-before', 'drop-after', 'drop-in'));
+      t.el.classList.add(`drop-${t.where}`);
+    });
+    dlg.addEventListener('drop', (e) => {
+      if (!dragged) return;
+      const t = target(e);
+      if (!t) return;
+      e.preventDefault();
+      let ti = t.i;
+      if (t.g === dragged.g && ti > dragged.i) ti -= 1;
+      move(dragged.g, dragged.i, t.g, ti);
+      const tab = dragged.tab;
+      dragged = null;
+      rerender(`.org-it[data-tab="${tab}"] .org-move`);
+    });
+
+    dlg.addEventListener('submit', (e) => {
+      e.preventDefault();
+      draft.groups = draft.groups.map((g) => ({ ...g, title: g.title.trim() || 'Sans titre' }));
+      prefs = clonePrefs(draft);
+      committed = true;
+      applyLayout();
+      savePrefs();
+      dlg.close();
+      showToast('Disposition enregistrée.', 'success');
+    });
+    dlg.addEventListener('close', () => {
+      if (!committed) { prefs = saved; applyLayout(); }
+      dlg.remove();
+      document.getElementById('open-layout')?.focus();
+    });
+    render();
+    dlg.showModal();
+    dlg.querySelector('input[name="layout"]:checked')?.focus();
+  }
+
 
   function renderLoggedOut() {
     consoleRoot.innerHTML = `
@@ -955,6 +1525,7 @@
     if (context.isAdminAnywhere || context.canManageSanctions) tabs.push('replays');
     if (context.isAdminAnywhere) tabs.push('dossier');
     if (context.rosterLevel) tabs.push('rosters');
+    if (context.rosterLevel || context.canRosterFind) tabs.push('rosterFind');
     if (context.rosterLevel) tabs.push('customRosters');
     if (context.canManageSanctions) tabs.push('sanctions');
     if (context.canManageAbsences) tabs.push('absences');
@@ -971,10 +1542,9 @@
       .map((r) => `<span class="clearance-badge">${escapeHtml(r)}</span>`)
       .join('');
 
-    // Onglets regroupés par catégorie dans la barre latérale.
-    const navGroups = NAV_GROUPS
-      .map((g) => ({ ...g, tabs: g.tabs.filter((id) => tabs.includes(id)) }))
-      .filter((g) => g.tabs.length);
+    // Onglets autorisés, rangés selon les préférences de l'admin
+    allowedTabs = tabs;
+    loadLocalPrefs();
 
     consoleRoot.innerHTML = `
       <aside class="sidebar">
@@ -986,14 +1556,7 @@
           <span class="clearance-label">Clairance</span>
           <div class="clearance-badges">${badges}</div>
         </div>
-        <nav class="sidebar-nav">
-          ${navGroups
-            .map((g) => `<div class="nav-group">
-              <div class="nav-group-title">${escapeHtml(g.title)}</div>
-              ${g.tabs.map((id) => `<button class="nav-item" data-tab="${id}">${ICONS[id]}<span>${TAB_META[id].title}</span></button>`).join('')}
-            </div>`)
-            .join('')}
-        </nav>
+        <nav class="sidebar-nav" aria-label="Menu de la console"></nav>
         <div class="sidebar-footer">
           <span class="mono">Voidline Studio · en ligne</span>
         </div>
@@ -1005,6 +1568,10 @@
             <div class="crumb" id="console-crumb">Console</div>
             <h1 id="console-title"></h1>
             <p id="console-subtitle"></p>
+          </div>
+          <div class="head-tools">
+            <button class="head-btn" id="open-palette" type="button" title="Aller à un onglet (Ctrl+K)">${UI_ICONS.search}<span>Aller à…</span><kbd>Ctrl K</kbd></button>
+            <button class="head-btn icon" id="open-layout" type="button" aria-label="Disposition et rangement du menu" title="Disposition et rangement du menu">${UI_ICONS.layout}</button>
           </div>
           <div class="page-clock" id="console-clock"></div>
         </div>
@@ -1020,10 +1587,11 @@
     const clockTimer = setInterval(tick, 15000);
     tick();
 
-    consoleRoot.querySelectorAll('.nav-item').forEach((btn) => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
+    applyLayout();
+    document.getElementById('open-palette').addEventListener('click', openPalette);
+    document.getElementById('open-layout').addEventListener('click', openLayoutDialog);
     if (tabs.includes('affiliates')) refreshAffiliatesPill();
+    syncPrefsFromServer();
 
     // lien direct vers un replay (alertes Discord : #replay=ID)
     const wantedReplay = (location.hash.match(/replay=([\w-]+)/) || [])[1];
@@ -1031,7 +1599,8 @@
       pendingReplayId = wantedReplay;
       switchTab('replays');
     } else {
-      switchTab(tabs[0]);
+      const firstTab = tabs.includes(prefs.start) ? prefs.start : (visibleTabs()[0] || tabs[0]);
+      switchTab(firstTab);
     }
   }
 
@@ -1044,8 +1613,7 @@
     document.getElementById('console-title').textContent = meta.title;
     document.getElementById('console-subtitle').textContent = meta.subtitle;
     document.getElementById('console-icon').innerHTML = ICONS[tabId] || '';
-    const group = NAV_GROUPS.find((g) => g.tabs.includes(tabId));
-    document.getElementById('console-crumb').textContent = `Console / ${group ? group.title : ''}`;
+    updateCrumb(tabId);
     // relance l'animation d'entrée du contenu
     const body = document.getElementById('console-body');
     body.style.animation = 'none';
@@ -1061,6 +1629,7 @@
     else if (tabId === 'replays') loadReplaysTab();
     else if (tabId === 'dossier') loadDossierTab();
     else if (tabId === 'rosters') loadRostersTab();
+    else if (tabId === 'rosterFind') loadRosterFindTab();
     else if (tabId === 'customRosters') loadCustomRostersTab();
     else if (tabId === 'sanctions') loadSanctionsTab();
     else if (tabId === 'absences') loadAbsencesTab();
@@ -3291,6 +3860,7 @@
 
   // Pastille du menu : nombre de pages libres en attente de validation
   function setAffiliatesPill(count) {
+    affPillCount = count || 0;
     const item = document.querySelector('.nav-item[data-tab="affiliates"]');
     if (!item) return;
     let pill = item.querySelector('.nav-pill');
@@ -4909,6 +5479,118 @@
   // -----------------------------------------------------------------
   // Point d'entrée
   // -----------------------------------------------------------------
+  // -----------------------------------------------------------------
+  // Onglet Roster find : /roster find dans la console
+  // -----------------------------------------------------------------
+  const RF_DEPT_KEY = 'vs_rfind_dept';
+  async function loadRosterFindTab() {
+    const body = document.getElementById('console-body');
+    body.innerHTML = '<div class="center-msg">Chargement des départements…</div>';
+    let depts;
+    try {
+      ({ depts } = await apiFetch('/api/admin/roster-find'));
+    } catch (err) {
+      body.innerHTML = `<div class="center-msg">Erreur : ${escapeHtml(err.message)}</div>`;
+      return;
+    }
+    if (activeTab !== 'rosterFind') return;
+    const bySite = (site) => depts.filter((d) => d.site === site);
+    const total = (site) => bySite(site).reduce((n, d) => n + d.count, 0);
+    const saved = localStorage.getItem(RF_DEPT_KEY) || 'all:site15';
+    const valid = (v) => v === 'all:site15' || v === 'all:zone17' || depts.some((d) => d.id === v);
+    const start = valid(saved) ? saved : 'all:site15';
+    const opt = (v, label) => `<option value="${escapeHtml(v)}" ${v === start ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+    const group = (site, name, allLabel) => (bySite(site).length ? `<optgroup label="${name}">
+        ${opt(`all:${site}`, `${allLabel} (${total(site)} agents)`)}
+        ${bySite(site).map((d) => opt(d.id, `${d.name} (${d.count})`)).join('')}</optgroup>` : '');
+
+    body.innerHTML = `
+      <div class="rf-bar">
+        <div class="field-row rf-dept"><label for="rf-dept">Département</label>
+          <select id="rf-dept">${group('site15', 'Site-15', 'Tout Site-15')}${group('zone17', 'Zone-17', 'Toute la Zone-17')}</select></div>
+        <div class="field-row rf-q"><label for="rf-q">Pseudo Roblox ou pseudo RP</label>
+          <input type="search" id="rf-q" placeholder="Ex. : Sans_Argent ou C.FLANDEU" autocomplete="off" spellcheck="false" maxlength="40"></div>
+      </div>
+      <div id="rf-out" aria-live="polite"><div class="rf-empty">Tapez un pseudo : les agents correspondants s\u2019affichent au fur et à mesure, comme avec <code>/roster find</code> sur Discord.</div></div>`;
+
+    const sel = document.getElementById('rf-dept');
+    const input = document.getElementById('rf-q');
+    const out = document.getElementById('rf-out');
+    let results = [];
+    let current = 0;
+    let seq = 0;
+    let timer = null;
+
+    const field = (label, value, mono) => `<div class="rf-f"><span class="rf-k">${label}</span><span class="rf-v${mono ? ' mono' : ''}">${value ? escapeHtml(value) : '<span class="rf-none">Non renseigné</span>'}</span></div>`;
+    function card(r) {
+      return `<article class="rf-card" style="--dc:${escapeHtml(r.dept.color)}">
+        <div class="rf-head"><span class="rf-dot"></span><span>${escapeHtml(r.dept.name)}</span>${r.exact ? '<span class="rf-tag">Pseudo exact</span>' : ''}</div>
+        <div class="rf-grid">
+          ${field('Pseudo Roblox', r.username, true)}
+          ${field('Pseudo RP', r.name)}
+          ${field('Grade', r.rank)}
+          ${r.division ? field('Division', r.division) : ''}
+        </div>
+        <div class="rf-cmd">
+          <div class="rf-cmd-h"><span class="rf-k">CMD RUN</span>${r.command ? '<button type="button" class="btn small rf-copy">Copier la commande</button>' : ''}</div>
+          ${r.command ? `<pre class="rf-code">${escapeHtml(r.command)}</pre>` : '<p class="rf-none">Aucune commande enregistrée.</p>'}
+        </div>
+        ${r.extras && r.extras.notes.length ? `<div class="rf-notes"><span class="rf-k">Précisions</span>
+          <dl>${r.extras.notes.map((n) => `<dt>${escapeHtml(n.label)}</dt><dd>${escapeHtml(n.value)}</dd>`).join('')}</dl></div>` : ''}
+        ${r.extras && r.extras.rosters.length ? `<div class="rf-foot">Complété par ${escapeHtml(r.extras.rosters.join(', '))}</div>` : ''}
+      </article>`;
+    }
+    function draw(totalCount) {
+      if (!input.value.trim()) {
+        out.innerHTML = '<div class="rf-empty">Tapez un pseudo : les agents correspondants s\u2019affichent au fur et à mesure, comme avec <code>/roster find</code> sur Discord.</div>';
+        return;
+      }
+      if (!results.length) {
+        out.innerHTML = `<div class="rf-empty">Aucun agent trouvé pour « ${escapeHtml(input.value.trim())} » dans ${escapeHtml(sel.options[sel.selectedIndex].text.replace(/\s*\(\d+( agents)?\)$/, ''))}.</div>`;
+        return;
+      }
+      const others = results.length > 1 ? `<div class="rf-others"><h3>${totalCount > results.length ? `${results.length} premiers agents sur ${totalCount}` : `${results.length} agents trouvés`}</h3>
+        <ul role="listbox" aria-label="Agents trouvés">${results.map((r, i) => `<li role="option" tabindex="0" aria-selected="${i === current}" data-i="${i}" class="${i === current ? 'on' : ''}">
+          <span class="rf-dot" style="--dc:${escapeHtml(r.dept.color)}"></span><span class="mono">${escapeHtml(r.username)}</span>
+          <span class="rf-rp">${escapeHtml(r.name || '')}</span><span class="rf-dn">${escapeHtml(r.dept.name)}</span></li>`).join('')}</ul></div>` : '';
+      out.innerHTML = `<div class="rf-layout${others ? '' : ' single'}">${card(results[current])}${others}</div>`;
+      out.querySelector('.rf-copy')?.addEventListener('click', () => {
+        navigator.clipboard.writeText(results[current].command)
+          .then(() => showToast('Commande copiée.', 'success'))
+          .catch(() => showToast('Impossible de copier (clipboard bloqué par le navigateur).', 'error'));
+      });
+      out.querySelectorAll('.rf-others li').forEach((li) => {
+        const pick = () => { current = +li.dataset.i; draw(totalCount); out.querySelector(`.rf-others li[data-i="${current}"]`)?.focus(); };
+        li.addEventListener('click', pick);
+        li.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); }
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); li[e.key === 'ArrowDown' ? 'nextElementSibling' : 'previousElementSibling']?.focus(); }
+        });
+      });
+    }
+    async function search() {
+      const q = input.value.trim();
+      const mine = ++seq;
+      if (!q) { results = []; draw(0); return; }
+      out.classList.add('rf-loading');
+      try {
+        const data = await apiFetch(`/api/admin/roster-find?dept=${encodeURIComponent(sel.value)}&q=${encodeURIComponent(q)}`);
+        if (mine !== seq) return;
+        results = data.results;
+        current = 0;
+        draw(data.total || results.length);
+      } catch (err) {
+        if (mine === seq) out.innerHTML = `<div class="rf-empty">Erreur : ${escapeHtml(err.message)}</div>`;
+      } finally {
+        if (mine === seq) out.classList.remove('rf-loading');
+      }
+    }
+    input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 220); });
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(timer); search(); } });
+    sel.addEventListener('change', () => { localStorage.setItem(RF_DEPT_KEY, sel.value); search(); input.focus(); });
+    input.focus();
+  }
+
   async function init() {
     const token = getToken();
     if (!token) { renderLoggedOut(); return; }
