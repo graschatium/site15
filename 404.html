@@ -5,10 +5,14 @@
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
-  // Liens partageables sans page d'aperçu publiée : /f/<id>/ (formation), /e/<id>/ (évaluation)
+  // Liens partageables sans page d'aperçu publiée : /f/<id>/ (formation), /e/<id>/ (évaluation),
+  // /r/<code> et /p/<code> (affiliés)
   (function () {
     var m = location.pathname.match(/^\/(f|e)\/([A-Za-z0-9_-]+)\/?$/);
     if (m) location.replace('/rp/?' + (m[1] === 'f' ? 'formation' : 'eval') + '=' + encodeURIComponent(m[2]));
+    // Liens d'affiliés courts : /r/<code> (parrainage) et /p/<code> (page)
+    var r = location.pathname.match(/^\/(r|p)\/([a-z0-9-]{3,24})\/?$/i);
+    if (r) location.replace('/' + r[1] + '/?c=' + encodeURIComponent(r[2].toLowerCase()));
   })();
 </script>
 <title>404 Document introuvable SITE-15</title>

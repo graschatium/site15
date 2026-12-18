@@ -336,6 +336,48 @@
   .st.pending{ color:#F0A83C; } .st.accepted{ color:var(--live); } .st.rejected{ color:#F0525A; }
   .loading{ color:var(--ink-dim); }
 
+  /* Graphique : légende et deuxième série */
+  .legend{ display:flex; flex-wrap:wrap; gap:18px; margin-top:16px; font-size:13px; color:var(--ink-dim); }
+  .legend span, .tip .trow{ display:inline-flex; align-items:center; gap:8px; }
+  .lg-bar{ display:inline-block; width:12px; height:12px; background:var(--accent); }
+  .lg-line{ display:inline-block; width:16px; height:2px; background:var(--v); position:relative; }
+  .lg-line::after{ content:""; position:absolute; left:50%; top:50%; width:8px; height:8px; border-radius:50%; background:var(--v); transform:translate(-50%,-50%); }
+  .chart .vline{ fill:none; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; pointer-events:none; }
+  .chart .vdot{ stroke:var(--void-2); stroke-width:2; pointer-events:none; }
+  .tip{ display:grid; gap:4px; }
+  .tip .tday{ color:var(--ink-faint); font-size:12px; }
+  .tip .trow b{ font-weight:600; }
+  /* Chiffres : quatre cases sur une ligne */
+  .statrow{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:1px; background:var(--line); }
+  @media (max-width:900px){ .statrow{ grid-template-columns:1fr 1fr; } }
+  @media (max-width:480px){ .statrow{ grid-template-columns:1fr; } }
+  /* Lien avec aperçu */
+  .share{ margin-top:22px; padding-top:20px; border-top:1px solid var(--line); }
+  .share h3{ font-family:'Space Grotesk', sans-serif; font-size:16px; font-weight:600; }
+  .share p{ margin-top:4px; }
+  .share .linkrow{ margin-top:12px; }
+  .share .textbtn{ margin-top:10px; display:inline-block; }
+  /* Objectifs */
+  .goals{ list-style:none; margin-top:18px; display:grid; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .goals li{ background:var(--void); padding:14px 16px; }
+  .goals .gh{ display:flex; justify-content:space-between; gap:12px; font-size:14px; }
+  .goals .gn{ color:var(--ink-dim); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .goals .gbar{ margin-top:10px; height:6px; background:var(--line); }
+  .goals .gbar span{ display:block; height:100%; background:var(--accent); }
+  .goals li.done .gn{ color:#4FD895; }
+  .goals li.done .gbar span{ background:#4FD895; }
+  /* Classement */
+  .lb{ margin-top:18px; }
+  .lb ol{ list-style:none; display:grid; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .lb li{ display:grid; grid-template-columns:26px 28px 1fr auto; align-items:center; gap:12px; padding:9px 14px; background:var(--void); font-size:14px; }
+  .lb li.me{ background:color-mix(in srgb, var(--accent) 12%, var(--void)); }
+  .lb .lr{ color:var(--ink-faint); font-variant-numeric:tabular-nums; text-align:right; }
+  .lb li:nth-child(-n+3) .lr{ color:#E8C66A; font-weight:600; }
+  .lb img, .lb .la{ width:28px; height:28px; object-fit:cover; background:var(--line); display:grid; place-items:center; font-size:12px; font-weight:600; }
+  .lb .ln{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lb .lc{ color:var(--ink-dim); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .lb-me{ margin-top:10px; font-size:13px; color:var(--ink-dim); }
+  .blk-add.tpl{ margin-bottom:8px; }
   @media (max-width:900px){
     .span-4, .span-3, .span-2{ grid-column:span 6; }
     .who{ flex-wrap:wrap; } .who .since{ margin-left:0; text-align:left; width:100%; }
@@ -510,11 +552,16 @@
     function chart(series) {
       const wrap = el('div', { class: 'chart' });
       const tip = el('div', { class: 'tip', hidden: true });
-      const max = Math.max(...series.map((d) => d.clicks));
+      const VIEW = '#D08A3A';
+      const max = Math.max(...series.map((d) => Math.max(d.clicks, d.views || 0)));
+      const legend = el('div', { class: 'legend' },
+        el('span', null, el('i', { class: 'lg-bar' }), 'Clics de parrainage'),
+        el('span', null, el('i', { class: 'lg-line', style: `--v:${VIEW}` }), 'Vues de votre page'));
       const step = max <= 4 ? 1 : max <= 10 ? 2 : Math.ceil(max / 4 / 5) * 5;
       const yMax = Math.max(step * Math.ceil(max / step), step * 2);
       const fmtDay = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
       const total = series.reduce((n, d) => n + d.clicks, 0);
+      const totalV = series.reduce((n, d) => n + (d.views || 0), 0);
       let svg = null;
       let lastW = 0;
 
@@ -525,7 +572,7 @@
         lastW = W;
         const H = 220, top = 12, bottom = 28, left = 30;
         const plotH = H - top - bottom;
-        const next = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `Clics par jour sur les 30 derniers jours, ${nf.format(total)} au total` });
+        const next = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img', 'aria-label': `Clics et vues par jour sur les 30 derniers jours : ${nf.format(total)} clics, ${nf.format(totalV)} vues au total` });
         for (let v = 0; v <= yMax; v += step) {
           const y = top + plotH - (v / yMax) * plotH;
           next.append(sv('line', { x1: left, x2: W, y1: y, y2: y, class: 'grid' }));
@@ -534,23 +581,34 @@
         const slot = (W - left) / series.length;
         const gap = slot > 10 ? 2 : 1;
         const bw = Math.max(slot - gap, 1);
+        const yOf = (v) => top + plotH - (v / yMax) * plotH;
+        const pts = series.map((d, i) => `${(left + i * slot + slot / 2).toFixed(1)},${yOf(d.views || 0).toFixed(1)}`);
+        const line = sv('polyline', { points: pts.join(' '), class: 'vline', style: `stroke:${VIEW}` });
+        const dot = sv('circle', { r: 4.5, class: 'vdot', style: `fill:${VIEW}`, visibility: 'hidden' });
+        const hits = [];
         series.forEach((d, i) => {
           const x = left + i * slot + gap / 2;
           const h = (d.clicks / yMax) * plotH;
           const bar = sv('rect', { x, y: top + plotH - h, width: bw, height: Math.max(h, d.clicks ? 2 : 0), class: 'bar' });
-          const hit = sv('rect', { x: left + i * slot, y: 0, width: slot, height: H - bottom + 6, class: 'hit', tabindex: '0', 'aria-label': `${fmtDay(d.day)} : ${d.clicks} clic${d.clicks > 1 ? 's' : ''}` });
+          const hit = sv('rect', { x: left + i * slot, y: 0, width: slot, height: H - bottom + 6, class: 'hit', tabindex: '0', 'aria-label': `${fmtDay(d.day)} : ${d.clicks} clic${d.clicks > 1 ? 's' : ''}, ${d.views || 0} vue${(d.views || 0) > 1 ? 's' : ''}` });
           const show = () => {
             bar.classList.add('on');
-            tip.replaceChildren(el('b', { text: nf.format(d.clicks) + (d.clicks > 1 ? ' clics' : ' clic') }), el('span', { text: fmtDay(d.day) }));
+            dot.setAttribute('cx', left + i * slot + slot / 2); dot.setAttribute('cy', yOf(d.views || 0)); dot.setAttribute('visibility', 'visible');
+            tip.replaceChildren(el('span', { class: 'tday', text: fmtDay(d.day) }),
+              el('span', { class: 'trow' }, el('i', { class: 'lg-bar' }), el('b', { text: nf.format(d.clicks) }), d.clicks > 1 ? ' clics' : ' clic'),
+              el('span', { class: 'trow' }, el('i', { class: 'lg-line', style: `--v:${VIEW}` }), el('b', { text: nf.format(d.views || 0) }), (d.views || 0) > 1 ? ' vues' : ' vue'));
             tip.hidden = false;
-            tip.style.left = Math.min(Math.max(x + bw / 2, 60), W - 60) + 'px';
-            tip.style.top = (top + plotH - h) + 'px';
+            tip.style.left = Math.min(Math.max(x + bw / 2, 70), W - 70) + 'px';
+            tip.style.top = Math.min(top + plotH - h, yOf(d.views || 0)) + 'px';
           };
-          const hide = () => { bar.classList.remove('on'); tip.hidden = true; };
+          const hide = () => { bar.classList.remove('on'); dot.setAttribute('visibility', 'hidden'); tip.hidden = true; };
           hit.addEventListener('pointerenter', show); hit.addEventListener('pointerleave', hide);
           hit.addEventListener('focus', show); hit.addEventListener('blur', hide);
-          next.append(bar, hit);
+          next.append(bar);
+          hits.push(hit);
         });
+        // La ligne passe au-dessus des barres, les zones de survol au-dessus de tout
+        next.append(line, dot, ...hits);
         const marks = W < 420 ? [0, series.length - 1] : [0, 14, series.length - 1];
         marks.forEach((i) => {
           const t = sv('text', { x: i === 0 ? left : i === series.length - 1 ? W : left + i * slot + slot / 2, y: H - 8, 'text-anchor': i === 0 ? 'start' : i === series.length - 1 ? 'end' : 'middle', class: 'ax' });
@@ -562,11 +620,12 @@
       }
       wrap.append(tip);
       new ResizeObserver(draw).observe(wrap);
-      if (!max) wrap.append(el('p', { class: 'empty-chart', text: 'Aucun clic pour le moment. Partagez votre lien : les premiers clics apparaîtront ici.' }));
+      if (!max) wrap.append(el('p', { class: 'empty-chart', text: 'Aucun clic ni aucune vue pour le moment. Partagez vos liens : les premiers chiffres apparaîtront ici.' }));
       // Les mêmes chiffres, lisibles sans le graphique
-      wrap.append(el('table', { class: 'sr-only' }, el('caption', { text: 'Clics par jour' }),
-        ...series.map((d) => el('tr', null, el('th', { text: fmtDay(d.day) }), el('td', { text: String(d.clicks) })))));
-      return wrap;
+      wrap.append(el('table', { class: 'sr-only' }, el('caption', { text: 'Clics et vues par jour' }),
+        el('tr', null, el('th', { text: 'Jour' }), el('th', { text: 'Clics' }), el('th', { text: 'Vues' })),
+        ...series.map((d) => el('tr', null, el('th', { text: fmtDay(d.day) }), el('td', { text: String(d.clicks) }), el('td', { text: String(d.views || 0) })))));
+      return el('div', null, legend, wrap);
     }
 
     // ---------- Tableau de bord ----------
@@ -615,15 +674,17 @@
       const codeInput = el('input', { id: 'code', name: 'code', value: a.code, maxlength: 24, autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'code-hint' });
       const codeForm = el('form', { class: 'codeform', hidden: true },
         el('label', { for: 'code', class: 'sr-only', text: 'Fin de votre lien' }),
-        el('div', { class: 'linkrow' }, el('span', { class: 'fixed', text: 'voidline-studio.com/r/?c=' }), codeInput, el('button', { class: 'btn btn-ghost', type: 'submit', text: 'Enregistrer' })),
+        el('div', { class: 'linkrow' }, el('span', { class: 'fixed', text: 'voidline-studio.com/r/' }), codeInput, el('button', { class: 'btn btn-ghost', type: 'submit', text: 'Enregistrer' })),
         el('p', { class: 'hint', id: 'code-hint', text: 'De 3 à 24 caractères : lettres minuscules, chiffres et tirets. Le code sert aux deux liens ; les anciens liens cesseront de fonctionner.' }));
       editBtn.addEventListener('click', () => { codeForm.hidden = !codeForm.hidden; editBtn.setAttribute('aria-expanded', String(!codeForm.hidden)); if (!codeForm.hidden) codeInput.focus(); });
       codeForm.addEventListener('submit', (e) => { e.preventDefault(); save({ code: codeInput.value.trim().toLowerCase() }, msg); });
 
-      const pageLink = a.pageLink || a.link.replace('/r/?', '/p/?');
+      const pageLink = a.pageLink || a.link.replace('/r/', '/p/');
       const pageOn = !!(a.page && a.page.enabled) && !a.pageBlocked;
       const copyPage = el('button', { class: 'btn ' + (pageOn ? 'btn-solid' : 'btn-ghost'), type: 'button', text: 'Copier le lien' });
       copyPage.addEventListener('click', () => copy(pageLink, copyPage));
+      const shareBtn = el('button', { class: 'btn btn-ghost', type: 'button', text: 'Copier' });
+      if (a.shareLink) shareBtn.addEventListener('click', () => copy(a.shareLink, shareBtn));
       const linkCell = el('div', { class: 'cell span-3' },
         el('h2', { text: 'Lien de parrainage' }),
         el('p', { text: a.target === 'site' ? `Redirection directe vers la page ${PN} du site. Chaque clic est compté.` : `Redirection directe vers le Discord, avec une invitation à votre nom : chaque clic et chaque arrivée sont comptés. Le lien à mettre partout pour faire connaître ${PN}.` }),
@@ -636,19 +697,54 @@
         el('div', { class: 'linkrow' }, el('output', { text: pageLink.replace(/^https:\/\//, '') }), copyPage),
         el('p', { class: 'page-state ' + (pageOn ? 'on' : 'off'), text: a.pageBlocked ? 'Page masquée par l\u2019équipe : ce lien redirige vers le Discord.'
           : pageOn ? 'Page activée.' : 'Page désactivée : ce lien redirige vers le Discord. Activez-la plus bas.' }),
-        el('div', { class: 'row-actions' }, el('a', { class: 'textbtn', href: pageLink, target: '_blank', rel: 'noopener', text: 'Ouvrir ma page' })));
+        el('div', { class: 'row-actions' }, el('a', { class: 'textbtn', href: pageLink, target: '_blank', rel: 'noopener', text: 'Ouvrir ma page' })),
+        a.shareLink ? el('div', { class: 'share' },
+          el('h3', { text: 'Version avec aperçu' }),
+          el('p', { text: 'Collé sur Discord, X ou WhatsApp, ce lien affiche une image à votre nom, à vos couleurs, puis ouvre votre page.' }),
+          el('div', { class: 'linkrow' }, el('output', { text: a.shareLink.replace(/^https:\/\//, '') }), shareBtn),
+          el('a', { class: 'textbtn', href: a.shareLink.replace('/s/', '/api/public/og/') + '.png', target: '_blank', rel: 'noopener', text: 'Voir l\u2019image d\u2019aperçu' })) : null);
 
       // Chiffres
       const joinsNote = a.target === 'site' ? 'Votre lien mène au site : seules les arrivées par le Discord sont comptées.'
         : a.joins == null ? 'Le comptage sera disponible dès que le bot pourra lire les invitations.' : 'Membres arrivés par votre invitation.';
-      const stat = (k, v, n) => el('div', { class: 'cell span-2 stat' }, el('span', { class: 'k', text: k }), el('span', { class: 'v', text: v }), n ? el('span', { class: 'n', text: n }) : null);
+      const stat = (k, v, n) => el('div', { class: 'cell stat' }, el('span', { class: 'k', text: k }), el('span', { class: 'v', text: v }), n ? el('span', { class: 'n', text: n }) : null);
       const stats = [
         stat('Clics de parrainage', nf.format(a.clicks), `${nf.format(a.clicks30)} sur 30 jours. Un visiteur compte une fois par heure.`),
         stat('Vues de votre page', nf.format(a.views || 0), `${nf.format(a.views30 || 0)} sur 30 jours.`),
         stat('Arrivées sur le Discord', a.joins == null ? 'Bientôt' : nf.format(a.joins), joinsNote),
+        stat('Taux de conversion', a.joins == null || !a.clicks ? '–' : `${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 }).format(Math.min(100, (a.joins / a.clicks) * 100))} %`,
+          a.joins == null ? 'Calculé dès que les arrivées sont comptées.' : !a.clicks ? 'Calculé dès le premier clic sur votre lien.' : 'Part des clics de parrainage devenus des arrivées sur le Discord.'),
       ];
+      const statRow = el('div', { class: 'span-6 statrow' }, ...stats);
 
-      const chartCell = el('div', { class: 'cell span-6' }, el('h2', { text: 'Clics de parrainage des 30 derniers jours' }), chart(a.series));
+      const chartCell = el('div', { class: 'cell span-6' }, el('h2', { text: 'Vos 30 derniers jours' }), chart(a.series));
+
+      // (5) Objectifs
+      const goals = a.goals || [];
+      const goalsCell = el('div', { class: 'cell span-3' }, el('h2', { text: 'Objectifs' }),
+        el('p', { text: a.joins == null ? 'Vos objectifs avancent avec les arrivées sur le Discord, dès qu\u2019elles sont comptées.' : 'Ils se débloquent tout seuls avec les arrivées par votre invitation.' }),
+        goals.length ? el('ul', { class: 'goals' }, ...goals.map((g) => {
+          const cur = Math.min(g.current || 0, g.target);
+          return el('li', { class: g.done ? 'done' : '' },
+            el('div', { class: 'gh' }, el('span', { text: g.label }), el('span', { class: 'gn', text: g.done ? 'Atteint' : `${nf.format(cur)} / ${nf.format(g.target)}` })),
+            el('div', { class: 'gbar', role: 'progressbar', 'aria-label': g.label, 'aria-valuemin': '0', 'aria-valuemax': String(g.target), 'aria-valuenow': String(g.done ? g.target : cur) },
+              el('span', { style: `width:${g.done ? 100 : Math.round((cur / g.target) * 100)}%` })));
+        })) : el('p', { class: 'hint', text: 'Aucun objectif pour le moment.' }));
+
+      // (6) Classement du mois, chargé à part
+      const lbList = el('div', { class: 'lb' }, el('p', { class: 'hint', text: 'Chargement du classement…' }));
+      const lbCell = el('div', { class: 'cell span-3' }, el('h2', { text: 'Classement du mois' }),
+        el('p', { text: 'Les affiliés qui ont amené le plus de clics de parrainage ce mois-ci. Remis à zéro le 1er.' }), lbList);
+      api('/api/affiliate/leaderboard').then((lb) => {
+        if (!lb.top.length) { lbList.replaceChildren(el('p', { class: 'hint', text: 'Personne n\u2019est encore classé ce mois-ci : votre premier clic vous place en tête.' })); return; }
+        lbList.replaceChildren(...[el('ol', null, ...lb.top.map((r) => el('li', { class: r.me ? 'me' : '' },
+          el('span', { class: 'lr', text: String(r.rank) }),
+          r.avatar ? el('img', { src: r.avatar, alt: '', width: 28, height: 28, loading: 'lazy' }) : el('span', { class: 'la', text: (r.name || '?').slice(0, 1).toUpperCase() }),
+          el('span', { class: 'ln', text: r.me ? `${r.name} (vous)` : r.name }),
+          el('span', { class: 'lc', text: `${nf.format(r.clicks)} clic${r.clicks > 1 ? 's' : ''}` })))),
+          lb.me && lb.me.rank > 10 ? el('p', { class: 'lb-me', text: `Vous êtes ${lb.me.rank}e sur ${lb.total}, avec ${nf.format(lb.me.clicks)} clic${lb.me.clicks > 1 ? 's' : ''}.` }) : null,
+          !lb.me ? el('p', { class: 'lb-me', text: 'Vous n\u2019êtes pas encore classé ce mois-ci.' }) : null].filter(Boolean));
+      }).catch(() => lbList.replaceChildren(el('p', { class: 'hint', text: 'Le classement n\u2019a pas pu être chargé.' })));
 
       // Kit de partage
       const texts = [
@@ -670,7 +766,7 @@
       const perksCell = el('div', { class: 'cell span-3' }, el('h2', { text: 'Palier ' + a.tierLabel }),
         el('p', { text: a.tier === 'partenaire' ? 'Le palier le plus haut du programme.' : 'Le palier d\u2019entrée du programme.' }),
         el('ul', { class: 'perks' }, ...(PERKS[a.tier] || PERKS.createur).map((p) => el('li', { text: p }))),
-        el('p', { class: 'note' }, a.tier === 'partenaire' ? `Merci de faire vivre ${PN}.` : 'Le passage au palier Partenaire se demande sur votre salon privé, quand votre activité le justifie. ',
+        el('p', { class: 'note' }, a.tier === 'partenaire' ? `Merci de faire vivre ${PN}. ` : 'Le passage au palier Partenaire se demande sur votre salon privé, quand votre activité le justifie. ',
           el('a', { class: 'link', href: '/affiliation/#regles', text: 'Règles du programme' })));
 
 
@@ -803,6 +899,39 @@
         blocksBox.lastElementChild?.querySelector('input, textarea, select')?.focus();
       });
 
+      // Modèles : un point de départ, qui remplace les blocs et les couleurs
+      const join = { type: 'button', label: 'Rejoindre le Discord', url: 'invite', style: 'solid' };
+      const discover = { type: 'button', label: 'Découvrir ' + PN, url: 'site', style: 'ghost' };
+      const TEMPLATES = {
+        streamer: { name: 'Streamer', theme: { bg: '#0E0B16', surface: '#1A1426', text: '#F1ECFA', accent: '#C77DFF', font: 'display', overlay: 80, align: 'centre', width: 'normale' }, blocks: [
+          { type: 'badges' }, { type: 'heading', size: 'xl', text: `En live sur ${PN}` },
+          { type: 'text', text: `Je joue à ${PN} en direct, plusieurs soirs par semaine. Rejoins le Discord, dis que tu viens de ma part et viens jouer avec la commu.` },
+          join, { type: 'socials' }, { type: 'divider' },
+          { type: 'list', items: ['Lives réguliers en roleplay', 'Parties avec les viewers', 'Les nouveautés montrées en avant-première'] }, { type: 'stats' }] },
+        video: { name: 'Vidéaste', theme: { bg: '#0A0B0E', surface: '#15171E', text: '#ECEDF1', accent: '#FF6B7A', font: 'grotesk', overlay: 75, align: 'gauche', width: 'large' }, blocks: [
+          { type: 'badges' }, { type: 'heading', size: 'xl', text: `Ma série sur ${PN}` },
+          { type: 'text', text: 'Collez ici le lien de votre dernière vidéo dans le bloc ci-dessous, puis présentez votre chaîne en deux phrases.' },
+          { type: 'video', video: '' }, join, discover, { type: 'socials' }] },
+        serveur: { name: 'Serveur partenaire', theme: { bg: '#0A0D12', surface: '#121822', text: '#E9EEF5', accent: '#5AA9FF', font: 'inter', overlay: 70, align: 'gauche', width: 'normale' }, blocks: [
+          { type: 'heading', size: 'xl', text: `Notre communauté rejoint ${PN}` },
+          { type: 'text', text: 'Présentez votre serveur : qui vous êtes, combien de membres, ce que vous faites ensemble.' },
+          { type: 'columns', items: [{ title: 'Notre serveur', text: 'Ce qui vous rend unique.' }, { title: 'Le partenariat', text: `Ce que vos membres gagnent à rejoindre ${PN}.` }] },
+          { type: 'quote', text: 'Une phrase qui résume votre communauté.', author: 'L\u2019équipe' },
+          join, discover, { type: 'stats' }] },
+      };
+      const tplSel = el('select', { 'aria-label': 'Modèle de page' }, el('option', { value: '', text: 'Choisir un modèle…' }), ...Object.entries(TEMPLATES).map(([k, t]) => el('option', { value: k, text: t.name })));
+      const tplBtn = el('button', { class: 'btn btn-ghost', type: 'button', text: 'Appliquer le modèle' });
+      tplBtn.addEventListener('click', () => {
+        const t = TEMPLATES[tplSel.value];
+        if (!t) { tplSel.focus(); return; }
+        if (FS.blocks.length && !confirm(`Appliquer le modèle « ${t.name} » ? Vos blocs et vos couleurs actuels seront remplacés (rien n\u2019est envoyé tant que vous ne cliquez pas sur « Envoyer en validation »).`)) return;
+        Object.assign(T, t.theme);
+        FS.blocks = clone(t.blocks);
+        renderFreeBox();
+        push();
+      });
+      const tplRow = el('div', { class: 'blk-add tpl' }, tplSel, tplBtn);
+
       const colorIn = (label, key) => {
         const c = el('input', { type: 'color', value: (T[key] || '#000000').toLowerCase(), 'aria-label': label });
         c.addEventListener('input', () => { T[key] = c.value.toUpperCase(); });
@@ -826,8 +955,12 @@
           el('p', { text: `Motif : ${R.reason || 'non précisé'}` }), el('p', { text: `Corrigez puis renvoyez : ${P.free ? 'la version validée précédente' : 'votre page simple'} reste en ligne en attendant.` }))
         : P.free ? el('div', { class: 'review ok' }, el('strong', { text: 'Page validée et en ligne' }), el('p', { text: 'Chaque nouvelle modification sera relue par l\u2019équipe avant d\u2019être publiée.' }))
         : el('div', { class: 'review' }, el('strong', { text: 'Validation par l\u2019équipe' }), el('p', { text: 'Votre page libre sera relue par l\u2019équipe avant d\u2019être publiée, puis à chaque modification.' }));
-      freeBox.append(
+      function renderFreeBox() {
+      freeBox.replaceChildren(
         review,
+        el('h3', { class: 'fh', text: 'Partir d\u2019un modèle' }),
+        el('p', { class: 'hint', text: 'Un point de départ prêt à adapter : streamer, vidéaste ou serveur partenaire.' }),
+        tplRow,
         el('h3', { class: 'fh', text: 'Thème' }),
         el('div', { class: 'f cpicks' }, colorIn('Fond', 'bg'), colorIn('Encadrés', 'surface'), colorIn('Texte', 'text'), colorIn('Accent', 'accent')),
         el('div', { class: 'f' }, fSel('Police des titres', () => T.font, (v) => { T.font = v; }, [['grotesk', 'Space Grotesk (Voidline)'], ['inter', 'Inter (sobre)'], ['serif', 'Fraunces (élégante)'], ['mono', 'JetBrains Mono (terminal)'], ['display', 'Archivo Black (affiche)']])),
@@ -841,6 +974,8 @@
         el('p', { class: 'hint', text: 'Composez votre page bloc par bloc, dans l\u2019ordre où ils s\u2019affichent. Les textes passent par le filtre de contenu.' }),
         blocksBox, addRow);
       renderBlocks();
+      }
+      renderFreeBox();
       const freePayload = (forPreview) => ({ theme: { ...T }, blocks: FS.blocks.map((b) => (forPreview && b.type === 'video' ? { ...b, video: ytId(b.video) } : clone(b))) });
       const kindSeg = a.freePage ? segOf('pg-kind', 'Type de page', [['simple', 'Page simple'], ['libre', 'Page libre (100 % personnalisable)']], P.mode === 'libre' ? 'libre' : 'simple') : null;
       const form = el('form', { novalidate: true, 'data-mode': a.freePage && P.mode === 'libre' ? 'libre' : 'simple' },
@@ -929,10 +1064,10 @@
         blocked,
         el('div', { class: 'pg' }, form, pvWrap));
 
-      app.replaceChildren(el('div', { class: 'board' }, who, projectCell, linkCell, pageLinkCell, pageCell, ...stats, chartCell, kitCell, perksCell));
+      app.replaceChildren(el('div', { class: 'board' }, who, projectCell, linkCell, pageLinkCell, pageCell, statRow, chartCell, goalsCell, lbCell, kitCell, perksCell));
     }
 
-    const ERRORS = { free_not_allowed: 'La page libre est réservée aux Partenaires et aux affiliés choisis par l\u2019équipe.', content_blocked: 'Ce texte contient un mot interdit. Les pages des affiliés doivent convenir à tous les publics : retirez les insultes, propos sexuels ou haineux.', video_invalid: 'Ce lien vidéo n\u2019est pas accepté : utilisez l\u2019adresse d\u2019une vidéo YouTube.', project_invalid: 'Projet inconnu.', code_invalid: 'Ce code n\u2019est pas valide : 3 à 24 caractères, lettres minuscules, chiffres et tirets, sans mot réservé ni grossier.', code_taken: 'Ce code est déjà utilisé par un autre affilié.', target_invalid: 'Destination inconnue.' };
+    const ERRORS = { free_not_allowed: 'La page libre est réservée aux Partenaires et aux affiliés choisis par l\u2019équipe.', content_blocked: 'Ce texte contient un mot interdit. Les pages des affiliés doivent convenir à tous les publics : retirez les insultes, propos sexuels ou haineux.', video_invalid: 'Ce lien vidéo n\u2019est pas accepté : utilisez l\u2019adresse d\u2019une vidéo YouTube.', project_invalid: 'Projet inconnu.', too_many_submissions: 'Vous avez envoyé 5 versions dans l\u2019heure : attendez un peu avant de renvoyer votre page.', code_invalid: 'Ce code n\u2019est pas valide : 3 à 24 caractères, lettres minuscules, chiffres et tirets, sans mot réservé ni grossier.', code_taken: 'Ce code est déjà utilisé par un autre affilié.', target_invalid: 'Destination inconnue.' };
     async function save(patch, msg, okText, msgSel) {
       msg.className = 'msg'; msg.textContent = 'Enregistrement…';
       try {
@@ -944,7 +1079,7 @@
       } catch (err) {
         if (err.status === 401) { localStorage.removeItem(TOKEN_KEY); return loggedOut(); }
         msg.className = 'msg err ' + (msgSel ? msgSel.slice(1) : '');
-        msg.textContent = err.message === 'social_invalid' ? `Ce lien n\u2019est pas accepté : ${err.detail || ''}. Utilisez l\u2019adresse complète d\u2019un réseau de la liste.` : (err.message === 'image_invalid' ? `Cette image n\u2019est pas acceptée : ${err.detail || ''}. Hébergeurs acceptés : Imgur (i.imgur.com), Discord, YouTube, Roblox.` : err.message === 'button_url_invalid' ? `Ce lien de bouton n\u2019est pas accepté : ${err.detail || ''}. Un bouton peut mener à votre invitation, à la page du projet, à un de vos réseaux ou à une page de voidline-studio.com.` : err.message === 'content_blocked' ? `Mot interdit dans ${err.detail || 'un des textes'}. Votre page doit convenir à tous les publics : retirez les insultes, propos sexuels ou haineux.` : ERRORS[err.message] || 'L\u2019enregistrement a échoué. Réessayez dans un instant.');
+        msg.textContent = err.message === 'social_invalid' ? `Ce lien n\u2019est pas accepté : ${err.detail || ''}. Utilisez l\u2019adresse complète d\u2019un réseau de la liste.` : (err.message === 'image_invalid' ? `Cette image n\u2019est pas acceptée : ${err.detail || ''}. Hébergeurs acceptés : Imgur (i.imgur.com), Discord, YouTube, Roblox.` : err.message === 'button_url_invalid' ? `Ce lien de bouton n\u2019est pas accepté : ${err.detail || ''}. Un bouton peut mener à votre invitation, à la page du projet, à un de vos réseaux ou à une page de voidline-studio.com.` : err.message === 'image_unreachable' ? `Cette image ne s\u2019affiche pas : ${err.detail || ''}. Vérifiez qu\u2019elle existe et que le lien mène directement à l\u2019image.` : err.message === 'content_blocked' ? `Mot interdit dans ${err.detail || 'un des textes'}. Votre page doit convenir à tous les publics : retirez les insultes, propos sexuels ou haineux.` : ERRORS[err.message] || 'L\u2019enregistrement a échoué. Réessayez dans un instant.');
       }
     }
 

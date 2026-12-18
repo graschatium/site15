@@ -173,6 +173,26 @@
   .free > footer{ padding-top:18px; padding-bottom:22px; font-size:12.5px; color:color-mix(in srgb, var(--f-text) 55%, transparent); border-top:1px solid color-mix(in srgb, var(--f-text) 12%, transparent); width:min(1200px, 100%); }
   .free > footer a{ color:inherit; }
   @media (max-width:760px){ .free > header, .free > main, .free > footer{ padding-left:20px; padding-right:20px; } .free .f-cols{ grid-template-columns:1fr; } .free .f-btn{ flex:1 1 100%; justify-content:center; } .free .f-emblem{ opacity:.25; } .free .brand span{ display:none; } }
+
+  /* Signalement */
+  .report-btn{ margin-left:16px; background:none; border:0; padding:0; font:inherit; font-size:12.5px; color:inherit; opacity:.8; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .report-btn:hover, .report-btn:focus-visible{ opacity:1; }
+  .rp-dlg{ margin:auto; width:min(460px, calc(100% - 32px)); border:1px solid #2A2D38; background:#101218; color:#ECEDF1; padding:0; font-family:Inter, system-ui, sans-serif; }
+  .rp-dlg::backdrop{ background:rgba(5,6,8,0.75); }
+  .rp{ padding:26px 26px 22px; }
+  .rp h2{ font-family:'Space Grotesk', sans-serif; font-size:21px; font-weight:600; }
+  .rp-intro{ margin-top:6px; font-size:14px; color:#9297A8; }
+  .rp fieldset{ border:0; margin-top:16px; display:grid; gap:1px; background:#2A2D38; border:1px solid #2A2D38; }
+  .rp fieldset label{ display:flex; gap:10px; align-items:center; padding:11px 14px; background:#0A0B0E; cursor:pointer; font-size:14.5px; }
+  .rp fieldset input{ accent-color:#6E76FF; }
+  .rp textarea{ display:block; width:100%; margin-top:12px; font:inherit; font-size:14px; color:#ECEDF1; background:#0A0B0E; border:1px solid #2A2D38; padding:10px 12px; resize:vertical; }
+  .rp textarea:focus{ outline:none; border-color:#6E76FF; }
+  .rp-msg{ min-height:1.2em; margin-top:8px; font-size:13.5px; color:#FF6B7A; }
+  .rp-act{ display:flex; gap:10px; margin-top:12px; }
+  .rp .btn{ flex:1; justify-content:center; padding:12px 16px; font-size:14px; cursor:pointer; font-family:inherit; }
+  .rp .btn.solid{ background:#6E76FF; border-color:#6E76FF; color:#0A0B0E; }
+  .rp .btn.ghost{ background:transparent; color:#ECEDF1; }
+  .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
 </style>
 </head>
 <body>
@@ -272,6 +292,48 @@
 
     // d : { name, avatar, typeLabel, tier, title, badges, joins, discord, site, destination,
     //       page:{ tagline, title, message, button, accent, background, layout, video, showStats, socials } }
+    // ---------- Signalement d'une page ----------
+    const REASONS = [['obscene', 'Contenu obscène ou choquant'], ['haine', 'Propos haineux ou harcèlement'], ['arnaque', 'Arnaque ou lien trompeur'], ['autre', 'Autre']];
+    function reportButton() {
+      if (!code || preview) return null;
+      const btn = el('button', { class: 'report-btn', type: 'button', text: 'Signaler cette page' });
+      btn.addEventListener('click', () => {
+        const msg = el('p', { class: 'rp-msg', role: 'status' });
+        const detail = el('textarea', { maxlength: 300, rows: 3, placeholder: 'Précisez si besoin (facultatif)' });
+        const send = el('button', { class: 'btn solid', type: 'submit', text: 'Envoyer le signalement' });
+        const form = el('form', { method: 'dialog', class: 'rp' },
+          el('h2', { text: 'Signaler cette page' }),
+          el('p', { class: 'rp-intro', text: 'Votre signalement est envoyé à l\u2019équipe de Voidline Studio, sans votre identité.' }),
+          el('fieldset', null, el('legend', { class: 'sr', text: 'Motif' }), ...REASONS.map(([v, l], i) => el('label', null, el('input', { type: 'radio', name: 'reason', value: v, checked: i === 0 }), el('span', { text: l })))),
+          detail, msg,
+          el('div', { class: 'rp-act' }, send, el('button', { class: 'btn ghost', type: 'button', value: 'cancel', text: 'Annuler' })));
+        const dlg = el('dialog', { class: 'rp-dlg', 'aria-label': 'Signaler cette page' }, form);
+        form.querySelector('[value=cancel]').addEventListener('click', () => dlg.close());
+        dlg.addEventListener('close', () => dlg.remove());
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          send.disabled = true; msg.textContent = 'Envoi…';
+          try {
+            const r = await fetch('https://site15-bot.onrender.com/api/public/ref/' + encodeURIComponent(code) + '/report', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ reason: form.querySelector('[name=reason]:checked').value, detail: detail.value.trim() }),
+            });
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok) throw new Error(d.error || 'erreur');
+            form.replaceChildren(el('h2', { text: 'Merci' }), el('p', { class: 'rp-intro', text: 'Le signalement a été transmis à l\u2019équipe, qui va vérifier cette page.' }),
+              el('div', { class: 'rp-act' }, el('button', { class: 'btn solid', type: 'button', text: 'Fermer', onclick: null })));
+            form.querySelector('button').addEventListener('click', () => dlg.close());
+          } catch (err) {
+            send.disabled = false;
+            msg.textContent = err.message === 'already_reported' ? 'Vous avez déjà signalé cette page aujourd\u2019hui.' : 'L\u2019envoi a échoué. Réessayez dans un instant.';
+          }
+        });
+        document.body.append(dlg);
+        dlg.showModal();
+      });
+      return btn;
+    }
+
     // ---------- Page libre ----------
     const FONTS = {
       grotesk: ["'Space Grotesk', sans-serif", null], inter: ['Inter, system-ui, sans-serif', null],
@@ -373,7 +435,7 @@
       }
       const firstH = main.querySelector('h1');
       document.title = `${firstH ? firstH.textContent : name} · ${P.name}`;
-      root.append(main, el('footer', null, `Page de ${name}, membre du programme d\u2019affiliation. ${P.name}, un jeu `, el('a', { href: 'https://voidline-studio.com/', text: 'Voidline Studio' }), '.'));
+      root.append(main, el('footer', null, `Page de ${name}, membre du programme d\u2019affiliation. ${P.name}, un jeu `, el('a', { href: 'https://voidline-studio.com/', text: 'Voidline Studio' }), '.', reportButton()));
       document.body.replaceChildren(root);
     }
 
@@ -434,7 +496,7 @@
             el('span', { text: 'Suivre ' + name }), ...socials.map((s) => el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer nofollow', text: s.label }))) : null)),
         el('footer', { class: 'foot' },
           el('span', { text: `Page personnalisée par ${name}, ${String(d.typeLabel || 'affilié').toLowerCase()} du programme d'affiliation.` }),
-          el('span', null, P.name + ', un jeu ', el('a', { href: 'https://voidline-studio.com/', text: 'Voidline Studio' }))));
+          el('span', null, P.name + ', un jeu ', el('a', { href: 'https://voidline-studio.com/', text: 'Voidline Studio' }), reportButton())));
       document.body.replaceChildren(page);
     }
 

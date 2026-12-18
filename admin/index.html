@@ -749,6 +749,14 @@
     .console-body, .toast.show{ animation:none; }
   }
   /* ---------- Affiliés ---------- */
+  .nav-pill{ margin-left:auto; min-width:20px; height:20px; padding:0 6px; display:inline-flex; align-items:center; justify-content:center; background:#F0A83C; color:#0A0B0E; font-size:11.5px; font-weight:700; border-radius:0; }
+  .aff-flags{ display:flex; flex-wrap:wrap; gap:8px; margin:-4px 0 12px; }
+  .aff-flag{ font-size:12.5px; font-weight:600; padding:4px 10px; border:1px solid; }
+  .aff-flag.gold{ color:#E8C66A; border-color:rgba(232,198,106,0.5); background:rgba(232,198,106,0.08); }
+  .aff-flag.red{ color:#FF6B7A; border-color:rgba(255,107,122,0.5); background:rgba(255,107,122,0.08); }
+  .aff-hist-row{ display:flex; gap:10px; align-items:center; }
+  .aff-hist-row select{ flex:1; margin:0; }
+
   .aff-reviews{ display:grid; gap:14px; }
   .aff-review{ display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:20px; border:1px solid var(--line); background:var(--panel); padding:18px 20px; }
   .aff-rv-pv{ position:relative; aspect-ratio:1200 / 1000; overflow:hidden; border:1px solid var(--line); background:#0A0B0E; }
@@ -1015,6 +1023,7 @@
     consoleRoot.querySelectorAll('.nav-item').forEach((btn) => {
       btn.addEventListener('click', () => switchTab(btn.dataset.tab));
     });
+    if (tabs.includes('affiliates')) refreshAffiliatesPill();
 
     // lien direct vers un replay (alertes Discord : #replay=ID)
     const wantedReplay = (location.hash.match(/replay=([\w-]+)/) || [])[1];
@@ -3275,9 +3284,25 @@
     owner_only: 'Seul le owner peut choisir les rôles des paliers.',
     badge_label_required: 'Chaque badge doit avoir un nom.',
     nothing_to_review: 'Cette page a déjà été traitée.',
+    version_not_found: 'Cette version n\u2019existe plus.',
     reason_required: 'Indiquez le motif du refus.',
   };
   const affBadgeHtml = (b) => `<span class="aff-badge"><span class="aff-ico" style="--c:${/^#[0-9A-F]{6}$/i.test(b.color) ? b.color : '#6E76FF'}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${AFF_ICONS[b.icon] || AFF_ICONS.star}</svg></span>${escapeHtml(b.label)}</span>`;
+
+  // Pastille du menu : nombre de pages libres en attente de validation
+  function setAffiliatesPill(count) {
+    const item = document.querySelector('.nav-item[data-tab="affiliates"]');
+    if (!item) return;
+    let pill = item.querySelector('.nav-pill');
+    if (!count) { pill?.remove(); return; }
+    if (!pill) { pill = document.createElement('span'); pill.className = 'nav-pill'; item.append(pill); }
+    pill.textContent = String(count);
+    pill.title = `${count} page${count > 1 ? 's' : ''} libre${count > 1 ? 's' : ''} à valider`;
+    pill.setAttribute('aria-label', pill.title);
+  }
+  async function refreshAffiliatesPill() {
+    try { setAffiliatesPill((await apiFetch('/api/admin/affiliates/pending')).count); } catch (e) { /* pastille facultative */ }
+  }
 
   async function loadAffiliatesTab() {
     const body = document.getElementById('console-body');
@@ -3291,6 +3316,8 @@
     }
     const { affiliates, config, roles, options, isOwner } = data;
     const pending = affiliates.filter((a) => a.freeReview && a.freeReview.status === 'pending' && a.freeDraft);
+    setAffiliatesPill(pending.length);
+    const ms = config.milestones || { badgeJoins: 0, badgeId: '', partnerJoins: 0 };
     let catalog = (config.badges || []).map((b) => ({ ...b }));
     const roleName = (id) => roles.find((r) => r.id === id)?.name || '';
     const roleOptions = (current) => `<option value="">Aucun rôle</option>${roles.map((r) => `<option value="${r.id}" ${r.id === current ? 'selected' : ''} ${r.assignable ? '' : 'disabled'}>${escapeHtml(r.name)}${r.assignable ? '' : ' (au-dessus du bot)'}</option>`).join('')}`;
@@ -3337,6 +3364,20 @@
       </div>
 
       <div class="record-block">
+        <div class="record-block-head"><h2>Objectifs automatiques</h2></div>
+        <div class="card">
+          <p style="margin-bottom:14px;">Le bot vérifie toutes les 30 minutes les arrivées de chaque affilié. Chaque objectif ne se déclenche qu'une fois par personne ; mettez 0 pour le désactiver.</p>
+          <div class="field-grid">
+            <div class="field-row"><label for="ms-badge-joins">Badge automatique à partir de (arrivées)</label><input id="ms-badge-joins" type="number" min="0" max="100000" value="${ms.badgeJoins}"></div>
+            <div class="field-row"><label for="ms-badge-id">Badge donné</label><select id="ms-badge-id"><option value="">Aucun</option>${catalog.map((b) => `<option value="${escapeHtml(b.id)}" ${b.id === ms.badgeId ? 'selected' : ''}>${escapeHtml(b.label)}</option>`).join('')}</select></div>
+            <div class="field-row"><label for="ms-partner-joins">Proposer le palier Partenaire à partir de (arrivées)</label><input id="ms-partner-joins" type="number" min="0" max="100000" value="${ms.partnerJoins}"></div>
+          </div>
+          <p style="font-size:12.5px; color:var(--ink-faint); margin:-4px 0 14px;">Le badge est ajouté tout seul (avec un message privé à l'affilié). Pour le palier Partenaire, le bot prévient l'équipe dans le salon des affiliations : c'est vous qui décidez.</p>
+          <button class="btn small" id="ms-save" type="button">Enregistrer les objectifs</button>
+        </div>
+      </div>
+
+      <div class="record-block">
         <div class="record-block-head"><h2>Badges exclusifs</h2><span class="count">${catalog.length}</span></div>
         <div class="card">
           <p style="margin-bottom:14px;">Créez les badges ici, puis donnez-les aux affiliés dans la liste plus bas (${options.maxBadges} par personne au plus). Comme sur Discord, ils s'affichent en icônes à côté du nom de l'affilié, sur sa page et dans son espace ; le nom du badge apparaît au survol.</p>
@@ -3364,6 +3405,13 @@
               <div class="field-row"><label>Palier</label><select class="aff-tier"><option value="createur" ${a.tier === 'createur' ? 'selected' : ''}>Créateur</option><option value="partenaire" ${a.tier === 'partenaire' ? 'selected' : ''}>Partenaire</option></select></div>
               <div class="field-row"><label>Titre affiché</label><input class="aff-title" maxlength="32" value="${escapeHtml(a.title)}" placeholder="Ambassadeur Site-15"></div>
             </div>
+            ${a.partnerSuggested || a.reports ? `<div class="aff-flags">
+              ${a.partnerSuggested ? '<span class="aff-flag gold">Objectif atteint : passage Partenaire proposé</span>' : ''}
+              ${a.reports ? `<span class="aff-flag red">${a.reports} signalement${a.reports > 1 ? 's' : ''} de visiteurs${a.lastReportAt ? `, dernier le ${new Date(a.lastReportAt).toLocaleDateString('fr-FR')}` : ''}</span>` : ''}
+            </div>` : ''}
+            ${a.history && a.history.length ? `<div class="field-row aff-hist"><label>Versions validées précédentes de sa page libre</label>
+              <div class="aff-hist-row"><select class="aff-hist-sel">${a.history.map((h) => `<option value="${h.index}">${h.at ? new Date(h.at).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Date inconnue'} · ${h.blocks} blocs${h.by ? ` · validée par ${escapeHtml(h.by)}` : ''}</option>`).join('')}</select>
+              <button class="btn ghost small aff-hist-go" type="button">Remettre en ligne</button></div></div>` : ''}
             <div class="field-row"><label>Badges</label><div class="aff-pick">${catalog.length ? catalog.map((b) => `<label class="aff-pick-item"><input type="checkbox" value="${escapeHtml(b.id)}" ${a.badgeIds.includes(b.id) ? 'checked' : ''}>${affBadgeHtml(b)}</label>`).join('') : '<span style="color:var(--ink-faint); font-size:12.5px;">Aucun badge dans le catalogue.</span>'}</div></div>
             <div class="aff-foot">
               <label class="aff-block"><input type="checkbox" class="aff-free" ${a.freePage ? 'checked' : ''}> Page 100 % personnalisable${a.tier === 'partenaire' ? ' (déjà incluse avec le palier Partenaire)' : ''}</label>
@@ -3405,6 +3453,36 @@
       card.querySelector('.aff-rv-ok').addEventListener('click', (e) => decide('approve', e.currentTarget));
       card.querySelector('.aff-rv-no').addEventListener('click', (e) => decide('reject', e.currentTarget));
     });
+
+    // (5) Objectifs automatiques
+    document.getElementById('ms-save').addEventListener('click', async () => {
+      try {
+        await apiFetch('/api/admin/affiliate-config', { method: 'PUT', body: JSON.stringify({ milestones: {
+          badgeJoins: document.getElementById('ms-badge-joins').value,
+          badgeId: document.getElementById('ms-badge-id').value,
+          partnerJoins: document.getElementById('ms-partner-joins').value,
+        } }) });
+        showToast('Objectifs enregistrés.', 'success');
+      } catch (err) {
+        showToast(AFF_ERRORS[err.message] || `Erreur : ${err.message}`, 'error');
+      }
+    });
+
+    // (3) Remettre en ligne une version validée précédente
+    body.querySelectorAll('.aff-hist-go').forEach((btn) => btn.addEventListener('click', async () => {
+      const row = btn.closest('.aff-row');
+      const name = row.querySelector('.aff-who strong').textContent;
+      if (!confirm(`Remettre en ligne cette version de la page de ${name} ? La version actuelle sera gardée dans l'historique.`)) return;
+      btn.disabled = true;
+      try {
+        await apiFetch(`/api/admin/affiliates/${encodeURIComponent(row.dataset.id)}/page-restore`, { method: 'POST', body: JSON.stringify({ index: Number(row.querySelector('.aff-hist-sel').value) }) });
+        showToast(`Ancienne version de la page de ${name} remise en ligne.`, 'success');
+        loadAffiliatesTab();
+      } catch (err) {
+        showToast(AFF_ERRORS[err.message] || `Erreur : ${err.message}`, 'error');
+        btn.disabled = false;
+      }
+    }));
 
     // Rôles des paliers (owner)
     document.getElementById('aff-roles-save')?.addEventListener('click', async () => {
