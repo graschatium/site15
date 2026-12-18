@@ -366,6 +366,12 @@
   .crd-auto, .crd-final-text{ min-width:200px; max-width:380px; white-space:pre-wrap; word-break:break-all; font-family:'JetBrains Mono', monospace; font-size:11.5px; }
   .crd-final-text{ display:block; margin-bottom:6px; color:var(--text, inherit); }
   .crd-rank{ font-weight:600; }
+  .crd-base-text{ white-space:pre-wrap; }
+  .crd-table td.crd-auto.crd-editing{ white-space:normal; }
+  .crd-base-tools{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .crd-ovr-tag{ display:inline-block; margin-top:6px; padding:2px 8px; border-radius:999px; font-family:'Inter', sans-serif; font-size:11px; font-weight:600; color:#E8C27A; background:rgba(208,138,58,0.14); border:1px solid rgba(208,138,58,0.32); cursor:help; }
+  .crd-table .crd-base-input{ display:block; margin:0; width:100%; min-width:260px; padding:8px 10px; font-family:'JetBrains Mono', monospace; font-size:11.5px; line-height:1.5; resize:vertical; }
+  .crd-table .crd-base-hint{ margin:6px 0 0; padding:0; font-family:'Inter', sans-serif; font-size:11.5px; line-height:1.45; color:var(--ink-faint); white-space:normal; }
   .crd-table tr.crd-done td:first-child{ box-shadow:inset 3px 0 0 var(--accent); }
   .crd-table tr.crd-archived{ opacity:0.5; }
   .crd-table .status-pill{ margin-top:4px; }
@@ -818,7 +824,11 @@
       padding:10px 28px; gap:20px; border-right:0; border-bottom:1px solid var(--line); overflow:visible; align-self:stretch; }
     .console.layout-haut .clearance-card, .console.layout-haut .sidebar-footer, .console.layout-haut .sidebar-brand small{ display:none; }
     .console.layout-haut .sidebar-brand{ flex-shrink:0; padding:0; }
-    .console.layout-haut .sidebar-nav{ flex-direction:row; gap:0; overflow-x:auto; scrollbar-width:thin; min-width:0; }
+    .console.layout-haut .sidebar-nav{ flex-direction:row; gap:0; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -ms-overflow-style:none; min-width:0; overscroll-behavior-x:contain; }
+    .console.layout-haut .sidebar-nav::-webkit-scrollbar{ display:none; }
+    .console.layout-haut .sidebar-nav.fade-r{ -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent); }
+    .console.layout-haut .sidebar-nav.fade-l{ -webkit-mask-image:linear-gradient(90deg,transparent,#000 48px); mask-image:linear-gradient(90deg,transparent,#000 48px); }
+    .console.layout-haut .sidebar-nav.fade-l.fade-r{ -webkit-mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent); mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent); }
     .console.layout-haut .nav-group{ flex-direction:row; gap:2px; padding:0 10px; flex-shrink:0; }
     .console.layout-haut .nav-group + .nav-group{ border-left:1px solid var(--line); }
     .console.layout-haut .nav-group-title{ display:none; }
@@ -1205,6 +1215,36 @@
     LAYOUTS.forEach((l) => consoleRoot.classList.toggle(`layout-${l.id}`, prefs.layout === l.id));
     consoleRoot.classList.toggle('density-dense', prefs.density === 'dense');
     renderNav();
+    bindNavScroll();
+  }
+
+  // Barre du haut : pas de barre de défilement visible, la molette fait défiler
+  // horizontalement et un fondu sur les bords indique qu'il reste des onglets.
+  function navEdges() {
+    const nav = consoleRoot.querySelector('.sidebar-nav');
+    if (!nav) return;
+    const on = prefs.layout === 'haut';
+    const max = nav.scrollWidth - nav.clientWidth;
+    nav.classList.toggle('fade-l', on && nav.scrollLeft > 2);
+    nav.classList.toggle('fade-r', on && nav.scrollLeft < max - 2);
+  }
+  function bindNavScroll() {
+    const nav = consoleRoot.querySelector('.sidebar-nav');
+    if (!nav) return;
+    if (!nav.dataset.scrollBound) {
+      nav.dataset.scrollBound = '1';
+      nav.addEventListener('wheel', (e) => {
+        if (prefs.layout !== 'haut' || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        if (nav.scrollWidth <= nav.clientWidth) return;
+        e.preventDefault();
+        nav.scrollLeft += e.deltaY;
+      }, { passive: false });
+      nav.addEventListener('scroll', navEdges, { passive: true });
+      window.addEventListener('resize', navEdges);
+    }
+    const active = nav.querySelector('.nav-item.active');
+    if (prefs.layout === 'haut' && active) active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    navEdges();
   }
 
   function renderNav() {
@@ -1614,6 +1654,7 @@
     document.getElementById('console-subtitle').textContent = meta.subtitle;
     document.getElementById('console-icon').innerHTML = ICONS[tabId] || '';
     updateCrumb(tabId);
+    bindNavScroll();
     // relance l'animation d'entrée du contenu
     const body = document.getElementById('console-body');
     body.style.animation = 'none';
@@ -2486,6 +2527,57 @@
       : '<span class="mono-cell">-</span>';
   }
 
+  // Cellule « Commande de base » : commande générée par le bot, ou remplacée
+  // à la main (gardée par les syncs). Modifier ouvre un éditeur sur place.
+  function crdBaseHtml(a, edit) {
+    const tag = a.overridden
+      ? `<span class="crd-ovr-tag" title="Commande générée par le bot : ${escapeHtml(a.autoCommand || '(vide)')}">Modifiée</span>`
+      : '';
+    const tools = edit
+      ? `<div class="crd-base-tools"><button type="button" class="btn ghost small crd-base-edit" data-id="${escapeHtml(a.id)}">Modifier</button>${a.overridden ? `<button type="button" class="btn ghost small crd-base-reset" data-id="${escapeHtml(a.id)}" title="Revenir à la commande générée par le bot">Rétablir l'auto</button>` : ''}</div>`
+      : '';
+    return `<div class="crd-base-text">${escapeHtml(a.command || '-')}</div>${tag}${tools}`;
+  }
+
+  async function saveBaseCommand(agent, command) {
+    const { agent: res } = await apiFetch(`/api/admin/custom-rosters/dept/${encodeURIComponent(crDeptId)}/agents/${encodeURIComponent(agent.id)}/command`, {
+      method: 'PATCH',
+      body: JSON.stringify({ command }),
+    });
+    Object.assign(agent, { command: res.command, overridden: res.overridden, autoCommand: res.autoCommand });
+    return res;
+  }
+
+  function openBaseEditor(td, agent) {
+    td.classList.add('crd-editing');
+    td.innerHTML = `
+      <textarea class="crd-base-input" rows="4" maxlength="2000" spellcheck="false" aria-label="Commande de base de ${escapeHtml(agent.username)}">${escapeHtml(agent.command || '')}</textarea>
+      <p class="crd-base-hint">Remplace la commande générée par le bot. Elle est gardée lors des synchros des rôles. Vide = commande auto.</p>
+      <div class="crd-base-tools"><button type="button" class="btn small crd-base-save">Enregistrer</button><button type="button" class="btn ghost small crd-base-cancel">Annuler</button></div>`;
+    const ta = td.querySelector('textarea');
+    ta.focus();
+    ta.setSelectionRange(ta.value.length, ta.value.length);
+    const close = () => renderCrDept();
+    const save = async () => {
+      const btn = td.querySelector('.crd-base-save');
+      btn.disabled = true;
+      try {
+        const res = await saveBaseCommand(agent, ta.value);
+        showToast(res.overridden ? 'Commande de base enregistrée.' : 'Commande auto rétablie.', 'success');
+        close();
+      } catch (err) {
+        btn.disabled = false;
+        showToast(`Erreur : ${err.message}`, 'error');
+      }
+    };
+    td.querySelector('.crd-base-save').addEventListener('click', save);
+    td.querySelector('.crd-base-cancel').addEventListener('click', close);
+    ta.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); }
+    });
+  }
+
   function renderCrDept() {
     const el = document.getElementById('crd-body');
     if (!el || !crDeptData) return;
@@ -2510,7 +2602,7 @@
       ${d.otherRosters.length ? `<p class="cr-meta">Autres rosters libres qui complètent aussi ce département : ${d.otherRosters.map((r) => escapeHtml(r.title)).join(', ')}</p>` : ''}
       ${d.agents.length ? `<div class="cr-scroll"><table class="crd-table">
         <thead><tr>
-          <th>Agent</th><th>Rôle (grade)</th><th>Commande auto</th><th>Partie de morph</th>
+          <th>Agent</th><th>Rôle (grade)</th><th>Commande de base</th><th>Partie de morph</th>
           ${precisions.map((p, i) => `<th>${edit
             ? `<div class="cr-col-head"><input type="text" class="cr-col-input crd-col" data-index="${i}" maxlength="60" value="${escapeHtml(p)}"><button type="button" class="cr-x crd-del-col" data-index="${i}" title="Supprimer la colonne">×</button></div>`
             : escapeHtml(p)}</th>`).join('')}
@@ -2523,7 +2615,7 @@
           return `<tr class="${a.status === 'archivé' ? 'crd-archived' : ''}${row ? ' crd-done' : ''}" data-username="${escapeHtml(a.username)}">
             <td><div>${escapeHtml(a.name || '-')}</div><div class="mono-cell">${escapeHtml(a.username)}</div>${a.status !== 'actif' ? `<span class="status-pill status-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span>` : ''}</td>
             <td><span class="crd-rank">${escapeHtml(a.rank || '-')}</span>${a.division ? `<div class="cr-meta" style="margin:2px 0 0;">${escapeHtml(a.division)}</div>` : ''}</td>
-            <td class="crd-auto">${escapeHtml(a.command || '-')}</td>
+            <td class="crd-auto">${crdBaseHtml(a, edit)}</td>
             ${cell(a, row, 1)}
             ${precisions.map((_, i) => cell(a, row, i + 2)).join('')}
             ${edit ? '<td></td>' : ''}
@@ -2543,6 +2635,25 @@
       }
     }));
     if (!edit) return;
+
+    const agentById = (id) => crDeptData.agents.find((a) => a.id === id);
+    el.querySelectorAll('.crd-base-edit').forEach((btn) => btn.addEventListener('click', () => {
+      const agent = agentById(btn.dataset.id);
+      if (agent) openBaseEditor(btn.closest('td'), agent);
+    }));
+    el.querySelectorAll('.crd-base-reset').forEach((btn) => btn.addEventListener('click', async () => {
+      const agent = agentById(btn.dataset.id);
+      if (!agent || !confirm(`Revenir à la commande générée par le bot pour « ${agent.username} » ?\n\n${agent.autoCommand || '(vide)'}`)) return;
+      btn.disabled = true;
+      try {
+        await saveBaseCommand(agent, '');
+        showToast('Commande auto rétablie.', 'success');
+        renderCrDept();
+      } catch (err) {
+        btn.disabled = false;
+        showToast(`Erreur : ${err.message}`, 'error');
+      }
+    }));
 
     // Une case = un enregistrement, à la sortie du champ s'il a changé.
     el.querySelectorAll('.crd-cell').forEach((input) => input.addEventListener('change', async () => {
