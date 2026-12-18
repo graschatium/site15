@@ -986,6 +986,92 @@
   .rf-others .mono{ font-family:'JetBrains Mono', monospace; font-size:12.5px; }
   .rf-rp{ color:var(--ink-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .rf-dn{ color:var(--ink-faint); font-size:11.5px; white-space:nowrap; }
+  /* ---------- Articles : éditeur et aperçu ---------- */
+  .art-shell.focus{ position:fixed; inset:0; z-index:500; background:var(--void, #0A0B0E); padding:16px 20px; overflow:auto; }
+  body.art-focus-on{ overflow:hidden; }
+  .art-bar{ display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap; position:sticky; top:0; z-index:5; background:var(--void, #0A0B0E); padding:6px 0; }
+  .art-state{ font-size:13px; color:var(--ink-dim); }
+  .art-state .ok{ color:#4FD895; font-weight:600; } .art-state .sched{ color:#4FA8F0; font-weight:600; }
+  .art-dirty{ font-size:12px; color:var(--ink-faint); } .art-dirty.on{ color:#F0A83C; }
+  .art-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+  .art-seg{ display:inline-flex; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .art-seg button{ background:var(--panel); color:var(--ink-dim); border:0; padding:7px 12px; font:500 12px 'Inter', sans-serif; cursor:pointer; border-radius:0; }
+  .art-seg button:hover{ color:var(--ink); }
+  .art-seg button[aria-pressed="true"], .art-seg button[aria-selected="true"]{ color:var(--ink); background:var(--void-2, #101218); box-shadow:inset 0 -2px 0 var(--accent); }
+  .art-seg.small{ margin-bottom:16px; }
+  .art-banner{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; border:1px solid color-mix(in srgb, #F0A83C 45%, transparent); background:color-mix(in srgb, #F0A83C 8%, transparent); padding:10px 14px; margin-bottom:12px; font-size:13px; }
+  .art-banner.sched{ border-color:color-mix(in srgb, #4FA8F0 45%, transparent); background:color-mix(in srgb, #4FA8F0 8%, transparent); }
+  .art-editor{ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .art-editor[data-view="write"]{ grid-template-columns:minmax(0, 1fr); } .art-editor[data-view="write"] .art-preview-card{ display:none; }
+  .art-editor[data-view="preview"]{ grid-template-columns:minmax(0, 1fr); } .art-editor[data-view="preview"] .art-write{ display:none; }
+  .art-editor[data-view="preview"] .art-preview-card, .art-editor[data-view="write"] .art-write{ max-width:820px; width:100%; margin:0 auto !important; }
+  .art-editor > .card{ border:0; border-radius:0; }
+  .art-preview-card{ position:sticky; top:58px; align-self:start; max-height:calc(100vh - 80px); overflow:auto; }
+  .art-title-input{ font-family:'Space Grotesk', sans-serif !important; font-weight:600; font-size:26px !important; padding:6px 0 !important; border:0 !important; border-bottom:1px solid var(--line) !important; background:transparent !important; border-radius:0 !important; resize:none; field-sizing:content; min-height:0; line-height:1.2; overflow:hidden; }
+  .art-title-input:focus{ border-bottom-color:var(--accent) !important; }
+  .art-summary-input{ margin-top:10px; font-size:15px !important; color:var(--ink-dim) !important; border:0 !important; background:transparent !important; padding:6px 0 !important; border-radius:0 !important; resize:none; }
+  .art-sum-count{ text-align:right; font-size:11px; color:var(--ink-faint); }
+  .art-settings{ border:1px solid var(--line); padding:10px 14px; margin:12px 0 16px; }
+  .art-settings summary{ cursor:pointer; font-size:12px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-dim); }
+  .art-cover-row{ display:flex; gap:8px; } .art-cover-row input{ flex:1; }
+  .art-file-btn{ margin:0 !important; text-transform:none !important; letter-spacing:0 !important; font-family:'Inter', sans-serif !important; font-size:12px !important; cursor:pointer; display:inline-flex; align-items:center; }
+  .art-cover-prev img{ margin-top:8px; max-height:110px; border:1px solid var(--line); }
+  .art-hint{ font-size:12px; color:var(--ink-faint); margin-top:6px; }
+  .art-toolbar{ display:flex; flex-wrap:wrap; gap:1px; background:var(--line); border:1px solid var(--line); border-bottom:0; position:sticky; top:52px; z-index:3; }
+  .art-toolbar button{ background:var(--panel); color:var(--ink-dim); border:0; padding:8px 11px; font:500 12px 'Inter', sans-serif; cursor:pointer; border-radius:0; }
+  .art-toolbar button:hover{ color:var(--ink); background:var(--void-2, #101218); }
+  .art-toolbar .sep{ width:6px; background:var(--panel); }
+  .art-toolbar span[style]{ background:var(--panel); }
+  .art-help[hidden]{ display:none !important; }
+  .art-help{ border:1px solid var(--line); border-bottom:0; background:var(--void-2, #101218); padding:10px 14px; font-size:12.5px; color:var(--ink-dim); display:grid; gap:4px; }
+  .art-help code{ background:rgba(255,255,255,0.06); padding:0 4px; }
+  .art-body-wrap{ position:relative; }
+  .art-body{ width:100%; min-height:460px; field-sizing:content; font-family:ui-monospace, Consolas, monospace !important; font-size:13.5px !important; line-height:1.7 !important; border-radius:0 !important; resize:vertical; }
+  .art-drop-hint{ display:none; position:absolute; inset:0; align-items:center; justify-content:center; border:2px dashed var(--accent); background:color-mix(in srgb, var(--accent) 12%, rgba(10,11,14,0.85)); color:var(--ink); font-weight:600; pointer-events:none; }
+  .art-body-wrap.over .art-drop-hint{ display:flex; }
+  .art-foot{ display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--ink-faint); margin-top:8px; }
+  .art-warn{ color:#F0A83C; }
+  .art-prev .sq{ width:8px; height:8px; display:inline-block; }
+  .ap-meta{ display:flex; align-items:center; gap:8px; font-size:11px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-dim); margin-bottom:12px; }
+  .ap-lead{ color:var(--ink-dim); margin-top:10px; font-size:15px; }
+  .ap-cover{ width:100%; aspect-ratio:21 / 9; object-fit:cover; border:1px solid var(--line); margin-top:18px; }
+  .ap-card{ border:1px solid var(--line); max-width:380px; background:var(--void, #0A0B0E); }
+  .ap-card-cover{ aspect-ratio:16 / 9; background:var(--panel); border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:center; color:var(--ink-faint); font:600 40px 'Space Grotesk', sans-serif; overflow:hidden; }
+  .ap-card-cover img{ width:100%; height:100%; object-fit:cover; }
+  .ap-card-body{ padding:20px 22px; display:grid; gap:10px; }
+  .ap-card-body .ap-meta{ margin:0; }
+  .ap-card-title{ font:600 20px/1.22 'Space Grotesk', sans-serif; }
+  .ap-card-sum{ color:var(--ink-dim); font-size:14px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .ap-card-foot{ font-size:12.5px; color:var(--ink-faint); }
+  .dc{ background:#313338; color:#DBDEE1; font-family:'Inter', sans-serif; border-radius:0; }
+  .dc-thread{ padding:14px 16px; font-weight:600; font-size:17px; color:#F2F3F5; border-bottom:1px solid #3F4147; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .dc-tag{ font-size:11px; font-weight:600; background:#4E5058; color:#DBDEE1; padding:2px 8px; border-radius:999px; }
+  .dc-msg{ display:flex; gap:14px; padding:16px; }
+  .dc-av{ width:40px; height:40px; border-radius:50%; background:#6E76FF; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; flex-shrink:0; }
+  .dc-name{ font-weight:600; color:#F2F3F5; font-size:15px; display:flex; align-items:center; gap:6px; }
+  .dc-bot{ background:#5865F2; color:#fff; font-size:10px; padding:1px 5px; border-radius:3px; }
+  .dc-embed{ margin-top:6px; background:#2B2D31; border-left:4px solid; border-radius:4px; padding:10px 14px 12px; max-width:440px; display:grid; gap:6px; }
+  .dc-author{ font-size:13px; font-weight:600; color:#F2F3F5; }
+  .dc-title{ color:#00A8FC; font-weight:600; font-size:15px; }
+  .dc-desc{ font-size:13.5px; line-height:1.4; white-space:pre-wrap; }
+  .dc-img{ width:100%; border-radius:4px; margin-top:6px; }
+  .dc-foot{ font-size:11.5px; color:#B5BAC1; margin-top:4px; }
+  .dc-btn{ display:inline-block; margin-top:8px; background:#4E5058; color:#fff; font-size:13px; font-weight:500; padding:6px 14px; border-radius:3px; }
+  .art-prev-h1{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:28px; line-height:1.12; letter-spacing:-0.02em; }
+  .article-prose{ margin-top:22px; font-size:15px; line-height:1.7; color:#D6D8E0; }
+  .article-prose > * + *{ margin-top:1em; }
+  .article-prose h2{ font-family:'Space Grotesk', sans-serif; font-size:22px; color:var(--ink); margin-top:1.6em; padding-top:12px; border-top:1px solid var(--line); }
+  .article-prose h3{ font-family:'Space Grotesk', sans-serif; font-size:18px; color:var(--ink); margin-top:1.4em; }
+  .article-prose a{ color:#B3B8FF; border-bottom:1px solid rgba(110,118,255,0.45); }
+  .article-prose ul, .article-prose ol{ padding-left:1.3em; }
+  .article-prose blockquote{ border-left:2px solid var(--accent); background:rgba(255,255,255,0.03); padding:12px 16px; color:var(--ink); }
+  .article-prose code{ font-family:ui-monospace, Consolas, monospace; font-size:0.88em; background:rgba(255,255,255,0.06); padding:1px 5px; }
+  .article-prose hr{ border:0; border-top:1px solid var(--line); }
+  .article-prose figure img{ width:100%; border:1px solid var(--line); }
+  .article-prose figcaption{ font-size:12px; color:var(--ink-faint); margin-top:6px; }
+  .article-prose .video{ aspect-ratio:16 / 9; border:1px solid var(--line); }
+  .article-prose .video iframe{ width:100%; height:100%; border:0; }
+  @media (max-width:1100px){ .art-editor{ grid-template-columns:1fr !important; } .art-editor .art-write, .art-editor .art-preview-card{ display:block !important; } .art-preview-card{ position:static; max-height:none; } }
 </style>
 </head>
 <body>
@@ -1086,6 +1172,7 @@
     absences: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
     animations: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/></svg>',
     applications: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5h8a1 1 0 0 1 1 1V20l-3-2-2 2-2-2-3 2V4.5a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg>',
+    articles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
     team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.7-3 2.9-4.6 5.5-4.6s4.8 1.6 5.5 4.6"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.5 14.6c2.3-.2 4.3 1.2 5 4.4"/></svg>',
     affiliates: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4.5"/><circle cx="16" cy="12" r="4.5"/></svg>',
     jobs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="7.5" width="17" height="12" rx="1.5"/><path d="M9 7.5V5.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M3.5 12.5h17M12 11.5v2"/></svg>',
@@ -1110,6 +1197,7 @@
     absences: { title: 'Absences', subtitle: 'Déclarations en cours, RP comme Staff, tous serveurs confondus.' },
     animations: { title: 'Animation', subtitle: "Planning des sessions d'animation." },
     applications: { title: 'Candidatures', subtitle: 'Candidatures reçues via les formulaires de recrutement.' },
+    articles: { title: 'Articles', subtitle: 'Articles du site, publiés aussi en fil dans le salon forum Discord et dans le flux RSS.' },
     team: { title: 'Équipe', subtitle: "Membres de l'équipe affichés sur la page d'accueil. Réservé au owner." },
     affiliates: { title: 'Affiliés', subtitle: 'Paliers, rôles Discord, titres, badges exclusifs et pages des affiliés.' },
     jobs: { title: 'Postes', subtitle: "Postes de recrutement affichés sur la page d'accueil. Réservé au owner." },
@@ -1122,7 +1210,7 @@
     { id: 'supervision', title: 'Supervision', tabs: ['live', 'stats', 'replays'] },
     { id: 'personnel', title: 'Personnel', tabs: ['dossier', 'rosters', 'rosterFind', 'customRosters', 'absences', 'applications', 'affiliates', 'jobs', 'team'] },
     { id: 'moderation', title: 'Modération', tabs: ['sanctions', 'rpbans'] },
-    { id: 'evenements', title: 'Événements', tabs: ['animations'] },
+    { id: 'evenements', title: 'Événements', tabs: ['animations', 'articles'] },
     { id: 'systeme', title: 'Système', tabs: ['permissions', 'status'] },
   ];
 
@@ -1570,6 +1658,7 @@
     if (context.canManageSanctions) tabs.push('sanctions');
     if (context.canManageAbsences) tabs.push('absences');
     if (context.isAdminAnywhere) tabs.push('animations');
+    if (context.canWriteArticles) tabs.push('articles');
     if (context.canManageApplications) tabs.push('applications');
     if (context.canManageApplications) tabs.push('affiliates');
     if (context.isOwner) tabs.push('jobs');
@@ -1678,6 +1767,7 @@
     else if (tabId === 'applications') loadApplicationsTab();
     else if (tabId === 'jobs') loadJobsTab();
     else if (tabId === 'team') loadTeamTab();
+    else if (tabId === 'articles') loadArticlesTab();
     else if (tabId === 'affiliates') loadAffiliatesTab();
     else if (tabId === 'permissions') loadPermissionsTab();
     else if (tabId === 'rpbans') loadRpBansTab();
@@ -4259,6 +4349,695 @@
     });
   }
 
+  // -----------------------------------------------------------------
+  // Articles (/articles/ du site) : rédaction, publication et fil du
+  // salon forum Discord. Owner + rôles rédacteurs (articles_config).
+  // -----------------------------------------------------------------
+  let articlesMeta = null;
+  const ARTICLE_ERRORS = {
+    title_required: 'Le titre est obligatoire.',
+    body_required: "L'article est vide : écris le texte avant de publier.",
+    body_too_long: "Le texte est trop long (40 000 caractères maximum).",
+    cover_invalid: "Image de couverture refusée : envoie-la depuis l'éditeur, ou utilise un lien Imgur, YouTube, Roblox ou voidline-studio.com (en https).",
+    image_invalid: "Ce fichier n'est pas une image lisible (PNG, JPEG, WebP ou GIF).",
+    image_too_large: 'Image trop lourde, même réduite.',
+    already_published: "L'article est déjà publié.",
+    schedule_invalid: 'Date de programmation invalide : entre une minute et un an à partir de maintenant.',
+    owner_only: 'Réservé au owner.',
+    forbidden: "Tu n'as pas le droit d'écrire des articles.",
+  };
+  const articleError = (err) => ARTICLE_ERRORS[err.message] || `Erreur : ${err.message}`;
+  const fmtDay = (t) => t ? new Date(t).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Europe/Paris' }) : '-';
+
+  async function loadArticlesTab() {
+    const body = document.getElementById('console-body');
+    body.innerHTML = '<div class="center-msg">Chargement des articles…</div>';
+    let data;
+    try {
+      data = await apiFetch('/api/admin/articles');
+    } catch (err) {
+      body.innerHTML = `<div class="center-msg">${escapeHtml(articleError(err))}</div>`;
+      return;
+    }
+    articlesMeta = data;
+    const list = data.articles || [];
+    const drafts = list.filter((a) => a.status !== 'published').length;
+
+    body.innerHTML = `
+      ${data.forumConfigured ? '' : `<div class="card" style="border-color:color-mix(in srgb, var(--warn, #F0A83C) 50%, transparent);"><p>Aucun salon forum n'est choisi : les articles se publient sur le site, mais sans fil Discord.${data.isOwner ? ' Choisis le salon dans « Réglages » plus bas.' : ' Demande au owner de le choisir.'}</p></div>`}
+      <div class="record-block">
+        <div class="record-block-head"><h2>Articles</h2><span class="count">${list.length}</span>${drafts ? `<span class="count" title="Brouillons">${drafts} brouillon${drafts > 1 ? 's' : ''}</span>` : ''}</div>
+        ${list.length ? `<table>
+          <thead><tr><th>Article</th><th>Catégorie</th><th>État</th><th>Date</th><th></th></tr></thead>
+          <tbody>${list.map((a) => `<tr>
+            <td><strong>${escapeHtml(a.title)}</strong><div style="font-size:12px; color:var(--ink-faint); margin-top:2px;">${escapeHtml(a.authorName || '')}${a.updatedBy && a.updatedBy !== a.authorName ? ` · modifié par ${escapeHtml(a.updatedBy)}` : ''}</div></td>
+            <td>${escapeHtml((data.categories[a.category] || {}).label || a.category)}<div style="font-size:12px; color:var(--ink-faint);">${escapeHtml(data.projects[a.project] || '')}</div></td>
+            <td>${a.status === 'published' ? '<span style="color:#4FD895; font-weight:600;">Publié</span>' : a.scheduledAt ? `<span style="color:#4FA8F0; font-weight:600;">Programmé</span><div style="font-size:12px; color:var(--ink-faint);">${new Date(a.scheduledAt).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })}</div>` : '<span style="color:var(--ink-dim);">Brouillon</span>'}</td>
+            <td style="white-space:nowrap;">${fmtDay(a.publishedAt || a.updatedAt)}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn ghost small art-edit" data-id="${escapeHtml(a.id)}">Modifier</button>
+              ${a.url ? `<a class="btn ghost small" href="${escapeHtml(a.url)}" target="_blank" rel="noopener">Voir</a>` : ''}
+              ${a.discussionUrl ? `<a class="btn ghost small" href="${escapeHtml(a.discussionUrl)}" target="_blank" rel="noopener">Fil</a>` : ''}
+            </td>
+          </tr>`).join('')}</tbody>
+        </table>` : '<div class="empty-row">Aucun article pour le moment.</div>'}
+        <div style="margin-top:14px;"><button class="btn" id="art-new">+ Nouvel article</button></div>
+      </div>
+      ${data.isOwner ? '<div class="record-block" id="art-config"><div class="record-block-head"><h2>Réglages</h2></div><div class="card"><div class="center-msg">Chargement…</div></div></div>' : ''}
+    `;
+    document.getElementById('art-new').addEventListener('click', () => openArticleEditor(null));
+    body.querySelectorAll('.art-edit').forEach((b) => b.addEventListener('click', async () => {
+      try {
+        const { article } = await apiFetch(`/api/admin/articles/${encodeURIComponent(b.dataset.id)}`);
+        openArticleEditor(article);
+      } catch (err) { showToast(articleError(err), 'error'); }
+    }));
+    if (data.isOwner) loadArticlesConfig();
+  }
+
+  async function loadArticlesConfig() {
+    const box = document.querySelector('#art-config .card');
+    if (!box) return;
+    let data;
+    try { data = await apiFetch('/api/admin/articles-config'); }
+    catch (err) { box.innerHTML = `<p>${escapeHtml(articleError(err))}</p>`; return; }
+    const chosen = new Set(data.config.writerRoleIds || []);
+    box.innerHTML = `
+      <div class="field-row">
+        <label for="art-forum">Salon forum Discord</label>
+        <select id="art-forum">
+          <option value="">Aucun (pas de fil Discord)</option>
+          ${data.forums.map((f) => `<option value="${escapeHtml(f.id)}" ${f.id === data.config.forumChannelId ? 'selected' : ''}>${escapeHtml(f.guild)} · #${escapeHtml(f.name)}</option>`).join('')}
+        </select>
+        <p style="font-size:12px; color:var(--ink-faint); margin-top:6px;">Chaque article publié y ouvre un post, avec l'étiquette du même nom que sa catégorie (Annonce, Devlog…).</p>
+        <div id="art-forum-check" style="margin-top:10px;"></div>
+      </div>
+      <div class="field-row">
+        <label>Rôles rédacteurs (serveur staff)</label>
+        <input type="search" id="art-role-filter" placeholder="Filtrer les rôles…" style="margin-bottom:8px;">
+        <div id="art-roles" style="max-height:240px; overflow:auto; border:1px solid var(--line); padding:8px 12px; display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:4px 16px;">
+          ${data.roles.map((r) => `<label data-name="${escapeHtml(r.name.toLowerCase())}" style="display:flex; align-items:center; gap:8px; text-transform:none; letter-spacing:0; font-family:'Inter',sans-serif; font-size:13px; color:var(--ink); margin:0; padding:3px 0;">
+            <input type="checkbox" value="${escapeHtml(r.id)}" ${chosen.has(r.id) ? 'checked' : ''}><span style="width:8px; height:8px; background:${r.color && r.color !== '#000000' ? escapeHtml(r.color) : 'var(--ink-faint)'}; flex-shrink:0;"></span>${escapeHtml(r.name)}
+          </label>`).join('')}
+        </div>
+        <p style="font-size:12px; color:var(--ink-faint); margin-top:6px;">Les membres de ces rôles écrivent, modifient et publient. Toi seul peux supprimer un article.</p>
+      </div>
+      <button class="btn" id="art-config-save">Enregistrer les réglages</button>
+    `;
+    const forumCheck = () => {
+      const f = data.forums.find((x) => x.id === document.getElementById('art-forum').value);
+      const out = document.getElementById('art-forum-check');
+      if (!f) { out.innerHTML = ''; return; }
+      const lines = [];
+      lines.push(f.missing.length
+        ? `<div style="color:#F0525A;">Droits manquants pour le bot dans ce salon : ${f.missing.map(escapeHtml).join(', ')}.</div>`
+        : '<div style="color:#4FD895;">Le bot a tous les droits nécessaires dans ce salon.</div>');
+      if (f.missingTags.length) {
+        lines.push(f.canTags
+          ? `<div style="color:var(--ink-dim);">Étiquettes absentes (${f.missingTags.map(escapeHtml).join(', ')}) : le bot les créera à la première publication.</div>`
+          : `<div style="color:#F0A83C;">Étiquettes absentes : ${f.missingTags.map(escapeHtml).join(', ')}. Crée-les dans le forum, ou donne au bot « Gérer le salon » pour qu'il les crée.</div>`);
+      }
+      if (f.requireTag) lines.push('<div style="color:var(--ink-faint);">Ce forum exige une étiquette sur chaque post.</div>');
+      out.innerHTML = `<div style="font-size:12.5px; display:grid; gap:4px; border:1px solid var(--line); padding:10px 12px;">${lines.join('')}</div>`;
+    };
+    document.getElementById('art-forum').addEventListener('change', forumCheck);
+    forumCheck();
+    document.getElementById('art-role-filter').addEventListener('input', (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      box.querySelectorAll('#art-roles label').forEach((l) => { l.style.display = !q || l.dataset.name.includes(q) ? '' : 'none'; });
+    });
+    document.getElementById('art-config-save').addEventListener('click', async () => {
+      const writerRoleIds = [...box.querySelectorAll('#art-roles input:checked')].map((i) => i.value);
+      const forumChannelId = document.getElementById('art-forum').value;
+      try {
+        await apiFetch('/api/admin/articles-config', { method: 'PUT', body: JSON.stringify({ writerRoleIds, forumChannelId }) });
+        showToast('Réglages enregistrés.', 'success');
+      } catch (err) { showToast(articleError(err), 'error'); }
+    });
+  }
+
+  // Réduit une image dans le navigateur (1600 px de large au plus, WebP)
+  // avant l'envoi : le bot n'accepte que 600 Ko par image.
+  async function shrinkImage(file) {
+    if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw new Error('image_invalid');
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('image_invalid')); i.src = url; });
+      const scale = Math.min(1, 1600 / img.naturalWidth);
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * scale);
+      c.height = Math.round(img.naturalHeight * scale);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      for (const q of [0.85, 0.75, 0.62, 0.5]) {
+        const data = c.toDataURL('image/webp', q);
+        if (data.startsWith('data:image/webp') && data.length * 0.75 < 590 * 1024) return data;
+      }
+      throw new Error('image_too_large');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  async function uploadArticleImage(file) {
+    const data = await shrinkImage(file);
+    return (await apiFetch('/api/admin/article-images', { method: 'POST', body: JSON.stringify({ data }) })).url;
+  }
+
+  function openArticleEditor(article) {
+    const meta = articlesMeta || { categories: {}, projects: {}, isOwner: false, limits: { title: 120, summary: 300, body: 40000 } };
+    const body = document.getElementById('console-body');
+    let current = article ? { ...article } : { title: '', summary: '', cover: '', body: '', category: 'annonce', project: 'site15', status: 'draft' };
+    let dirty = false;
+    let view = localStorage.getItem('vs_art_view') || 'split';
+    let prevTab = 'page';
+    const published = () => current.status === 'published';
+    const draftKey = () => `vs_article_draft_${current.id || 'new'}`;
+
+    body.innerHTML = `
+      <div class="art-shell" id="art-shell">
+        <div class="art-bar">
+          <button class="btn ghost small" id="art-back" title="Retour à la liste (Échap)">← Articles</button>
+          <span id="art-state" class="art-state"></span>
+          <span id="art-dirty" class="art-dirty"></span>
+          <span style="flex:1"></span>
+          <div class="art-seg" role="group" aria-label="Affichage">
+            <button type="button" data-view="write">Écrire</button>
+            <button type="button" data-view="split">Côte à côte</button>
+            <button type="button" data-view="preview">Aperçu</button>
+          </div>
+          <button class="btn ghost small" id="art-focus" title="Plein écran (F11 dans l'éditeur : Ctrl+Maj+F)">Plein écran</button>
+          <div id="art-actions" class="art-actions"></div>
+        </div>
+        <div id="art-restore"></div>
+        <div id="art-schedule-box"></div>
+        <div class="art-editor" id="art-editor">
+          <div class="card art-write" style="margin:0;">
+            <textarea id="art-title" class="art-title-input" rows="1" maxlength="${meta.limits.title}" placeholder="Titre de l'article" aria-label="Titre">${escapeHtml(current.title)}</textarea>
+            <textarea id="art-summary" class="art-summary-input" rows="2" maxlength="${meta.limits.summary}" placeholder="Résumé en une ou deux phrases : affiché dans la liste, sur Discord et dans le flux RSS." aria-label="Résumé">${escapeHtml(current.summary || '')}</textarea>
+            <div class="art-sum-count" id="art-sum-count"></div>
+
+            <details class="art-settings" ${current.id ? '' : 'open'}>
+              <summary>Réglages de l'article</summary>
+              <div class="field-grid" style="margin-top:12px;">
+                <div class="field-row"><label for="art-cat">Catégorie</label><select id="art-cat">${Object.entries(meta.categories).map(([id, c]) => `<option value="${id}" ${id === current.category ? 'selected' : ''}>${escapeHtml(c.label)}</option>`).join('')}</select></div>
+                <div class="field-row"><label for="art-proj">Projet</label><select id="art-proj">${Object.entries(meta.projects).map(([id, label]) => `<option value="${id}" ${id === current.project ? 'selected' : ''}>${escapeHtml(label)}</option>`).join('')}</select></div>
+              </div>
+              <div class="field-row">
+                <label for="art-cover">Image de couverture</label>
+                <div class="art-cover-row">
+                  <input id="art-cover" value="${escapeHtml(current.cover || '')}" placeholder="Lien https, ou envoie une image">
+                  <label class="btn ghost small art-file-btn">Envoyer<input type="file" id="art-cover-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></label>
+                </div>
+                <div id="art-cover-prev" class="art-cover-prev"></div>
+              </div>
+              <div class="field-row" style="margin-bottom:0;">
+                <label for="art-slug">Adresse</label>
+                <input id="art-slug" value="${escapeHtml(current.slug || '')}" placeholder="générée depuis le titre" ${published() ? 'disabled' : ''}>
+                <p class="art-hint">voidline-studio.com/articles/lire/?a=<strong id="art-slug-show">${escapeHtml(current.slug || '…')}</strong>${published() ? ' · figée une fois publiée' : ''}</p>
+              </div>
+            </details>
+
+            <div class="art-toolbar" role="toolbar" aria-label="Mise en forme">
+              <button type="button" data-md="h2" title="Titre de partie">T2</button>
+              <button type="button" data-md="h3" title="Sous-titre">T3</button>
+              <span class="sep"></span>
+              <button type="button" data-md="b" title="Gras (Ctrl+B)"><strong>G</strong></button>
+              <button type="button" data-md="i" title="Italique (Ctrl+I)"><em>I</em></button>
+              <button type="button" data-md="code" title="Code">&lt;/&gt;</button>
+              <button type="button" data-md="link" title="Lien (Ctrl+K)">Lien</button>
+              <span class="sep"></span>
+              <button type="button" data-md="ul" title="Liste">• Liste</button>
+              <button type="button" data-md="ol" title="Liste numérotée">1. Liste</button>
+              <button type="button" data-md="quote" title="Citation">❝ Citation</button>
+              <button type="button" data-md="hr" title="Séparateur">―</button>
+              <span class="sep"></span>
+              <button type="button" data-md="img" title="Envoyer une image (ou glisse-la, ou colle-la dans le texte)">Image</button>
+              <button type="button" data-md="yt" title="Vidéo YouTube">Vidéo</button>
+              <span style="flex:1"></span>
+              <button type="button" data-md="help" title="Aide de mise en forme" aria-expanded="false">?</button>
+              <input type="file" id="art-img-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+            </div>
+            <div class="art-help" id="art-help" hidden>
+              <div><code>## Titre</code> partie · <code>### Titre</code> sous-partie</div>
+              <div><code>**gras**</code> · <code>*italique*</code> · <code>\`code\`</code> · <code>[texte](https://…)</code></div>
+              <div><code>- point</code> · <code>1. point</code> · <code>&gt; citation</code> · <code>---</code> séparateur</div>
+              <div>Image : glisse ou colle-la dans le texte. Vidéo : un lien YouTube seul sur sa ligne.</div>
+              <div>Raccourcis : Ctrl+B, Ctrl+I, Ctrl+K, Ctrl+S enregistre. Entrée continue une liste.</div>
+            </div>
+            <div class="art-body-wrap" id="art-drop">
+              <textarea id="art-body" class="art-body" maxlength="${meta.limits.body}" spellcheck="true" placeholder="Écris ton article ici.&#10;&#10;## Une partie&#10;&#10;Du texte avec **du gras** et [un lien](https://voidline-studio.com).&#10;&#10;Glisse une image ici pour l'ajouter.">${escapeHtml(current.body || '')}</textarea>
+              <div class="art-drop-hint">Dépose l'image pour l'ajouter à l'article</div>
+            </div>
+            <div class="art-foot">
+              <span id="art-stats"></span>
+              <span id="art-warn" class="art-warn"></span>
+              <span id="art-body-count"></span>
+            </div>
+          </div>
+          <div class="card art-preview-card" style="margin:0;">
+            <div class="art-seg small" role="tablist" aria-label="Aperçu">
+              <button type="button" data-prev="page">Page</button>
+              <button type="button" data-prev="card">Liste</button>
+              <button type="button" data-prev="discord">Discord</button>
+            </div>
+            <div id="art-prev" class="art-prev"></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const $ = (id) => document.getElementById(id);
+    const ta = $('art-body');
+    const read = () => ({
+      title: $('art-title').value, category: $('art-cat').value, project: $('art-proj').value,
+      summary: $('art-summary').value, cover: $('art-cover').value.trim(), body: ta.value,
+      ...(published() ? {} : { slug: $('art-slug').value.trim() }),
+    });
+    const safe = (u) => /^https:\/\/[^\s"'<>]+$/.test(u) ? u : (/^\/ressources\/[\w./-]+$/.test(u) ? u : '');
+    const catOf = (id) => meta.categories[id] || { label: id, color: '#6E76FF' };
+    const fmtFull = (t) => new Date(t).toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+
+    // ---------- En-tête, actions ----------
+    function renderHead() {
+      $('art-state').innerHTML = !current.id ? 'Nouvel article'
+        : published() ? `<span class="ok">Publié</span> le ${fmtDay(current.publishedAt)}`
+        : current.scheduledAt ? `<span class="sched">Programmé</span> ${escapeHtml(fmtFull(current.scheduledAt))}`
+        : 'Brouillon';
+      $('art-dirty').textContent = dirty ? '● Non enregistré' : (current.id ? 'Enregistré' : '');
+      $('art-dirty').classList.toggle('on', dirty);
+      const a = [];
+      if (published()) {
+        a.push('<button class="btn" id="art-save" title="Ctrl+S">Mettre à jour</button>');
+        a.push('<button class="btn ghost" id="art-unpub">Dépublier</button>');
+      } else {
+        a.push('<button class="btn ghost" id="art-save" title="Ctrl+S">Enregistrer</button>');
+        a.push(`<button class="btn ghost" id="art-sched">${current.scheduledAt ? 'Reprogrammer' : 'Programmer'}</button>`);
+        a.push('<button class="btn" id="art-pub">Publier</button>');
+      }
+      if (current.id && meta.isOwner) a.push('<button class="btn danger" id="art-del" title="Supprimer">Supprimer</button>');
+      $('art-actions').innerHTML = a.join('');
+      $('art-save').addEventListener('click', () => save(false));
+      if ($('art-pub')) $('art-pub').addEventListener('click', () => save(true));
+      if ($('art-sched')) $('art-sched').addEventListener('click', openSchedule);
+      if ($('art-unpub')) $('art-unpub').addEventListener('click', unpublish);
+      if ($('art-del')) $('art-del').addEventListener('click', remove);
+      renderScheduled();
+    }
+
+    function setView(v) {
+      view = v;
+      localStorage.setItem('vs_art_view', v);
+      $('art-editor').dataset.view = v;
+      body.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+    }
+    body.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
+    $('art-focus').addEventListener('click', () => {
+      const on = !$('art-shell').classList.contains('focus');
+      $('art-shell').classList.toggle('focus', on);
+      document.body.classList.toggle('art-focus-on', on);
+      $('art-focus').textContent = on ? 'Quitter le plein écran' : 'Plein écran';
+    });
+
+    // ---------- Aperçus ----------
+    let prevHtml = '';
+    let prevTimer = null;
+    function renderPreview() {
+      const d = read();
+      const cat = catOf(d.category);
+      const cover = safe(d.cover);
+      const box = $('art-prev');
+      body.querySelectorAll('[data-prev]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.prev === prevTab)));
+      if (prevTab === 'page') {
+        box.innerHTML = `
+          <div class="ap-meta"><span class="sq" style="background:${escapeHtml(cat.color)}"></span>${escapeHtml(cat.label)} · ${escapeHtml(meta.projects[d.project] || '')}</div>
+          <h1 class="art-prev-h1">${escapeHtml(d.title || 'Sans titre')}</h1>
+          ${d.summary ? `<p class="ap-lead">${escapeHtml(d.summary)}</p>` : ''}
+          ${cover ? `<img class="ap-cover" src="${escapeHtml(cover)}" alt="">` : ''}
+          <div class="article-prose">${prevHtml || '<p style="color:var(--ink-faint)">Le texte apparaîtra ici.</p>'}</div>`;
+      } else if (prevTab === 'card') {
+        box.innerHTML = `
+          <p class="art-hint" style="margin-bottom:12px;">La carte telle qu'elle apparaît sur /articles/.</p>
+          <div class="ap-card">
+            <div class="ap-card-cover">${cover ? `<img src="${escapeHtml(cover)}" alt="">` : '<span>V</span>'}</div>
+            <div class="ap-card-body">
+              <div class="ap-meta"><span class="sq" style="background:${escapeHtml(cat.color)}"></span>${escapeHtml(cat.label)} · ${escapeHtml(meta.projects[d.project] || '')} · ${fmtDay(current.publishedAt || Date.now())}</div>
+              <div class="ap-card-title">${escapeHtml(d.title || 'Sans titre')}</div>
+              ${d.summary ? `<div class="ap-card-sum">${escapeHtml(d.summary)}</div>` : '<div class="ap-card-sum" style="color:var(--warn, #F0A83C)">Pas de résumé : la carte n\'aura pas de texte.</div>'}
+              <div class="ap-card-foot">${escapeHtml(current.authorName || 'Toi')} · ${readMin(d.body)} min de lecture</div>
+            </div>
+          </div>`;
+      } else {
+        const desc = d.summary || plain(d.body).slice(0, 280);
+        box.innerHTML = `
+          <p class="art-hint" style="margin-bottom:12px;">Le premier message du fil dans le salon forum${articlesMeta && articlesMeta.forumConfigured ? '' : ' (aucun forum choisi pour le moment)'}.</p>
+          <div class="dc">
+            <div class="dc-thread">${escapeHtml((d.title || 'Sans titre').slice(0, 100))}<span class="dc-tag">${escapeHtml(cat.label)}</span></div>
+            <div class="dc-msg">
+              <div class="dc-av">V</div>
+              <div style="min-width:0; flex:1;">
+                <div class="dc-name">Site-15 <span class="dc-bot">APP</span></div>
+                <div class="dc-embed" style="border-left-color:${escapeHtml(cat.color)}">
+                  <div class="dc-author">${escapeHtml(current.authorName || 'Toi')}</div>
+                  <div class="dc-title">${escapeHtml((d.title || 'Sans titre').slice(0, 256))}</div>
+                  <div class="dc-desc">${escapeHtml(desc || ' ')}</div>
+                  ${cover ? `<img class="dc-img" src="${escapeHtml(cover)}" alt="">` : ''}
+                  <div class="dc-foot">${escapeHtml(cat.label)} · ${escapeHtml(meta.projects[d.project] || 'Voidline Studio')} · ${readMin(d.body)} min de lecture</div>
+                </div>
+                <span class="dc-btn">Lire l'article ↗</span>
+              </div>
+            </div>
+          </div>`;
+      }
+    }
+    body.querySelectorAll('[data-prev]').forEach((b) => b.addEventListener('click', () => { prevTab = b.dataset.prev; renderPreview(); }));
+
+    const plain = (md) => String(md || '').replace(/!\[[^\]]*\]\([^)]*\)/g, ' ').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[#>*`_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const words = (md) => plain(md).split(' ').filter(Boolean).length;
+    const readMin = (md) => Math.max(1, Math.round(words(md) / 220));
+
+    function refresh() {
+      const d = read();
+      $('art-sum-count').textContent = `${d.summary.length} / ${meta.limits.summary}`;
+      $('art-body-count').textContent = `${d.body.length.toLocaleString('fr-FR')} / ${meta.limits.body.toLocaleString('fr-FR')} caractères`;
+      $('art-stats').textContent = `${words(d.body).toLocaleString('fr-FR')} mots · ${readMin(d.body)} min de lecture`;
+      const cover = safe(d.cover);
+      $('art-cover-prev').innerHTML = cover ? `<img src="${escapeHtml(cover)}" alt="">` : '';
+      // Les liens d'images Discord expirent après quelques heures
+      const discordImg = /https:\/\/(cdn\.discordapp\.com|media\.discordapp\.net)\//.test(d.cover + ' ' + d.body);
+      $('art-warn').textContent = discordImg ? "⚠ Les images Discord expirent : envoie-les depuis l'éditeur." : '';
+      if (!published()) {
+        const s = (d.slug || d.title).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70);
+        $('art-slug-show').textContent = s || '…';
+      }
+      renderPreview();
+      clearTimeout(prevTimer);
+      prevTimer = setTimeout(async () => {
+        try {
+          prevHtml = (await apiFetch('/api/admin/articles-preview', { method: 'POST', body: JSON.stringify({ body: d.body }) })).html || '';
+          if ($('art-prev')) renderPreview();
+        } catch (e) { /* aperçu best-effort */ }
+      }, 400);
+    }
+
+    // ---------- Copie locale (récupération après fermeture) ----------
+    let localTimer = null;
+    function markDirty() {
+      dirty = true;
+      renderHead();
+      refresh();
+      clearTimeout(localTimer);
+      localTimer = setTimeout(() => {
+        try { localStorage.setItem(draftKey(), JSON.stringify({ at: Date.now(), data: read() })); } catch (e) { /* stockage plein */ }
+      }, 600);
+    }
+    function clearLocal() { localStorage.removeItem(draftKey()); localStorage.removeItem('vs_article_draft_new'); }
+    function offerRestore() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(draftKey()) || 'null'); } catch (e) { saved = null; }
+      if (!saved || !saved.data) return;
+      const same = ['title', 'summary', 'body', 'cover'].every((k) => (saved.data[k] || '') === (current[k] || ''));
+      if (same || (current.updatedAt && saved.at < current.updatedAt)) { localStorage.removeItem(draftKey()); return; }
+      $('art-restore').innerHTML = `<div class="art-banner">Une version non enregistrée de cet article existe (${escapeHtml(fmtFull(saved.at))}).
+        <button class="btn small" id="art-restore-yes">La reprendre</button><button class="btn ghost small" id="art-restore-no">L'ignorer</button></div>`;
+      $('art-restore-yes').addEventListener('click', () => {
+        const s = saved.data;
+        $('art-title').value = s.title || ''; $('art-summary').value = s.summary || ''; ta.value = s.body || '';
+        $('art-cover').value = s.cover || ''; if (s.category) $('art-cat').value = s.category; if (s.project) $('art-proj').value = s.project;
+        if (s.slug !== undefined && !published()) $('art-slug').value = s.slug;
+        $('art-restore').innerHTML = '';
+        markDirty();
+      });
+      $('art-restore-no').addEventListener('click', () => { localStorage.removeItem(draftKey()); $('art-restore').innerHTML = ''; });
+    }
+
+    // ---------- Programmation ----------
+    function renderScheduled() {
+      const box = $('art-schedule-box');
+      if (!box || box.dataset.open) return;
+      box.innerHTML = current.scheduledAt && !published()
+        ? `<div class="art-banner sched">Publication automatique ${escapeHtml(fmtFull(current.scheduledAt))}${current.scheduledBy ? `, programmée par ${escapeHtml(current.scheduledBy)}` : ''}. <button class="btn ghost small" id="art-sched-cancel">Annuler la programmation</button></div>`
+        : '';
+      if ($('art-sched-cancel')) $('art-sched-cancel').addEventListener('click', () => schedule(null));
+    }
+    function openSchedule() {
+      const box = $('art-schedule-box');
+      const base = current.scheduledAt ? new Date(current.scheduledAt) : new Date(Date.now() + 3600e3);
+      const pad = (n) => String(n).padStart(2, '0');
+      const local = `${base.getFullYear()}-${pad(base.getMonth() + 1)}-${pad(base.getDate())}T${pad(base.getHours())}:${pad(base.getMinutes())}`;
+      box.dataset.open = '1';
+      box.innerHTML = `<div class="art-banner sched">Publier automatiquement le
+        <input type="datetime-local" id="art-sched-at" value="${local}" style="width:auto;">
+        <button class="btn small" id="art-sched-ok">Programmer</button><button class="btn ghost small" id="art-sched-x">Annuler</button>
+        <span class="art-hint" style="margin:0;">Heure de ton appareil. Le bot publie et ouvre le fil Discord à l'heure dite.</span></div>`;
+      $('art-sched-x').addEventListener('click', () => { delete box.dataset.open; renderScheduled(); });
+      $('art-sched-ok').addEventListener('click', async () => {
+        const at = new Date($('art-sched-at').value).getTime();
+        if (!Number.isFinite(at) || at < Date.now() + 60e3) { showToast('Choisis une date dans le futur (au moins une minute).', 'error'); return; }
+        delete box.dataset.open;
+        await schedule(at);
+      });
+    }
+    async function schedule(at) {
+      try {
+        if (dirty || !current.id) { const ok = await persist(); if (!ok) return; }
+        current = (await apiFetch(`/api/admin/articles/${encodeURIComponent(current.id)}/schedule`, { method: 'POST', body: JSON.stringify({ at }) })).article;
+        showToast(at ? `Article programmé : ${fmtFull(at)}.` : 'Programmation annulée.', 'success');
+        renderHead();
+      } catch (err) { showToast(articleError(err), 'error'); }
+    }
+
+    // ---------- Barre d'outils et raccourcis ----------
+    function wrap(beforeTxt, afterTxt, placeholder) {
+      const s = ta.selectionStart, e = ta.selectionEnd;
+      const had = e > s;
+      const sel = had ? ta.value.slice(s, e) : placeholder;
+      ta.setRangeText(beforeTxt + sel + afterTxt, s, e, 'end');
+      if (!had) ta.setSelectionRange(s + beforeTxt.length, s + beforeTxt.length + sel.length);
+      ta.focus();
+      markDirty();
+    }
+    function prefixLines(prefix) {
+      const s = ta.selectionStart, e = ta.selectionEnd;
+      const start = ta.value.lastIndexOf('\n', s - 1) + 1;
+      const lines = ta.value.slice(start, e).split('\n');
+      const out = lines.map((l, i) => (typeof prefix === 'function' ? prefix(i) : prefix) + l.replace(/^(#{2,3}\s|[-*]\s|\d+\.\s|>\s?)/, '')).join('\n');
+      ta.setRangeText(out, start, e, 'end');
+      ta.focus();
+      markDirty();
+    }
+    function insertBlock(text) {
+      const s = ta.selectionStart;
+      const before = ta.value.slice(0, s);
+      const lead = !before || before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+      ta.setRangeText(`${lead}${text}\n\n`, s, ta.selectionEnd, 'end');
+      ta.focus();
+      markDirty();
+    }
+    function addLink() {
+      const u = prompt('Adresse du lien (https://… ou /page/ du site)', 'https://');
+      if (!u || u === 'https://') return;
+      wrap('[', `](${u.trim()})`, 'texte du lien');
+    }
+    async function addImages(files) {
+      for (const file of files) {
+        const mark = `![Envoi de ${file.name.replace(/[[\]()]/g, '')}…]()`;
+        insertBlock(mark);
+        try {
+          const url = await uploadArticleImage(file);
+          const alt = prompt("Légende de l'image (laisser vide pour aucune)", '') || '';
+          ta.value = ta.value.replace(mark, `![${alt.replace(/[[\]]/g, '')}](${url})`);
+          showToast('Image ajoutée.', 'success');
+        } catch (err) {
+          ta.value = ta.value.replace(mark + '\n\n', '').replace(mark, '');
+          showToast(err.message === 'image_too_large' ? 'Image trop lourde, même réduite.' : articleError(err), 'error');
+        }
+        markDirty();
+      }
+    }
+
+    body.querySelectorAll('[data-md]').forEach((b) => b.addEventListener('click', () => {
+      switch (b.dataset.md) {
+        case 'h2': prefixLines('## '); break;
+        case 'h3': prefixLines('### '); break;
+        case 'ul': prefixLines('- '); break;
+        case 'ol': prefixLines((i) => `${i + 1}. `); break;
+        case 'quote': prefixLines('> '); break;
+        case 'b': wrap('**', '**', 'texte en gras'); break;
+        case 'i': wrap('*', '*', 'texte en italique'); break;
+        case 'code': wrap('`', '`', 'code'); break;
+        case 'link': addLink(); break;
+        case 'hr': insertBlock('---'); break;
+        case 'img': $('art-img-file').click(); break;
+        case 'yt': { const u = prompt('Lien de la vidéo YouTube', 'https://youtu.be/'); if (u && u.length > 18) insertBlock(u.trim()); break; }
+        case 'help': { const h = $('art-help'); h.hidden = !h.hidden; b.setAttribute('aria-expanded', String(!h.hidden)); break; }
+      }
+    }));
+    $('art-img-file').addEventListener('change', (e) => { addImages([...e.target.files]); e.target.value = ''; });
+    $('art-cover-file').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        showToast("Envoi de l'image…");
+        $('art-cover').value = await uploadArticleImage(f);
+        markDirty();
+        showToast('Couverture envoyée.', 'success');
+      } catch (err) { showToast(err.message === 'image_too_large' ? 'Image trop lourde, même réduite.' : articleError(err), 'error'); }
+    });
+
+    // Glisser-déposer et coller une image
+    const drop = $('art-drop');
+    drop.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); drop.classList.add('over'); } });
+    drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+    drop.addEventListener('drop', (e) => {
+      const files = [...e.dataTransfer.files].filter((f) => f.type.startsWith('image/'));
+      drop.classList.remove('over');
+      if (!files.length) return;
+      e.preventDefault();
+      addImages(files);
+    });
+    ta.addEventListener('paste', (e) => {
+      const files = [...(e.clipboardData && e.clipboardData.files) || []].filter((f) => f.type.startsWith('image/'));
+      if (files.length) { e.preventDefault(); addImages(files); return; }
+      // Coller un lien sur une sélection = lien Markdown
+      const text = e.clipboardData && e.clipboardData.getData('text/plain');
+      if (text && /^https:\/\/\S+$/.test(text.trim()) && ta.selectionEnd > ta.selectionStart) {
+        e.preventDefault();
+        const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd);
+        ta.setRangeText(`[${sel}](${text.trim()})`, ta.selectionStart, ta.selectionEnd, 'end');
+        markDirty();
+      }
+    });
+
+    ta.addEventListener('keydown', (e) => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === 'b') { e.preventDefault(); wrap('**', '**', 'texte en gras'); return; }
+      if (mod && e.key.toLowerCase() === 'i') { e.preventDefault(); wrap('*', '*', 'texte en italique'); return; }
+      if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); addLink(); return; }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end');
+        markDirty();
+        return;
+      }
+      // Entrée continue une liste ou une citation ; Entrée sur une puce vide la termine
+      if (e.key === 'Enter' && !e.shiftKey && !mod && ta.selectionStart === ta.selectionEnd) {
+        const s = ta.selectionStart;
+        const start = ta.value.lastIndexOf('\n', s - 1) + 1;
+        const line = ta.value.slice(start, s);
+        const m = line.match(/^(\s*)([-*]|\d+[.)]|>)\s?(.*)$/);
+        if (!m) return;
+        e.preventDefault();
+        if (!m[3].trim()) {
+          ta.setRangeText('', start, s, 'end');
+        } else {
+          const n = /^\d+/.test(m[2]) ? `${parseInt(m[2], 10) + 1}${m[2].slice(-1)}` : m[2];
+          ta.setRangeText(`\n${m[1]}${n} `, s, s, 'end');
+        }
+        markDirty();
+      }
+    });
+
+    const onKey = (e) => {
+      if (!document.body.contains(ta)) { document.removeEventListener('keydown', onKey); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(false); }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'f') { e.preventDefault(); $('art-focus').click(); }
+      if (e.key === 'Escape' && $('art-shell').classList.contains('focus')) $('art-focus').click();
+    };
+    document.addEventListener('keydown', onKey);
+    const onLeave = (e) => {
+      if (!document.body.contains(ta)) { window.removeEventListener('beforeunload', onLeave); return; }
+      if (dirty) { e.preventDefault(); e.returnValue = ''; }
+    };
+    window.addEventListener('beforeunload', onLeave);
+
+    ['art-title', 'art-summary', 'art-cover', 'art-slug', 'art-body'].forEach((id) => $(id).addEventListener('input', markDirty));
+    // Le titre tient sur une ligne : Entrée passe au résumé
+    $('art-title').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('art-summary').focus(); } });
+    $('art-title').addEventListener('input', () => { const t = $('art-title'); if (/\n/.test(t.value)) t.value = t.value.replace(/\n+/g, ' '); });
+    ['art-cat', 'art-proj'].forEach((id) => $(id).addEventListener('change', markDirty));
+
+    // ---------- Enregistrement ----------
+    let saving = false;
+    async function persist() {
+      const d = read();
+      if (!d.title.trim()) { showToast(ARTICLE_ERRORS.title_required, 'error'); $('art-title').focus(); return false; }
+      const wasNew = !current.id;
+      const res = current.id
+        ? await apiFetch(`/api/admin/articles/${encodeURIComponent(current.id)}`, { method: 'PATCH', body: JSON.stringify(d) })
+        : await apiFetch('/api/admin/articles', { method: 'POST', body: JSON.stringify(d) });
+      current = res.article;
+      dirty = false;
+      if (wasNew) localStorage.removeItem('vs_article_draft_new');
+      clearLocal();
+      if (current.slug && !published()) $('art-slug').value = current.slug;
+      return true;
+    }
+
+    async function save(andPublish) {
+      if (saving) return;
+      const d = read();
+      if (andPublish && !d.body.trim()) { showToast(ARTICLE_ERRORS.body_required, 'error'); return; }
+      if (andPublish && !d.summary.trim() && !confirm("L'article n'a pas de résumé : la liste et Discord afficheront le début du texte. Publier quand même ?")) return;
+      if (andPublish && !confirm(`Publier « ${d.title.trim()} » maintenant${articlesMeta && articlesMeta.forumConfigured ? ' et ouvrir son fil sur Discord' : ''} ?`)) return;
+      saving = true;
+      try {
+        if (!(await persist())) return;
+        if (andPublish) {
+          const pub = await apiFetch(`/api/admin/articles/${encodeURIComponent(current.id)}/publish`, { method: 'POST' });
+          current = pub.article;
+          showToast(pub.forumError ? `Publié sur le site, mais pas sur Discord : ${pub.forumError}` : 'Article publié sur le site et sur Discord.', pub.forumError ? 'error' : 'success');
+          openArticleEditor(current);
+          return;
+        }
+        showToast(published() ? 'Article mis à jour (site et Discord).' : 'Brouillon enregistré.', 'success');
+        renderHead();
+      } catch (err) {
+        showToast(articleError(err), 'error');
+      } finally {
+        saving = false;
+      }
+    }
+
+    async function unpublish() {
+      if (dirty && !confirm('Des modifications ne sont pas enregistrées. Dépublier quand même ?')) return;
+      if (!confirm("Retirer l'article du site ? Son fil Discord sera fermé.")) return;
+      try {
+        current = (await apiFetch(`/api/admin/articles/${encodeURIComponent(current.id)}/unpublish`, { method: 'POST' })).article;
+        dirty = false;
+        showToast("L'article est repassé en brouillon.", 'success');
+        openArticleEditor(current);
+      } catch (err) { showToast(articleError(err), 'error'); }
+    }
+
+    async function remove() {
+      if (!confirm(`Supprimer définitivement « ${current.title} » ? Son fil Discord sera fermé.`)) return;
+      try {
+        await apiFetch(`/api/admin/articles/${encodeURIComponent(current.id)}`, { method: 'DELETE' });
+        dirty = false;
+        clearLocal();
+        showToast('Article supprimé.', 'success');
+        leave();
+      } catch (err) { showToast(articleError(err), 'error'); }
+    }
+
+    function leave() {
+      document.body.classList.remove('art-focus-on');
+      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('beforeunload', onLeave);
+      loadArticlesTab();
+    }
+    $('art-back').addEventListener('click', () => {
+      if (dirty && !confirm('Quitter sans enregistrer ? Une copie reste sur cet appareil.')) return;
+      leave();
+    });
+
+    setView(view);
+    renderHead();
+    refresh();
+    offerRestore();
+    (current.id ? ta : $('art-title')).focus();
+  }
+
   async function loadTeamTab() {
     const body = document.getElementById('console-body');
     body.innerHTML = "<div class=\"center-msg\">Chargement de l'équipe…</div>";
@@ -5715,7 +6494,7 @@
       return;
     }
 
-    if (!context.isAdminAnywhere) { renderForbidden(); return; }
+    if (!context.isAdminAnywhere && !context.canWriteArticles) { renderForbidden(); return; }
 
     renderShell();
   }

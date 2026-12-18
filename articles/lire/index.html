@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<script src="/assets/gban-guard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Article · Voidline Studio</title>
+<meta name="description" content="Un article de Voidline Studio.">
+<link rel="alternate" type="application/rss+xml" title="Articles · Voidline Studio" href="https://site15-bot.onrender.com/api/public/articles/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://site15-bot.onrender.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="/ressources/voidline.ico" type="image/x-icon">
+<meta name="theme-color" content="#0A0B0E">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Voidline Studio">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:image" content="https://voidline-studio.com/ressources/og-voidline.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/vl-base.css">
+<style>
+  .page{ padding:140px 0 100px; }
+  .back{ display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-dim); margin-bottom:36px; }
+  .back:hover{ color:var(--ink); }
+  .back svg{ width:14px; height:14px; }
+
+  /* En-tête de l'article : deux cellules qui partagent leur bordure */
+  .art-head{ display:grid; grid-template-columns:1fr 280px; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .art-head > div{ background:var(--void); }
+  .head-main{ padding:44px 44px 40px; }
+  .meta{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--ink-faint); margin-bottom:20px; }
+  .cat{ display:inline-flex; align-items:center; gap:7px; color:var(--ink-dim); font-weight:600; letter-spacing:0.06em; text-transform:uppercase; font-size:11px; }
+  .sq{ width:8px; height:8px; display:inline-block; }
+  .sep{ width:3px; height:3px; background:var(--ink-faint); display:inline-block; }
+  h1{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:clamp(32px, 4.4vw, 54px); letter-spacing:-0.025em; line-height:1.06; text-wrap:balance; }
+  .lead{ color:var(--ink-dim); font-size:18px; margin-top:20px; max-width:40em; }
+  .head-side{ padding:28px; display:flex; flex-direction:column; gap:22px; }
+  .side-row{ display:flex; flex-direction:column; gap:6px; }
+  .side-row .k{ font-size:11px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-faint); }
+  .side-row .v{ font-size:14px; }
+  .author{ display:flex; align-items:center; gap:10px; }
+  .avatar{ width:32px; height:32px; border-radius:50%; overflow:hidden; background:var(--panel); border:1px solid var(--line); flex-shrink:0; }
+  .avatar img{ width:100%; height:100%; object-fit:cover; }
+  .side-actions{ margin-top:auto; display:flex; flex-direction:column; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .side-actions a, .side-actions button{ display:flex; align-items:center; gap:10px; padding:12px 14px; background:var(--void); color:var(--ink-dim);
+    font:500 13px 'Inter', sans-serif; border:0; cursor:pointer; text-align:left; }
+  .side-actions a:hover, .side-actions button:hover{ background:var(--panel); color:var(--ink); }
+  .side-actions svg{ width:16px; height:16px; flex-shrink:0; }
+  .side-actions .primary{ color:#B3B8FF; }
+
+  .art-cover{ border:1px solid var(--line); border-top:0; aspect-ratio:21 / 9; background:var(--panel); overflow:hidden; }
+  .art-cover img{ width:100%; height:100%; object-fit:cover; }
+
+  /* Texte */
+  .prose{ max-width:720px; margin:64px auto 0; font-size:17px; line-height:1.75; color:#D6D8E0; }
+  .prose > * + *{ margin-top:1.15em; }
+  .prose h2{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:28px; line-height:1.2; letter-spacing:-0.015em; color:var(--ink); margin-top:2em; padding-top:18px; border-top:1px solid var(--line); }
+  .prose h3{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:21px; color:var(--ink); margin-top:1.7em; }
+  .prose strong{ color:var(--ink); font-weight:600; }
+  .prose a{ color:#B3B8FF; border-bottom:1px solid rgba(110,118,255,0.45); }
+  .prose a:hover{ color:var(--ink); border-color:var(--ink); }
+  .prose ul, .prose ol{ padding-left:1.3em; }
+  .prose li + li{ margin-top:0.4em; }
+  .prose ul li::marker{ color:var(--accent); }
+  .prose blockquote{ border-left:2px solid var(--accent); background:var(--void-2); padding:16px 22px; color:var(--ink); }
+  .prose code{ font-family:ui-monospace, Consolas, monospace; font-size:0.88em; background:var(--panel); border:1px solid var(--line); padding:1px 6px; }
+  .prose hr{ border:0; border-top:1px solid var(--line); margin:2.2em 0; }
+  .prose figure{ margin-left:-40px; margin-right:-40px; border:1px solid var(--line); background:var(--void-2); }
+  .prose figure img{ width:100%; height:auto; }
+  .prose figcaption{ font-size:13px; color:var(--ink-faint); padding:10px 14px; border-top:1px solid var(--line); }
+  .prose .video{ margin-left:-40px; margin-right:-40px; aspect-ratio:16 / 9; border:1px solid var(--line); background:#000; }
+  .prose .video iframe{ width:100%; height:100%; border:0; display:block; }
+
+  .end{ max-width:720px; margin:64px auto 0; display:grid; grid-template-columns:1fr auto; gap:24px; align-items:center; border:1px solid var(--line); padding:26px 28px; background:var(--void-2); }
+  .end strong{ font-family:'Space Grotesk', sans-serif; font-size:19px; display:block; margin-bottom:4px; }
+  .end p{ color:var(--ink-dim); font-size:14px; }
+
+  .more{ margin-top:96px; }
+  .more h2{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:26px; margin-bottom:22px; }
+  .grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .cell{ background:var(--void); display:flex; flex-direction:column; }
+  .cell:hover{ background:var(--void-2); }
+  .cell:hover .t{ color:#B3B8FF; }
+  .cell .c{ aspect-ratio:16 / 9; background:var(--panel); border-bottom:1px solid var(--line); overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .cell .c img{ width:100%; height:100%; object-fit:cover; }
+  .cell .c img.logo{ width:48px; height:auto; opacity:0.35; object-fit:contain; }
+  .cell .b{ padding:20px 22px 22px; display:flex; flex-direction:column; gap:10px; }
+  .cell .t{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:18px; line-height:1.25; transition:color .2s ease; }
+
+  .msg{ border:1px solid var(--line); padding:64px 32px; text-align:center; color:var(--ink-dim); }
+  .msg strong{ display:block; font-family:'Space Grotesk', sans-serif; font-size:24px; color:var(--ink); margin-bottom:8px; }
+  .msg a{ margin-top:18px; }
+  .skeleton{ background:linear-gradient(90deg, var(--panel), var(--void-2), var(--panel)); background-size:200% 100%; animation:shimmer 1.4s linear infinite; }
+  @keyframes shimmer{ to{ background-position:-200% 0; } }
+  .toast{ position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--panel); border:1px solid var(--line); padding:12px 18px; font-size:14px; z-index:300; }
+
+  @media (max-width:980px){
+    .art-head{ grid-template-columns:1fr; }
+    .side-actions{ margin-top:4px; }
+    .grid{ grid-template-columns:1fr 1fr; }
+    .prose figure, .prose .video{ margin-left:0; margin-right:0; }
+  }
+  @media (max-width:720px){
+    .page{ padding-top:150px; }
+    .head-main{ padding:28px 22px; }
+    .head-side{ padding:22px; }
+    .art-cover{ aspect-ratio:16 / 9; }
+    .prose{ font-size:16px; margin-top:44px; }
+    .grid{ grid-template-columns:1fr; }
+    .end{ grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion: reduce){ .skeleton{ animation:none; } }
+</style>
+</head>
+<body>
+
+<div class="field"></div>
+
+<header>
+  <div class="wrap nav-inner">
+    <a href="/" class="wordmark"><img src="/ressources/voidline-logo-white-96.png" width="28" height="24" alt="" aria-hidden="true">Voidline Studio</a>
+    <nav aria-label="Navigation principale">
+      <ul>
+        <li><a href="/">Accueil</a></li>
+        <li><a href="/#projets">Projets</a></li>
+        <li><a href="/articles/" aria-current="page">Articles</a></li>
+        <li><a href="/affiliation/">Affiliation</a></li>
+        <li><a href="/statut/">Statut</a></li>
+      </ul>
+    </nav>
+    <div class="auth-menu" id="auth-menu"></div>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap" id="root">
+    <a class="back" href="/articles/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Tous les articles</a>
+    <div class="art-head">
+      <div class="head-main"><div class="skeleton" style="height:14px; width:30%; margin-bottom:22px;"></div><div class="skeleton" style="height:52px; width:85%;"></div><div class="skeleton" style="height:40px; width:70%; margin-top:20px;"></div></div>
+      <div class="head-side"><div class="skeleton" style="height:120px;"></div></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/ressources/voidline-logo-white-96.png" width="20" height="17" alt="" aria-hidden="true">© 2026 Voidline Studio</span>
+    <nav aria-label="Liens du site">
+      <a href="/articles/">Articles</a>
+      <a href="/statut/">Statut</a>
+      <a href="/postuler/">Postuler</a>
+      <a href="/affiliation/">Affiliation</a>
+      <a href="/cgu/">CGU</a>
+      <a href="/confidentialite/">Confidentialité</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const API = 'https://site15-bot.onrender.com';
+  const header = document.querySelector('header');
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 20);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const root = document.getElementById('root');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safeImg = (u) => /^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? u : '';
+  const fmtDate = (t) => t ? new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) : '';
+  const slug = new URLSearchParams(location.search).get('a') || '';
+  const ICON = {
+    discord: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 5.6A17 17 0 0 0 15.4 4.3l-.5 1.1a15.7 15.7 0 0 0-5.8 0l-.5-1.1a17 17 0 0 0-4.2 1.3C1.7 9.6 1 13.5 1.3 17.3a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 11.4 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3.1-11.7zM8.5 15c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9.9 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9.9 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
+    rss: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 11a8 8 0 0 1 8 8"/><path d="M5 4a15 15 0 0 1 15 15"/><circle cx="6" cy="18" r="1.4" fill="currentColor"/></svg>',
+  };
+
+  function setMeta(name, value, attr = 'name') {
+    let m = document.querySelector(`meta[${attr}="${name}"]`);
+    if (!m) { m = document.createElement('meta'); m.setAttribute(attr, name); document.head.append(m); }
+    m.setAttribute('content', value);
+  }
+
+  function toast(text) {
+    const t = document.createElement('div');
+    t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = text;
+    document.body.append(t);
+    setTimeout(() => t.remove(), 2200);
+  }
+
+  function notFound(title, text) {
+    root.innerHTML = `<a class="back" href="/articles/">← Tous les articles</a><div class="msg"><strong>${esc(title)}</strong>${esc(text)}<br><a class="btn btn-ghost" href="/articles/">Voir les articles</a></div>`;
+    setMeta('robots', 'noindex');
+  }
+
+  if (!slug) { notFound('Article introuvable', "Ce lien ne mène à aucun article."); return; }
+
+  fetch(API + '/api/public/articles/' + encodeURIComponent(slug))
+    .then((r) => {
+      if (r.status === 404) throw new Error('404');
+      if (!r.ok) throw new Error('net');
+      return r.json();
+    })
+    .then(({ article: a, others }) => {
+      const url = 'https://voidline-studio.com/articles/lire/?a=' + encodeURIComponent(a.slug);
+      document.title = `${a.title} · Voidline Studio`;
+      setMeta('description', a.summary || a.title);
+      setMeta('og:title', a.title, 'property');
+      setMeta('og:description', a.summary || '', 'property');
+      setMeta('og:url', url, 'property');
+      if (safeImg(a.cover)) setMeta('og:image', a.cover, 'property');
+      const canon = document.createElement('link');
+      canon.rel = 'canonical'; canon.href = url;
+      document.head.append(canon);
+
+      const color = { annonce: '#6E76FF', 'mise-a-jour': '#4FD895', devlog: '#D08A3A', evenement: '#E24D8B', lore: '#9887EF', studio: '#9297A8' }[a.category] || '#6E76FF';
+      const avatar = safeImg(a.authorAvatar);
+      const cover = safeImg(a.cover);
+      const updated = a.updatedAt && a.updatedAt - a.publishedAt > 3600000;
+
+      root.innerHTML = `
+        <a class="back" href="/articles/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Tous les articles</a>
+        <article>
+          <div class="art-head">
+            <div class="head-main">
+              <div class="meta">
+                <a class="cat" href="/articles/?categorie=${encodeURIComponent(a.category)}"><span class="sq" style="background:${color}"></span>${esc(a.categoryLabel)}</a>
+                <span class="sep"></span><span>${esc(a.projectLabel)}</span>
+              </div>
+              <h1>${esc(a.title)}</h1>
+              ${a.summary ? `<p class="lead">${esc(a.summary)}</p>` : ''}
+            </div>
+            <div class="head-side">
+              ${a.authorName ? `<div class="side-row"><span class="k">Écrit par</span><span class="v author"><span class="avatar">${avatar ? `<img src="${esc(avatar)}" alt="">` : ''}</span>${esc(a.authorName)}</span></div>` : ''}
+              <div class="side-row"><span class="k">Publié le</span><span class="v"><time datetime="${new Date(a.publishedAt).toISOString()}">${fmtDate(a.publishedAt)}</time>${updated ? `<br><span style="color:var(--ink-faint); font-size:13px;">Mis à jour le ${fmtDate(a.updatedAt)}</span>` : ''}</span></div>
+              <div class="side-row"><span class="k">Lecture</span><span class="v">${a.readingMinutes} min</span></div>
+              <div class="side-actions">
+                ${a.discussionUrl ? `<a class="primary" href="${esc(a.discussionUrl)}" target="_blank" rel="noopener noreferrer">${ICON.discord}Discuter sur Discord</a>` : ''}
+                <button type="button" id="copy">${ICON.link}Copier le lien</button>
+                <a href="${API}/api/public/articles/rss.xml">${ICON.rss}Flux RSS</a>
+              </div>
+            </div>
+          </div>
+          ${cover ? `<div class="art-cover"><img src="${esc(cover)}" alt="" fetchpriority="high"></div>` : ''}
+          <div class="prose">${a.html}</div>
+        </article>
+        <div class="end">
+          <div><strong>Une réaction, une question ?</strong><p>${a.discussionUrl ? "L'article a son fil sur notre Discord : viens en parler avec l'équipe et la communauté." : "Rejoins notre Discord pour en parler avec l'équipe et la communauté."}</p></div>
+          <a class="btn btn-solid" href="${esc(a.discussionUrl || 'https://dsc.gg/site15')}" target="_blank" rel="noopener noreferrer">${ICON.discord}${a.discussionUrl ? 'Ouvrir le fil' : 'Rejoindre le Discord'}</a>
+        </div>
+        ${others && others.length ? `<section class="more" style="padding:0; border:0;">
+          <h2>À lire aussi</h2>
+          <div class="grid">${others.map((o) => `<a class="cell" href="/articles/lire/?a=${encodeURIComponent(o.slug)}">
+            <div class="c">${safeImg(o.cover) ? `<img src="${esc(o.cover)}" alt="" loading="lazy">` : '<img class="logo" src="/ressources/voidline-logo-white-96.png" alt="">'}</div>
+            <div class="b"><span class="cat">${esc(o.categoryLabel)}</span><span class="t">${esc(o.title)}</span><span style="font-size:13px; color:var(--ink-faint)">${fmtDate(o.publishedAt)}</span></div>
+          </a>`).join('')}</div>
+        </section>` : ''}
+      `;
+
+      document.getElementById('copy').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(url); toast('Lien copié.'); }
+        catch (e) { toast(url); }
+      });
+
+      // Données structurées pour les moteurs de recherche
+      const ld = document.createElement('script');
+      ld.type = 'application/ld+json';
+      ld.textContent = JSON.stringify({
+        '@context': 'https://schema.org', '@type': 'Article', headline: a.title, description: a.summary || undefined,
+        image: cover ? [cover] : undefined, datePublished: new Date(a.publishedAt).toISOString(),
+        dateModified: new Date(a.updatedAt || a.publishedAt).toISOString(),
+        author: a.authorName ? { '@type': 'Person', name: a.authorName } : undefined,
+        publisher: { '@type': 'Organization', name: 'Voidline Studio', logo: { '@type': 'ImageObject', url: 'https://voidline-studio.com/ressources/voidline-logo-white-96.png' } },
+        mainEntityOfPage: url,
+      });
+      document.head.append(ld);
+    })
+    .catch((e) => {
+      if (e.message === '404') notFound('Article introuvable', "Cet article n'existe pas ou n'est plus publié.");
+      else notFound('Article indisponible', 'Impossible de joindre le serveur pour le moment. Réessaie dans un instant.');
+    });
+})();
+</script>
+<script src="/assets/auth-menu.js" defer></script>
+</body>
+</html>

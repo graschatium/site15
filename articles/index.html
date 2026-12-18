@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<script src="/assets/gban-guard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Articles · Voidline Studio</title>
+<meta name="description" content="Annonces, mises à jour, devlogs et coulisses de Site-15, de la Zone-17 et de Voidline Studio.">
+<link rel="canonical" href="https://voidline-studio.com/articles/">
+<link rel="alternate" type="application/rss+xml" title="Articles · Voidline Studio" href="https://site15-bot.onrender.com/api/public/articles/rss.xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://site15-bot.onrender.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="/ressources/voidline.ico" type="image/x-icon">
+<meta name="theme-color" content="#0A0B0E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Voidline Studio">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://voidline-studio.com/articles/">
+<meta property="og:title" content="Articles · Voidline Studio">
+<meta property="og:description" content="Annonces, mises à jour, devlogs et coulisses de nos projets.">
+<meta property="og:image" content="https://voidline-studio.com/ressources/og-voidline.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/vl-base.css">
+<style>
+  .page{ padding:150px 0 110px; }
+  .kicker{ font-size:12px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-faint); }
+  .page-head{ display:grid; grid-template-columns:1fr auto; gap:32px; align-items:end; margin-bottom:48px; }
+  .page-head h1{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:clamp(40px, 5.4vw, 68px); letter-spacing:-0.03em; line-height:1; margin:14px 0 18px; }
+  .page-head p{ color:var(--ink-dim); max-width:34em; font-size:17px; }
+  .head-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+  .btn.small{ padding:11px 16px; font-size:13px; }
+
+  /* Filtres : une rangée de cases */
+  .filters{ display:flex; flex-wrap:wrap; gap:1px; background:var(--line); border:1px solid var(--line); margin-bottom:32px; width:max-content; max-width:100%; }
+  .filters button{ font:500 13px 'Inter', sans-serif; color:var(--ink-dim); background:var(--void); border:0; padding:11px 16px; cursor:pointer; display:flex; align-items:center; gap:8px; }
+  .filters button:hover{ color:var(--ink); background:var(--void-2); }
+  .filters button[aria-pressed="true"]{ color:var(--ink); background:var(--panel); box-shadow:inset 0 -2px 0 var(--accent); }
+  .sq{ width:8px; height:8px; flex-shrink:0; display:inline-block; }
+
+  /* Grille : cellules qui partagent leurs bordures */
+  .grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .cell{ background:var(--void); display:flex; flex-direction:column; min-width:0; transition:background .2s ease; }
+  .cell:hover{ background:var(--void-2); }
+  .cell:hover .title{ color:#B3B8FF; }
+  .cover{ aspect-ratio:16 / 9; background:var(--panel) center / cover no-repeat; border-bottom:1px solid var(--line); position:relative; overflow:hidden; }
+  .cover img{ width:100%; height:100%; object-fit:cover; }
+  .cover.empty{ display:flex; align-items:center; justify-content:center;
+    background-image:linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size:24px 24px; }
+  .cover.empty img{ width:56px; height:auto; opacity:0.35; object-fit:contain; }
+  .body{ padding:24px 26px 26px; display:flex; flex-direction:column; gap:12px; flex:1; }
+  .meta{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--ink-faint); }
+  .meta .cat{ display:inline-flex; align-items:center; gap:7px; color:var(--ink-dim); font-weight:600; letter-spacing:0.06em; text-transform:uppercase; font-size:11px; }
+  .meta .sep{ width:3px; height:3px; background:var(--ink-faint); }
+  .title{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:21px; line-height:1.22; letter-spacing:-0.01em; transition:color .2s ease; text-wrap:balance; }
+  .summary{ color:var(--ink-dim); font-size:14.5px; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .foot{ margin-top:auto; padding-top:8px; display:flex; align-items:center; gap:10px; font-size:13px; color:var(--ink-faint); }
+  .avatar{ width:24px; height:24px; border-radius:50%; overflow:hidden; background:var(--panel); border:1px solid var(--line); flex-shrink:0; }
+  .avatar img{ width:100%; height:100%; object-fit:cover; }
+
+  /* Article à la une : toute la largeur */
+  .cell.featured{ grid-column:1 / -1; display:grid; grid-template-columns:1.35fr 1fr; }
+  .cell.featured .cover{ aspect-ratio:auto; min-height:360px; border-bottom:0; border-right:1px solid var(--line); }
+  .cell.featured .body{ padding:40px 40px 36px; justify-content:center; }
+  .cell.featured .title{ font-size:clamp(26px, 2.6vw, 36px); }
+  .cell.featured .summary{ font-size:16px; -webkit-line-clamp:5; }
+  .badge-new{ font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--void); background:var(--accent); padding:4px 8px; }
+
+  .empty-state{ border:1px solid var(--line); padding:64px 32px; text-align:center; color:var(--ink-dim); background:var(--void); }
+  .empty-state strong{ display:block; font-family:'Space Grotesk', sans-serif; font-size:22px; color:var(--ink); margin-bottom:8px; }
+  .skeleton{ background:linear-gradient(90deg, var(--panel), var(--void-2), var(--panel)); background-size:200% 100%; animation:shimmer 1.4s linear infinite; }
+  @keyframes shimmer{ to{ background-position:-200% 0; } }
+  .sk-cell{ height:380px; }
+
+  @media (max-width:980px){
+    .grid{ grid-template-columns:repeat(2, 1fr); }
+    .cell.featured{ grid-template-columns:1fr; }
+    .cell.featured .cover{ min-height:0; aspect-ratio:16 / 9; border-right:0; border-bottom:1px solid var(--line); }
+    .page-head{ grid-template-columns:1fr; }
+  }
+  @media (max-width:720px){
+    .page{ padding-top:150px; }
+    .grid{ grid-template-columns:1fr; }
+    .cell.featured .body{ padding:26px; }
+    .filters{ width:100%; }
+    .filters button{ flex:1 1 auto; justify-content:center; }
+  }
+  @media (prefers-reduced-motion: reduce){ .skeleton{ animation:none; } }
+</style>
+</head>
+<body>
+
+<div class="field"></div>
+
+<header>
+  <div class="wrap nav-inner">
+    <a href="/" class="wordmark"><img src="/ressources/voidline-logo-white-96.png" width="28" height="24" alt="" aria-hidden="true">Voidline Studio</a>
+    <nav aria-label="Navigation principale">
+      <ul>
+        <li><a href="/">Accueil</a></li>
+        <li><a href="/#projets">Projets</a></li>
+        <li><a href="/articles/" aria-current="page">Articles</a></li>
+        <li><a href="/affiliation/">Affiliation</a></li>
+        <li><a href="/statut/">Statut</a></li>
+      </ul>
+    </nav>
+    <div class="auth-menu" id="auth-menu"></div>
+  </div>
+</header>
+
+<main class="page">
+  <div class="wrap">
+    <div class="page-head">
+      <div>
+        <span class="kicker">Journal du studio</span>
+        <h1>Articles</h1>
+        <p>Annonces, mises à jour, devlogs et coulisses de Site-15, de la Zone-17 et de Voidline Studio.</p>
+      </div>
+      <div class="head-actions">
+        <a class="btn btn-ghost small" href="https://site15-bot.onrender.com/api/public/articles/rss.xml" title="S'abonner au flux RSS">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 11a8 8 0 0 1 8 8"/><path d="M5 4a15 15 0 0 1 15 15"/><circle cx="6" cy="18" r="1.4" fill="currentColor"/></svg>
+          Flux RSS
+        </a>
+        <a class="btn btn-ghost small" href="https://dsc.gg/site15" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 5.6A17 17 0 0 0 15.4 4.3l-.5 1.1a15.7 15.7 0 0 0-5.8 0l-.5-1.1a17 17 0 0 0-4.2 1.3C1.7 9.6 1 13.5 1.3 17.3a17 17 0 0 0 5.2 2.6l1.1-1.8a11 11 0 0 1-1.7-.8l.4-.3a12.2 12.2 0 0 0 11.4 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.8a17 17 0 0 0 5.2-2.6c.4-4.4-.7-8.3-3.1-11.7zM8.5 15c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9.9 1.9 2.1-.8 2.1-1.9 2.1zm7 0c-1 0-1.9-.9-1.9-2.1s.8-2.1 1.9-2.1 1.9.9 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>
+          En parler sur Discord
+        </a>
+      </div>
+    </div>
+
+    <div class="filters" id="filters" role="group" aria-label="Filtrer par catégorie" hidden></div>
+
+    <div class="grid" id="list" aria-live="polite">
+      <div class="cell featured"><div class="cover skeleton"></div><div class="body"><div class="skeleton" style="height:14px; width:40%;"></div><div class="skeleton" style="height:34px; width:90%;"></div><div class="skeleton" style="height:60px;"></div></div></div>
+      <div class="cell sk-cell skeleton"></div><div class="cell sk-cell skeleton"></div><div class="cell sk-cell skeleton"></div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/ressources/voidline-logo-white-96.png" width="20" height="17" alt="" aria-hidden="true">© 2026 Voidline Studio</span>
+    <nav aria-label="Liens du site">
+      <a href="/articles/">Articles</a>
+      <a href="/statut/">Statut</a>
+      <a href="/postuler/">Postuler</a>
+      <a href="/affiliation/">Affiliation</a>
+      <a href="/cgu/">CGU</a>
+      <a href="/confidentialite/">Confidentialité</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const API = 'https://site15-bot.onrender.com';
+  const header = document.querySelector('header');
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 20);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  const list = document.getElementById('list');
+  const filters = document.getElementById('filters');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safeImg = (u) => /^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? u : '';
+  const fmtDate = (t) => t ? new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) : '';
+  const isNew = (t) => t && Date.now() - t < 7 * 86400000;
+
+  let all = [];
+  let cats = {};
+  let current = new URLSearchParams(location.search).get('categorie') || '';
+
+  function cover(a, eager) {
+    const src = safeImg(a.cover);
+    if (src) return `<div class="cover"><img src="${esc(src)}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}></div>`;
+    return '<div class="cover empty"><img src="/ressources/voidline-logo-white-96.png" alt=""></div>';
+  }
+
+  function card(a, featured) {
+    const cat = cats[a.category] || { label: a.categoryLabel, color: '#6E76FF' };
+    const avatar = safeImg(a.authorAvatar);
+    return `<a class="cell${featured ? ' featured' : ''}" href="/articles/lire/?a=${encodeURIComponent(a.slug)}">
+      ${cover(a, featured)}
+      <div class="body">
+        <div class="meta">
+          ${featured && isNew(a.publishedAt) ? '<span class="badge-new">Nouveau</span>' : ''}
+          <span class="cat"><span class="sq" style="background:${esc(cat.color)}"></span>${esc(cat.label)}</span>
+          <span class="sep"></span><span>${esc(a.projectLabel)}</span>
+          <span class="sep"></span><time datetime="${new Date(a.publishedAt).toISOString()}">${fmtDate(a.publishedAt)}</time>
+        </div>
+        <h2 class="title">${esc(a.title)}</h2>
+        ${a.summary ? `<p class="summary">${esc(a.summary)}</p>` : ''}
+        <div class="foot">
+          ${a.authorName ? `<span class="avatar">${avatar ? `<img src="${esc(avatar)}" alt="" loading="lazy">` : ''}</span><span>${esc(a.authorName)}</span><span class="sep" style="width:3px;height:3px;background:var(--ink-faint)"></span>` : ''}
+          <span>${a.readingMinutes} min de lecture</span>
+        </div>
+      </div>
+    </a>`;
+  }
+
+  function renderFilters() {
+    const used = [...new Set(all.map((a) => a.category))];
+    if (used.length < 2) { filters.hidden = true; return; }
+    filters.hidden = false;
+    filters.innerHTML = [`<button type="button" data-c="" aria-pressed="${!current}">Tous</button>`]
+      .concat(Object.entries(cats).filter(([id]) => used.includes(id)).map(([id, c]) =>
+        `<button type="button" data-c="${esc(id)}" aria-pressed="${current === id}"><span class="sq" style="background:${esc(c.color)}"></span>${esc(c.label)}</button>`))
+      .join('');
+    filters.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      current = b.dataset.c;
+      const url = new URL(location.href);
+      if (current) url.searchParams.set('categorie', current); else url.searchParams.delete('categorie');
+      history.replaceState(null, '', url);
+      renderFilters();
+      renderList();
+    }));
+  }
+
+  function renderList() {
+    const items = current ? all.filter((a) => a.category === current) : all;
+    if (!items.length) {
+      list.outerHTML = `<div class="empty-state" id="list"><strong>${all.length ? 'Aucun article dans cette catégorie' : 'Aucun article pour le moment'}</strong>Les premiers articles arrivent bientôt. Abonne-toi au flux RSS ou rejoins le Discord pour ne rien rater.</div>`;
+      return;
+    }
+    const target = document.getElementById('list');
+    if (target.tagName !== 'DIV' || !target.classList.contains('grid')) {
+      target.outerHTML = '<div class="grid" id="list" aria-live="polite"></div>';
+    }
+    document.getElementById('list').innerHTML = items.map((a, i) => card(a, i === 0 && !current)).join('');
+  }
+
+  fetch(API + '/api/public/articles')
+    .then((r) => r.ok ? r.json() : Promise.reject(r.status))
+    .then((data) => {
+      all = data.articles || [];
+      cats = data.categories || {};
+      if (current && !cats[current]) current = '';
+      renderFilters();
+      renderList();
+    })
+    .catch(() => {
+      list.outerHTML = '<div class="empty-state" id="list"><strong>Articles indisponibles</strong>Impossible de joindre le serveur pour le moment. Réessaie dans un instant.</div>';
+    });
+})();
+</script>
+<script src="/assets/auth-menu.js" defer></script>
+</body>
+</html>
