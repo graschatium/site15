@@ -24,3 +24,8 @@ Disallow: /e/
 Disallow: /f/
 Disallow: /outils/
 Disallow: /system/
+
+# Espace affilié et liens d'affiliés
+Disallow: /affiliation/espace/
+
+Sitemap: https://voidline-studio.com/sitemap.xml
