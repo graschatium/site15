@@ -1072,6 +1072,96 @@
   .article-prose .video{ aspect-ratio:16 / 9; border:1px solid var(--line); }
   .article-prose .video iframe{ width:100%; height:100%; border:0; }
   @media (max-width:1100px){ .art-editor{ grid-template-columns:1fr !important; } .art-editor .art-write, .art-editor .art-preview-card{ display:block !important; } .art-preview-card{ position:static; max-height:none; } }
+  /* ---------- Onglet Statut ---------- */
+  .st-k{ display:block; font:500 10px 'JetBrains Mono', monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:8px; }
+  .st-top{ display:grid; grid-template-columns:minmax(0,1.6fr) repeat(3, minmax(0,1fr)) auto; gap:1px; background:var(--line); border:1px solid var(--line); margin-bottom:1px; }
+  .st-top > div{ background:var(--void); padding:16px 18px; min-width:0; }
+  .st-overall{ box-shadow:inset 3px 0 0 var(--c); }
+  .st-overall strong{ display:block; font:600 19px 'Space Grotesk', sans-serif; color:var(--ink); margin-bottom:4px; }
+  .st-overall .link-inline{ font-size:12.5px; color:var(--accent-2); }
+  .st-sub{ display:block; font-size:12px; color:var(--ink-faint); margin-top:2px; }
+  .st-num strong{ font:600 24px 'Space Grotesk', sans-serif; color:var(--ink); }
+  .st-actions{ display:flex; flex-direction:column; justify-content:center; gap:8px; }
+  .st-actions .btn{ white-space:nowrap; }
+  #st-form{ margin-bottom:28px; }
+  #st-form:empty{ margin-bottom:28px; }
+  .st-formcard{ padding:20px 22px !important; border-top:0 !important; }
+  .st-form-head, .st-form-foot{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .st-form-head{ margin-bottom:14px; } .st-form-head h3{ font-size:16px; }
+  .st-form-foot{ margin-top:16px; padding-top:14px; border-top:1px solid var(--line); flex-wrap:wrap; }
+  .st-checks{ display:flex; flex-wrap:wrap; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .st-checks label{ display:flex; align-items:center; gap:8px; padding:9px 12px; background:var(--void); font-size:13px; color:var(--ink-dim); text-transform:none; letter-spacing:0; font-family:'Inter', sans-serif; cursor:pointer; flex:1 1 180px; }
+  .st-checks label:has(input:checked){ color:var(--ink); background:var(--panel); }
+  .st-checks input, .st-inline-check input{ width:auto !important; }
+  .st-inline-check{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-dim); margin-top:4px; text-transform:none; letter-spacing:0; font-family:'Inter', sans-serif; }
+
+  .st-seg{ display:inline-flex; gap:1px; background:var(--line); border:1px solid var(--line); max-width:100%; }
+  .st-seg.st-grid3{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); justify-content:stretch; width:100%; }
+  .st-seg.st-grid3 button{ width:100%; min-width:0; padding:7px 6px; overflow:hidden; text-overflow:ellipsis; }
+  .st-seg button{ display:inline-flex; align-items:center; gap:7px; padding:7px 11px; background:var(--void); border:0; color:var(--ink-dim); font:500 12.5px 'Inter', sans-serif; cursor:pointer; white-space:nowrap; flex:1 1 auto; justify-content:center; }
+  .st-seg button i{ width:7px; height:7px; border-radius:50% !important; background:var(--sc, var(--ink-faint)); flex-shrink:0; }
+  .st-seg button:hover{ color:var(--ink); background:var(--void-2); }
+  .st-seg button[aria-checked="true"]{ background:var(--panel); color:var(--ink); box-shadow:inset 0 -2px 0 var(--sc, var(--accent)); }
+
+  .st-services{ display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); padding:1px 0 0 1px; }
+  .st-services > *, .st-rp > *{ border:1px solid var(--line) !important; margin:-1px 0 0 -1px; }
+  .st-svc{ background:var(--void); padding:14px 16px; display:flex; flex-direction:column; gap:10px; box-shadow:inset 3px 0 0 var(--c); }
+  .st-svc-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .st-svc-name{ font:600 14.5px 'Space Grotesk', sans-serif; color:var(--ink); }
+  .st-svc-state{ display:inline-flex; align-items:center; gap:7px; font-size:12.5px; color:var(--ink-dim); white-space:nowrap; }
+  .st-svc-state i{ width:8px; height:8px; border-radius:50% !important; background:var(--c); }
+  .st-svc-upd{ font-size:11.5px; color:var(--ink-faint); }
+
+  .st-list{ display:flex; flex-direction:column; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .st-inc, .st-maint{ background:var(--void); padding:16px 18px; }
+  .st-inc{ box-shadow:inset 3px 0 0 var(--c); }
+  .st-inc.done, .st-maint.done{ opacity:.75; }
+  .st-inc-head{ display:flex; justify-content:space-between; gap:16px; align-items:flex-start; }
+  .st-inc-title{ font:600 15.5px 'Space Grotesk', sans-serif; color:var(--ink); margin-bottom:8px; }
+  .st-inc-side{ display:flex; flex-direction:column; align-items:flex-end; gap:6px; font-size:12px; color:var(--ink-faint); white-space:nowrap; }
+  .st-tags{ display:flex; flex-wrap:wrap; gap:6px; }
+  .st-tag{ font-size:11.5px; padding:2px 8px; border:1px solid var(--line); color:var(--ink-dim); background:var(--void-2); }
+  .st-tag.c{ color:var(--c); border-color:color-mix(in srgb, var(--c) 45%, transparent); }
+  .st-timeline{ list-style:none; margin:14px 0 0; padding:0 0 0 14px; border-left:1px solid var(--line); display:flex; flex-direction:column; gap:10px; }
+  .st-timeline li{ position:relative; display:grid; grid-template-columns:140px minmax(0,1fr) auto; gap:12px; font-size:13px; }
+  .st-timeline li::before{ content:''; position:absolute; left:-18px; top:6px; width:7px; height:7px; background:var(--line); }
+  .st-timeline li:first-child::before{ background:var(--c); }
+  .st-tl-s{ color:var(--ink); font-weight:600; }
+  .st-tl-m{ color:var(--ink-dim); line-height:1.5; }
+  .st-tl-t{ color:var(--ink-faint); font-size:12px; white-space:nowrap; }
+  .st-composer{ margin-top:16px; padding-top:14px; border-top:1px solid var(--line); display:flex; flex-direction:column; gap:10px; }
+  .st-composer-foot{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .st-more{ width:100%; margin-top:-1px; padding:10px; background:var(--void); border:1px solid var(--line); color:var(--ink-dim); font:500 12.5px 'Inter', sans-serif; cursor:pointer; }
+  .st-more:hover{ color:var(--ink); background:var(--void-2); }
+  .st-maint{ display:flex; justify-content:space-between; gap:18px; align-items:flex-start; box-shadow:inset 3px 0 0 #4FA8F0; }
+  .st-maint.done{ box-shadow:inset 3px 0 0 var(--ink-faint); }
+  .st-maint-when{ font-size:13px; color:#8CC4F5; margin-top:-2px; }
+  .st-maint-msg{ font-size:13px; color:var(--ink-dim); margin-top:6px; line-height:1.55; max-width:640px; }
+  .st-maint-side{ display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+
+  .st-rp{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); padding:1px 0 0 1px; }
+  .st-switch{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; background:var(--void); border:0; color:var(--ink); text-align:left; cursor:pointer; font-family:'Inter', sans-serif; }
+  .st-switch.global{ grid-column:1 / -1; }
+  .st-switch strong{ display:block; font-size:14px; font-weight:600; }
+  .st-switch small{ display:block; font-size:12px; color:var(--ink-faint); margin-top:2px; }
+  .st-switch i{ position:relative; width:34px; height:18px; background:var(--line); flex-shrink:0; transition:background .15s; }
+  .st-switch i::after{ content:''; position:absolute; top:3px; left:3px; width:12px; height:12px; background:var(--ink-dim); transition:transform .15s; }
+  .st-switch[aria-pressed="true"]{ background:rgba(240,168,60,0.07); }
+  .st-switch[aria-pressed="true"] small{ color:#F0A83C; }
+  .st-switch[aria-pressed="true"] i{ background:#F0A83C; }
+  .st-switch[aria-pressed="true"] i::after{ transform:translateX(16px); background:#0A0B0E; }
+  .st-switch:hover:not([disabled]){ background:var(--void-2); }
+  .st-switch[disabled]{ opacity:.45; cursor:not-allowed; }
+  @media (max-width:1200px){ .st-top{ grid-template-columns:repeat(3, minmax(0,1fr)); } .st-overall{ grid-column:1 / -1; } .st-actions{ grid-column:1 / -1; flex-direction:row !important; } }
+  @media (max-width:700px){ .st-top{ grid-template-columns:1fr; } .st-timeline li{ grid-template-columns:1fr; gap:2px; } .st-inc-head, .st-maint{ flex-direction:column; } .st-inc-side, .st-maint-side{ align-items:flex-start; } }
+  /* Fenêtres de confirmation et de saisie */
+  .ui-dlg{ margin:auto; width:min(440px, calc(100% - 32px)); padding:0; border:1px solid var(--line); background:var(--panel); color:var(--ink); }
+  .ui-dlg::backdrop{ background:rgba(5,6,9,0.72); }
+  .ui-dlg form{ padding:22px 22px 18px; box-shadow:inset 0 2px 0 var(--accent); }
+  .ui-dlg-q{ font:600 16px/1.4 'Space Grotesk', sans-serif; color:var(--ink); margin:0; }
+  .ui-dlg-more{ margin:10px 0 0; font-size:13px; line-height:1.55; color:var(--ink-dim); white-space:pre-line; word-break:break-word; }
+  .ui-dlg-in{ width:100%; margin-top:14px; }
+  .ui-dlg-foot{ display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
   /* =================================================================
      Style carré (dernière couche, comme le reste du site) : angles droits,
      blocs en cellules qui partagent leurs bordures, couleurs pleines, pas
@@ -1243,6 +1333,42 @@
     clearTimeout(showToast._t);
     showToast._t = setTimeout(() => toastEl.classList.remove('show'), 3500);
   }
+
+  // Fenêtres de la console (à la place de await uiConfirm() et await uiPrompt() du navigateur).
+  // uiConfirm(message) -> Promise<boolean> ; uiPrompt(message, valeur) -> Promise<string|null>.
+  const DANGER_WORDS = /^(Supprimer|Retirer|Couper|Lever|Effacer|Dépublier|Quitter)/;
+  function uiDialog({ message, input, value = '', okLabel, danger }) {
+    return new Promise((resolve) => {
+      const d = document.createElement('dialog');
+      d.className = 'ui-dlg';
+      const first = message.split('\n')[0];
+      const rest = message.split('\n').slice(1).join('\n').trim();
+      const verb = (first.match(DANGER_WORDS) || [])[1];
+      const isDanger = danger ?? (!!verb && !input);
+      const ok = okLabel || (input ? 'Valider' : verb || 'Confirmer');
+      d.innerHTML = `<form method="dialog">
+        <p class="ui-dlg-q">${escapeHtml(first)}</p>
+        ${rest ? `<p class="ui-dlg-more">${escapeHtml(rest)}</p>` : ''}
+        ${input ? `<input class="ui-dlg-in" type="text" value="${escapeHtml(value)}" autocomplete="off">` : ''}
+        <div class="ui-dlg-foot">
+          <button type="button" class="btn ghost small" value="cancel">Annuler</button>
+          <button type="submit" class="btn small${isDanger ? ' danger' : ''}" value="ok">${escapeHtml(ok)}</button>
+        </div>
+      </form>`;
+      const inp = d.querySelector('.ui-dlg-in');
+      let result = input ? null : false;
+      d.querySelector('[value="cancel"]').addEventListener('click', () => d.close());
+      d.querySelector('form').addEventListener('submit', () => { result = input ? inp.value : true; });
+      d.addEventListener('close', () => { d.remove(); resolve(result); });
+      d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+      document.body.appendChild(d);
+      d.showModal();
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      else d.querySelector('[value="ok"]').focus();
+    });
+  }
+  const uiConfirm = (message, opts = {}) => uiDialog({ message, ...opts });
+  const uiPrompt = (message, value = '', opts = {}) => uiDialog({ message, input: true, value, ...opts });
 
   function escapeHtml(s) {
     return (s ?? '').toString().replace(/[&<>"']/g, (c) => ({
@@ -1627,7 +1753,7 @@
       // Met à jour les listes « catégorie » après un renommage
       if (e.target.classList?.contains('org-title')) { const v = e.target.closest('.org-g').dataset.g; render(); dlg.querySelector(`.org-g[data-g="${v}"] .org-title`); }
     });
-    dlg.addEventListener('click', (e) => {
+    dlg.addEventListener('click', async (e) => {
       const b = e.target.closest('button[data-act]');
       if (!b || b.disabled) return;
       const act = b.dataset.act;
@@ -1660,7 +1786,7 @@
         rerender(`.org-g[data-g="${draft.groups.length - 1}"] .org-title`);
         dlg.querySelector(`.org-g[data-g="${draft.groups.length - 1}"] .org-title`)?.select();
       } else if (act === 'reset') {
-        if (!confirm('Revenir à la disposition classique et au menu d\u2019origine ?')) return;
+        if (!await uiConfirm('Revenir à la disposition classique et au menu d\u2019origine ?')) return;
         Object.assign(draft, defaultPrefs());
         draft.groups = effectiveGroups(draft).map((g) => ({ ...g, tabs: [...g.tabs] }));
         rerender();
@@ -2598,7 +2724,7 @@
     container.querySelectorAll('.remove-agent-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const agentId = btn.dataset.agentId;
-        if (!confirm('Retirer cet agent du roster ?')) return;
+        if (!await uiConfirm('Retirer cet agent du roster ?')) return;
         try {
           await apiFetch(`/api/admin/rosters/${encodeURIComponent(currentDeptId)}/agents/${encodeURIComponent(agentId)}`, { method: 'DELETE' });
           showToast('Agent retiré.', 'success');
@@ -2844,7 +2970,7 @@
     }));
     el.querySelectorAll('.crd-base-reset').forEach((btn) => btn.addEventListener('click', async () => {
       const agent = agentById(btn.dataset.id);
-      if (!agent || !confirm(`Revenir à la commande générée par le bot pour « ${agent.username} » ?\n\n${agent.autoCommand || '(vide)'}`)) return;
+      if (!agent || !await uiConfirm(`Revenir à la commande générée par le bot pour « ${agent.username} » ?\n\n${agent.autoCommand || '(vide)'}`)) return;
       btn.disabled = true;
       try {
         await saveBaseCommand(agent, '');
@@ -2910,13 +3036,13 @@
       cols[+input.dataset.index].name = input.value.trim() || 'Précision';
       saveColumns(cols);
     }));
-    el.querySelectorAll('.crd-del-col').forEach((btn) => btn.addEventListener('click', () => {
+    el.querySelectorAll('.crd-del-col').forEach((btn) => btn.addEventListener('click', async () => {
       const i = +btn.dataset.index;
-      if (!confirm(`Supprimer la colonne « ${precisions[i]} » et tout son contenu ?`)) return;
+      if (!await uiConfirm(`Supprimer la colonne « ${precisions[i]} » et tout son contenu ?`)) return;
       saveColumns(current().filter((_, j) => j !== i));
     }));
     el.querySelectorAll('.crd-del-orphan').forEach((btn) => btn.addEventListener('click', async () => {
-      if (!confirm(`Effacer les compléments de « ${btn.dataset.username} » ?`)) return;
+      if (!await uiConfirm(`Effacer les compléments de « ${btn.dataset.username} » ?`)) return;
       try {
         for (let col = 1; col < crDeptData.columns.length; col += 1) {
           await apiFetch(`/api/admin/custom-rosters/dept/${encodeURIComponent(crDeptId)}/cell`, {
@@ -3109,7 +3235,7 @@
       const del = document.getElementById('cr-delete');
       if (del) {
         del.addEventListener('click', async () => {
-          if (!confirm(`Supprimer définitivement le roster « ${original.title} » ?`)) return;
+          if (!await uiConfirm(`Supprimer définitivement le roster « ${original.title} » ?`)) return;
           try {
             await apiFetch(`/api/admin/custom-rosters/${encodeURIComponent(original.id)}`, { method: 'DELETE' });
             showToast('Roster supprimé.', 'success');
@@ -3277,7 +3403,7 @@
       el.querySelectorAll('.sn-revoke').forEach((btn) => btn.addEventListener('click', async () => {
         const s = sanctions.find((x) => x.id === btn.closest('tr').dataset.id);
         const label = SANCTION_LABELS[(s.type || '').toLowerCase()] || s.type;
-        const reason = prompt(`Retirer « ${label} » de ${s.username || s.player} ?\nElle restera dans l'historique, marquée « Retirée ».\n\nMotif du retrait (optionnel) :`, '');
+        const reason = await uiPrompt(`Retirer « ${label} » de ${s.username || s.player} ?\nElle restera dans l'historique, marquée « Retirée ».\n\nMotif du retrait (optionnel) :`, '');
         if (reason === null) return;
         try {
           const { sanction } = await apiFetch(`/api/admin/sanctions/${encodeURIComponent(s.id)}/revoke`, {
@@ -3489,7 +3615,7 @@
 
     container.querySelectorAll('.delete-animation-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!confirm('Supprimer cette animation du planning ?')) return;
+        if (!await uiConfirm('Supprimer cette animation du planning ?')) return;
         try {
           await apiFetch(`/api/admin/animations/${encodeURIComponent(btn.dataset.animationId)}`, { method: 'DELETE' });
           showToast('Animation supprimée.', 'success');
@@ -3829,7 +3955,7 @@
     body.querySelectorAll('.delete-form-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const form = formsById[btn.dataset.formId];
-        if (!confirm(`Supprimer définitivement le formulaire « ${form ? form.title : btn.dataset.formId} » ?`)) return;
+        if (!await uiConfirm(`Supprimer définitivement le formulaire « ${form ? form.title : btn.dataset.formId} » ?`)) return;
         try {
           await apiFetch(`/api/admin/forms/${encodeURIComponent(btn.dataset.formId)}`, { method: 'DELETE' });
           showToast('Formulaire supprimé.', 'success');
@@ -3955,7 +4081,7 @@
 
     body.querySelectorAll('.job-delete').forEach((b) => b.addEventListener('click', async () => {
       const job = jobsById[b.dataset.id];
-      if (!confirm(`Supprimer le poste « ${job.title} » ? Il disparaîtra de la page d'accueil.`)) return;
+      if (!await uiConfirm(`Supprimer le poste « ${job.title} » ? Il disparaîtra de la page d'accueil.`)) return;
       try {
         await apiFetch(`/api/admin/jobs/${encodeURIComponent(job.id)}`, { method: 'DELETE' });
         showToast('Poste supprimé.', 'success');
@@ -4354,7 +4480,7 @@
     body.querySelectorAll('.aff-hist-go').forEach((btn) => btn.addEventListener('click', async () => {
       const row = btn.closest('.aff-row');
       const name = row.querySelector('.aff-who strong').textContent;
-      if (!confirm(`Remettre en ligne cette version de la page de ${name} ? La version actuelle sera gardée dans l'historique.`)) return;
+      if (!await uiConfirm(`Remettre en ligne cette version de la page de ${name} ? La version actuelle sera gardée dans l'historique.`)) return;
       btn.disabled = true;
       try {
         await apiFetch(`/api/admin/affiliates/${encodeURIComponent(row.dataset.id)}/page-restore`, { method: 'POST', body: JSON.stringify({ index: Number(row.querySelector('.aff-hist-sel').value) }) });
@@ -4397,8 +4523,8 @@
           row.querySelector('.aff-cat-prev').innerHTML = affBadgeHtml({ ...catalog[i], label: catalog[i].label || 'Badge' });
         };
         row.querySelectorAll('input, select').forEach((x) => x.addEventListener('input', sync));
-        row.querySelector('.aff-cat-del').addEventListener('click', () => {
-          if (catalog[i].id && !confirm(`Supprimer le badge « ${catalog[i].label} » ? Il sera retiré de tous les affiliés.`)) return;
+        row.querySelector('.aff-cat-del').addEventListener('click', async () => {
+          if (catalog[i].id && !await uiConfirm(`Supprimer le badge « ${catalog[i].label} » ? Il sera retiré de tous les affiliés.`)) return;
           catalog.splice(i, 1);
           renderCatalog();
         });
@@ -4943,8 +5069,8 @@
       ta.focus();
       markDirty();
     }
-    function addLink() {
-      const u = prompt('Adresse du lien (https://… ou /page/ du site)', 'https://');
+    async function addLink() {
+      const u = await uiPrompt('Adresse du lien (https://… ou /page/ du site)', 'https://');
       if (!u || u === 'https://') return;
       wrap('[', `](${u.trim()})`, 'texte du lien');
     }
@@ -4954,7 +5080,7 @@
         insertBlock(mark);
         try {
           const url = await uploadArticleImage(file);
-          const alt = prompt("Légende de l'image (laisser vide pour aucune)", '') || '';
+          const alt = await uiPrompt("Légende de l'image (laisser vide pour aucune)", '') || '';
           ta.value = ta.value.replace(mark, `![${alt.replace(/[[\]]/g, '')}](${url})`);
           showToast('Image ajoutée.', 'success');
         } catch (err) {
@@ -4965,7 +5091,7 @@
       }
     }
 
-    body.querySelectorAll('[data-md]').forEach((b) => b.addEventListener('click', () => {
+    body.querySelectorAll('[data-md]').forEach((b) => b.addEventListener('click', async () => {
       switch (b.dataset.md) {
         case 'h2': prefixLines('## '); break;
         case 'h3': prefixLines('### '); break;
@@ -4978,7 +5104,7 @@
         case 'link': addLink(); break;
         case 'hr': insertBlock('---'); break;
         case 'img': $('art-img-file').click(); break;
-        case 'yt': { const u = prompt('Lien de la vidéo YouTube', 'https://youtu.be/'); if (u && u.length > 18) insertBlock(u.trim()); break; }
+        case 'yt': { const u = await uiPrompt('Lien de la vidéo YouTube', 'https://youtu.be/'); if (u && u.length > 18) insertBlock(u.trim()); break; }
         case 'help': { const h = $('art-help'); h.hidden = !h.hidden; b.setAttribute('aria-expanded', String(!h.hidden)); break; }
       }
     }));
@@ -5088,8 +5214,8 @@
       if (saving) return;
       const d = read();
       if (andPublish && !d.body.trim()) { showToast(ARTICLE_ERRORS.body_required, 'error'); return; }
-      if (andPublish && !d.summary.trim() && !confirm("L'article n'a pas de résumé : la liste et Discord afficheront le début du texte. Publier quand même ?")) return;
-      if (andPublish && !confirm(`Publier « ${d.title.trim()} » maintenant${articlesMeta && articlesMeta.forumConfigured ? ' et ouvrir son fil sur Discord' : ''} ?`)) return;
+      if (andPublish && !d.summary.trim() && !await uiConfirm("L'article n'a pas de résumé : la liste et Discord afficheront le début du texte. Publier quand même ?")) return;
+      if (andPublish && !await uiConfirm(`Publier « ${d.title.trim()} » maintenant${articlesMeta && articlesMeta.forumConfigured ? ' et ouvrir son fil sur Discord' : ''} ?`)) return;
       saving = true;
       try {
         if (!(await persist())) return;
@@ -5110,8 +5236,8 @@
     }
 
     async function unpublish() {
-      if (dirty && !confirm('Des modifications ne sont pas enregistrées. Dépublier quand même ?')) return;
-      if (!confirm("Retirer l'article du site ? Son fil Discord sera fermé.")) return;
+      if (dirty && !await uiConfirm('Des modifications ne sont pas enregistrées. Dépublier quand même ?')) return;
+      if (!await uiConfirm("Retirer l'article du site ? Son fil Discord sera fermé.")) return;
       try {
         current = (await apiFetch(`/api/admin/articles/${encodeURIComponent(current.id)}/unpublish`, { method: 'POST' })).article;
         dirty = false;
@@ -5121,7 +5247,7 @@
     }
 
     async function remove() {
-      if (!confirm(`Supprimer définitivement « ${current.title} » ? Son fil Discord sera fermé.`)) return;
+      if (!await uiConfirm(`Supprimer définitivement « ${current.title} » ? Son fil Discord sera fermé.`)) return;
       try {
         await apiFetch(`/api/admin/articles/${encodeURIComponent(current.id)}`, { method: 'DELETE' });
         dirty = false;
@@ -5137,8 +5263,8 @@
       window.removeEventListener('beforeunload', onLeave);
       loadArticlesTab();
     }
-    $('art-back').addEventListener('click', () => {
-      if (dirty && !confirm('Quitter sans enregistrer ? Une copie reste sur cet appareil.')) return;
+    $('art-back').addEventListener('click', async () => {
+      if (dirty && !await uiConfirm('Quitter sans enregistrer ? Une copie reste sur cet appareil.')) return;
       leave();
     });
 
@@ -5206,7 +5332,7 @@
     body.querySelectorAll('.team-delete').forEach((b) => b.addEventListener('click', async () => {
       const m = byId[b.dataset.id];
       const label = m.vacant ? `le poste vacant « ${m.role} »` : `${m.name} (${m.role})`;
-      if (!confirm(`Retirer ${label} de la page d'accueil ?`)) return;
+      if (!await uiConfirm(`Retirer ${label} de la page d'accueil ?`)) return;
       try {
         await apiFetch(`/api/admin/team/${encodeURIComponent(m.id)}`, { method: 'DELETE' });
         showToast('Membre retiré.', 'success');
@@ -5748,7 +5874,7 @@
 
     body.querySelectorAll('.remove-permission-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!confirm('Retirer tous les droits panel de ce rôle ?')) return;
+        if (!await uiConfirm('Retirer tous les droits panel de ce rôle ?')) return;
         try {
           await apiFetch(`/api/admin/permissions/${encodeURIComponent(btn.dataset.roleId)}`, { method: 'DELETE' });
           showToast('Permissions retirées.', 'success');
@@ -5845,7 +5971,7 @@
 
     body.querySelectorAll('.rpban-unban-btn').forEach((btn) => {
       btn.addEventListener('click', async () => {
-        if (!confirm('Lever ce bannissement RP ?')) return;
+        if (!await uiConfirm('Lever ce bannissement RP ?')) return;
         try {
           await apiFetch(`/api/admin/rp-bans/${encodeURIComponent(btn.dataset.discordId)}`, { method: 'DELETE' });
           showToast('Bannissement levé.', 'success');
@@ -5903,6 +6029,26 @@
     { id: 'administratif_mmqbmvq8ikle', name: 'Administratif' },
   ];
 
+  // Onglet Statut : état des services, incidents, maintenances annoncées et
+  // maintenance de l'intranet RP. Chaque changement de service, incident ou
+  // maintenance met à jour la page publique et le salon de statut Discord.
+  const ST_COLORS = { operational: '#4FD895', maintenance: '#4FA8F0', degraded: '#F0A83C', partial_outage: '#F0763C', major_outage: '#F0525A', offline: '#F0525A' };
+  const ST_SEV = { operational: 0, maintenance: 1, degraded: 2, partial_outage: 3, major_outage: 4, offline: 5 };
+  const ST_SHORT = { operational: 'OK', maintenance: 'Maintenance', degraded: 'Dégradé', partial_outage: 'Partielle', major_outage: 'Majeure', offline: 'Hors ligne' };
+  const SEV_COLORS = { minor: '#F0A83C', major: '#F0763C', critical: '#F0525A' };
+  const INC_ORDER = ['investigating', 'identified', 'monitoring', 'resolved'];
+  let statusShowHistory = false;
+
+  const stDate = (t) => t ? new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
+  const stAgo = (t) => {
+    if (!t) return '';
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return "à l'instant";
+    if (m < 60) return `il y a ${m} min`;
+    const h = Math.round(m / 60);
+    return h < 24 ? `il y a ${h} h` : `il y a ${Math.round(h / 24)} j`;
+  };
+
   async function loadStatusTab() {
     const body = document.getElementById('console-body');
     body.innerHTML = '<div class="center-msg">Chargement…</div>';
@@ -5915,320 +6061,273 @@
       return;
     }
 
-    const { components, incidents, maintenanceAnnouncements } = data;
+    const components = data.components || [];
+    const incidents = data.incidents || [];
+    const announcements = data.maintenanceAnnouncements || [];
+    const active = incidents.filter((i) => i.status !== 'resolved');
+    const resolved = incidents.filter((i) => i.status === 'resolved');
+    const plannedOpen = announcements.filter((m) => m.status !== 'completed');
+    const planned = [...plannedOpen, ...announcements.filter((m) => m.status === 'completed').slice(0, 3)];
+    const worst = components.reduce((w, c) => (ST_SEV[c.status] > ST_SEV[w] ? c.status : w), 'operational');
+    const rpDepts = RP_MAINTENANCE_DEPTS.filter((d) => maintenance.departments && maintenance.departments[d.id]).length;
+    const nameOf = (id) => (components.find((c) => c.id === id) || {}).name || id;
 
-    body.innerHTML = `
-      <div class="record-block">
-        <div class="record-block-head">
-          <h2>Maintenance intranet RP</h2>
-          <span class="count">${maintenance.global ? 'GLOBAL ACTIF' : 'OK'}</span>
-        </div>
-        <table style="margin-bottom:16px;">
-          <thead><tr><th>Portée</th><th>Statut</th><th>Basculer</th></tr></thead>
-          <tbody>
-            <tr>
-              <td><strong>Global</strong> (coupe tout l'intranet RP)</td>
-              <td>${maintenance.global ? '🟠 En maintenance' : '🟢 Normal'}</td>
-              <td><button class="btn ${maintenance.global ? 'ghost' : 'danger'} small maintenance-global-toggle" data-active="${maintenance.global ? '0' : '1'}">${maintenance.global ? 'Désactiver' : 'Activer'}</button></td>
-            </tr>
-            ${RP_MAINTENANCE_DEPTS.map((d) => {
-              const active = !!maintenance.departments[d.id];
-              return `
-              <tr>
-                <td>${escapeHtml(d.name)}</td>
-                <td>${active ? '🟠 En maintenance' : '🟢 Normal'}</td>
-                <td><button class="btn ${active ? 'ghost' : 'danger'} small maintenance-dept-toggle" data-dept-id="${escapeHtml(d.id)}" data-active="${active ? '0' : '1'}">${active ? 'Désactiver' : 'Activer'}</button></td>
-              </tr>
-            `;
-            }).join('')}
-          </tbody>
-        </table>
-        <p style="font-size:12px; color:var(--ink-faint);">En maintenance globale, l'intranet entier affiche un écran de maintenance. En maintenance par département, seul ce département est bloqué, les autres restent accessibles.</p>
-      </div>
-
-      <div class="record-block">
-        <div class="record-block-head">
-          <h2>Composants</h2>
-          <span style="display:flex; align-items:center; gap:10px;">
-            <a href="/statut/" target="_blank" rel="noopener" class="btn ghost small">Voir la page publique ↗</a>
-            <span class="count">${components.length}</span>
-          </span>
-        </div>
-        <table>
-          <thead><tr><th>Composant</th><th>Statut actuel</th><th>Changer</th></tr></thead>
-          <tbody>
-            ${components
-              .map(
-                (c) => `
-              <tr>
-                <td>${escapeHtml(c.name)}</td>
-                <td>${escapeHtml(STATUS_LABELS[c.status] || c.status)}</td>
-                <td>
-                  <select class="status-component-select" data-component-id="${escapeHtml(c.id)}" style="width:auto; padding:6px 26px 6px 10px; font-size:12.5px;">
-                    ${Object.entries(STATUS_LABELS)
-                      .map(([value, label]) => `<option value="${value}"${c.status === value ? ' selected' : ''}>${label}</option>`)
-                      .join('')}
-                  </select>
-                </td>
-              </tr>
-            `
-              )
-              .join('')}
-          </tbody>
-        </table>
-      </div>
-
-      <div class="record-block">
-        <div class="record-block-head"><h2>Incidents</h2><span class="count">${incidents.length}</span></div>
-        <div id="status-incidents-list">
-          ${
-            incidents.length
-              ? incidents
-                  .map((incident) => {
-                    const latest = [...(incident.updates || [])].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))[0];
-                    return `
-                <div class="post-card" data-incident-id="${escapeHtml(incident.id)}">
-                  <div class="post-card-head">
-                    <span class="post-card-title">${escapeHtml(incident.title)}</span>
-                    <span class="post-card-meta">${incident.createdAt ? new Date(incident.createdAt).toLocaleDateString('fr-FR') : ''}</span>
-                  </div>
-                  <div style="display:flex; align-items:center; gap:8px; margin-bottom:6px;">
-                    <span class="status-pill ${INCIDENT_SEVERITY_CLASSES[incident.severity] || 'sev-minor'}">${escapeHtml(INCIDENT_SEVERITY_LABELS[incident.severity] || 'Mineur')}</span>
-                  </div>
-                  ${
-                    (incident.affectedComponents || []).length
-                      ? `<div class="post-card-meta" style="margin-bottom:6px;">Composants : ${incident.affectedComponents.map((id) => escapeHtml(components.find((c) => c.id === id)?.name || id)).join(', ')}</div>`
-                      : ''
-                  }
-                  <div class="post-card-meta" style="margin-bottom:8px;">Statut : ${escapeHtml(INCIDENT_STATUS_LABELS[incident.status] || incident.status)}${latest?.message ? ` · ${escapeHtml(latest.message)}` : ''}</div>
-                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:8px;">
-                    <button class="btn danger small incident-delete-btn" data-incident-id="${escapeHtml(incident.id)}">Supprimer l'incident</button>
-                  </div>
-                  ${
-                    incident.status !== 'resolved'
-                      ? `<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                          <select class="incident-update-status-select" data-incident-id="${escapeHtml(incident.id)}" style="width:auto; padding:6px 26px 6px 10px; font-size:12.5px;">
-                            ${Object.entries(INCIDENT_STATUS_LABELS)
-                              .map(([value, label]) => `<option value="${value}">${label}</option>`)
-                              .join('')}
-                          </select>
-                          <input type="text" class="incident-update-message-input" data-incident-id="${escapeHtml(incident.id)}" placeholder="Message de mise à jour (optionnel)" style="flex:1; min-width:180px; padding:6px 10px; font-size:12.5px;">
-                          <button class="btn small incident-update-btn" data-incident-id="${escapeHtml(incident.id)}">Ajouter la mise à jour</button>
-                        </div>`
-                      : ''
-                  }
-                </div>
-              `;
-                  })
-                  .join('')
-              : '<div class="empty-row">Aucun incident.</div>'
-          }
-        </div>
-      </div>
-
-      <div class="record-block">
-        <div class="record-block-head"><h2>Annonces de maintenance planifiée</h2><span class="count">${(maintenanceAnnouncements || []).length}</span></div>
-        <div id="status-maintenance-list">
-          ${
-            (maintenanceAnnouncements || []).length
-              ? maintenanceAnnouncements
-                  .map(
-                    (m) => `
-              <div class="post-card" data-maintenance-id="${escapeHtml(m.id)}">
-                <div class="post-card-head">
-                  <span class="post-card-title">${escapeHtml(m.title)}</span>
-                  <span class="post-card-meta">${m.createdAt ? new Date(m.createdAt).toLocaleDateString('fr-FR') : ''}</span>
-                </div>
-                ${m.scheduledFor ? `<div class="post-card-meta" style="margin-bottom:6px;">Prévue : ${escapeHtml(m.scheduledFor)}</div>` : ''}
-                <div class="post-card-body">${escapeHtml(m.message || '')}</div>
-                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px;">
-                  <select class="maintenance-status-select" data-maintenance-id="${escapeHtml(m.id)}" style="width:auto; padding:6px 26px 6px 10px; font-size:12.5px;">
-                    ${Object.entries(MAINTENANCE_ANNOUNCEMENT_STATUS_LABELS)
-                      .map(([value, label]) => `<option value="${value}"${m.status === value ? ' selected' : ''}>${label}</option>`)
-                      .join('')}
-                  </select>
-                  <button class="btn danger small maintenance-delete-btn" data-maintenance-id="${escapeHtml(m.id)}">Supprimer</button>
-                </div>
-              </div>
-            `
-                  )
-                  .join('')
-              : '<div class="empty-row">Aucune annonce de maintenance.</div>'
-          }
-        </div>
-        <div class="subsection">
-          <h3>Nouvelle annonce de maintenance</h3>
-          <form id="status-maintenance-form">
-            <div class="field-row"><label>Titre *</label><input type="text" id="status-maintenance-title" required></div>
-            <div class="field-row"><label>Prévue pour (optionnel)</label><input type="text" id="status-maintenance-scheduled" placeholder="Ex: 15/09/2026 22h-00h"></div>
-            <div class="field-row"><label>Message</label><textarea id="status-maintenance-message" rows="3"></textarea></div>
-            <button class="btn" type="submit">Publier l'annonce</button>
-          </form>
-        </div>
-      </div>
-
-      <div class="subsection">
-        <h3>Ouvrir un nouvel incident</h3>
-        <form id="status-incident-form">
-          <div class="field-row"><label>Titre *</label><input type="text" id="status-incident-title" required></div>
-          <div class="field-row">
-            <label>Gravité</label>
-            <select id="status-incident-severity">
-              ${Object.entries(INCIDENT_SEVERITY_LABELS).map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}
-            </select>
-          </div>
-          <div class="field-row">
-            <label>Composants affectés</label>
-            <div style="display:flex; flex-wrap:wrap; gap:6px 16px; padding:6px 0;">
-              ${components
-                .map(
-                  (c) => `
-                <label style="display:flex; align-items:center; gap:6px; font-size:12.5px; font-weight:400; text-transform:none; letter-spacing:normal; color:var(--ink-dim);">
-                  <input type="checkbox" class="status-incident-component-checkbox" value="${escapeHtml(c.id)}" style="width:auto;">
-                  ${escapeHtml(c.name)}
-                </label>
-              `
-                )
-                .join('')}
+    const incidentCell = (i) => {
+      const ups = [...(i.updates || [])].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      const done = i.status === 'resolved';
+      const next = INC_ORDER[Math.min(INC_ORDER.indexOf(i.status) + 1, 3)];
+      return `<div class="st-inc${done ? ' done' : ''}" style="--c:${done ? 'var(--ink-faint)' : SEV_COLORS[i.severity] || SEV_COLORS.minor}" data-id="${escapeHtml(i.id)}">
+        <div class="st-inc-head">
+          <div>
+            <div class="st-inc-title">${escapeHtml(i.title)}</div>
+            <div class="st-tags">
+              <span class="st-tag c">${escapeHtml(INCIDENT_SEVERITY_LABELS[i.severity] || 'Mineur')}</span>
+              <span class="st-tag">${escapeHtml(INCIDENT_STATUS_LABELS[i.status] || i.status)}</span>
+              ${(i.affectedComponents || []).map((id) => `<span class="st-tag">${escapeHtml(nameOf(id))}</span>`).join('')}
             </div>
           </div>
-          <div class="field-row"><label>Description initiale</label><textarea id="status-incident-description" rows="3"></textarea></div>
-          <button class="btn" type="submit">Ouvrir l'incident</button>
-        </form>
+          <div class="st-inc-side">
+            <span>Ouvert ${escapeHtml(stDate(i.createdAt))}</span>
+            ${done && i.resolvedAt ? `<span>Résolu ${escapeHtml(stDate(i.resolvedAt))}</span>` : ''}
+            ${done ? `<button class="btn danger small st-inc-del">Supprimer</button>` : ''}
+          </div>
+        </div>
+        <ol class="st-timeline">${ups.map((u) => `<li>
+          <span class="st-tl-s">${escapeHtml(INCIDENT_STATUS_LABELS[u.status] || u.status)}</span>
+          <span class="st-tl-m">${escapeHtml(u.message || '')}</span>
+          <span class="st-tl-t">${escapeHtml(stDate(u.timestamp))}${u.authorName ? ` · ${escapeHtml(u.authorName)}` : ''}</span>
+        </li>`).join('')}</ol>
+        ${done ? '' : `<div class="st-composer">
+          <div class="st-seg" role="radiogroup" aria-label="Nouvel état">
+            ${INC_ORDER.map((s) => `<button type="button" role="radio" data-s="${s}" aria-checked="${s === next}">${escapeHtml(INCIDENT_STATUS_LABELS[s])}</button>`).join('')}
+          </div>
+          <textarea class="st-upd-msg" rows="2" placeholder="Ce qui a changé, pour les joueurs (affiché sur la page et sur Discord)"></textarea>
+          <div class="st-composer-foot">
+            <span class="art-hint" style="margin:0;">Publié sur la page de statut et dans le salon d'alertes.</span>
+            <button class="btn small st-upd-send">Publier la mise à jour</button>
+          </div>
+        </div>`}
+      </div>`;
+    };
+
+    body.innerHTML = `
+      <div class="st-top">
+        <div class="st-overall" style="--c:${ST_COLORS[worst]}">
+          <span class="st-k">État affiché au public</span>
+          <strong>${escapeHtml(worst === 'operational' ? 'Tous les services fonctionnent' : STATUS_LABELS[worst])}</strong>
+          <a class="link-inline" href="/statut/" target="_blank" rel="noopener">Voir la page publique ↗</a>
+        </div>
+        <div class="st-num"><span class="st-k">Incidents en cours</span><strong style="${active.length ? 'color:#F0A83C' : ''}">${active.length}</strong></div>
+        <div class="st-num"><span class="st-k">Maintenances annoncées</span><strong style="${plannedOpen.length ? 'color:#4FA8F0' : ''}">${plannedOpen.length}</strong></div>
+        <div class="st-num"><span class="st-k">Intranet RP</span><strong style="${maintenance.global || rpDepts ? 'color:#F0A83C' : ''}">${maintenance.global ? 'Coupé' : rpDepts ? `${rpDepts} coupé${rpDepts > 1 ? 's' : ''}` : 'Ouvert'}</strong>${!maintenance.global && rpDepts ? `<small class="st-sub">sur ${RP_MAINTENANCE_DEPTS.length} départements</small>` : ''}</div>
+        <div class="st-actions">
+          <button class="btn" id="st-new-inc">Signaler un incident</button>
+          <button class="btn ghost" id="st-new-maint">Annoncer une maintenance</button>
+        </div>
+      </div>
+      <div id="st-form"></div>
+
+      <div class="record-block">
+        <div class="record-block-head"><h2>Services</h2><span class="count">${components.length}</span></div>
+        <p class="art-hint" style="margin:-6px 0 12px;">Clique sur un état pour le changer : la page publique et le message de statut Discord se mettent à jour tout de suite.</p>
+        <div class="st-services">
+          ${components.map((c) => `<div class="st-svc" style="--c:${ST_COLORS[c.status] || ST_COLORS.operational}">
+            <div class="st-svc-head">
+              <span class="st-svc-name">${escapeHtml(c.name)}</span>
+              <span class="st-svc-state"><i></i>${escapeHtml(STATUS_LABELS[c.status] || c.status)}</span>
+            </div>
+            <div class="st-seg st-grid3" role="radiogroup" aria-label="État de ${escapeHtml(c.name)}">
+              ${Object.keys(STATUS_LABELS).sort((a, b) => ST_SEV[a] - ST_SEV[b]).map((s) => `<button type="button" role="radio" class="st-svc-set" data-id="${escapeHtml(c.id)}" data-s="${s}" aria-checked="${c.status === s}" style="--sc:${ST_COLORS[s]}" title="${escapeHtml(STATUS_LABELS[s])}"><i></i>${escapeHtml(ST_SHORT[s])}</button>`).join('')}
+            </div>
+            <span class="st-svc-upd">Modifié ${escapeHtml(stAgo(c.updatedAt))}</span>
+          </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="record-block">
+        <div class="record-block-head"><h2>Incidents en cours</h2><span class="count">${active.length}</span></div>
+        ${active.length ? `<div class="st-list">${active.map(incidentCell).join('')}</div>` : '<div class="empty-row">Aucun incident en cours.</div>'}
+        ${resolved.length ? `<button class="st-more" id="st-history">${statusShowHistory ? 'Masquer' : 'Afficher'} les incidents résolus (${resolved.length})</button>
+          ${statusShowHistory ? `<div class="st-list" style="margin-top:1px;">${resolved.map(incidentCell).join('')}</div>` : ''}` : ''}
+      </div>
+
+      <div class="record-block">
+        <div class="record-block-head"><h2>Maintenances annoncées</h2><span class="count">${plannedOpen.length}</span></div>
+        ${planned.length ? `<div class="st-list">${planned.map((m) => `<div class="st-maint${m.status === 'completed' ? ' done' : ''}" data-id="${escapeHtml(m.id)}">
+          <div>
+            <div class="st-inc-title">${escapeHtml(m.title)}</div>
+            <div class="st-maint-when">${m.scheduledFor ? escapeHtml(m.scheduledFor) : 'Date non précisée'}</div>
+            ${m.message ? `<div class="st-maint-msg">${escapeHtml(m.message)}</div>` : ''}
+          </div>
+          <div class="st-maint-side">
+            <div class="st-seg" role="radiogroup" aria-label="Avancement">
+              ${Object.entries(MAINTENANCE_ANNOUNCEMENT_STATUS_LABELS).map(([s, l]) => `<button type="button" role="radio" class="st-maint-set" data-s="${s}" aria-checked="${m.status === s}">${escapeHtml(l)}</button>`).join('')}
+            </div>
+            <button class="btn danger small st-maint-del">Supprimer</button>
+          </div>
+        </div>`).join('')}</div>` : '<div class="empty-row">Aucune maintenance annoncée.</div>'}
+      </div>
+
+      <div class="record-block">
+        <div class="record-block-head"><h2>Maintenance de l'intranet RP</h2></div>
+        <p class="art-hint" style="margin:-6px 0 12px;">Un département coupé affiche un écran de maintenance, les autres restent ouverts. La coupure globale ferme tout l'intranet.</p>
+        <div class="st-rp">
+          <button class="st-switch global" data-scope="global" aria-pressed="${!!maintenance.global}">
+            <span><strong>Tout l'intranet</strong><small>${maintenance.global ? 'Coupé : écran de maintenance pour tous' : 'Ouvert'}</small></span><i></i>
+          </button>
+          ${RP_MAINTENANCE_DEPTS.map((d) => {
+            const on = !!(maintenance.departments && maintenance.departments[d.id]);
+            return `<button class="st-switch" data-scope="${escapeHtml(d.id)}" aria-pressed="${on}" ${maintenance.global ? 'disabled title="Déjà coupé par la coupure globale"' : ''}>
+              <span><strong>${escapeHtml(d.name)}</strong><small>${on ? 'Coupé' : 'Ouvert'}</small></span><i></i>
+            </button>`;
+          }).join('')}
+        </div>
       </div>
     `;
 
-    body.querySelector('.maintenance-global-toggle')?.addEventListener('click', async (e) => {
-      const active = e.target.dataset.active === '1';
-      try {
-        await apiFetch('/api/admin/rp-maintenance/global', { method: 'PATCH', body: JSON.stringify({ active }) });
-        showToast(active ? 'Maintenance globale activée.' : 'Maintenance globale désactivée.', 'success');
-        loadStatusTab();
-      } catch (err) {
-        showToast(`Erreur : ${err.message}`, 'error');
-      }
-    });
+    const run = async (fn, okMsg) => {
+      try { await fn(); showToast(okMsg, 'success'); loadStatusTab(); }
+      catch (err) { showToast(`Erreur : ${err.message}`, 'error'); }
+    };
 
-    body.querySelectorAll('.maintenance-dept-toggle').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const active = btn.dataset.active === '1';
-        try {
-          await apiFetch(`/api/admin/rp-maintenance/${encodeURIComponent(btn.dataset.deptId)}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ active }),
-          });
-          showToast(active ? 'Maintenance activée pour ce département.' : 'Maintenance désactivée pour ce département.', 'success');
-          loadStatusTab();
-        } catch (err) {
-          showToast(`Erreur : ${err.message}`, 'error');
-        }
+    // Services
+    body.querySelectorAll('.st-svc-set').forEach((b) => b.addEventListener('click', () => {
+      if (b.getAttribute('aria-checked') === 'true') return;
+      run(() => apiFetch(`/api/admin/status/components/${encodeURIComponent(b.dataset.id)}`, { method: 'PATCH', body: JSON.stringify({ status: b.dataset.s }) }),
+        `${STATUS_LABELS[b.dataset.s]} : service mis à jour.`);
+    }));
+
+    // Choix dans un groupe de boutons
+    body.querySelectorAll('.st-composer .st-seg').forEach((seg) => seg.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+      seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+    })));
+
+    // Incidents
+    body.querySelectorAll('.st-inc').forEach((card) => {
+      const id = card.dataset.id;
+      const send = card.querySelector('.st-upd-send');
+      if (send) send.addEventListener('click', async () => {
+        const status = card.querySelector('.st-seg [aria-checked="true"]').dataset.s;
+        const message = card.querySelector('.st-upd-msg').value.trim();
+        if (status === 'resolved' && !await uiConfirm('Marquer cet incident comme résolu ?')) return;
+        run(() => apiFetch(`/api/admin/status/incidents/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status, message }) }),
+          status === 'resolved' ? 'Incident résolu.' : 'Mise à jour publiée.');
+      });
+      const del = card.querySelector('.st-inc-del');
+      if (del) del.addEventListener('click', async () => {
+        if (!await uiConfirm("Supprimer définitivement cet incident de l'historique ?")) return;
+        run(() => apiFetch(`/api/admin/status/incidents/${encodeURIComponent(id)}`, { method: 'DELETE' }), 'Incident supprimé.');
+      });
+    });
+    const hist = document.getElementById('st-history');
+    if (hist) hist.addEventListener('click', () => { statusShowHistory = !statusShowHistory; loadStatusTab(); });
+
+    // Maintenances annoncées
+    body.querySelectorAll('.st-maint').forEach((card) => {
+      const id = card.dataset.id;
+      card.querySelectorAll('.st-maint-set').forEach((b) => b.addEventListener('click', () => {
+        if (b.getAttribute('aria-checked') === 'true') return;
+        run(() => apiFetch(`/api/admin/status/maintenance/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status: b.dataset.s }) }),
+          `Maintenance : ${MAINTENANCE_ANNOUNCEMENT_STATUS_LABELS[b.dataset.s]}.`);
+      }));
+      card.querySelector('.st-maint-del').addEventListener('click', async () => {
+        if (!await uiConfirm('Supprimer cette annonce de maintenance ?')) return;
+        run(() => apiFetch(`/api/admin/status/maintenance/${encodeURIComponent(id)}`, { method: 'DELETE' }), 'Annonce supprimée.');
       });
     });
 
-    body.querySelectorAll('.status-component-select').forEach((sel) => {
-      sel.addEventListener('change', async (e) => {
-        try {
-          await apiFetch(`/api/admin/status/components/${encodeURIComponent(e.target.dataset.componentId)}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ status: e.target.value }),
-          });
-          showToast('Statut mis à jour.', 'success');
-          loadStatusTab();
-        } catch (err) {
-          showToast(`Erreur : ${err.message}`, 'error');
-        }
+    // Intranet RP
+    body.querySelectorAll('.st-switch').forEach((b) => b.addEventListener('click', async () => {
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      const global = b.dataset.scope === 'global';
+      if (global && on && !await uiConfirm("Couper tout l'intranet RP ? Plus personne ne pourra y accéder jusqu'à la réouverture.")) return;
+      run(() => apiFetch(`/api/admin/rp-maintenance/${global ? 'global' : encodeURIComponent(b.dataset.scope)}`, { method: 'PATCH', body: JSON.stringify({ active: on }) }),
+        on ? 'Maintenance activée.' : 'Intranet rouvert.');
+    }));
+
+    // Formulaires : un seul ouvert à la fois, sous les actions
+    const formBox = document.getElementById('st-form');
+    const closeForm = () => { formBox.innerHTML = ''; };
+    document.getElementById('st-new-inc').addEventListener('click', () => {
+      formBox.innerHTML = `<div class="card st-formcard">
+        <div class="st-form-head"><h3>Signaler un incident</h3><button class="btn ghost small" id="st-f-x">Fermer</button></div>
+        <div class="field-row"><label for="st-f-title">Titre</label><input id="st-f-title" maxlength="120" placeholder="Ex : connexion impossible à l'intranet RP"></div>
+        <div class="field-grid">
+          <div class="field-row"><label>Gravité</label><div class="st-seg" id="st-f-sev" role="radiogroup">${Object.entries(INCIDENT_SEVERITY_LABELS).map(([v, l], i) => `<button type="button" role="radio" data-s="${v}" aria-checked="${i === 0}" style="--sc:${SEV_COLORS[v]}"><i></i>${escapeHtml(l)}</button>`).join('')}</div></div>
+          <div class="field-row"><label>État de départ</label><div class="st-seg" id="st-f-st" role="radiogroup">${INC_ORDER.slice(0, 3).map((s, i) => `<button type="button" role="radio" data-s="${s}" aria-checked="${i === 0}">${escapeHtml(INCIDENT_STATUS_LABELS[s])}</button>`).join('')}</div></div>
+        </div>
+        <div class="field-row"><label>Services touchés</label><div class="st-checks">${components.map((c) => `<label><input type="checkbox" value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</label>`).join('')}</div></div>
+        <div class="field-row"><label for="st-f-desc">Premier message</label><textarea id="st-f-desc" rows="3" placeholder="Ce que les joueurs constatent et ce que vous faites."></textarea></div>
+        <label class="st-inline-check"><input type="checkbox" id="st-f-apply" checked> Passer les services touchés en « ${escapeHtml(STATUS_LABELS.partial_outage)} »</label>
+        <div class="st-form-foot"><span class="art-hint" style="margin:0;">Annoncé dans le salon d'alertes avec la mention « Alertes statut ».</span><button class="btn" id="st-f-send">Ouvrir l'incident</button></div>
+      </div>`;
+      bindSeg(formBox);
+      document.getElementById('st-f-x').addEventListener('click', closeForm);
+      document.getElementById('st-f-title').focus();
+      document.getElementById('st-f-send').addEventListener('click', async () => {
+        const title = document.getElementById('st-f-title').value.trim();
+        if (!title) { showToast('Le titre est obligatoire.', 'error'); return; }
+        const affectedComponents = [...formBox.querySelectorAll('.st-checks input:checked')].map((x) => x.value);
+        const severity = formBox.querySelector('#st-f-sev [aria-checked="true"]').dataset.s;
+        const status = formBox.querySelector('#st-f-st [aria-checked="true"]').dataset.s;
+        const description = document.getElementById('st-f-desc').value.trim();
+        const apply = document.getElementById('st-f-apply').checked;
+        run(async () => {
+          await apiFetch('/api/admin/status/incidents', { method: 'POST', body: JSON.stringify({ title, description, severity, status, affectedComponents }) });
+          if (apply) {
+            const target = severity === 'critical' ? 'major_outage' : 'partial_outage';
+            for (const id of affectedComponents) {
+              const c = components.find((x) => x.id === id);
+              if (c && ST_SEV[c.status] < ST_SEV[target]) await apiFetch(`/api/admin/status/components/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ status: target }) });
+            }
+          }
+        }, 'Incident ouvert et annoncé.');
+      });
+      const applyLbl = formBox.querySelector('.st-inline-check');
+      formBox.querySelector('#st-f-sev').addEventListener('click', () => {
+        const sev = formBox.querySelector('#st-f-sev [aria-checked="true"]').dataset.s;
+        applyLbl.lastChild.textContent = ` Passer les services touchés en « ${STATUS_LABELS[sev === 'critical' ? 'major_outage' : 'partial_outage']} »`;
       });
     });
 
-    body.querySelectorAll('.incident-update-btn').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const incidentId = btn.dataset.incidentId;
-        const statusSelect = body.querySelector(`.incident-update-status-select[data-incident-id="${incidentId}"]`);
-        const messageInput = body.querySelector(`.incident-update-message-input[data-incident-id="${incidentId}"]`);
-        try {
-          await apiFetch(`/api/admin/status/incidents/${encodeURIComponent(incidentId)}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ status: statusSelect.value, message: messageInput.value.trim() }),
-          });
-          showToast('Incident mis à jour.', 'success');
-          loadStatusTab();
-        } catch (err) {
-          showToast(`Erreur : ${err.message}`, 'error');
-        }
+    document.getElementById('st-new-maint').addEventListener('click', () => {
+      formBox.innerHTML = `<div class="card st-formcard">
+        <div class="st-form-head"><h3>Annoncer une maintenance</h3><button class="btn ghost small" id="st-f-x">Fermer</button></div>
+        <div class="field-row"><label for="st-m-title">Titre</label><input id="st-m-title" maxlength="120" placeholder="Ex : mise à jour 2.5 des serveurs de jeu"></div>
+        <div class="field-grid">
+          <div class="field-row"><label for="st-m-at">Début</label><input type="datetime-local" id="st-m-at"></div>
+          <div class="field-row"><label for="st-m-dur">Durée prévue</label><select id="st-m-dur"><option value="">Non précisée</option><option>15 minutes</option><option>30 minutes</option><option>1 heure</option><option>2 heures</option><option>Une demi-journée</option></select></div>
+        </div>
+        <div class="field-row"><label for="st-m-msg">Message</label><textarea id="st-m-msg" rows="3" placeholder="Ce qui sera coupé et pourquoi."></textarea></div>
+        <div class="st-form-foot"><span class="art-hint" style="margin:0;" id="st-m-prev">Annoncée dans le salon d'alertes avec la mention « Alertes statut ».</span><button class="btn" id="st-m-send">Publier l'annonce</button></div>
+      </div>`;
+      document.getElementById('st-f-x').addEventListener('click', closeForm);
+      document.getElementById('st-m-title').focus();
+      const when = () => {
+        const v = document.getElementById('st-m-at').value;
+        const dur = document.getElementById('st-m-dur').value;
+        if (!v) return dur ? `Durée prévue : ${dur}` : '';
+        const d = new Date(v);
+        const txt = d.toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+        return txt.charAt(0).toUpperCase() + txt.slice(1) + (dur ? `, environ ${dur}` : '');
+      };
+      ['st-m-at', 'st-m-dur'].forEach((id) => document.getElementById(id).addEventListener('input', () => {
+        const w = when();
+        document.getElementById('st-m-prev').textContent = w ? `Affiché : « ${w} »` : "Annoncée dans le salon d'alertes avec la mention « Alertes statut ».";
+      }));
+      document.getElementById('st-m-send').addEventListener('click', () => {
+        const title = document.getElementById('st-m-title').value.trim();
+        if (!title) { showToast('Le titre est obligatoire.', 'error'); return; }
+        const message = document.getElementById('st-m-msg').value.trim();
+        run(() => apiFetch('/api/admin/status/maintenance', { method: 'POST', body: JSON.stringify({ title, scheduledFor: when(), message }) }), 'Maintenance annoncée.');
       });
     });
 
-    document.getElementById('status-incident-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const title = document.getElementById('status-incident-title').value.trim();
-      const description = document.getElementById('status-incident-description').value.trim();
-      const severity = document.getElementById('status-incident-severity').value;
-      const affectedComponents = Array.from(body.querySelectorAll('.status-incident-component-checkbox:checked')).map((el) => el.value);
-      if (!title) { showToast('Le titre est obligatoire.', 'error'); return; }
-      try {
-        await apiFetch('/api/admin/status/incidents', { method: 'POST', body: JSON.stringify({ title, description, severity, affectedComponents }) });
-        showToast('Incident ouvert.', 'success');
-        loadStatusTab();
-      } catch (err) {
-        showToast(`Erreur : ${err.message}`, 'error');
-      }
-    });
-
-    body.querySelectorAll('.incident-delete-btn').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        if (!confirm('Supprimer définitivement cet incident ?')) return;
-        try {
-          await apiFetch(`/api/admin/status/incidents/${encodeURIComponent(btn.dataset.incidentId)}`, { method: 'DELETE' });
-          showToast('Incident supprimé.', 'success');
-          loadStatusTab();
-        } catch (err) {
-          showToast(`Erreur : ${err.message}`, 'error');
-        }
-      });
-    });
-
-    body.querySelectorAll('.maintenance-status-select').forEach((sel) => {
-      sel.addEventListener('change', async (e) => {
-        try {
-          await apiFetch(`/api/admin/status/maintenance/${encodeURIComponent(e.target.dataset.maintenanceId)}`, {
-            method: 'PATCH',
-            body: JSON.stringify({ status: e.target.value }),
-          });
-          showToast('Annonce mise à jour.', 'success');
-          loadStatusTab();
-        } catch (err) {
-          showToast(`Erreur : ${err.message}`, 'error');
-        }
-      });
-    });
-
-    body.querySelectorAll('.maintenance-delete-btn').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        if (!confirm('Supprimer cette annonce de maintenance ?')) return;
-        try {
-          await apiFetch(`/api/admin/status/maintenance/${encodeURIComponent(btn.dataset.maintenanceId)}`, { method: 'DELETE' });
-          showToast('Annonce supprimée.', 'success');
-          loadStatusTab();
-        } catch (err) {
-          showToast(`Erreur : ${err.message}`, 'error');
-        }
-      });
-    });
-
-    document.getElementById('status-maintenance-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const title = document.getElementById('status-maintenance-title').value.trim();
-      const scheduledFor = document.getElementById('status-maintenance-scheduled').value.trim();
-      const message = document.getElementById('status-maintenance-message').value.trim();
-      if (!title) { showToast('Le titre est obligatoire.', 'error'); return; }
-      try {
-        await apiFetch('/api/admin/status/maintenance', { method: 'POST', body: JSON.stringify({ title, scheduledFor, message }) });
-        showToast('Annonce publiée.', 'success');
-        loadStatusTab();
-      } catch (err) {
-        showToast(`Erreur : ${err.message}`, 'error');
-      }
-    });
+    function bindSeg(root) {
+      root.querySelectorAll('.st-seg').forEach((seg) => seg.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+        seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      })));
+    }
   }
 
   // -----------------------------------------------------------------
