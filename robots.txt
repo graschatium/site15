@@ -29,3 +29,4 @@ Disallow: /system/
 Disallow: /affiliation/espace/
 
 Sitemap: https://voidline-studio.com/sitemap.xml
+Sitemap: https://voidline-studio.com/sitemap-articles.xml

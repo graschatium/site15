@@ -5,6 +5,14 @@
 <script src="/assets/gban-guard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Statut · Voidline Studio</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Voidline Studio">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:url" content="https://voidline-studio.com/statut/">
+<meta property="og:title" content="Statut des services · Voidline Studio">
+<meta property="og:description" content="État en direct des services de Voidline Studio et de Site-15 : site, bot Discord, intranet, serveurs de jeu, historique sur 90 jours et temps de réponse.">
+<meta property="og:image" content="https://voidline-studio.com/ressources/og-voidline.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="État en direct des services de Voidline Studio et de Site-15 : site, bot Discord, intranet, serveurs de jeu, historique sur 90 jours et temps de réponse.">
 <link rel="canonical" href="https://voidline-studio.com/statut/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -354,13 +362,40 @@
     </div>`;
   }
 
+  // Compte à rebours : « dans 2 h 15 », puis « fin dans 40 min ».
+  function untilText(ms) {
+    const min = Math.max(1, Math.round(ms / 60000));
+    if (min < 60) return `${min} min`;
+    const h = Math.floor(min / 60);
+    const rest = min % 60;
+    if (h < 24) return rest ? `${h} h ${String(rest).padStart(2, '0')}` : `${h} h`;
+    const d = Math.round(h / 24);
+    return `${d} jour${d > 1 ? 's' : ''}`;
+  }
+  function countdownText(m) {
+    const now = Date.now();
+    if (m.status === 'scheduled' && m.startsAt) return m.startsAt > now ? `Début dans ${untilText(m.startsAt - now)}` : 'Début imminent';
+    if (m.status === 'in_progress' && m.endsAt) return m.endsAt > now ? `Fin prévue dans ${untilText(m.endsAt - now)}` : 'Fin imminente';
+    return '';
+  }
+  function countdownTag(m) {
+    const t = countdownText(m);
+    return t ? `<span class="tag countdown" data-starts="${Number(m.startsAt) || ''}" data-ends="${Number(m.endsAt) || ''}" data-st="${esc(m.status)}">${esc(t)}</span>` : '';
+  }
+  setInterval(() => {
+    document.querySelectorAll('.countdown').forEach((el) => {
+      const t = countdownText({ status: el.dataset.st, startsAt: Number(el.dataset.starts) || 0, endsAt: Number(el.dataset.ends) || 0 });
+      if (t) el.textContent = t;
+    });
+  }, 30000);
+
   function maintHtml(m) {
     const c = m.status === 'in_progress' ? 'var(--blue)' : 'var(--accent)';
     return `<div class="ev" style="--c:${c}">
       <div class="ev-bar"></div>
       <div>
         <div class="ev-head"><span class="ev-title">${esc(m.title)}</span><span class="ev-date">${esc(m.scheduledFor || '')}</span></div>
-        <div class="tags"><span class="tag c">${esc(MAINT_STATUS[m.status] || m.status)}</span></div>
+        <div class="tags"><span class="tag c">${esc(MAINT_STATUS[m.status] || m.status)}</span>${countdownTag(m)}</div>
         ${m.message ? `<div class="ev-msg">${esc(m.message)}</div>` : ''}
       </div>
     </div>`;

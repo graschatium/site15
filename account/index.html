@@ -268,6 +268,36 @@
     .account-section{ padding:24px 20px; }
     footer{ flex-direction:column; gap:12px; align-items:flex-start; }
   }
+  /* Suivi des candidatures */
+  .app-list{ display:flex; flex-direction:column; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .app-row{ background:var(--void, #0A0B0E); padding:14px 16px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px 16px; align-items:center; }
+  .app-title{ font-weight:600; color:var(--ink); font-size:14.5px; }
+  .app-date{ font-size:12.5px; color:var(--ink-faint); margin-top:2px; }
+  .app-state{ font-size:12px; font-weight:600; padding:3px 8px; border:1px solid currentColor; white-space:nowrap; }
+  .app-steps{ grid-column:1 / -1; display:grid; grid-template-columns:repeat(3, 1fr); gap:1px; margin-top:6px; }
+  .app-steps span{ font-size:11.5px; color:var(--ink-faint); padding-top:7px; border-top:2px solid var(--line); }
+  .app-steps span.done{ color:var(--ink-dim); border-top-color:var(--c, #6E76FF); }
+  .app-msg{ grid-column:1 / -1; font-size:13px; color:var(--ink-dim); margin-top:2px; }
+  /* ---------- Style carré du site (angles droits, bordures fines) ---------- */
+  *:not(.profile-avatar):not(.auth-avatar):not(.auth-avatar img):not(.dot){ border-radius:0 !important; }
+  .profile-avatar, .auth-avatar, .auth-avatar img, .roblox-linked .dot{ border-radius:50% !important; }
+  .grain{ display:none; }
+  .field{ background:radial-gradient(900px 620px at 76% -8%, rgba(110,118,255,0.10), transparent 62%), var(--void) !important; }
+  header{ padding:16px 0 !important; background:rgba(10,11,14,0.85) !important; border-bottom:1px solid var(--line) !important; }
+  .wordmark{ font-size:16px; letter-spacing:0 !important; text-transform:none; }
+  .wordmark .logo-mark{ width:28px !important; height:24px !important; }
+  .btn{ box-shadow:none !important; transform:none !important; }
+  .foot-links{ display:flex; gap:20px; flex-wrap:wrap; }
+  .foot-links a{ font-size:13px; color:var(--ink-dim); }
+  .foot-links a:hover{ color:var(--ink); }
+  .ui-dlg{ margin:auto; width:min(440px, calc(100% - 32px)); padding:0; border:1px solid var(--line); background:var(--panel); color:var(--ink); }
+  .ui-dlg::backdrop{ background:rgba(5,6,9,0.72); }
+  .ui-dlg form{ padding:22px; box-shadow:inset 0 2px 0 var(--line-bright); }
+  .ui-dlg-q{ font:600 16px/1.4 'Space Grotesk', sans-serif; }
+  .ui-dlg-more{ margin-top:10px; font-size:13.5px; line-height:1.55; color:var(--ink-dim); }
+  .ui-dlg .btn-danger{ color:var(--bad); border-color:color-mix(in srgb, var(--bad) 55%, transparent); }
+  .ui-dlg-foot{ display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
+  .ui-notice{ position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:300; background:var(--panel); border:1px solid var(--line); border-left:2px solid var(--bad); padding:12px 16px; font-size:14px; color:var(--ink); max-width:calc(100% - 32px); }
 </style>
 </head>
 <body>
@@ -278,16 +308,16 @@
 <header>
   <div class="wrap nav-inner">
     <a href="/" class="wordmark">
-      <img src="/ressources/voidline-logo-white.png" class="logo-mark" alt="" aria-hidden="true" />
-      VOIDLINE STUDIO
+      <img src="/ressources/voidline-logo-white-96.png" class="logo-mark" width="28" height="24" alt="" aria-hidden="true" />
+      Voidline Studio
     </a>
-    <nav>
+    <nav aria-label="Navigation principale">
       <ul>
-        <li><a href="/#top">Accueil</a></li>
+        <li><a href="/">Accueil</a></li>
         <li><a href="/#projets">Projets</a></li>
-        <li><a href="/#information">Informations</a></li>
-        <li><a href="/#contact">Contact</a></li>
-        <li><a href="/postuler/">Postuler</a></li>
+        <li><a href="/articles/">Articles</a></li>
+        <li><a href="/affiliation/">Affiliation</a></li>
+        <li><a href="/statut/">Statut</a></li>
         <li class="auth-menu" id="auth-menu"></li>
       </ul>
     </nav>
@@ -309,9 +339,15 @@
 </main>
 
 <footer>
-  <div class="wrap" style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+  <div class="wrap" style="display:flex; justify-content:space-between; width:100%; align-items:center; flex-wrap:wrap; gap:14px;">
     <span class="mono">© 2026 Voidline Studio</span>
-    <span class="mono">Conçu avec précision</span>
+    <nav aria-label="Liens du site" class="foot-links">
+      <a href="/articles/">Articles</a>
+      <a href="/statut/">Statut</a>
+      <a href="/postuler/">Postuler</a>
+      <a href="/cgu/">CGU</a>
+      <a href="/confidentialite/">Confidentialité</a>
+    </nav>
   </div>
 </footer>
 
@@ -493,6 +529,13 @@
         </div>
 
         <div class="content-col">
+          <div class="account-section" id="apps-section" hidden>
+            <div class="account-section-head">
+              <h4>Mes candidatures</h4>
+              <span class="mono" id="apps-count"></span>
+            </div>
+            <div id="apps-box"></div>
+          </div>
           <div class="account-section">
             <div class="account-section-head">
               <h4>Personnages</h4>
@@ -536,7 +579,7 @@
     document.getElementById('change-roblox-btn')?.addEventListener('click', startRobloxLinkFlow);
 
     document.getElementById('unlink-roblox-btn')?.addEventListener('click', async () => {
-      if (!confirm('Délier ton compte Roblox ? Tu perdras l\'accès à ton profil RP tant que tu ne relies pas un compte.')) return;
+      if (!(await askConfirm('Délier ton compte Roblox ?', "Tu perdras l'accès à ton profil RP tant que tu ne relies pas un compte.", 'Délier'))) return;
       try {
         const res = await fetch(`${API_BASE}/api/account/roblox`, {
           method: 'DELETE',
@@ -546,7 +589,7 @@
         loadAccount();
       } catch (err) {
         console.error('Erreur délier compte Roblox:', err);
-        alert("Impossible de délier le compte pour l'instant. Réessaie dans un instant.");
+        showNotice("Impossible de délier le compte pour l'instant. Réessaie dans un instant.");
       }
     });
   }
@@ -576,10 +619,65 @@
 
       const data = await res.json();
       renderAccount(data);
+      loadApplications(token);
     } catch (err) {
       console.error('Erreur chargement compte:', err);
       renderError('Connexion au serveur impossible. Vérifie ta connexion et réessaie.');
     }
+  }
+
+  // Fenêtre de confirmation dans la page (pas celle du navigateur).
+  function askConfirm(question, detail, okLabel) {
+    return new Promise((resolve) => {
+      const d = document.createElement('dialog');
+      d.className = 'ui-dlg';
+      d.innerHTML = `<form method="dialog"><p class="ui-dlg-q">${escapeHtml(question)}</p>${detail ? `<p class="ui-dlg-more">${escapeHtml(detail)}</p>` : ''}
+        <div class="ui-dlg-foot"><button type="button" class="btn btn-ghost" value="cancel">Annuler</button><button type="submit" class="btn btn-danger" value="ok">${escapeHtml(okLabel || 'Confirmer')}</button></div></form>`;
+      let ok = false;
+      d.querySelector('[value="cancel"]').addEventListener('click', () => d.close());
+      d.querySelector('form').addEventListener('submit', () => { ok = true; });
+      d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+      d.addEventListener('close', () => { d.remove(); resolve(ok); });
+      document.body.appendChild(d);
+      d.showModal();
+      d.querySelector('[value="ok"]').focus();
+    });
+  }
+  function showNotice(text) {
+    const n = document.createElement('div');
+    n.className = 'ui-notice';
+    n.textContent = text;
+    document.body.appendChild(n);
+    setTimeout(() => n.remove(), 4500);
+  }
+
+  // Suivi des candidatures : reçue, en lecture, puis acceptée ou refusée.
+  async function loadApplications(token) {
+    try {
+      const res = await fetch(`${API_BASE}/api/account/applications`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) return;
+      const { applications } = await res.json();
+      const section = document.getElementById('apps-section');
+      if (!section || !applications || !applications.length) return;
+      const fmt = (t) => t ? new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' }) : '';
+      const STATE = {
+        received: { label: 'Reçue', color: '#9297A8', step: 1, msg: "Ta candidature est bien arrivée. L'équipe ne l'a pas encore ouverte." },
+        reading: { label: 'En lecture', color: '#F0A83C', step: 2, msg: "L'équipe a ouvert ta candidature et l'étudie." },
+        accepted: { label: 'Acceptée', color: '#4FD895', step: 3, msg: "Bonne nouvelle : ta candidature est acceptée. L'équipe te contacte sur Discord." },
+        rejected: { label: 'Refusée', color: '#F0828A', step: 3, msg: "Ta candidature n'a pas été retenue cette fois. Tu pourras retenter ta chance plus tard." },
+      };
+      document.getElementById('apps-count').textContent = applications.length;
+      document.getElementById('apps-box').innerHTML = `<div class="app-list">${applications.map((a) => {
+        const st = STATE[a.state] || STATE.received;
+        return `<div class="app-row" style="--c:${st.color}">
+          <div><div class="app-title">${escapeHtml(a.formTitle)}</div><div class="app-date">Envoyée le ${fmt(a.submittedAt)}${a.decidedAt ? ` · décision le ${fmt(a.decidedAt)}` : ''}</div></div>
+          <span class="app-state" style="color:${st.color}">${st.label}</span>
+          <div class="app-steps"><span class="done">Reçue</span><span class="${st.step >= 2 ? 'done' : ''}">En lecture</span><span class="${st.step >= 3 ? 'done' : ''}">${a.state === 'rejected' ? 'Refusée' : a.state === 'accepted' ? 'Acceptée' : 'Décision'}</span></div>
+          <div class="app-msg">${st.msg}</div>
+        </div>`;
+      }).join('')}</div>`;
+      section.hidden = false;
+    } catch (err) { /* section facultative */ }
   }
 
   loadAccount();

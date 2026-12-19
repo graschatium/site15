@@ -258,10 +258,24 @@
         </section>` : ''}
       `;
 
+      // Le lien copié a son aperçu (titre, image) sur Discord et les réseaux.
+      const share = a.shareUrl || url;
       document.getElementById('copy').addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(url); toast('Lien copié.'); }
-        catch (e) { toast(url); }
+        try { await navigator.clipboard.writeText(share); toast('Lien copié.'); }
+        catch (e) { toast(share); }
       });
+
+      // Une vue par visiteur et par jour (compteur de la console)
+      const today = new Date().toISOString().slice(0, 10);
+      const vk = 'vs_view_' + a.slug + '_' + today;
+      // Les traces des jours passés ne servent plus : on les efface.
+      try {
+        Object.keys(localStorage).filter((k) => k.startsWith('vs_view_') && !k.endsWith('_' + today)).forEach((k) => localStorage.removeItem(k));
+      } catch (e) { /* stockage indisponible */ }
+      if (!localStorage.getItem(vk)) {
+        localStorage.setItem(vk, '1');
+        fetch(API + '/api/public/articles/' + encodeURIComponent(a.slug) + '/view', { method: 'POST', keepalive: true }).catch(() => {});
+      }
 
       // Données structurées pour les moteurs de recherche
       const ld = document.createElement('script');

@@ -1091,6 +1091,8 @@
   .st-form-foot{ margin-top:16px; padding-top:14px; border-top:1px solid var(--line); flex-wrap:wrap; }
   .st-checks{ display:flex; flex-wrap:wrap; gap:1px; background:var(--line); border:1px solid var(--line); }
   .st-checks label{ display:flex; align-items:center; gap:8px; padding:9px 12px; background:var(--void); font-size:13px; color:var(--ink-dim); text-transform:none; letter-spacing:0; font-family:'Inter', sans-serif; cursor:pointer; flex:1 1 180px; }
+  .st-checks label, .st-inline-check{ margin:0 !important; }
+  .st-inline-check{ margin:6px 0 14px !important; }
   .st-checks label:has(input:checked){ color:var(--ink); background:var(--panel); }
   .st-checks input, .st-inline-check input{ width:auto !important; }
   .st-inline-check{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-dim); margin-top:4px; text-transform:none; letter-spacing:0; font-family:'Inter', sans-serif; }
@@ -1139,6 +1141,17 @@
   .st-maint-msg{ font-size:13px; color:var(--ink-dim); margin-top:6px; line-height:1.55; max-width:640px; }
   .st-maint-side{ display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
 
+  .st-mon{ display:grid; grid-template-columns:minmax(0, 2fr) repeat(3, minmax(0, 1fr)); padding:1px 0 0 1px; }
+  .st-mon > *{ border:1px solid var(--line) !important; margin:-1px 0 0 -1px; }
+  .st-mon .st-switch small{ max-width:520px; line-height:1.5; }
+  .st-mon-c{ background:var(--void); padding:14px 16px; box-shadow:inset 0 -2px 0 var(--c); }
+  .st-mon-c .st-svc-state i{ background:var(--c); }
+  @media (max-width:1000px){ .st-mon{ grid-template-columns:repeat(3, minmax(0,1fr)); } .st-mon > .st-switch{ grid-column:1 / -1; } }
+  .st-tpls{ display:flex; flex-wrap:wrap; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .st-tpl{ flex:1 1 150px; padding:9px 12px; background:var(--void); border:0; color:var(--ink-dim); font:500 12.5px 'Inter', sans-serif; cursor:pointer; text-align:left; }
+  .st-tpl:hover{ color:var(--ink); background:var(--void-2); }
+  .st-tpl.on{ color:var(--ink); background:var(--panel); box-shadow:inset 0 -2px 0 var(--accent); }
+  .st-maint-auto{ font-size:12.5px; color:var(--ink-faint); margin-top:4px; }
   .st-rp{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); padding:1px 0 0 1px; }
   .st-switch{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; background:var(--void); border:0; color:var(--ink); text-align:left; cursor:pointer; font-family:'Inter', sans-serif; }
   .st-switch.global{ grid-column:1 / -1; }
@@ -1162,6 +1175,89 @@
   .ui-dlg-more{ margin:10px 0 0; font-size:13px; line-height:1.55; color:var(--ink-dim); white-space:pre-line; word-break:break-word; }
   .ui-dlg-in{ width:100%; margin-top:14px; }
   .ui-dlg-foot{ display:flex; justify-content:flex-end; gap:8px; margin-top:20px; }
+  /* ---------- Accueil et journal ---------- */
+  .hm-hello{ font:500 15px 'Inter', sans-serif; color:var(--ink-dim); margin:0 0 16px; }
+  .hm-notify{ display:flex; align-items:center; justify-content:space-between; gap:16px; border:1px solid var(--line); background:var(--void); padding:14px 16px; margin-top:24px; }
+  .hm-notify strong{ display:block; font-weight:600; font-size:14px; color:var(--ink); }
+  .hm-notify small{ display:block; color:var(--ink-faint); font-size:12.5px; margin-top:3px; }
+  .ui-dlg.ui-dlg-wide{ width:min(980px, calc(100% - 32px)); }
+  .ver{ padding:22px; box-shadow:inset 0 2px 0 var(--accent); }
+  .ver-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .ver-grid{ display:grid; grid-template-columns:240px minmax(0,1fr); gap:1px; background:var(--line); border:1px solid var(--line); margin-top:16px; height:min(60vh, 520px); }
+  .ver-list{ background:var(--void); overflow:auto; display:flex; flex-direction:column; gap:1px; }
+  .ver-item{ text-align:left; background:var(--void); border:0; border-bottom:1px solid var(--line); padding:11px 14px; cursor:pointer; color:var(--ink-dim); font:400 12.5px 'Inter', sans-serif; }
+  .ver-item strong{ display:block; color:var(--ink); font-weight:600; font-size:13px; margin-bottom:2px; }
+  .ver-item:hover{ background:var(--void-2); }
+  .ver-item.on{ background:var(--panel); box-shadow:inset 2px 0 0 var(--accent); }
+  .ver-view{ background:var(--void); display:flex; flex-direction:column; min-height:0; }
+  .ver-text{ flex:1; overflow:auto; padding:16px 18px; font-size:13px; color:var(--ink-dim); }
+  .ver-text h4{ font:600 17px 'Space Grotesk', sans-serif; color:var(--ink); margin:0 0 6px; }
+  .ver-sum{ margin:0 0 12px; color:var(--ink-dim); }
+  .ver-text pre{ white-space:pre-wrap; word-break:break-word; font:400 12.5px/1.6 'JetBrains Mono', monospace; color:var(--ink-dim); margin:0; }
+  .ver-view .ui-dlg-foot{ margin:0; padding:12px 18px; border-top:1px solid var(--line); }
+  @media (max-width:760px){ .ver-grid{ grid-template-columns:1fr; height:auto; } .ver-list{ max-height:180px; } .ver-text{ max-height:40vh; } .hm-notify{ flex-direction:column; align-items:flex-start; } }
+  .hm-upd{ float:right; font:500 11px 'JetBrains Mono', monospace; color:var(--ink-faint); margin-top:6px; }
+  .hm-hello span{ font:600 20px 'Space Grotesk', sans-serif; color:var(--ink); margin-right:6px; }
+  .hm-cells{ display:grid; grid-template-columns:repeat(var(--cols, 4), minmax(0, 1fr)); padding:1px 0 0 1px; margin-bottom:28px; }
+  .hm-cell{ margin:-1px 0 0 -1px; border:1px solid var(--line); background:var(--void); padding:16px 18px; text-align:left; cursor:pointer; color:var(--ink); box-shadow:inset 0 -2px 0 var(--c); font-family:'Inter', sans-serif; }
+  .hm-cell:hover{ background:var(--void-2); }
+  .hm-cell strong{ display:block; font:600 26px 'Space Grotesk', sans-serif; }
+  .hm-cell small{ display:block; margin-top:4px; font-size:12.5px; color:var(--ink-faint); }
+  .hm-todo{ display:grid; grid-template-columns:110px minmax(0,1fr) auto; align-items:center; gap:14px; padding:12px 16px; background:var(--void); border:0; text-align:left; cursor:pointer; color:var(--ink); font-family:'Inter', sans-serif; width:100%; }
+  .hm-todo:hover{ background:var(--void-2); }
+  .hm-tag{ font:500 10.5px 'JetBrains Mono', monospace; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-dim); border:1px solid var(--line); padding:3px 6px; justify-self:start; }
+  .hm-what strong{ display:block; font-size:14px; font-weight:600; }
+  .hm-what small{ display:block; font-size:12.5px; color:var(--ink-faint); margin-top:2px; }
+  .hm-when{ font-size:12px; color:var(--ink-faint); white-space:nowrap; }
+  .au-bar{ display:grid; grid-template-columns:200px 180px minmax(0,1fr) 170px auto; gap:1px; background:var(--line); border:1px solid var(--line); margin-bottom:12px; }
+  .au-bar > *{ border:0 !important; }
+  .au-row{ display:grid; grid-template-columns:120px 150px minmax(0,1fr) 140px; gap:14px; align-items:start; padding:10px 16px; background:var(--void); font-size:13px; }
+  .au-row.fail{ box-shadow:inset 2px 0 0 #F0525A; }
+  .au-when{ color:var(--ink-faint); white-space:nowrap; font-family:'JetBrains Mono', monospace; font-size:11.5px; padding-top:2px; }
+  .au-who{ color:var(--ink); font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .au-what strong{ font-weight:600; color:var(--ink); }
+  .au-target{ font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--ink-faint); }
+  .au-what small{ display:block; color:var(--ink-faint); font-size:12px; margin-top:3px; word-break:break-word; }
+  .au-area{ color:var(--ink-dim); font-size:12px; text-align:right; }
+  @media (max-width:900px){
+    .au-bar{ grid-template-columns:1fr; }
+    .au-row{ grid-template-columns:1fr auto; gap:4px 10px; }
+    .au-what{ grid-column:1 / -1; } .au-area{ grid-column:1 / -1; text-align:left; }
+    .hm-todo{ grid-template-columns:1fr auto; } .hm-tag{ grid-column:1 / -1; }
+  }
+
+  /* ---------- Console sur téléphone : onglets en barre en bas ---------- */
+  @media (max-width:760px){
+    .console{ display:block !important; }
+    .console .sidebar{
+      position:fixed !important; left:0; right:0; bottom:0; top:auto !important; width:auto !important; height:auto !important;
+      z-index:60; padding:0 !important; border-right:0 !important; border-top:1px solid var(--line); overflow:visible !important;
+      display:block !important; transform:none !important;
+    }
+    .console .sidebar-brand, .console .clearance-card, .console .sidebar-footer, .console .nav-group-title{ display:none !important; }
+    .console .sidebar-nav{ display:flex !important; flex-direction:row !important; gap:0 !important; overflow-x:auto; scrollbar-width:none; }
+    .console .sidebar-nav::-webkit-scrollbar{ display:none; }
+    .console .nav-group{ display:contents !important; }
+    .console .nav-item{ flex:0 0 auto; flex-direction:column !important; gap:4px !important; width:auto !important; min-width:72px; padding:9px 8px 8px !important; font-size:10.5px !important; justify-content:center; border:0 !important; border-right:1px solid var(--line-soft) !important; }
+    .console .nav-item span{ white-space:nowrap; }
+    .console .nav-item.active{ box-shadow:inset 0 2px 0 var(--accent) !important; }
+    .console .nav-item .nav-pill{ position:absolute; margin:0; top:4px; right:6px; min-width:16px; height:16px; font-size:10px; }
+    .console .nav-item{ position:relative; }
+    .console-main{ padding:18px 14px 96px !important; margin-left:0 !important; }
+    .console-header{ flex-wrap:wrap; gap:10px !important; margin-bottom:18px !important; padding-bottom:14px !important; }
+    .console-header .page-icon{ width:38px !important; height:38px !important; }
+    .console-header h1{ font-size:22px !important; }
+    .console-header p{ font-size:13px; }
+    .console-header .head-tools, .console-header .page-clock{ display:none !important; }
+    .console-body table{ display:block; overflow-x:auto; white-space:nowrap; }
+    .field-grid{ grid-template-columns:1fr !important; }
+    .st-top, .st-mon{ grid-template-columns:1fr 1fr !important; }
+    .st-overall, .st-actions, .st-mon > .st-switch{ grid-column:1 / -1; }
+    .st-services, .st-rp{ grid-template-columns:1fr !important; }
+    .hm-cells{ grid-template-columns:1fr 1fr; }
+    .art-bar{ flex-wrap:wrap; }
+    .ui-dlg{ width:calc(100% - 20px); }
+  }
   /* =================================================================
      Style carré (dernière couche, comme le reste du site) : angles droits,
      blocs en cellules qui partagent leurs bordures, couleurs pleines, pas
@@ -1402,6 +1498,8 @@
   let activeTab = null;
 
   const ICONS = {
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V20H4z"/><path d="M9.5 20v-5.5h5V20"/></svg>',
+    audit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="3.5" width="15" height="17"/><path d="M8 8h8M8 12h8M8 16h4"/><circle cx="17" cy="17" r="0.6"/></svg>',
     dossier: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg>',
     rosters: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M6 16c.6-1.8 1.8-2.7 3-2.7s2.4.9 3 2.7"/><path d="M14 9h4M14 13h4"/></svg>',
     customRosters: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M3.5 9h17M9.5 9v11"/><path d="M14 13.5h3M15.5 12v3"/></svg>',
@@ -1423,6 +1521,8 @@
   };
 
   const TAB_META = {
+    home: { title: 'Accueil', subtitle: 'Ce qui attend une action : candidatures, incidents, maintenances, articles à relire.' },
+    audit: { title: 'Journal', subtitle: 'Qui a changé quoi et quand dans la console, avec un filtre par membre.' },
     stats: { title: 'Statistiques', subtitle: 'Fréquentation du jeu : pics, heures les plus actives et départements les plus joués (heure de Paris).' },
     replays: { title: 'Replays & rapports', subtitle: "Replays des morts envoyés depuis le jeu (mode modérateur, alertes) et rapports d'expérience des chercheurs." },
     live: { title: 'En direct', subtitle: "Serveurs ouverts, joueurs par équipe, code d'alerte, raids, brèches et derniers évènements du site." },
@@ -1444,11 +1544,11 @@
   };
 
   const NAV_GROUPS = [
-    { id: 'supervision', title: 'Supervision', tabs: ['live', 'stats', 'replays'] },
+    { id: 'supervision', title: 'Supervision', tabs: ['home', 'live', 'stats', 'replays'] },
     { id: 'personnel', title: 'Personnel', tabs: ['dossier', 'rosters', 'rosterFind', 'customRosters', 'absences', 'applications', 'affiliates', 'jobs', 'team'] },
     { id: 'moderation', title: 'Modération', tabs: ['sanctions', 'rpbans'] },
     { id: 'evenements', title: 'Événements', tabs: ['animations', 'articles'] },
-    { id: 'systeme', title: 'Système', tabs: ['permissions', 'status'] },
+    { id: 'systeme', title: 'Système', tabs: ['permissions', 'status', 'audit'] },
   ];
 
   // -----------------------------------------------------------------
@@ -1884,7 +1984,8 @@
   }
 
   function renderShell() {
-    const tabs = [];
+    setTimeout(() => startPulse(false), 4000);
+    const tabs = ['home'];
     if (context.isAdminAnywhere || context.canManageSanctions) tabs.push('live');
     if (context.isAdminAnywhere || context.canManageSanctions) tabs.push('stats');
     if (context.isAdminAnywhere || context.canManageSanctions) tabs.push('replays');
@@ -1903,6 +2004,7 @@
     if (context.canManagePermissions) tabs.push('permissions');
     if (context.canManagePermissions) tabs.push('rpbans');
     if (context.canManagePermissions) tabs.push('status');
+    if (context.canManagePermissions) tabs.push('audit');
 
     const badges = (context.roleLabels && context.roleLabels.length ? context.roleLabels : ['Accès limité'])
       .map((r) => `<span class="clearance-badge">${escapeHtml(r)}</span>`)
@@ -2009,6 +2111,8 @@
     else if (tabId === 'permissions') loadPermissionsTab();
     else if (tabId === 'rpbans') loadRpBansTab();
     else if (tabId === 'status') loadStatusTab();
+    else if (tabId === 'home') loadHomeTab();
+    else if (tabId === 'audit') loadAuditTab();
   }
 
   // -----------------------------------------------------------------
@@ -4602,7 +4706,11 @@
     schedule_invalid: 'Date de programmation invalide : entre une minute et un an à partir de maintenant.',
     owner_only: 'Réservé au owner.',
     forbidden: "Tu n'as pas le droit d'écrire des articles.",
+    review_required: "La relecture est demandée : soumets l'article, le owner le publiera.",
   };
+  const reviewBadge = (a) => a.review && a.status !== 'published'
+    ? (a.review.state === 'pending' ? '<span style="color:#F0A83C; font-weight:600;">En relecture</span>' : '<span style="color:#F0763C; font-weight:600;">À revoir</span>')
+    : '';
   const articleError = (err) => ARTICLE_ERRORS[err.message] || `Erreur : ${err.message}`;
   const fmtDay = (t) => t ? new Date(t).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Europe/Paris' }) : '-';
 
@@ -4625,12 +4733,13 @@
       <div class="record-block">
         <div class="record-block-head"><h2>Articles</h2><span class="count">${list.length}</span>${drafts ? `<span class="count" title="Brouillons">${drafts} brouillon${drafts > 1 ? 's' : ''}</span>` : ''}</div>
         ${list.length ? `<table>
-          <thead><tr><th>Article</th><th>Catégorie</th><th>État</th><th>Date</th><th></th></tr></thead>
+          <thead><tr><th>Article</th><th>Catégorie</th><th>État</th><th>Date</th><th title="Lecteurs uniques par jour">Vues</th><th></th></tr></thead>
           <tbody>${list.map((a) => `<tr>
             <td><strong>${escapeHtml(a.title)}</strong><div style="font-size:12px; color:var(--ink-faint); margin-top:2px;">${escapeHtml(a.authorName || '')}${a.updatedBy && a.updatedBy !== a.authorName ? ` · modifié par ${escapeHtml(a.updatedBy)}` : ''}</div></td>
             <td>${escapeHtml((data.categories[a.category] || {}).label || a.category)}<div style="font-size:12px; color:var(--ink-faint);">${escapeHtml(data.projects[a.project] || '')}</div></td>
-            <td>${a.status === 'published' ? '<span style="color:#4FD895; font-weight:600;">Publié</span>' : a.scheduledAt ? `<span style="color:#4FA8F0; font-weight:600;">Programmé</span><div style="font-size:12px; color:var(--ink-faint);">${new Date(a.scheduledAt).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })}</div>` : '<span style="color:var(--ink-dim);">Brouillon</span>'}</td>
+            <td>${reviewBadge(a) ? `${reviewBadge(a)}<div style="font-size:12px; color:var(--ink-faint);">${escapeHtml(a.review.byName || '')}</div>` : a.status === 'published' ? '<span style="color:#4FD895; font-weight:600;">Publié</span>' : a.scheduledAt ? `<span style="color:#4FA8F0; font-weight:600;">Programmé</span><div style="font-size:12px; color:var(--ink-faint);">${new Date(a.scheduledAt).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })}</div>` : '<span style="color:var(--ink-dim);">Brouillon</span>'}</td>
             <td style="white-space:nowrap;">${fmtDay(a.publishedAt || a.updatedAt)}</td>
+            <td style="white-space:nowrap;">${a.status === 'published' ? `<strong>${(a.views || {}).total || 0}</strong><div style="font-size:12px; color:var(--ink-faint);">${(a.views || {}).week || 0} cette semaine</div>` : '<span style="color:var(--ink-faint);">-</span>'}</td>
             <td style="white-space:nowrap;">
               <button class="btn ghost small art-edit" data-id="${escapeHtml(a.id)}">Modifier</button>
               ${a.url ? `<a class="btn ghost small" href="${escapeHtml(a.url)}" target="_blank" rel="noopener">Voir</a>` : ''}
@@ -4679,6 +4788,10 @@
         </div>
         <p style="font-size:12px; color:var(--ink-faint); margin-top:6px;">Les membres de ces rôles écrivent, modifient et publient. Toi seul peux supprimer un article.</p>
       </div>
+      <div class="field-row">
+        <label class="st-inline-check" style="margin:0;"><input type="checkbox" id="art-review" ${data.config.requireReview ? 'checked' : ''}> Relecture obligatoire : les rédacteurs soumettent, toi seul publies</label>
+        <p style="font-size:12px; color:var(--ink-faint); margin-top:6px;">Tu reçois chaque article soumis en message privé sur Discord, avec « Publier » et « Renvoyer avec une note ».</p>
+      </div>
       <button class="btn" id="art-config-save">Enregistrer les réglages</button>
     `;
     const forumCheck = () => {
@@ -4707,7 +4820,8 @@
       const writerRoleIds = [...box.querySelectorAll('#art-roles input:checked')].map((i) => i.value);
       const forumChannelId = document.getElementById('art-forum').value;
       try {
-        await apiFetch('/api/admin/articles-config', { method: 'PUT', body: JSON.stringify({ writerRoleIds, forumChannelId }) });
+        const requireReview = document.getElementById('art-review').checked;
+        await apiFetch('/api/admin/articles-config', { method: 'PUT', body: JSON.stringify({ writerRoleIds, forumChannelId, requireReview }) });
         showToast('Réglages enregistrés.', 'success');
       } catch (err) { showToast(articleError(err), 'error'); }
     });
@@ -4765,6 +4879,7 @@
           <div id="art-actions" class="art-actions"></div>
         </div>
         <div id="art-restore"></div>
+        <div id="art-review-box"></div>
         <div id="art-schedule-box"></div>
         <div class="art-editor" id="art-editor">
           <div class="card art-write" style="margin:0;">
@@ -4855,8 +4970,11 @@
 
     // ---------- En-tête, actions ----------
     function renderHead() {
+      const rv = current.review && !published() ? current.review : null;
       $('art-state').innerHTML = !current.id ? 'Nouvel article'
         : published() ? `<span class="ok">Publié</span> le ${fmtDay(current.publishedAt)}`
+        : rv && rv.state === 'pending' ? '<span class="sched" style="color:#F0A83C;">En relecture</span>'
+        : rv && rv.state === 'changes' ? '<span class="sched" style="color:#F0763C;">À revoir</span>'
         : current.scheduledAt ? `<span class="sched">Programmé</span> ${escapeHtml(fmtFull(current.scheduledAt))}`
         : 'Brouillon';
       $('art-dirty').textContent = dirty ? '● Non enregistré' : (current.id ? 'Enregistré' : '');
@@ -4865,16 +4983,32 @@
       if (published()) {
         a.push('<button class="btn" id="art-save" title="Ctrl+S">Mettre à jour</button>');
         a.push('<button class="btn ghost" id="art-unpub">Dépublier</button>');
+      } else if (meta.requireReview) {
+        a.push('<button class="btn ghost" id="art-save" title="Ctrl+S">Enregistrer</button>');
+        a.push(rv && rv.state === 'pending'
+          ? '<button class="btn" disabled title="Le owner a reçu l\'article">Soumis</button>'
+          : `<button class="btn" id="art-submit">${rv ? 'Soumettre à nouveau' : 'Soumettre à relecture'}</button>`);
       } else {
         a.push('<button class="btn ghost" id="art-save" title="Ctrl+S">Enregistrer</button>');
+        if (rv && rv.state === 'pending' && meta.isOwner) a.push('<button class="btn ghost" id="art-sendback">Renvoyer</button>');
         a.push(`<button class="btn ghost" id="art-sched">${current.scheduledAt ? 'Reprogrammer' : 'Programmer'}</button>`);
         a.push('<button class="btn" id="art-pub">Publier</button>');
       }
+      const box = $('art-review-box');
+      box.innerHTML = rv ? `<div class="art-banner" style="border-left:2px solid ${rv.state === 'pending' ? '#F0A83C' : '#F0763C'};">
+        <span>${rv.state === 'pending'
+          ? `Soumis à relecture par <strong>${escapeHtml(rv.byName || '?')}</strong> ${escapeHtml(stAgo(rv.at))}.${meta.isOwner ? ' Publie-le ou renvoie-le avec une note.' : ' Le owner a reçu l\'article.'}`
+          : `À revoir${rv.reviewedBy ? `, note de <strong>${escapeHtml(rv.reviewedBy)}</strong>` : ''} : « ${escapeHtml(rv.note || '')} »`}</span>
+      </div>` : '';
+      if (current.id) a.push('<button class="btn ghost" id="art-versions" title="Versions précédentes">Versions</button>');
       if (current.id && meta.isOwner) a.push('<button class="btn danger" id="art-del" title="Supprimer">Supprimer</button>');
       $('art-actions').innerHTML = a.join('');
+      if ($('art-versions')) $('art-versions').addEventListener('click', openVersions);
       $('art-save').addEventListener('click', () => save(false));
       if ($('art-pub')) $('art-pub').addEventListener('click', () => save(true));
       if ($('art-sched')) $('art-sched').addEventListener('click', openSchedule);
+      if ($('art-submit')) $('art-submit').addEventListener('click', submitReview);
+      if ($('art-sendback')) $('art-sendback').addEventListener('click', sendBack);
       if ($('art-unpub')) $('art-unpub').addEventListener('click', unpublish);
       if ($('art-del')) $('art-del').addEventListener('click', remove);
       renderScheduled();
@@ -5233,6 +5367,80 @@
       } finally {
         saving = false;
       }
+    }
+
+    async function submitReview() {
+      if (saving) return;
+      if (!ta.value.trim()) { showToast(ARTICLE_ERRORS.body_required, 'error'); return; }
+      if (!await uiConfirm(`Soumettre « ${$('art-title').value.trim()} » au owner ?\nIl le recevra en message privé et pourra le publier ou te le renvoyer avec une note.`, { okLabel: 'Soumettre' })) return;
+      saving = true;
+      try {
+        if (!(await persist())) return;
+        current = (await apiFetch(`/api/admin/articles/${encodeURIComponent(current.id)}/submit`, { method: 'POST' })).article;
+        showToast('Article soumis à relecture.', 'success');
+        renderHead();
+      } catch (err) { showToast(articleError(err), 'error'); }
+      finally { saving = false; }
+    }
+
+    // Versions précédentes : voir le texte d'une version et y revenir.
+    async function openVersions() {
+      let list;
+      try { list = (await apiFetch(`/api/admin/articles/${encodeURIComponent(current.id)}/versions`)).versions; }
+      catch (err) { showToast(articleError(err), 'error'); return; }
+      const d = document.createElement('dialog');
+      d.className = 'ui-dlg ui-dlg-wide';
+      const fmt = (t) => new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' });
+      d.innerHTML = `<div class="ver">
+        <div class="ver-head"><p class="ui-dlg-q">Versions précédentes</p><button type="button" class="btn ghost small" data-x>Fermer</button></div>
+        <p class="ui-dlg-more">Une version est gardée avant chaque modification, au plus une toutes les 10 minutes. Revenir à une version garde l'état actuel dans la liste.</p>
+        ${list.length ? `<div class="ver-grid"><div class="ver-list">${list.map((v, i) => `<button type="button" class="ver-item${i === 0 ? ' on' : ''}" data-v="${escapeHtml(v.id)}">
+            <strong>${escapeHtml(fmt(v.at))}</strong><span>${escapeHtml(v.by || '?')} · ${v.words} mots</span></button>`).join('')}</div>
+          <div class="ver-view"><div class="ver-text" id="ver-text">Chargement…</div>
+          <div class="ui-dlg-foot"><button type="button" class="btn small" id="ver-restore">Revenir à cette version</button></div></div></div>`
+          : '<div class="empty-row">Aucune version précédente pour le moment.</div>'}
+      </div>`;
+      document.body.appendChild(d);
+      d.addEventListener('close', () => d.remove());
+      d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+      d.querySelector('[data-x]').addEventListener('click', () => d.close());
+      d.showModal();
+      if (!list.length) return;
+      let sel = list[0].id;
+      const show = async (id) => {
+        sel = id;
+        d.querySelectorAll('.ver-item').forEach((b) => b.classList.toggle('on', b.dataset.v === id));
+        const box = d.querySelector('#ver-text');
+        box.textContent = 'Chargement…';
+        try {
+          const v = (await apiFetch(`/api/admin/articles/${encodeURIComponent(current.id)}/versions/${encodeURIComponent(id)}`)).version;
+          box.innerHTML = `<h4>${escapeHtml(v.title || '')}</h4>${v.summary ? `<p class="ver-sum">${escapeHtml(v.summary)}</p>` : ''}<pre>${escapeHtml(v.body || '')}</pre>`;
+        } catch (err) { box.textContent = articleError(err); }
+      };
+      d.querySelectorAll('.ver-item').forEach((b) => b.addEventListener('click', () => show(b.dataset.v)));
+      d.querySelector('#ver-restore').addEventListener('click', async () => {
+        if (dirty && !await uiConfirm('Des modifications ne sont pas enregistrées.\nElles seront perdues si tu reviens à cette version.', { okLabel: 'Continuer' })) return;
+        try {
+          const art = (await apiFetch(`/api/admin/articles/${encodeURIComponent(current.id)}/versions/${encodeURIComponent(sel)}/restore`, { method: 'POST' })).article;
+          d.close();
+          dirty = false;
+          clearLocal();
+          showToast(art.status === 'published' ? 'Version rétablie, le site et le fil Discord sont à jour.' : 'Version rétablie.', 'success');
+          openArticleEditor(art);
+        } catch (err) { showToast(articleError(err), 'error'); }
+      });
+      show(sel);
+    }
+
+    async function sendBack() {
+      const note = await uiPrompt('Renvoyer au rédacteur avec une note\nIl la recevra en message privé sur Discord.', '', { okLabel: 'Renvoyer' });
+      if (note == null) return;
+      if (!note.trim()) { showToast('Écris ce qui est à revoir.', 'error'); return; }
+      try {
+        current = (await apiFetch(`/api/admin/articles/${encodeURIComponent(current.id)}/send-back`, { method: 'POST', body: JSON.stringify({ note: note.trim() }) })).article;
+        showToast('Article renvoyé avec ta note.', 'success');
+        renderHead();
+      } catch (err) { showToast(articleError(err), 'error'); }
     }
 
     async function unpublish() {
@@ -6029,6 +6237,241 @@
     { id: 'administratif_mmqbmvq8ikle', name: 'Administratif' },
   ];
 
+  // -----------------------------------------------------------------
+  // Accueil : ce qui attend une action, selon les droits de chacun.
+  // Chaque case mène à l'onglet concerné.
+  // -----------------------------------------------------------------
+  // Actualisée toute seule chaque minute tant que l'onglet est ouvert.
+  let homeTimer = null;
+  async function loadHomeTab(silent) {
+    const body = document.getElementById('console-body');
+    if (!silent) body.innerHTML = '<div class="center-msg">Chargement…</div>';
+    if (!homeTimer) {
+      homeTimer = setInterval(() => {
+        if (activeTab !== 'home' || document.querySelector('dialog[open]')) { if (activeTab !== 'home') { clearInterval(homeTimer); homeTimer = null; } return; }
+        if (!document.hidden) loadHomeTab(true);
+      }, 60000);
+    }
+    const can = (t) => allowedTabs.includes(t);
+    const safe = (p) => p.catch(() => null);
+    const [status, apps, forms, arts, monitor, affPending, audit] = await Promise.all([
+      safe(apiFetch('/api/status')),
+      can('applications') ? safe(apiFetch('/api/admin/applications?status=pending')) : null,
+      can('applications') ? safe(apiFetch('/api/admin/forms')) : null,
+      can('articles') ? safe(apiFetch('/api/admin/articles')) : null,
+      can('status') ? safe(apiFetch('/api/admin/status/monitor')) : null,
+      can('affiliates') ? safe(apiFetch('/api/admin/affiliates/pending')) : null,
+      can('audit') ? safe(apiFetch('/api/admin/audit')) : null,
+    ]);
+    if (!document.body.contains(body) || activeTab !== 'home') return;
+
+    const hour = +new Date().toLocaleString('fr-FR', { hour: 'numeric', hour12: false, timeZone: 'Europe/Paris' });
+    const hello = hour < 6 ? 'Bonne nuit' : hour < 18 ? 'Bonjour' : 'Bonsoir';
+    const name = (context && (context.username || context.displayName)) || '';
+
+    const cells = [];
+    const todo = [];
+    const cell = (tab, k, v, sub, color) => cells.push(`<button class="hm-cell" data-go="${tab}" style="--c:${color || 'var(--line)'}"><span class="st-k">${escapeHtml(k)}</span><strong>${v}</strong>${sub ? `<small>${sub}</small>` : ''}</button>`);
+
+    if (apps) {
+      const list = apps.applications || [];
+      const formsById = Object.fromEntries(((forms && forms.forms) || []).map((f) => [f.id, f]));
+      const unread = list.filter((a) => !a.openedAt).length;
+      cell('applications', 'Candidatures en attente', list.length, unread ? `${unread} pas encore ouverte${unread > 1 ? 's' : ''}` : 'toutes ouvertes', list.length ? '#F0A83C' : '');
+      list.slice(0, 4).forEach((a) => todo.push({ tab: 'applications', at: a.submittedAt, what: `Candidature de ${a.username || 'inconnu'}`, sub: (formsById[a.formId] || {}).title || 'Formulaire', tag: a.openedAt ? 'En lecture' : 'Nouvelle' }));
+    }
+    if (status) {
+      const open = (status.incidents || []).filter((i) => i.status !== 'resolved');
+      const planned = (status.maintenanceAnnouncements || []).filter((m) => m.status !== 'completed');
+      const down = (status.components || []).filter((c) => c.status !== 'operational');
+      cell('status', 'Incidents ouverts', open.length, down.length ? `${down.length} service${down.length > 1 ? 's' : ''} pas au vert` : 'tous les services au vert', open.length ? '#F0525A' : '#4FD895');
+      open.forEach((i) => todo.push({ tab: 'status', at: i.createdAt, what: i.title, sub: `Incident · ${INCIDENT_STATUS_LABELS[i.status] || i.status}`, tag: INCIDENT_SEVERITY_LABELS[i.severity] || 'Mineur' }));
+      if (planned.length) cell('status', 'Maintenances à venir', planned.length, escapeHtml(planned[0].scheduledFor || planned[0].title), '#4FA8F0');
+      planned.forEach((m) => todo.push({ tab: 'status', at: m.startsAt || m.createdAt, what: m.title, sub: `Maintenance · ${m.scheduledFor || 'date non précisée'}`, tag: MAINTENANCE_ANNOUNCEMENT_STATUS_LABELS[m.status] }));
+    }
+    if (arts) {
+      const list = arts.articles || [];
+      const review = list.filter((a) => a.review && a.review.state === 'pending' && a.status !== 'published');
+      const sched = list.filter((a) => a.scheduledAt && a.status !== 'published').sort((a, b) => a.scheduledAt - b.scheduledAt);
+      const week = list.reduce((n, a) => n + ((a.views || {}).week || 0), 0);
+      cell('articles', 'Articles', `${list.filter((a) => a.status === 'published').length}`, `${week} lecture${week > 1 ? 's' : ''} cette semaine${sched.length ? ` · ${sched.length} programmé${sched.length > 1 ? 's' : ''}` : ''}`, review.length ? '#F0A83C' : '');
+      review.forEach((a) => todo.push({ tab: 'articles', at: a.review.at, what: a.title, sub: `Article soumis par ${a.review.byName || '?'}`, tag: 'Relecture' }));
+      sched.slice(0, 3).forEach((a) => todo.push({ tab: 'articles', at: a.scheduledAt, what: a.title, sub: `Publication programmée le ${new Date(a.scheduledAt).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })}`, tag: 'Programmé' }));
+    }
+    if (affPending && affPending.count) {
+      cell('affiliates', 'Pages d\u2019affiliés à valider', affPending.count, 'modifications en attente', '#F0A83C');
+      todo.push({ tab: 'affiliates', at: Date.now(), what: `${affPending.count} page${affPending.count > 1 ? 's' : ''} d'affilié à relire`, sub: 'Affiliés', tag: 'À valider' });
+    }
+    if (monitor) {
+      const act = monitor.checks.filter((c) => c.active).length;
+      cell('status', 'Surveillance', monitor.enabled ? (act ? `${act} panne${act > 1 ? 's' : ''}` : 'OK') : 'Coupée', monitor.enabled ? `dernier test ${stAgo(monitor.lastRun)}` : 'aucune détection automatique', !monitor.enabled ? '#F0A83C' : act ? '#F0525A' : '#4FD895');
+    }
+
+    todo.sort((a, b) => (a.at || 0) - (b.at || 0));
+    body.innerHTML = `
+      <div class="hm-hello"><span>${escapeHtml(hello)}${name ? `, ${escapeHtml(name)}` : ''}.</span> <small class="hm-upd">Actualisé à ${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })}</small> ${todo.length ? `${todo.length} chose${todo.length > 1 ? 's' : ''} attend${todo.length > 1 ? 'ent' : ''} une action.` : 'Rien n\u2019attend d\u2019action pour le moment.'}</div>
+      ${cells.length ? `<div class="hm-cells" style="--cols:${({ 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 3, 7: 4, 8: 4 })[cells.length] || 4}">${cells.join('')}</div>` : ''}
+      <div class="record-block">
+        <div class="record-block-head"><h2>À traiter</h2><span class="count">${todo.length}</span></div>
+        ${todo.length ? `<div class="st-list">${todo.map((t) => `<button class="hm-todo" data-go="${t.tab}">
+          <span class="hm-tag">${escapeHtml(t.tag || '')}</span>
+          <span class="hm-what"><strong>${escapeHtml(t.what)}</strong><small>${escapeHtml(t.sub || '')}</small></span>
+          <span class="hm-when">${escapeHtml(t.at && t.at <= Date.now() ? stAgo(t.at) : '')}</span>
+        </button>`).join('')}</div>` : '<div class="empty-row">Tout est à jour.</div>'}
+      </div>
+      ${audit && (audit.entries || []).length ? `<div class="record-block">
+        <div class="record-block-head"><h2>Dernières actions</h2><button class="btn ghost small" data-go="audit">Tout le journal</button></div>
+        <div class="st-list">${audit.entries.slice(0, 6).map(auditRow).join('')}</div>
+      </div>` : ''}
+      ${'Notification' in window ? `<div class="hm-notify">
+        <span><strong>Alertes du navigateur</strong><small>${pulseOn() ? 'Activées : une alerte s\u2019affiche à chaque nouvelle candidature ou nouvel incident, même si l\u2019onglet est en arrière-plan.' : 'Reçois une alerte à chaque nouvelle candidature ou nouvel incident, même si l\u2019onglet est en arrière-plan.'}</small></span>
+        <button class="btn ${pulseOn() ? 'ghost' : ''} small" id="hm-notify">${pulseOn() ? 'Désactiver' : 'Activer'}</button>
+      </div>` : ''}
+    `;
+    body.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.go)));
+    const nb = document.getElementById('hm-notify');
+    if (nb) nb.addEventListener('click', togglePulse);
+  }
+
+  // -----------------------------------------------------------------
+  // Alertes du navigateur : la console interroge /api/admin/pulse chaque
+  // minute (même onglet en arrière-plan) et affiche une notification pour
+  // chaque nouvelle candidature ou nouvel incident.
+  // -----------------------------------------------------------------
+  const PULSE_KEY = 'vs_notify';
+  const PULSE_SEEN = 'vs_pulse_seen';
+  let pulseTimer = null;
+  const pulseOn = () => 'Notification' in window && Notification.permission === 'granted' && localStorage.getItem(PULSE_KEY) === '1';
+  async function togglePulse() {
+    if (pulseOn()) {
+      localStorage.removeItem(PULSE_KEY);
+      stopPulse();
+      showToast('Alertes du navigateur désactivées.', 'success');
+    } else {
+      const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+      if (perm !== 'granted') { showToast('Le navigateur a refusé les alertes. Autorise-les dans les réglages du site.', 'error'); return; }
+      localStorage.setItem(PULSE_KEY, '1');
+      startPulse(true);
+      showToast('Alertes du navigateur activées.', 'success');
+    }
+    if (activeTab === 'home') loadHomeTab(true);
+  }
+  function stopPulse() { if (pulseTimer) { clearInterval(pulseTimer); pulseTimer = null; } }
+  function startPulse(baseline) {
+    if (!pulseOn() || pulseTimer) return;
+    pulseTick(baseline);
+    pulseTimer = setInterval(() => pulseTick(false), 60000);
+  }
+  async function pulseTick(baseline) {
+    if (!pulseOn()) { stopPulse(); return; }
+    let data;
+    try { data = await apiFetch('/api/admin/pulse'); } catch (e) { return; }
+    let seen;
+    try { seen = JSON.parse(localStorage.getItem(PULSE_SEEN) || 'null'); } catch (e) { seen = null; }
+    const first = !Array.isArray(seen);
+    seen = new Set(first ? [] : seen);
+    const fresh = [];
+    ((data.applications && data.applications.latest) || []).forEach((a) => {
+      const k = `a:${a.id}`;
+      if (!seen.has(k)) { seen.add(k); fresh.push({ tab: 'applications', title: 'Nouvelle candidature', body: `${a.name} vient de postuler.`, tag: k }); }
+    });
+    (data.incidents || []).forEach((i) => {
+      const k = `i:${i.id}`;
+      if (!seen.has(k)) { seen.add(k); fresh.push({ tab: 'status', title: 'Incident ouvert', body: i.title, tag: k }); }
+    });
+    localStorage.setItem(PULSE_SEEN, JSON.stringify([...seen].slice(-200)));
+    if (baseline || first) return;
+    fresh.slice(0, 4).forEach((n) => {
+      try {
+        const note = new Notification(n.title, { body: n.body, tag: n.tag, icon: '/ressources/voidline-logo-white-96.png' });
+        note.onclick = () => { window.focus(); switchTab(n.tab); note.close(); };
+      } catch (e) { /* notifications indisponibles */ }
+    });
+  }
+
+  // -----------------------------------------------------------------
+  // Journal : qui a changé quoi et quand (bot : /api/admin/audit).
+  // -----------------------------------------------------------------
+  function auditRow(e) {
+    let details = '';
+    if (e.summary) {
+      try {
+        const o = JSON.parse(e.summary);
+        details = Object.entries(o).map(([k, v]) => `${k} : ${typeof v === 'object' ? JSON.stringify(v) : v}`).join(' · ');
+      } catch (x) { details = e.summary; }
+    }
+    return `<div class="au-row${e.ok ? '' : ' fail'}">
+      <span class="au-when" title="${escapeHtml(new Date(e.at).toLocaleString('fr-FR', { timeZone: 'Europe/Paris' }))}">${escapeHtml(new Date(e.at).toLocaleString('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }))}</span>
+      <span class="au-who">${escapeHtml(e.username)}</span>
+      <span class="au-what"><strong>${escapeHtml(e.label)}</strong>${e.target ? ` <span class="au-target">${escapeHtml(e.target)}</span>` : ''}${details ? `<small>${escapeHtml(details.slice(0, 260))}</small>` : ''}</span>
+      <span class="au-area">${escapeHtml(e.area || '')}${e.ok ? '' : ` · refusé (${e.status})`}</span>
+    </div>`;
+  }
+
+  const auditFilter = { user: '', area: '', q: '' };
+  let auditRefocus = false;
+  async function loadAuditTab(before) {
+    const body = document.getElementById('console-body');
+    if (!before) body.innerHTML = '<div class="center-msg">Chargement du journal…</div>';
+    const qs = new URLSearchParams(Object.entries({ ...auditFilter, before: before || '' }).filter(([, v]) => v)).toString();
+    let data;
+    try { data = await apiFetch(`/api/admin/audit${qs ? `?${qs}` : ''}`); }
+    catch (err) { body.innerHTML = `<div class="center-msg">Erreur : ${escapeHtml(err.message)}</div>`; return; }
+    if (before) {
+      const list = document.getElementById('au-list');
+      list.insertAdjacentHTML('beforeend', data.entries.map(auditRow).join(''));
+      const more = document.getElementById('au-more');
+      if (data.more) more.dataset.before = data.more; else more.remove();
+      return;
+    }
+    body.innerHTML = `
+      <div class="au-bar">
+        <select id="au-user"><option value="">Tous les membres</option>${data.users.map((u) => `<option value="${escapeHtml(u.id)}" ${u.id === auditFilter.user ? 'selected' : ''}>${escapeHtml(u.name)}</option>`).join('')}</select>
+        <select id="au-area"><option value="">Toutes les zones</option>${data.areas.map((a) => `<option ${a === auditFilter.area ? 'selected' : ''}>${escapeHtml(a)}</option>`).join('')}</select>
+        <input type="search" id="au-q" placeholder="Chercher (action, cible, contenu)" value="${escapeHtml(auditFilter.q)}">
+        <select id="au-period" title="Période de l'export"><option value="7">7 derniers jours</option><option value="30" selected>30 derniers jours</option><option value="90">90 derniers jours</option><option value="180">Tout (180 jours)</option></select>
+        <button type="button" class="btn ghost" id="au-csv">Exporter (CSV)</button>
+      </div>
+      <p class="art-hint" style="margin:0 0 12px;">Toutes les modifications faites depuis la console sont notées ici, gardées 180 jours. Les consultations ne sont pas notées.</p>
+      ${data.entries.length ? `<div class="st-list" id="au-list">${data.entries.map(auditRow).join('')}</div>
+        ${data.more ? `<button class="st-more" id="au-more" data-before="${data.more}">Plus ancien</button>` : ''}` : '<div class="empty-row">Aucune action pour ces filtres.</div>'}
+    `;
+    if (auditRefocus) { const q = document.getElementById('au-q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); auditRefocus = false; }
+    const apply = (focusSearch) => {
+      auditRefocus = focusSearch === true;
+      auditFilter.user = document.getElementById('au-user').value;
+      auditFilter.area = document.getElementById('au-area').value;
+      auditFilter.q = document.getElementById('au-q').value.trim();
+      loadAuditTab();
+    };
+    document.getElementById('au-user').addEventListener('change', apply);
+    document.getElementById('au-area').addEventListener('change', apply);
+    let t;
+    document.getElementById('au-q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => apply(true), 400); });
+    const more = document.getElementById('au-more');
+    if (more) more.addEventListener('click', () => loadAuditTab(more.dataset.before));
+    document.getElementById('au-csv').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      const days = Number(document.getElementById('au-period').value) || 30;
+      const qs = new URLSearchParams(Object.entries({ ...auditFilter, from: String(Date.now() - days * 86400000) }).filter(([, v]) => v)).toString();
+      btn.disabled = true;
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/audit.csv?${qs}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+        if (!res.ok) throw new Error(`Erreur ${res.status}`);
+        const url = URL.createObjectURL(await res.blob());
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `journal-console-${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        showToast('Export téléchargé.', 'success');
+      } catch (err) { showToast(`Export impossible : ${err.message}`, 'error'); }
+      finally { btn.disabled = false; }
+    });
+  }
+
   // Onglet Statut : état des services, incidents, maintenances annoncées et
   // maintenance de l'intranet RP. Chaque changement de service, incident ou
   // maintenance met à jour la page publique et le salon de statut Discord.
@@ -6038,6 +6481,21 @@
   const SEV_COLORS = { minor: '#F0A83C', major: '#F0763C', critical: '#F0525A' };
   const INC_ORDER = ['investigating', 'identified', 'monitoring', 'resolved'];
   let statusShowHistory = false;
+  // Modèles d'incident : remplissent le formulaire d'un clic.
+  const INCIDENT_TEMPLATES = [
+    { name: 'Bot hors ligne', title: 'Bot Discord hors ligne', severity: 'major', components: ['bot_discord'],
+      message: "Le bot ne répond plus aux commandes. On regarde d'où vient le problème." },
+    { name: 'Serveurs Roblox', title: 'Serveurs de jeu indisponibles', severity: 'critical', components: ['serveur_jeu'],
+      message: "Impossible de rejoindre les serveurs Site-15 pour le moment. On vous tient au courant ici." },
+    { name: 'Lenteurs intranet', title: "Lenteurs sur l'intranet RP", severity: 'minor', components: ['intranet_rp'],
+      message: "Certaines pages de l'intranet mettent du temps à s'ouvrir. On cherche la cause." },
+    { name: 'Connexion au site', title: 'Connexion Discord impossible sur le site', severity: 'major', components: ['site_web'],
+      message: 'La connexion avec Discord échoue sur le site. Les pages publiques restent accessibles.' },
+    { name: 'Base de données', title: 'Base de données injoignable', severity: 'critical', components: ['base_donnees', 'intranet_rp'],
+      message: "Les données ne se chargent plus : rosters, intranet et connexion peuvent échouer. L'équipe est dessus." },
+    { name: 'Panne Discord', title: 'Panne côté Discord', severity: 'minor', components: ['bot_discord'],
+      message: 'Discord rencontre une panne de son côté (discordstatus.com). Le bot reviendra dès que Discord sera rétabli.' },
+  ];
 
   const stDate = (t) => t ? new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '';
   const stAgo = (t) => {
@@ -6053,9 +6511,13 @@
     const body = document.getElementById('console-body');
     body.innerHTML = '<div class="center-msg">Chargement…</div>';
 
-    let data, maintenance;
+    let data, maintenance, monitor;
     try {
-      [data, maintenance] = await Promise.all([apiFetch('/api/status'), apiFetch('/api/admin/rp-maintenance')]);
+      [data, maintenance, monitor] = await Promise.all([
+        apiFetch('/api/status'),
+        apiFetch('/api/admin/rp-maintenance'),
+        apiFetch('/api/admin/status/monitor').catch(() => null),
+      ]);
     } catch (err) {
       body.innerHTML = `<div class="center-msg">Erreur : ${escapeHtml(err.message)}</div>`;
       return;
@@ -6144,6 +6606,22 @@
         </div>
       </div>
 
+      ${monitor ? `<div class="record-block">
+        <div class="record-block-head"><h2>Surveillance automatique</h2></div>
+        <div class="st-mon">
+          <button class="st-switch" id="st-mon-toggle" aria-pressed="${!!monitor.enabled}">
+            <span><strong>${monitor.enabled ? 'Activée' : 'Désactivée'}</strong><small>Site, base de données et bot testés chaque minute. Après ${monitor.failAfter} échecs de suite : service en panne, incident ouvert et annoncé, message privé à l'owner. Résolu tout seul au retour.</small></span><i></i>
+          </button>
+          ${monitor.checks.map((c) => {
+            const name = (components.find((x) => x.id === c.id) || {}).name || c.id;
+            const state = c.active ? `En panne depuis ${stAgo(c.since).replace('il y a ', '')}` : c.failing ? `${c.failing} échec${c.failing > 1 ? 's' : ''} de suite` : 'Répond';
+            const col = c.active ? '#F0525A' : c.failing ? '#F0A83C' : '#4FD895';
+            return `<div class="st-mon-c" style="--c:${col}"><span class="st-k">${escapeHtml(name)}</span><span class="st-svc-state"><i></i>${escapeHtml(monitor.enabled ? state : 'Non surveillé')}</span></div>`;
+          }).join('')}
+        </div>
+        ${monitor.lastRun ? `<p class="art-hint" style="margin:8px 0 0;">Dernier test ${escapeHtml(stAgo(monitor.lastRun))}.</p>` : ''}
+      </div>` : ''}
+
       <div class="record-block">
         <div class="record-block-head"><h2>Incidents en cours</h2><span class="count">${active.length}</span></div>
         ${active.length ? `<div class="st-list">${active.map(incidentCell).join('')}</div>` : '<div class="empty-row">Aucun incident en cours.</div>'}
@@ -6157,6 +6635,9 @@
           <div>
             <div class="st-inc-title">${escapeHtml(m.title)}</div>
             <div class="st-maint-when">${m.scheduledFor ? escapeHtml(m.scheduledFor) : 'Date non précisée'}</div>
+            ${m.startsAt && m.status === 'scheduled' ? `<div class="st-maint-auto">Passe en cours automatiquement le ${escapeHtml(stDate(m.startsAt))}${m.endsAt ? `, se termine seule à ${escapeHtml(new Date(m.endsAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }))}` : ''}.</div>` : ''}
+            ${m.endsAt && m.status === 'in_progress' ? `<div class="st-maint-auto">Se termine automatiquement à ${escapeHtml(new Date(m.endsAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }))}.</div>` : ''}
+            ${(m.affectedComponents || []).length ? `<div class="st-tags" style="margin-top:8px;">${m.affectedComponents.map((id) => `<span class="st-tag">${escapeHtml(nameOf(id))}</span>`).join('')}</div>` : ''}
             ${m.message ? `<div class="st-maint-msg">${escapeHtml(m.message)}</div>` : ''}
           </div>
           <div class="st-maint-side">
@@ -6245,12 +6726,20 @@
         on ? 'Maintenance activée.' : 'Intranet rouvert.');
     }));
 
+    const monBtn = document.getElementById('st-mon-toggle');
+    if (monBtn) monBtn.addEventListener('click', async () => {
+      const on = monBtn.getAttribute('aria-pressed') !== 'true';
+      if (!on && !(await uiConfirm('Couper la surveillance automatique ?\nPlus aucune panne ne sera détectée ni annoncée toute seule.', { okLabel: 'Couper' }))) return;
+      run(() => apiFetch('/api/admin/status/monitor', { method: 'PUT', body: JSON.stringify({ enabled: on }) }), on ? 'Surveillance activée.' : 'Surveillance coupée.');
+    });
+
     // Formulaires : un seul ouvert à la fois, sous les actions
     const formBox = document.getElementById('st-form');
     const closeForm = () => { formBox.innerHTML = ''; };
     document.getElementById('st-new-inc').addEventListener('click', () => {
       formBox.innerHTML = `<div class="card st-formcard">
         <div class="st-form-head"><h3>Signaler un incident</h3><button class="btn ghost small" id="st-f-x">Fermer</button></div>
+        <div class="field-row"><label>Partir d'un modèle</label><div class="st-tpls">${INCIDENT_TEMPLATES.map((t, i) => `<button type="button" class="st-tpl" data-i="${i}">${escapeHtml(t.name)}</button>`).join('')}</div></div>
         <div class="field-row"><label for="st-f-title">Titre</label><input id="st-f-title" maxlength="120" placeholder="Ex : connexion impossible à l'intranet RP"></div>
         <div class="field-grid">
           <div class="field-row"><label>Gravité</label><div class="st-seg" id="st-f-sev" role="radiogroup">${Object.entries(INCIDENT_SEVERITY_LABELS).map(([v, l], i) => `<button type="button" role="radio" data-s="${v}" aria-checked="${i === 0}" style="--sc:${SEV_COLORS[v]}"><i></i>${escapeHtml(l)}</button>`).join('')}</div></div>
@@ -6264,6 +6753,17 @@
       bindSeg(formBox);
       document.getElementById('st-f-x').addEventListener('click', closeForm);
       document.getElementById('st-f-title').focus();
+      const pick = (sel, v) => formBox.querySelectorAll(`${sel} button`).forEach((x) => x.setAttribute('aria-checked', String(x.dataset.s === v)));
+      formBox.querySelectorAll('.st-tpl').forEach((b) => b.addEventListener('click', () => {
+        const t = INCIDENT_TEMPLATES[+b.dataset.i];
+        formBox.querySelectorAll('.st-tpl').forEach((x) => x.classList.toggle('on', x === b));
+        document.getElementById('st-f-title').value = t.title;
+        document.getElementById('st-f-desc').value = t.message;
+        pick('#st-f-sev', t.severity);
+        pick('#st-f-st', 'investigating');
+        formBox.querySelectorAll('.st-checks input').forEach((x) => { x.checked = t.components.includes(x.value); });
+        formBox.querySelector('#st-f-sev').dispatchEvent(new Event('click'));
+      }));
       document.getElementById('st-f-send').addEventListener('click', async () => {
         const title = document.getElementById('st-f-title').value.trim();
         if (!title) { showToast('Le titre est obligatoire.', 'error'); return; }
@@ -6296,16 +6796,19 @@
         <div class="field-row"><label for="st-m-title">Titre</label><input id="st-m-title" maxlength="120" placeholder="Ex : mise à jour 2.5 des serveurs de jeu"></div>
         <div class="field-grid">
           <div class="field-row"><label for="st-m-at">Début</label><input type="datetime-local" id="st-m-at"></div>
-          <div class="field-row"><label for="st-m-dur">Durée prévue</label><select id="st-m-dur"><option value="">Non précisée</option><option>15 minutes</option><option>30 minutes</option><option>1 heure</option><option>2 heures</option><option>Une demi-journée</option></select></div>
+          <div class="field-row"><label for="st-m-dur">Durée prévue</label><select id="st-m-dur"><option value="">Non précisée</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 heure</option><option value="120">2 heures</option><option value="240">4 heures</option></select></div>
         </div>
+        <div class="field-row"><label>Services mis en maintenance</label><div class="st-checks" id="st-m-comps">${components.map((c) => `<label><input type="checkbox" value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</label>`).join('')}</div></div>
+        <label class="st-inline-check"><input type="checkbox" id="st-m-auto" checked> Démarrer et terminer automatiquement aux heures prévues</label>
         <div class="field-row"><label for="st-m-msg">Message</label><textarea id="st-m-msg" rows="3" placeholder="Ce qui sera coupé et pourquoi."></textarea></div>
         <div class="st-form-foot"><span class="art-hint" style="margin:0;" id="st-m-prev">Annoncée dans le salon d'alertes avec la mention « Alertes statut ».</span><button class="btn" id="st-m-send">Publier l'annonce</button></div>
       </div>`;
       document.getElementById('st-f-x').addEventListener('click', closeForm);
       document.getElementById('st-m-title').focus();
+      const DUR_TXT = { 15: '15 minutes', 30: '30 minutes', 60: '1 heure', 120: '2 heures', 240: '4 heures' };
       const when = () => {
         const v = document.getElementById('st-m-at').value;
-        const dur = document.getElementById('st-m-dur').value;
+        const dur = DUR_TXT[document.getElementById('st-m-dur').value] || '';
         if (!v) return dur ? `Durée prévue : ${dur}` : '';
         const d = new Date(v);
         const txt = d.toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -6319,7 +6822,15 @@
         const title = document.getElementById('st-m-title').value.trim();
         if (!title) { showToast('Le titre est obligatoire.', 'error'); return; }
         const message = document.getElementById('st-m-msg').value.trim();
-        run(() => apiFetch('/api/admin/status/maintenance', { method: 'POST', body: JSON.stringify({ title, scheduledFor: when(), message }) }), 'Maintenance annoncée.');
+        const at = document.getElementById('st-m-at').value;
+        const mins = +document.getElementById('st-m-dur').value || 0;
+        const auto = document.getElementById('st-m-auto').checked;
+        const startsAt = auto && at ? new Date(at).getTime() : null;
+        if (startsAt && startsAt < Date.now() - 60000) { showToast("L'heure de début est déjà passée.", 'error'); return; }
+        const endsAt = startsAt && mins ? startsAt + mins * 60000 : null;
+        const affectedComponents = [...formBox.querySelectorAll('#st-m-comps input:checked')].map((x) => x.value);
+        run(() => apiFetch('/api/admin/status/maintenance', { method: 'POST', body: JSON.stringify({ title, scheduledFor: when(), message, startsAt, endsAt, affectedComponents }) }),
+          startsAt ? 'Maintenance programmée et annoncée.' : 'Maintenance annoncée.');
       });
     });
 
