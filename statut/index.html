@@ -274,7 +274,7 @@
             <span class="mark">${overall === 'operational' ? ICONS.ok : overall === 'maintenance' ? ICONS.tool : ICONS.warn}</span>
             <h1>${esc(meta.banner)}</h1>
           </div>
-          <div class="sub"><span><span class="pulse"></span>&nbsp; En direct</span><span>Vérifié à ${timeFR(state.checkedAt)}, actualisé toutes les 30 s</span></div>
+          <div class="sub"><span><span class="pulse"></span>&nbsp; En direct</span><span class="checked-at">Vérifié à ${timeFR(state.checkedAt)}, actualisé toutes les 30 s</span></div>
         </div>
         <div class="alerts" id="alerts">${alertsHtml()}</div>
       </div>
@@ -558,7 +558,7 @@
     state.checkedAt = Date.now();
     const hash = JSON.stringify([state.status, state.history, state.latency, state.live && [state.live.players, state.live.servers, state.live.discordMembers]]);
     if (background && hash === lastHash) {
-      const sub = document.querySelector('.overall .sub span:last-child');
+      const sub = document.querySelector('.overall .checked-at');
       if (sub) sub.textContent = `Vérifié à ${timeFR(state.checkedAt)}, actualisé toutes les 30 s`;
       return;
     }
