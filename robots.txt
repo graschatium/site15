@@ -12,8 +12,6 @@ User-agent: *
 Disallow: /admin/
 Disallow: /account/
 Disallow: /rp/
-Disallow: /plainiene/admin/
-Disallow: /plainiene/gestion/
 
 # Zone-17 : intranet privé, mais le logo sert à la page d'accueil
 Disallow: /zone17/
@@ -23,7 +21,6 @@ Allow: /zone17/assets/
 Disallow: /e/
 Disallow: /f/
 Disallow: /outils/
-Disallow: /system/
 
 # Espace affilié et liens d'affiliés
 Disallow: /affiliation/espace/

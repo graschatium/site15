@@ -1069,6 +1069,76 @@
   .article-prose hr{ border:0; border-top:1px solid var(--line); }
   .article-prose figure img{ width:100%; border:1px solid var(--line); }
   .article-prose figcaption{ font-size:12px; color:var(--ink-faint); margin-top:6px; }
+  .article-prose .poll{ border:1px solid var(--line); margin:14px 0; }
+  .article-prose .poll-q{ font-weight:600; padding:10px 14px; border-bottom:1px solid var(--line); margin:0; }
+  .article-prose .poll-q::before{ content:'Sondage · '; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-faint); font-weight:600; }
+  .article-prose .poll-opts{ list-style:none; padding:0; margin:0; display:grid; gap:1px; background:var(--line); }
+  .article-prose .poll-opts li{ background:var(--void); padding:9px 14px; margin:0; }
+  details.record-block > summary{ list-style:none; } details.record-block > summary::-webkit-details-marker{ display:none; }
+  details.record-block > summary h2::before{ content:'+ '; color:var(--ink-faint); } details.record-block[open] > summary h2::before{ content:'– '; }
+  .nf-wrap{ position:relative; display:inline-flex; }
+  .nf-count{ position:absolute; top:-5px; right:-5px; min-width:17px; height:17px; padding:0 4px; background:var(--accent); color:#fff; font:700 10.5px/17px 'Inter', sans-serif; text-align:center; border-radius:0; pointer-events:none; }
+  .nf-count.high{ background:var(--bad); }
+  .nf-panel{ position:absolute; top:calc(100% + 8px); right:0; width:min(400px, calc(100vw - 24px)); max-height:min(70vh, 560px); display:flex; flex-direction:column; background:var(--void); border:1px solid var(--line); z-index:60; box-shadow:0 18px 40px rgba(0,0,0,0.45); }
+  .nf-head{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 14px; border-bottom:1px solid var(--line); }
+  .nf-head strong{ font-family:'Space Grotesk', sans-serif; font-size:15px; }
+  .nf-head button{ background:none; border:0; color:var(--ink-dim); font:500 12px 'Inter', sans-serif; cursor:pointer; padding:4px; }
+  .nf-head button:hover{ color:var(--ink); }
+  .nf-list{ overflow:auto; display:grid; gap:1px; background:var(--line); }
+  .nf-item{ background:var(--void); border:0; color:var(--ink); text-align:left; padding:11px 14px 11px 12px; display:grid; grid-template-columns:8px minmax(0,1fr) auto; gap:10px; align-items:start; cursor:pointer; font:inherit; box-shadow:inset 2px 0 0 transparent; }
+  .nf-item:hover, .nf-item:focus-visible{ background:var(--panel); outline:none; }
+  .nf-item.new{ box-shadow:inset 2px 0 0 var(--accent); }
+  .nf-item .sq{ width:8px; height:8px; margin-top:5px; background:var(--ink-faint); }
+  .nf-item .sq.high{ background:var(--bad); } .nf-item .sq.normal{ background:#F0A83C; } .nf-item .sq.info{ background:#4FA8F0; }
+  .nf-item strong{ display:block; font-size:13px; font-weight:600; line-height:1.35; }
+  .nf-item small{ display:block; font-size:12px; color:var(--ink-dim); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .nf-item time{ font-size:11px; color:var(--ink-faint); white-space:nowrap; margin-top:2px; }
+  .nf-empty{ padding:28px 16px; text-align:center; color:var(--ink-dim); font-size:13px; background:var(--void); }
+  .nf-foot{ padding:9px 14px; border-top:1px solid var(--line); font-size:11.5px; color:var(--ink-faint); }
+  .fn-period{ display:inline-flex; gap:1px; background:var(--line); border:1px solid var(--line); margin-bottom:18px; }
+  .fn-period button{ background:var(--void); color:var(--ink-dim); border:0; padding:8px 14px; font:500 12.5px 'Inter', sans-serif; cursor:pointer; border-radius:0; }
+  .fn-period button[aria-pressed="true"]{ background:var(--panel); color:var(--ink); box-shadow:inset 0 -2px 0 var(--accent); }
+  .fn-tiles{ display:grid; grid-template-columns:repeat(4, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); margin-bottom:18px; }
+  .fn-tiles div{ background:var(--void); padding:16px 18px; display:flex; flex-direction:column; gap:4px; }
+  .fn-tiles span{ font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-faint); font-weight:600; }
+  .fn-tiles strong{ font-family:'Space Grotesk', sans-serif; font-size:26px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .fn-tiles small{ color:var(--ink-dim); font-size:12px; }
+  .fn-stages{ display:grid; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .fn-stage{ background:var(--void); display:grid; grid-template-columns:150px minmax(0,1fr) 120px; gap:14px; align-items:center; padding:12px 16px; }
+  .fn-stage .k{ font-size:13px; color:var(--ink-dim); }
+  .fn-stage .bar{ height:22px; background:var(--panel); position:relative; }
+  .fn-stage .bar i{ position:absolute; inset:0 auto 0 0; background:var(--accent); }
+  .fn-stage .v{ text-align:right; font-variant-numeric:tabular-nums; font-size:13px; }
+  .fn-stage .v strong{ font-size:15px; margin-right:6px; }
+  .fn-weeks{ display:grid; grid-template-columns:repeat(12, 1fr); gap:2px; align-items:end; height:140px; padding:14px 16px 0; border:1px solid var(--line); border-bottom:0; }
+  .fn-week{ height:100%; display:flex; flex-direction:column; justify-content:flex-end; position:relative; cursor:default; }
+  .fn-week i{ display:block; background:var(--accent); min-height:1px; }
+  .fn-week:hover i, .fn-week:focus-visible i{ background:#9BA1FF; }
+  .fn-week:focus-visible{ outline:1px solid var(--accent); }
+  .fn-week .tip{ display:none; position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); background:var(--panel); border:1px solid var(--line); padding:6px 9px; font-size:12px; white-space:nowrap; z-index:2; }
+  .fn-week:hover .tip, .fn-week:focus-visible .tip{ display:block; }
+  .fn-axis{ display:grid; grid-template-columns:repeat(12, 1fr); gap:2px; padding:6px 16px 10px; border:1px solid var(--line); border-top:1px solid var(--line); font-size:10.5px; color:var(--ink-faint); text-align:center; }
+  .fn-kind{ font-size:11px; color:var(--ink-faint); margin-left:6px; }
+  .tpl-list{ display:grid; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .tpl-item{ background:var(--void); padding:12px 14px; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:start; }
+  .tpl-item p{ margin:4px 0 0; font-size:12.5px; color:var(--ink-dim); white-space:pre-wrap; }
+  .tpl-item .tag{ font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; font-weight:600; margin-right:8px; }
+  .dec-pick{ display:inline-flex; gap:1px; background:var(--line); border:1px solid var(--line); margin-bottom:12px; }
+  .dec-pick button{ background:var(--void); border:0; color:var(--ink-dim); padding:9px 16px; font:600 13px 'Inter', sans-serif; cursor:pointer; border-radius:0; }
+  .dec-pick button[aria-pressed="true"][data-d="accepted"]{ color:#4FD895; box-shadow:inset 0 -2px 0 #4FD895; background:var(--panel); }
+  .dec-pick button[aria-pressed="true"][data-d="rejected"]{ color:var(--bad); box-shadow:inset 0 -2px 0 var(--bad); background:var(--panel); }
+  .dec-preview{ border:1px solid var(--line); background:var(--void-2, #101218); padding:10px 12px; font-size:12.5px; color:var(--ink-dim); white-space:pre-wrap; margin-top:8px; }
+  @media (max-width:900px){ .fn-tiles{ grid-template-columns:1fr 1fr; } .fn-stage{ grid-template-columns:100px minmax(0,1fr) 90px; } }
+  .eng-react{ display:grid; grid-template-columns:repeat(5, 1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .eng-react div{ background:var(--void); padding:12px 8px; text-align:center; display:flex; flex-direction:column; gap:4px; }
+  .eng-react .e{ font-size:20px; } .eng-react strong{ font-size:16px; } .eng-react small{ color:var(--ink-faint); font-size:11.5px; }
+  .eng-poll{ border:1px solid var(--line); margin-top:14px; }
+  .eng-poll h4{ margin:0; padding:10px 14px; border-bottom:1px solid var(--line); font-size:14px; display:flex; justify-content:space-between; gap:10px; }
+  .eng-poll h4 small{ color:var(--ink-faint); font-weight:500; }
+  .eng-opt{ display:grid; grid-template-columns:minmax(0,1fr) 120px 64px; gap:12px; align-items:center; padding:8px 14px; border-top:1px solid var(--line-soft, rgba(255,255,255,0.06)); font-size:13px; }
+  .eng-opt:first-of-type{ border-top:0; }
+  .eng-bar{ height:8px; background:var(--panel); } .eng-bar i{ display:block; height:100%; background:var(--accent); }
+  .eng-opt span:last-child{ text-align:right; font-variant-numeric:tabular-nums; color:var(--ink-dim); }
   .article-prose .video{ aspect-ratio:16 / 9; border:1px solid var(--line); }
   .article-prose .video iframe{ width:100%; height:100%; border:0; }
   @media (max-width:1100px){ .art-editor{ grid-template-columns:1fr !important; } .art-editor .art-write, .art-editor .art-preview-card{ display:block !important; } .art-preview-card{ position:static; max-height:none; } }
@@ -1507,6 +1577,7 @@
     absences: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
     animations: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><circle cx="8.5" cy="14" r="1"/><circle cx="12" cy="14" r="1"/><circle cx="15.5" cy="14" r="1"/></svg>',
     applications: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.5h8a1 1 0 0 1 1 1V20l-3-2-2 2-2-2-3 2V4.5a1 1 0 0 1 1-1z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg>',
+    funnel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5h17l-6.5 7.5V19l-4 1.5v-8L3.5 5z"/></svg>',
     articles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
     team: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.7-3 2.9-4.6 5.5-4.6s4.8 1.6 5.5 4.6"/><circle cx="16.5" cy="9.5" r="2.4"/><path d="M15.5 14.6c2.3-.2 4.3 1.2 5 4.4"/></svg>',
     affiliates: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="4.5"/><circle cx="16" cy="12" r="4.5"/></svg>',
@@ -1534,6 +1605,7 @@
     absences: { title: 'Absences', subtitle: 'Déclarations en cours, RP comme Staff, tous serveurs confondus.' },
     animations: { title: 'Animation', subtitle: "Planning des sessions d'animation." },
     applications: { title: 'Candidatures', subtitle: 'Candidatures reçues via les formulaires de recrutement.' },
+    funnel: { title: 'Entonnoir', subtitle: 'Parcours des candidatures : envoyées, ouvertes, décidées, acceptées, et le temps de réponse de l\u2019équipe.' },
     articles: { title: 'Articles', subtitle: 'Articles du site, publiés aussi en fil dans le salon forum Discord et dans le flux RSS.' },
     team: { title: 'Équipe', subtitle: "Membres de l'équipe affichés sur la page d'accueil. Réservé au owner." },
     affiliates: { title: 'Affiliés', subtitle: 'Paliers, rôles Discord, titres, badges exclusifs et pages des affiliés.' },
@@ -1545,7 +1617,7 @@
 
   const NAV_GROUPS = [
     { id: 'supervision', title: 'Supervision', tabs: ['home', 'live', 'stats', 'replays'] },
-    { id: 'personnel', title: 'Personnel', tabs: ['dossier', 'rosters', 'rosterFind', 'customRosters', 'absences', 'applications', 'affiliates', 'jobs', 'team'] },
+    { id: 'personnel', title: 'Personnel', tabs: ['dossier', 'rosters', 'rosterFind', 'customRosters', 'absences', 'applications', 'funnel', 'affiliates', 'jobs', 'team'] },
     { id: 'moderation', title: 'Modération', tabs: ['sanctions', 'rpbans'] },
     { id: 'evenements', title: 'Événements', tabs: ['animations', 'articles'] },
     { id: 'systeme', title: 'Système', tabs: ['permissions', 'status', 'audit'] },
@@ -1562,6 +1634,7 @@
   ];
   const PREFS_KEY = 'vs_console_prefs';
   const UI_ICONS = {
+    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>',
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/></svg>',
     layout: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15M9.5 10h11"/></svg>',
     grip: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>',
@@ -1997,7 +2070,7 @@
     if (context.canManageAbsences) tabs.push('absences');
     if (context.isAdminAnywhere) tabs.push('animations');
     if (context.canWriteArticles) tabs.push('articles');
-    if (context.canManageApplications) tabs.push('applications');
+    if (context.canManageApplications) tabs.push('applications', 'funnel');
     if (context.canManageApplications) tabs.push('affiliates');
     if (context.isOwner) tabs.push('jobs');
     if (context.isOwner) tabs.push('team');
@@ -2039,6 +2112,7 @@
           </div>
           <div class="head-tools">
             <button class="head-btn" id="open-palette" type="button" title="Aller à un onglet (Ctrl+K)">${UI_ICONS.search}<span>Aller à…</span><kbd>Ctrl K</kbd></button>
+            <span class="nf-wrap"><button class="head-btn icon" id="open-notifs" type="button" aria-label="Notifications" aria-expanded="false" aria-haspopup="true" title="Notifications">${UI_ICONS.bell}<b class="nf-count" id="nf-count" hidden></b></button></span>
             <button class="head-btn icon" id="open-layout" type="button" aria-label="Disposition et rangement du menu" title="Disposition et rangement du menu">${UI_ICONS.layout}</button>
           </div>
           <div class="page-clock" id="console-clock"></div>
@@ -2058,6 +2132,7 @@
     applyLayout();
     document.getElementById('open-palette').addEventListener('click', openPalette);
     document.getElementById('open-layout').addEventListener('click', openLayoutDialog);
+    initNotifications();
     if (tabs.includes('affiliates')) refreshAffiliatesPill();
     syncPrefsFromServer();
 
@@ -2104,6 +2179,7 @@
     else if (tabId === 'absences') loadAbsencesTab();
     else if (tabId === 'animations') loadAnimationsTab();
     else if (tabId === 'applications') loadApplicationsTab();
+    else if (tabId === 'funnel') loadFunnelTab();
     else if (tabId === 'jobs') loadJobsTab();
     else if (tabId === 'team') loadTeamTab();
     else if (tabId === 'articles') loadArticlesTab();
@@ -3856,6 +3932,164 @@
     rejected: { label: '🔴 Refusée', cls: 'status-archivé' },
   };
 
+
+  // -----------------------------------------------------------------
+  // Entonnoir du recrutement (bot : /api/admin/recruitment/funnel)
+  // -----------------------------------------------------------------
+  const funnelState = { days: 90, kind: 'recruitment' };
+  function fmtDelay(ms) {
+    if (ms == null) return '-';
+    const h = ms / 3600000;
+    if (h < 1) return `${Math.max(1, Math.round(ms / 60000))} min`;
+    if (h < 48) return `${Math.round(h)} h`;
+    return `${Math.round(h / 24)} j`;
+  }
+  async function loadFunnelTab() {
+    const body = document.getElementById('console-body');
+    body.innerHTML = '<div class="center-msg">Chargement de l\u2019entonnoir…</div>';
+    let data;
+    try { data = await apiFetch(`/api/admin/recruitment/funnel?days=${funnelState.days}`); }
+    catch (err) { body.innerHTML = `<div class="center-msg">Erreur : ${escapeHtml(err.message)}</div>`; return; }
+    if (activeTab !== 'funnel') return;
+    const forms = data.forms.filter((f) => funnelState.kind === 'all' || (f.kind || 'recruitment') === funnelState.kind);
+    // Totaux recalculés sur les formulaires affichés
+    const sum = (k) => forms.reduce((n, f) => n + (f[k] || 0), 0);
+    const t = { sent: sum('sent'), opened: sum('opened'), decided: sum('decided'), accepted: sum('accepted'), rejected: sum('rejected'), pending: sum('pending'), unopened: sum('unopened') };
+    const wavg = (k) => {
+      const w = forms.filter((f) => f[k] != null);
+      const n = w.reduce((a, f) => a + (k === 'medianOpenMs' ? f.opened : f.decided), 0);
+      return n ? w.reduce((a, f) => a + f[k] * (k === 'medianOpenMs' ? f.opened : f.decided), 0) / n : null;
+    };
+    const oldest = forms.reduce((m, f) => Math.max(m, f.oldestPendingMs || 0), 0) || null;
+    const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+    const periods = [[30, '30 jours'], [90, '90 jours'], [365, '1 an'], [0, 'Tout']];
+    const kinds = [['recruitment', 'Recrutement'], ['affiliation', 'Affiliation'], ['all', 'Tout']];
+    const stages = [
+      ['Envoyées', t.sent, ''],
+      ['Ouvertes', t.opened, `${pct(t.opened, t.sent)} %`],
+      ['Décidées', t.decided, `${pct(t.decided, t.sent)} %`],
+      ['Acceptées', t.accepted, `${pct(t.accepted, t.sent)} %`],
+    ];
+    const weeks = data.weeks || [];
+    const wmax = Math.max(1, ...weeks.map((w) => w.sent));
+    const wLabel = (ts) => new Date(ts).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    body.innerHTML = `
+      <div style="display:flex; gap:12px; flex-wrap:wrap;">
+        <div class="fn-period" role="group" aria-label="Période">${periods.map(([d, l]) => `<button type="button" data-days="${d}" aria-pressed="${funnelState.days === d}">${l}</button>`).join('')}</div>
+        <div class="fn-period" role="group" aria-label="Type de formulaire">${kinds.map(([k, l]) => `<button type="button" data-kind="${k}" aria-pressed="${funnelState.kind === k}">${l}</button>`).join('')}</div>
+      </div>
+      <div class="fn-tiles">
+        <div><span>Taux d'acceptation</span><strong>${t.decided ? `${pct(t.accepted, t.decided)} %` : '-'}</strong><small>${t.accepted} acceptée${t.accepted > 1 ? 's' : ''} sur ${t.decided} décidée${t.decided > 1 ? 's' : ''}</small></div>
+        <div><span>Première lecture</span><strong>${fmtDelay(wavg('medianOpenMs'))}</strong><small>délai médian après l'envoi</small></div>
+        <div><span>Décision</span><strong>${fmtDelay(wavg('medianDecisionMs'))}</strong><small>délai médian après l'envoi</small></div>
+        <div><span>En attente</span><strong>${t.pending}</strong><small>${t.unopened} pas ouverte${t.unopened > 1 ? 's' : ''}${oldest ? ` · la plus ancienne : ${fmtDelay(oldest)}` : ''}</small></div>
+      </div>
+      <div class="record-block">
+        <div class="record-block-head"><h2>Parcours</h2><span class="count">${t.sent}</span></div>
+        ${t.sent ? `<div class="fn-stages">${stages.map(([k, v, p]) => `<div class="fn-stage"><span class="k">${k}</span><span class="bar" role="img" aria-label="${k} : ${v}"><i style="width:${pct(v, t.sent)}%"></i></span><span class="v"><strong>${v}</strong>${p}</span></div>`).join('')}</div>`
+          : '<div class="empty-row">Aucune candidature sur cette période.</div>'}
+      </div>
+      <div class="record-block">
+        <div class="record-block-head"><h2>Candidatures par semaine</h2><span class="count">12 semaines</span></div>
+        <div class="fn-weeks">${weeks.map((w) => `<div class="fn-week" tabindex="0" aria-label="Semaine du ${wLabel(w.start)} : ${w.sent} candidature${w.sent > 1 ? 's' : ''}, ${w.accepted} acceptée${w.accepted > 1 ? 's' : ''}"><span class="tip">Semaine du ${wLabel(w.start)}<br><strong>${w.sent}</strong> envoyée${w.sent > 1 ? 's' : ''} · ${w.accepted} acceptée${w.accepted > 1 ? 's' : ''}</span><i style="height:${(w.sent / wmax) * 100}%"></i></div>`).join('')}</div>
+        <div class="fn-axis">${weeks.map((w, i) => `<span>${i % 2 === 0 ? wLabel(w.start) : ''}</span>`).join('')}</div>
+        <p style="font-size:12px; color:var(--ink-faint); margin-top:8px;">Toutes catégories de formulaires, sans tenir compte de la période choisie. Survole une barre pour le détail.</p>
+      </div>
+      <div class="record-block">
+        <div class="record-block-head"><h2>Par formulaire</h2><span class="count">${forms.length}</span></div>
+        ${forms.length ? `<table>
+          <thead><tr><th>Formulaire</th><th>Envoyées</th><th>Ouvertes</th><th>Acceptées</th><th>Refusées</th><th>En attente</th><th>Lecture</th><th>Décision</th></tr></thead>
+          <tbody>${forms.map((f) => `<tr>
+            <td>${escapeHtml(f.title)}${f.active ? '' : '<span class="fn-kind">archivé</span>'}</td>
+            <td class="mono-cell">${f.sent}</td>
+            <td class="mono-cell">${f.opened} <span style="color:var(--ink-faint)">(${pct(f.opened, f.sent)} %)</span></td>
+            <td class="mono-cell">${f.accepted}</td>
+            <td class="mono-cell">${f.rejected}</td>
+            <td class="mono-cell">${f.pending}${f.unopened ? ` <span style="color:#F0A83C">(${f.unopened} non lue${f.unopened > 1 ? 's' : ''})</span>` : ''}</td>
+            <td class="mono-cell">${fmtDelay(f.medianOpenMs)}</td>
+            <td class="mono-cell">${fmtDelay(f.medianDecisionMs)}</td>
+          </tr>`).join('')}</tbody></table>
+          <p style="font-size:12px; color:var(--ink-faint); margin-top:8px;">Lecture et décision : délais médians depuis l'envoi. Une candidature décidée sans avoir été ouverte compte comme ouverte.</p>`
+          : '<div class="empty-row">Aucune candidature sur cette période.</div>'}
+      </div>`;
+    body.querySelectorAll('[data-days]').forEach((b) => b.addEventListener('click', () => { funnelState.days = +b.dataset.days; loadFunnelTab(); }));
+    body.querySelectorAll('[data-kind]').forEach((b) => b.addEventListener('click', () => { funnelState.kind = b.dataset.kind; loadFunnelTab(); }));
+  }
+
+  // -----------------------------------------------------------------
+  // Réponses types aux candidatures (bot : /api/admin/recruitment/templates)
+  // -----------------------------------------------------------------
+  let templatesCache = null;
+  async function getTemplates(force) {
+    if (!templatesCache || force) templatesCache = await apiFetch('/api/admin/recruitment/templates');
+    return templatesCache;
+  }
+  const TPL_KIND = { accepted: { label: 'Acceptation', color: '#4FD895' }, rejected: { label: 'Refus', color: 'var(--bad)' } };
+  function fillTemplate(text, vars) {
+    return String(text || '').replace(/\{pseudo\}/gi, vars.pseudo || 'toi').replace(/\{poste\}/gi, vars.poste || 'ta candidature');
+  }
+  async function renderTemplatesBlock(el) {
+    let data;
+    try { data = await getTemplates(); } catch (err) { el.innerHTML = `<div class="empty-row">Erreur : ${escapeHtml(err.message)}</div>`; return; }
+    const items = data.items.map((t) => ({ ...t }));
+    const draw = () => {
+      el.innerHTML = `
+        <p style="font-size:12.5px; color:var(--ink-dim); margin-bottom:10px;">Messages privés envoyés au candidat à la décision. Variables : <code>{pseudo}</code> et <code>{poste}</code>. Le lien de suivi des candidatures est ajouté à la fin. Le modèle « par défaut » est proposé en premier.</p>
+        <div class="tpl-list">${items.map((t, i) => `<div class="tpl-item">
+          <div><span class="tag" style="color:${TPL_KIND[t.kind].color}">${TPL_KIND[t.kind].label}</span><strong>${escapeHtml(t.name)}</strong>${t.isDefault ? ' <span class="fn-kind">par défaut</span>' : ''}<p>${escapeHtml(t.text)}</p></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+            ${t.isDefault ? '' : `<button class="btn ghost small" data-tdef="${i}">Par défaut</button>`}
+            <button class="btn ghost small" data-tedit="${i}">Modifier</button>
+            <button class="btn danger small" data-tdel="${i}">Supprimer</button>
+          </div></div>`).join('') || '<div class="empty-row">Aucun modèle.</div>'}</div>
+        <div id="tpl-form"></div>
+        <div style="margin-top:12px; display:flex; gap:8px;"><button class="btn ghost small" id="tpl-add">+ Nouveau modèle</button></div>`;
+      el.querySelectorAll('[data-tedit]').forEach((b) => b.addEventListener('click', () => edit(+b.dataset.tedit)));
+      el.querySelectorAll('[data-tdel]').forEach((b) => b.addEventListener('click', async () => {
+        const t = items[+b.dataset.tdel];
+        if (items.filter((x) => x.kind === t.kind).length <= 1) { showToast('Garde au moins un modèle de ce type.', 'error'); return; }
+        if (!await uiConfirm(`Supprimer le modèle « ${t.name} » ?`)) return;
+        items.splice(+b.dataset.tdel, 1);
+        save();
+      }));
+      el.querySelectorAll('[data-tdef]').forEach((b) => b.addEventListener('click', () => {
+        const t = items[+b.dataset.tdef];
+        items.forEach((x) => { if (x.kind === t.kind) x.isDefault = x === t; });
+        save();
+      }));
+      el.querySelector('#tpl-add').addEventListener('click', () => edit(-1));
+    };
+    const edit = (i) => {
+      const t = i >= 0 ? items[i] : { kind: 'accepted', name: '', text: '' };
+      const box = el.querySelector('#tpl-form');
+      box.innerHTML = `<div class="subsection" style="margin-top:14px; border:1px solid var(--line); padding:14px;">
+        <h3>${i >= 0 ? 'Modifier le modèle' : 'Nouveau modèle'}</h3>
+        <div class="field-grid" style="max-width:640px;">
+          <div class="field-row"><label>Type</label><select id="tpl-kind"><option value="accepted"${t.kind === 'accepted' ? ' selected' : ''}>Acceptation</option><option value="rejected"${t.kind === 'rejected' ? ' selected' : ''}>Refus</option></select></div>
+          <div class="field-row"><label>Nom</label><input id="tpl-name" maxlength="${data.limits.name}" value="${escapeHtml(t.name)}"></div>
+        </div>
+        <div class="field-row"><label>Message</label><textarea id="tpl-text" rows="4" maxlength="${data.limits.text}">${escapeHtml(t.text)}</textarea></div>
+        <div style="display:flex; gap:8px;"><button class="btn small" id="tpl-ok">Enregistrer</button><button class="btn ghost small" id="tpl-cancel">Annuler</button></div></div>`;
+      box.querySelector('#tpl-cancel').addEventListener('click', () => { box.innerHTML = ''; });
+      box.querySelector('#tpl-ok').addEventListener('click', () => {
+        const next = { ...t, kind: box.querySelector('#tpl-kind').value, name: box.querySelector('#tpl-name').value.trim(), text: box.querySelector('#tpl-text').value.trim() };
+        if (!next.name || !next.text) { showToast('Donne un nom et un message.', 'error'); return; }
+        if (i >= 0) items[i] = next; else items.push(next);
+        save();
+      });
+      box.querySelector('#tpl-name').focus();
+    };
+    const save = async () => {
+      try {
+        templatesCache = await apiFetch('/api/admin/recruitment/templates', { method: 'PUT', body: JSON.stringify({ items }) });
+        items.splice(0, items.length, ...templatesCache.items.map((t) => ({ ...t })));
+        showToast('Réponses types enregistrées.', 'success');
+      } catch (err) { showToast(`Erreur : ${err.message}`, 'error'); }
+      draw();
+    };
+    draw();
+  }
+
   async function loadApplicationsTab() {
     const body = document.getElementById('console-body');
     body.innerHTML = '<div class="center-msg">Chargement des candidatures…</div>';
@@ -3907,6 +4141,11 @@
           ? `<div style="margin-top:14px;"><button class="btn ghost small" id="create-form-btn">+ Créer un formulaire</button></div>`
           : '<p style="margin-top:12px; font-size:12.5px; color:var(--ink-faint);">Seul le owner peut créer ou modifier les formulaires.</p>'}
       </div>
+
+      <details class="record-block" id="tpl-block">
+        <summary class="record-block-head" style="cursor:pointer;"><h2>Réponses types</h2><span class="count">MP au candidat</span></summary>
+        <div id="tpl-body"><div class="center-msg">Chargement…</div></div>
+      </details>
 
       <div class="field-grid" style="max-width:560px;">
         <div class="field-row">
@@ -4019,37 +4258,80 @@
         })
         .join('');
 
+      const formTitle = (form && form.title) || '';
+      const decided = application.status === 'accepted' || application.status === 'rejected';
       detailEl.innerHTML = `
         <div class="answers-grid">${answersHtml}</div>
         <div class="subsection" style="margin-top:18px;">
           <h3>Décision</h3>
-          <div class="field-row"><label>Note (optionnelle)</label><textarea id="review-note-${id}" rows="2">${escapeHtml(application.reviewNote || '')}</textarea></div>
-          <div style="display:flex; gap:10px;">
-            <button class="btn" data-action="accept" data-application-id="${id}">Accepter</button>
-            <button class="btn danger" data-action="reject" data-application-id="${id}" style="border-color:var(--bad); color:var(--bad);">Refuser</button>
+          ${decided ? `<p style="font-size:12.5px; color:var(--ink-dim); margin-bottom:10px;">Déjà ${application.status === 'accepted' ? 'acceptée' : 'refusée'}${application.reviewedBy ? ` par ${escapeHtml(application.reviewedBy)}` : ''}. Changer la décision renvoie un message privé si la case est cochée.</p>` : ''}
+          <div class="dec-pick" role="group" aria-label="Décision">
+            <button type="button" data-d="accepted" aria-pressed="false">Accepter</button>
+            <button type="button" data-d="rejected" aria-pressed="false">Refuser</button>
           </div>
+          <div id="dec-more-${id}" hidden>
+            <div class="field-grid" style="max-width:640px;">
+              <div class="field-row"><label>Réponse type</label><select id="dec-tpl-${id}"></select></div>
+              <div class="field-row" style="justify-content:flex-end;"><label style="display:flex; gap:8px; align-items:center; text-transform:none; letter-spacing:0;"><input type="checkbox" id="dec-notify-${id}" checked> Prévenir le candidat en MP</label></div>
+            </div>
+            <div class="field-row"><label>Message privé</label><textarea id="dec-msg-${id}" rows="3" maxlength="1500"></textarea></div>
+            <div class="dec-preview" id="dec-prev-${id}"></div>
+          </div>
+          <div class="field-row" style="margin-top:12px;"><label>Note interne (jamais envoyée au candidat)</label><textarea id="review-note-${id}" rows="2">${escapeHtml(application.reviewNote || '')}</textarea></div>
+          <div style="display:flex; gap:10px;"><button class="btn" id="dec-ok-${id}" disabled>Choisis une décision</button></div>
         </div>
       `;
 
-      detailEl.querySelectorAll('[data-action]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const status = btn.dataset.action === 'accept' ? 'accepted' : 'rejected';
-          const note = document.getElementById(`review-note-${id}`).value.trim();
-          try {
-            await apiFetch(`/api/admin/applications/${encodeURIComponent(id)}`, {
-              method: 'PATCH',
-              body: JSON.stringify({ status, note }),
-            });
-            showToast('Candidature mise à jour.', 'success');
-            loadApplicationsTab();
-          } catch (err) {
-            showToast(`Erreur : ${err.message}`, 'error');
-          }
-        });
+      let decision = null;
+      let tpls = [];
+      const $d = (k) => document.getElementById(`${k}-${id}`);
+      const vars = { pseudo: application.username || '', poste: formTitle };
+      const preview = () => {
+        const on = $d('dec-notify').checked;
+        $d('dec-msg').disabled = !on;
+        $d('dec-tpl').disabled = !on;
+        $d('dec-prev').textContent = on ? `Aperçu : ${fillTemplate($d('dec-msg').value, vars)}\nSuivi de tes candidatures : https://voidline-studio.com/account/` : 'Aucun message privé ne sera envoyé.';
+      };
+      detailEl.querySelectorAll('.dec-pick button').forEach((b) => b.addEventListener('click', async () => {
+        decision = b.dataset.d;
+        detailEl.querySelectorAll('.dec-pick button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        try { tpls = (await getTemplates()).items.filter((t) => t.kind === decision); } catch (e) { tpls = []; }
+        tpls.sort((a, c) => (c.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0));
+        $d('dec-tpl').innerHTML = tpls.map((t, i) => `<option value="${i}">${escapeHtml(t.name)}</option>`).join('') + '<option value="-1">Message libre</option>';
+        $d('dec-msg').value = tpls[0] ? tpls[0].text : '';
+        $d('dec-more').hidden = false;
+        const ok = $d('dec-ok');
+        ok.disabled = false;
+        ok.textContent = decision === 'accepted' ? 'Confirmer l\u2019acceptation' : 'Confirmer le refus';
+        ok.classList.toggle('danger', decision === 'rejected');
+        preview();
+      }));
+      $d('dec-tpl').addEventListener('change', (e) => { const t = tpls[+e.target.value]; $d('dec-msg').value = t ? t.text : ''; preview(); });
+      $d('dec-msg').addEventListener('input', preview);
+      $d('dec-notify').addEventListener('change', preview);
+      $d('dec-ok').addEventListener('click', async () => {
+        if (!decision) return;
+        const notify = $d('dec-notify').checked;
+        const message = $d('dec-msg').value.trim();
+        if (notify && !message) { showToast('Écris le message ou décoche « Prévenir le candidat ».', 'error'); return; }
+        const note = document.getElementById(`review-note-${id}`).value.trim();
+        try {
+          await apiFetch(`/api/admin/applications/${encodeURIComponent(id)}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: decision, note, notify, message }),
+          });
+          showToast(notify ? 'Décision enregistrée, le candidat est prévenu.' : 'Décision enregistrée.', 'success');
+          loadApplicationsTab();
+        } catch (err) {
+          showToast(`Erreur : ${err.message}`, 'error');
+        }
       });
     }
 
     renderList(applications);
+    document.getElementById('tpl-block').addEventListener('toggle', (e) => {
+      if (e.target.open && !e.target.dataset.loaded) { e.target.dataset.loaded = '1'; renderTemplatesBlock(document.getElementById('tpl-body')); }
+    }, { once: false });
 
     document.getElementById('application-status-filter').addEventListener('change', applyFilters);
     document.getElementById('application-form-filter').addEventListener('change', applyFilters);
@@ -4924,6 +5206,7 @@
               <span class="sep"></span>
               <button type="button" data-md="img" title="Envoyer une image (ou glisse-la, ou colle-la dans le texte)">Image</button>
               <button type="button" data-md="yt" title="Vidéo YouTube">Vidéo</button>
+              <button type="button" data-md="poll" title="Sondage (un vote par compte Discord)">Sondage</button>
               <span style="flex:1"></span>
               <button type="button" data-md="help" title="Aide de mise en forme" aria-expanded="false">?</button>
               <input type="file" id="art-img-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
@@ -4933,6 +5216,7 @@
               <div><code>**gras**</code> · <code>*italique*</code> · <code>\`code\`</code> · <code>[texte](https://…)</code></div>
               <div><code>- point</code> · <code>1. point</code> · <code>&gt; citation</code> · <code>---</code> séparateur</div>
               <div>Image : glisse ou colle-la dans le texte. Vidéo : un lien YouTube seul sur sa ligne.</div>
+              <div>Sondage : <code>[sondage] Ta question ?</code>, puis 2 à 6 lignes <code>- option</code>, puis <code>[/sondage]</code>. Un vote par compte Discord.</div>
               <div>Raccourcis : Ctrl+B, Ctrl+I, Ctrl+K, Ctrl+S enregistre. Entrée continue une liste.</div>
             </div>
             <div class="art-body-wrap" id="art-drop">
@@ -5001,9 +5285,11 @@
           : `À revoir${rv.reviewedBy ? `, note de <strong>${escapeHtml(rv.reviewedBy)}</strong>` : ''} : « ${escapeHtml(rv.note || '')} »`}</span>
       </div>` : '';
       if (current.id) a.push('<button class="btn ghost" id="art-versions" title="Versions précédentes">Versions</button>');
+      if (current.id && current.status === 'published') a.push('<button class="btn ghost" id="art-eng" title="Réactions des lecteurs et résultats des sondages">Réactions</button>');
       if (current.id && meta.isOwner) a.push('<button class="btn danger" id="art-del" title="Supprimer">Supprimer</button>');
       $('art-actions').innerHTML = a.join('');
       if ($('art-versions')) $('art-versions').addEventListener('click', openVersions);
+      if ($('art-eng')) $('art-eng').addEventListener('click', openEngagement);
       $('art-save').addEventListener('click', () => save(false));
       if ($('art-pub')) $('art-pub').addEventListener('click', () => save(true));
       if ($('art-sched')) $('art-sched').addEventListener('click', openSchedule);
@@ -5239,6 +5525,11 @@
         case 'hr': insertBlock('---'); break;
         case 'img': $('art-img-file').click(); break;
         case 'yt': { const u = await uiPrompt('Lien de la vidéo YouTube', 'https://youtu.be/'); if (u && u.length > 18) insertBlock(u.trim()); break; }
+        case 'poll': {
+          const q = await uiPrompt('Question du sondage', '');
+          if (q && q.trim()) insertBlock(`[sondage] ${q.trim().replace(/\n/g, ' ')}\n- Première option\n- Deuxième option\n[/sondage]`);
+          break;
+        }
         case 'help': { const h = $('art-help'); h.hidden = !h.hidden; b.setAttribute('aria-expanded', String(!h.hidden)); break; }
       }
     }));
@@ -5384,6 +5675,30 @@
     }
 
     // Versions précédentes : voir le texte d'une version et y revenir.
+    async function openEngagement() {
+      let data;
+      try { data = await apiFetch(`/api/admin/articles/${encodeURIComponent(current.id)}/engagement`); }
+      catch (err) { showToast(articleError(err), 'error'); return; }
+      const total = data.reactions.reduce((n, r) => n + r.count, 0);
+      const d = document.createElement('dialog');
+      d.className = 'ui-dlg ui-dlg-wide';
+      d.innerHTML = `<div class="ver">
+        <div class="ver-head"><p class="ui-dlg-q">Réactions et sondages</p><button type="button" class="btn ghost small" data-x>Fermer</button></div>
+        <p class="ui-dlg-more">${total} réaction${total > 1 ? 's' : ''} sur l'article. Chaque compte Discord peut donner plusieurs réactions, une fois chacune, et voter une fois par sondage.</p>
+        <div class="eng-react">${data.reactions.map((r) => `<div><span class="e" aria-hidden="true">${r.emoji}</span><strong>${r.count}</strong><small>${escapeHtml(r.label)}</small></div>`).join('')}</div>
+        ${data.polls.length ? data.polls.map((p) => {
+          const max = Math.max(1, ...p.options.map((o) => o.count));
+          return `<div class="eng-poll"><h4>${escapeHtml(p.question)}<small>${p.total} vote${p.total > 1 ? 's' : ''}</small></h4>
+            ${p.options.map((o) => `<div class="eng-opt"><span>${escapeHtml(o.text.replace(/\*\*|\*|`/g, ''))}</span><span class="eng-bar"><i style="width:${Math.round((o.count / max) * 100)}%"></i></span><span>${o.count} · ${p.total ? Math.round((o.count / p.total) * 100) : 0} %</span></div>`).join('')}</div>`;
+        }).join('') : '<p class="ui-dlg-more" style="margin-top:14px;">Pas de sondage dans cet article. Ajoute-en un avec le bouton Sondage de la barre d\'outils.</p>'}
+      </div>`;
+      document.body.appendChild(d);
+      d.addEventListener('close', () => d.remove());
+      d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+      d.querySelector('[data-x]').addEventListener('click', () => d.close());
+      d.showModal();
+    }
+
     async function openVersions() {
       let list;
       try { list = (await apiFetch(`/api/admin/articles/${encodeURIComponent(current.id)}/versions`)).versions; }
@@ -6242,6 +6557,96 @@
   // Chaque case mène à l'onglet concerné.
   // -----------------------------------------------------------------
   // Actualisée toute seule chaque minute tant que l'onglet est ouvert.
+
+  // -----------------------------------------------------------------
+  // Centre de notifications (cloche de l'en-tête) : ce qui attend une
+  // action, selon les droits (bot : /api/admin/notifications). « Lu » est
+  // gardé dans ce navigateur.
+  // -----------------------------------------------------------------
+  const NF_SEEN = 'vs_notif_seen';
+  let nfItems = [];
+  let nfTimer = null;
+  let nfLoaded = false;
+  const nfSeen = () => { try { return new Set(JSON.parse(localStorage.getItem(NF_SEEN) || '[]')); } catch (e) { return new Set(); } };
+  const nfSaveSeen = (set) => localStorage.setItem(NF_SEEN, JSON.stringify([...set].slice(-400)));
+  // Date relative, passée (« il y a 2 h ») ou à venir (« dans 6 h »)
+  function nfWhen(t) {
+    if (!t || t <= Date.now() + 60000) return stAgo(t);
+    const m = Math.round((t - Date.now()) / 60000);
+    if (m < 60) return `dans ${m} min`;
+    const h = Math.round(m / 60);
+    return h < 24 ? `dans ${h} h` : `dans ${Math.round(h / 24)} j`;
+  }
+  function nfBadge() {
+    const el = document.getElementById('nf-count');
+    if (!el) return;
+    const seen = nfSeen();
+    const fresh = nfItems.filter((i) => !seen.has(i.id));
+    el.hidden = !fresh.length;
+    el.textContent = fresh.length > 9 ? '9+' : String(fresh.length);
+    el.classList.toggle('high', fresh.some((i) => i.level === 'high'));
+    const btn = document.getElementById('open-notifs');
+    if (btn) btn.setAttribute('aria-label', fresh.length ? `Notifications, ${fresh.length} nouvelle${fresh.length > 1 ? 's' : ''}` : 'Notifications');
+  }
+  async function nfRefresh() {
+    try {
+      const data = await apiFetch('/api/admin/notifications');
+      nfItems = data.items || [];
+      nfLoaded = true;
+    } catch (e) { return; }
+    // Les éléments disparus (traités) sortent de la liste des vus
+    const seen = nfSeen();
+    const ids = new Set(nfItems.map((i) => i.id));
+    nfSaveSeen(new Set([...seen].filter((k) => ids.has(k))));
+    nfBadge();
+    if (document.querySelector('.nf-panel')) nfRenderPanel();
+  }
+  function nfRenderPanel() {
+    const panel = document.querySelector('.nf-panel');
+    if (!panel) return;
+    const seen = nfSeen();
+    panel.innerHTML = `<div class="nf-head"><strong>Notifications</strong>${nfItems.some((i) => !seen.has(i.id)) ? '<button type="button" id="nf-all">Tout marquer comme lu</button>' : ''}</div>
+      <div class="nf-list" role="list">${!nfLoaded ? '<div class="nf-empty">Chargement…</div>' : nfItems.length ? nfItems.map((i) => `<button type="button" role="listitem" class="nf-item${seen.has(i.id) ? '' : ' new'}" data-id="${escapeHtml(i.id)}" data-tab="${escapeHtml(i.tab)}">
+          <span class="sq ${escapeHtml(i.level)}" aria-hidden="true"></span>
+          <span><strong>${escapeHtml(i.title)}</strong>${i.sub ? `<small>${escapeHtml(i.sub)}</small>` : ''}</span>
+          <time>${escapeHtml(nfWhen(i.at))}</time></button>`).join('') : '<div class="nf-empty">Rien en attente. Tout est à jour.</div>'}</div>
+      <div class="nf-foot">Rouge : urgent · orange : à traiter · bleu : pour info. Mis à jour chaque minute.</div>`;
+    const all = panel.querySelector('#nf-all');
+    if (all) all.addEventListener('click', () => { nfSaveSeen(new Set(nfItems.map((i) => i.id))); nfBadge(); nfRenderPanel(); });
+    panel.querySelectorAll('.nf-item').forEach((b) => b.addEventListener('click', () => {
+      const s2 = nfSeen(); s2.add(b.dataset.id); nfSaveSeen(s2); nfBadge();
+      nfClose();
+      if (allowedTabs.includes(b.dataset.tab)) switchTab(b.dataset.tab);
+    }));
+  }
+  function nfClose() {
+    const p = document.querySelector('.nf-panel');
+    if (p) p.remove();
+    const btn = document.getElementById('open-notifs');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+  function initNotifications() {
+    const btn = document.getElementById('open-notifs');
+    if (!btn) return;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (document.querySelector('.nf-panel')) { nfClose(); return; }
+      const panel = document.createElement('div');
+      panel.className = 'nf-panel';
+      panel.addEventListener('click', (ev) => ev.stopPropagation());
+      btn.parentElement.append(panel);
+      btn.setAttribute('aria-expanded', 'true');
+      nfRenderPanel();
+      nfRefresh();
+    });
+    document.addEventListener('click', nfClose);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.querySelector('.nf-panel')) { nfClose(); btn.focus(); } });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) nfRefresh(); });
+    nfRefresh();
+    if (nfTimer) clearInterval(nfTimer);
+    nfTimer = setInterval(() => { if (!document.hidden) nfRefresh(); }, 60000);
+  }
+
   let homeTimer = null;
   async function loadHomeTab(silent) {
     const body = document.getElementById('console-body');

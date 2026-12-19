@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="/assets/gban-guard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voidline Studio</title>
+<meta name="description" content="Voidline Studio makes SCP roleplay games on Roblox: Site-15, Zone-17 &quot;Onyx&quot; and the Sodium anti-cheat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://site15-bot.onrender.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="/ressources/voidline.ico" type="image/x-icon">
+<link rel="canonical" href="https://voidline-studio.com/en/">
+<link rel="alternate" hreflang="fr" href="https://voidline-studio.com/">
+<link rel="alternate" hreflang="en" href="https://voidline-studio.com/en/">
+<link rel="alternate" hreflang="x-default" href="https://voidline-studio.com/">
+<link rel="alternate" type="application/rss+xml" title="Articles · Voidline Studio" href="https://site15-bot.onrender.com/api/public/articles/rss.xml">
+<meta name="theme-color" content="#0A0B0E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Voidline Studio">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="fr_FR">
+<meta property="og:url" content="https://voidline-studio.com/en/">
+<meta property="og:title" content="Voidline Studio: SCP roleplay games on Roblox">
+<meta property="og:description" content="Site-15 is open. Zone-17 &quot;Onyx&quot; and the Sodium anti-cheat are in the works.">
+<meta property="og:image" content="https://voidline-studio.com/ressources/og-voidline.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" type="image/webp" imagesrcset="/ressources/site15-forest-800.webp 800w, /ressources/site15-forest-1280.webp 1280w" imagesizes="(max-width: 980px) 92vw, 560px">
+<style>
+  :root{
+    --void:#0A0B0E;
+    --void-2:#101218;
+    --panel:#14161D;
+    --line:#2A2D38;
+    --line-bright:#6E76FF;
+    --accent:#6E76FF;
+    --ink:#ECEDF1;
+    --ink-dim:#9297A8;
+    --ink-faint:#7A8092;
+    --live:#4FD895;
+    --bad:#ED4245;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--void); color:var(--ink); font-family:'Inter', sans-serif; line-height:1.6; overflow-x:hidden; }
+  ::selection{ background:var(--accent); color:var(--void); }
+  a{ color:inherit; text-decoration:none; }
+  a:focus-visible, button:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+  img{ display:block; max-width:100%; }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 32px; }
+
+  /* Fond : la grille carrée du studio, et une lueur derrière l'écran de contrôle */
+  .field{ position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(900px 620px at 76% -8%, rgba(110,118,255,0.14), transparent 62%), var(--void); }
+  .field::before{ content:''; position:absolute; inset:0;
+    background-image:linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+                     linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(ellipse 1000px 760px at 70% 0%, black 10%, transparent 72%);
+            mask-image:radial-gradient(ellipse 1000px 760px at 70% 0%, black 10%, transparent 72%); }
+
+  /* ---------- En-tête ---------- */
+  header{ position:fixed; top:0; left:0; right:0; z-index:100; padding:18px 0;
+    background:rgba(10,11,14,0.55); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    border-bottom:1px solid transparent; transition:border-color .3s ease, background .3s ease; }
+  header.scrolled{ background:rgba(10,11,14,0.85); border-bottom-color:var(--line); }
+  .nav-inner{ display:flex; align-items:center; gap:32px; }
+  .nav-inner nav{ margin-left:auto; }
+  .wordmark{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:16px; display:flex; align-items:center; gap:10px; }
+  .wordmark img{ width:28px; height:28px; object-fit:contain; }
+  nav ul{ display:flex; align-items:center; gap:32px; list-style:none; }
+  nav a{ font-size:14px; color:var(--ink-dim); transition:color .2s ease; }
+  nav a:hover, nav a[aria-current]{ color:var(--ink); }
+
+  /* ---------- Auth menu (header) ---------- */
+
+  .auth-menu{ position:relative; }
+
+  .auth-login-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:'Inter', sans-serif; font-size:13px; font-weight:600;
+    padding:9px 16px; border-radius:0; border:1px solid var(--line);
+    color:var(--ink); background:transparent;
+    transition:border-color .25s ease, color .25s ease, background .25s ease, transform .2s ease;
+  }
+  .auth-login-btn:hover{ border-color:var(--line-bright); color:var(--line-bright); transform:translateY(-1px); }
+  .auth-login-btn svg{ width:14px; height:14px; }
+
+  .auth-btn{
+    display:flex; align-items:center; gap:9px; cursor:pointer;
+    background:transparent; border:1px solid transparent; padding:5px 10px 5px 6px; border-radius:0;
+    font-family:'Inter', sans-serif; font-size:13px; color:var(--ink-dim);
+    transition:border-color .2s ease, color .2s ease, background .2s ease;
+  }
+  .auth-btn:hover{ color:var(--ink); border-color:var(--line); background:rgba(255,255,255,0.02); }
+  .auth-menu.open .auth-btn{ color:var(--ink); border-color:var(--line); }
+
+  .auth-avatar{
+    width:26px; height:26px; border-radius:50%; overflow:hidden; flex-shrink:0;
+    background:rgba(110,118,255,0.14); border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:11px; color:var(--line-bright);
+  }
+  .auth-avatar img{ width:100%; height:100%; object-fit:cover; }
+  .auth-name{ max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  .auth-caret{ width:11px; height:11px; flex-shrink:0; transition:transform .25s ease; }
+  .auth-menu.open .auth-caret{ transform:rotate(180deg); }
+
+  .auth-dropdown{
+    position:absolute; top:calc(100% + 12px); right:0; min-width:210px;
+    background:var(--panel); border:1px solid var(--line); border-radius:0; padding:6px;
+    opacity:0; visibility:hidden; transform:translateY(-8px);
+    transition:opacity .2s ease, transform .2s ease, visibility .2s;
+    box-shadow:0 24px 48px rgba(0,0,0,0.45); z-index:200;
+  }
+  .auth-menu.open .auth-dropdown{ opacity:1; visibility:visible; transform:translateY(0); }
+  .auth-dropdown a, .auth-dropdown button{
+    display:flex; align-items:center; gap:10px; width:100%; padding:10px 12px; border-radius:0;
+    font-family:'Inter', sans-serif; font-size:13px; color:var(--ink-dim);
+    background:transparent; border:none; cursor:pointer; text-align:left;
+    transition:background .15s ease, color .15s ease;
+  }
+  .auth-dropdown a:hover, .auth-dropdown button:hover{ background:var(--void-2); color:var(--ink); }
+  .auth-dropdown button.danger:hover{ color:var(--bad, #ED4245); }
+  .auth-dropdown svg{ width:15px; height:15px; flex-shrink:0; }
+  .auth-dropdown hr{ border:none; border-top:1px solid var(--line); margin:6px 2px; }
+
+  /* ---------- Boutons ---------- */
+  .btn{ display:inline-flex; align-items:center; gap:10px; font:600 14px/1 'Inter', sans-serif;
+    padding:14px 22px; border:1px solid transparent; cursor:pointer;
+    transition:background .2s ease, border-color .2s ease, color .2s ease; }
+  .btn svg{ width:18px; height:18px; flex-shrink:0; }
+  .btn-solid{ background:var(--accent); color:#0A0B0E; }
+  .btn-solid:hover{ background:#8A91FF; }
+  .btn-ghost{ border-color:var(--line); color:var(--ink); background:rgba(10,11,14,0.6); }
+  .btn-ghost:hover{ border-color:var(--accent); color:#B3B8FF; }
+  .sr-only{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  .link{ font-weight:600; font-size:15px; color:#B3B8FF; border-bottom:1px solid rgba(110,118,255,0.4);
+    transition:border-color .2s ease, color .2s ease; }
+  .link:hover{ color:var(--ink); border-color:var(--ink); }
+
+  /* ---------- Hero : l'écran de contrôle ---------- */
+  .hero{ padding:156px 0 120px; }
+  .hero-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); gap:72px; align-items:center; }
+  .hero h1{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:clamp(38px, 5vw, 64px);
+    line-height:1.03; letter-spacing:-0.025em; text-wrap:balance; }
+  .hero-sub{ margin-top:24px; max-width:30em; font-size:17px; color:var(--ink-dim); }
+  .hero-actions{ margin-top:36px; display:flex; flex-wrap:wrap; gap:12px; }
+  .hero-note{ margin-top:18px; font-size:14px; color:var(--ink-faint); }
+
+  .monitor{ position:relative; background:#050608; border:1px solid var(--line);
+    box-shadow:0 50px 90px -40px rgba(0,0,0,0.9), 0 0 120px -40px rgba(143,200,90,0.18); }
+  .tick{ position:absolute; width:14px; height:14px; border-color:var(--ink-faint); border-style:solid; border-width:0; }
+  .tick.tl{ top:-8px; left:-8px; border-top-width:1px; border-left-width:1px; }
+  .tick.tr{ top:-8px; right:-8px; border-top-width:1px; border-right-width:1px; }
+  .tick.bl{ bottom:-8px; left:-8px; border-bottom-width:1px; border-left-width:1px; }
+  .tick.br{ bottom:-8px; right:-8px; border-bottom-width:1px; border-right-width:1px; }
+  .monitor-top, .monitor-bar{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding:11px 14px; }
+  .monitor-top{ border-bottom:1px solid var(--line); font-family:ui-monospace, 'Cascadia Mono', Consolas, monospace;
+    font-size:12px; color:var(--ink-faint); letter-spacing:0.02em; }
+  .monitor-top time{ color:var(--ink-dim); font-variant-numeric:tabular-nums; }
+  .monitor-screen{ position:relative; overflow:hidden; aspect-ratio:16/9; background:#0d1209; }
+  .monitor-screen img{ width:100%; height:100%; object-fit:cover; }
+  .monitor-screen::after{ content:''; position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(to bottom, rgba(0,0,0,0.16) 0 1px, transparent 1px 3px),
+               radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.5)); }
+  .monitor-bar{ border-top:1px solid var(--line); font-size:14px; color:var(--ink-dim); }
+  .monitor-stats{ display:flex; gap:20px; flex-wrap:wrap; }
+  .monitor-stats b{ color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums; }
+  .state{ display:inline-flex; align-items:center; gap:8px; color:var(--ink); font-weight:500; }
+  .state::before{ content:''; width:8px; height:8px; border-radius:50%; background:var(--ink-faint); }
+  .state.on::before{ background:var(--live); animation:ping 2.4s ease-out infinite; }
+  .state.off::before{ background:var(--bad); }
+  @keyframes ping{ 0%{ box-shadow:0 0 0 0 rgba(79,216,149,0.55); } 70%,100%{ box-shadow:0 0 0 9px rgba(79,216,149,0); } }
+
+  /* ---------- Sections ---------- */
+  section{ padding:120px 0; border-top:1px solid var(--line); scroll-margin-top:40px; }
+  .section-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:32px; margin-bottom:56px; }
+  .section-title{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:clamp(30px, 3.6vw, 46px);
+    letter-spacing:-0.02em; line-height:1.08; text-wrap:balance; }
+  .section-intro{ max-width:26em; color:var(--ink-dim); font-size:16px; }
+
+  /* ---------- Projets ---------- */
+  .projects{ display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .feature{ grid-column:1 / -1; background:var(--void); }
+  .feature-img{ position:relative; aspect-ratio:21 / 8; border-bottom:1px solid var(--line); overflow:hidden; background:#111; }
+  .feature-img img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 58%; }
+  .feature-body{ padding:40px; display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:56px; }
+  .feature-main, .feature-side{ display:flex; flex-direction:column; gap:18px; }
+  .project-name{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:32px; letter-spacing:-0.015em; line-height:1.1; }
+  .project-desc{ color:var(--ink-dim); max-width:32em; }
+  .badge{ align-self:flex-start; font:600 12px/1 'Space Grotesk', sans-serif; letter-spacing:0.02em; padding:6px 9px;
+    border:1px solid var(--line); color:var(--ink-dim); }
+  .badge.live{ border-color:rgba(79,216,149,0.35); color:var(--live); background:rgba(79,216,149,0.07); }
+  .depts{ display:flex; flex-wrap:wrap; gap:6px; list-style:none; }
+  .depts li{ font-size:13px; color:var(--ink-dim); border:1px solid var(--line); padding:5px 9px; }
+  .depts-label{ font-size:13px; color:var(--ink-faint); margin-bottom:-6px; }
+  .feature-live{ display:flex; gap:32px; flex-wrap:wrap; padding-top:18px; border-top:1px solid var(--line); }
+  .feature-live div{ display:flex; flex-direction:column; }
+  .feature-live b{ font-family:'Space Grotesk', sans-serif; font-size:30px; font-weight:600; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .feature-live span{ font-size:13px; color:var(--ink-dim); }
+  .feature-links{ margin-top:auto; display:flex; gap:24px; flex-wrap:wrap; padding-top:8px; }
+
+  .card{ background:var(--void); display:flex; flex-direction:column; }
+  .card-visual{ height:200px; position:relative; display:flex; align-items:center; justify-content:center; border-bottom:1px solid var(--line); overflow:hidden; }
+  .card-visual.z17{ background:radial-gradient(60% 75% at 50% 40%, rgba(246,211,138,0.26), transparent 70%), linear-gradient(180deg, #12352a, #1d4a35 55%, #0b1a14); }
+  .card-visual.z17 img{ height:78%; width:auto; }
+  .card-visual.sodium{ color:#4a5068;
+    background-color:#0f1117;
+    background-image:linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size:24px 24px; background-position:center; }
+  .card-visual.sodium svg{ width:84px; height:84px; }
+  .card-body{ padding:32px; display:flex; flex-direction:column; gap:14px; flex:1; }
+  .card .project-name{ font-size:24px; }
+  .card .link{ margin-top:auto; align-self:flex-start; }
+  .card-meta{ margin-top:auto; font-size:13px; color:var(--ink-faint); }
+
+  /* ---------- Le studio ---------- */
+  .studio-grid{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:80px; }
+  .studio-text .section-title{ margin-bottom:28px; }
+  .studio-text p{ color:var(--ink-dim); font-size:16px; max-width:32em; }
+  .studio-text p + p{ margin-top:16px; }
+  .principles{ list-style:none; border-top:1px solid var(--line); }
+  .principles li{ padding:24px 0; border-bottom:1px solid var(--line); }
+  .principles h3{ font-family:'Space Grotesk', sans-serif; font-size:19px; font-weight:600; margin-bottom:6px; }
+  .principles p{ color:var(--ink-dim); font-size:15px; }
+
+  .team-head{ display:flex; justify-content:space-between; align-items:baseline; gap:24px; margin:96px 0 24px; }
+  .team-head h3{ font-family:'Space Grotesk', sans-serif; font-size:24px; font-weight:600; }
+  .team-head p{ font-size:14px; color:var(--ink-faint); }
+  .team{ list-style:none; display:grid; grid-template-columns:repeat(var(--cols, 5), 1fr); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .team li{ background:var(--void); padding:28px 22px 26px; display:flex; flex-direction:column; gap:16px; }
+  .avatar{ width:56px; height:56px; border-radius:50%; overflow:hidden; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(110,118,255,0.10); border:1px solid var(--line); color:#B3B8FF;
+    font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:16px; }
+  .avatar img{ width:100%; height:100%; object-fit:cover; }
+  .team strong{ display:block; font-family:'Space Grotesk', sans-serif; font-size:17px; font-weight:600; }
+  .team .role{ display:block; font-size:13px; color:#B3B8FF; margin-top:2px; }
+  .team p{ font-size:13.5px; color:var(--ink-dim); margin-top:8px; }
+  .team li.vacant strong{ color:var(--ink-dim); }
+  .team li.vacant .avatar{ background:#0e0f13; border-style:dashed; }
+  .team li.vacant .avatar img{ opacity:0.55; }
+  .team .propose{ display:inline-block; margin-top:12px; font-size:13px; font-weight:500; color:#B3B8FF; text-decoration:underline; text-underline-offset:3px; text-decoration-color:rgba(179,184,255,.4); }
+  .team .propose:hover{ color:var(--ink); text-decoration-color:currentColor; }
+
+  /* ---------- Recrutement ---------- */
+  /* Recrutement : l'agent et la chercheuse se tiennent sur le bord de la liste des postes */
+  .recruit-head{ margin-bottom:0; }
+  .recruit-head > div:first-child{ padding-bottom:48px; }
+  .recruit-head .section-intro{ margin-top:18px; }
+  .cast{ display:flex; align-items:flex-end; height:300px; margin-right:28px; flex-shrink:0;
+    background:radial-gradient(60% 55% at 50% 100%, rgba(110,118,255,.20), transparent 70%); }
+  .cast img{ height:100%; width:auto; display:block; }
+  .cast img + img{ margin-left:-34px; }
+  .jobs{ list-style:none; border:1px solid var(--line); }
+  .jobs li{ display:grid; grid-template-columns:minmax(0,15em) minmax(0,1fr) auto; gap:36px; align-items:center;
+    padding:28px 32px; transition:background .2s ease; }
+  .jobs li + li{ border-top:1px solid var(--line); }
+  .jobs li:hover{ background:var(--void-2); }
+  .jobs h3{ font-family:'Space Grotesk', sans-serif; font-size:20px; font-weight:600; }
+  .jobs p{ color:var(--ink-dim); font-size:15px; max-width:38em; }
+  .job-soon{ font-size:13px; color:var(--ink-faint); white-space:nowrap; }
+  .jobs-closed{ margin-top:22px; font-size:14px; color:var(--ink-faint); max-width:52em; }
+  .jobs-closed strong{ color:var(--ink-dim); font-weight:500; }
+  .jobs-closed a{ color:#B3B8FF; border-bottom:1px solid rgba(110,118,255,0.4); }
+
+  /* ---------- Questions et contact ---------- */
+  .contact-grid{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:64px; align-items:start; }
+  .faq{ border-top:1px solid var(--line); margin-top:36px; }
+  .faq details{ border-bottom:1px solid var(--line); }
+  .faq summary{ list-style:none; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:24px;
+    padding:22px 0; font-family:'Space Grotesk', sans-serif; font-size:18px; font-weight:600; }
+  .faq summary::-webkit-details-marker{ display:none; }
+  .faq summary::after{ content:''; width:12px; height:12px; flex-shrink:0;
+    background:linear-gradient(var(--ink-dim), var(--ink-dim)) center/12px 1.5px no-repeat,
+               linear-gradient(var(--ink-dim), var(--ink-dim)) center/1.5px 12px no-repeat;
+    transition:transform .25s ease; }
+  .faq details[open] summary::after{ transform:rotate(45deg); }
+  .faq summary:hover{ color:#B3B8FF; }
+  .faq details p{ color:var(--ink-dim); padding:0 40px 24px 0; max-width:40em; }
+  .faq details p a{ color:#B3B8FF; border-bottom:1px solid rgba(110,118,255,0.4); }
+
+  .discord-panel{ position:sticky; top:110px; border:1px solid var(--line); padding:40px 36px;
+    background:linear-gradient(155deg, rgba(110,118,255,0.18), var(--panel) 62%); }
+  .discord-panel svg.mark{ width:36px; height:36px; color:#B3B8FF; margin-bottom:22px; }
+  .discord-panel h2{ font-family:'Space Grotesk', sans-serif; font-size:28px; font-weight:600; letter-spacing:-0.015em; line-height:1.15; }
+  .discord-panel p{ color:var(--ink-dim); margin-top:12px; }
+  .discord-panel .count{ color:var(--ink); font-weight:600; }
+  .discord-panel .btn{ margin-top:26px; }
+
+  /* ---------- Pied de page ---------- */
+  footer{ border-top:1px solid var(--line); padding:36px 0; font-size:13px; color:var(--ink-faint); }
+  footer .wrap{ display:flex; justify-content:space-between; align-items:center; gap:20px; flex-wrap:wrap; }
+  footer .brand{ display:flex; align-items:center; gap:10px; }
+  footer .brand img{ width:20px; height:auto; opacity:0.7; }
+  footer nav{ display:flex; gap:22px; flex-wrap:wrap; }
+  footer a:hover{ color:var(--ink); }
+
+  /* ---------- Entrée de page : une seule séquence ---------- */
+  .hero-grid > *{ animation:rise .9s cubic-bezier(.16,1,.3,1) both; }
+  .hero-grid > .monitor{ animation-delay:.15s; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(14px); } }
+  @media (prefers-reduced-motion: reduce){
+    .hero-grid > *, .state.on::before{ animation:none; }
+    html{ scroll-behavior:auto; }
+    .faq summary::after{ transition:none; }
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1080px){
+    .team{ grid-template-columns:repeat(3, 1fr); }
+  }
+  @media (max-width:980px){
+    .hero{ padding-top:128px; }
+    .hero-grid, .feature-body, .studio-grid, .contact-grid{ grid-template-columns:1fr; }
+    .feature-body{ gap:28px; }
+    .hero-grid{ gap:56px; }
+    .feature-img{ aspect-ratio:16 / 9; }
+    .feature-img img{ object-position:50% 50%; }
+    .studio-grid{ gap:48px; }
+    .contact-grid{ gap:40px; }
+    .discord-panel{ position:static; }
+    .section-head{ flex-direction:column; align-items:flex-start; gap:14px; }
+    .recruit-head{ gap:0; }
+    .recruit-head > div:first-child{ padding-bottom:28px; }
+    .cast{ height:210px; align-self:center; margin-right:0; }
+  }
+  @media (max-width:720px){
+    .wrap{ padding:0 20px; }
+    .nav-inner{ flex-wrap:wrap; row-gap:12px; justify-content:space-between; }
+    .nav-inner nav{ order:3; margin-left:0; width:100%; overflow-x:auto; scrollbar-width:none; }
+    header nav ul{ gap:22px; width:max-content; }
+    .hero{ padding-top:150px; padding-bottom:88px; }
+    section{ padding:84px 0; }
+    .projects, .team{ grid-template-columns:1fr; }
+    .team li{ flex-direction:row; align-items:flex-start; padding:22px 20px; }
+    .feature-body, .card-body, .discord-panel{ padding:28px 24px; }
+    .jobs li{ grid-template-columns:1fr; gap:10px; padding:24px 20px; }
+    .jobs .btn{ justify-self:start; margin-top:6px; }
+    .team-head{ flex-direction:column; gap:4px; margin-top:72px; }
+    .tick{ display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="field"></div>
+
+<header>
+  <div class="wrap nav-inner">
+    <a href="/en/" class="wordmark"><img src="/ressources/voidline-logo-white-96.png" width="28" height="24" alt="" aria-hidden="true">Voidline Studio</a>
+    <nav aria-label="Main navigation">
+      <ul>
+        <li><a href="#projets">Projects</a></li>
+        <li><a href="#studio">The studio</a></li>
+        <li><a href="#recrutement">Join the team</a></li>
+        <li><a href="/articles/" hreflang="fr">News</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="/" hreflang="fr" lang="fr" class="lang-switch" title="Version française">FR</a></li>
+      </ul>
+    </nav>
+    <div class="auth-menu" id="auth-menu"></div>
+  </div>
+</header>
+
+<main id="top">
+
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>SCP roleplay games on Roblox, built piece by piece.</h1>
+        <p class="hero-sub">Voidline Studio is a small independent studio. Site-15 is open. Zone-17 &ldquo;Onyx&rdquo; and the Sodium anti-cheat are in the works.</p>
+        <div class="hero-actions">
+          <a class="btn btn-solid" href="https://dsc.gg/site15" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.9A18 18 0 0 0 15.9 3.5c-.2.4-.5.9-.6 1.3a16.7 16.7 0 0 0-5 0c-.2-.4-.4-.9-.6-1.3a18 18 0 0 0-4.4 1.4C2.8 8.6 2.1 12.2 2.4 15.8a18.1 18.1 0 0 0 5.5 2.8c.4-.6.8-1.3 1.1-2a11.6 11.6 0 0 1-1.8-.9l.4-.3a12.9 12.9 0 0 0 10.8 0l.4.3c-.6.3-1.2.6-1.8.9.3.7.7 1.3 1.1 2a18 18 0 0 0 5.5-2.8c.4-4.2-.6-7.7-2.3-10.9ZM9.7 13.6c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7Zm4.6 0c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7Z"/></svg>
+            Join the Discord<span class="sr-only"> (new tab)</span>
+          </a>
+          <a class="btn btn-ghost" href="/en/projects/site-15/">Discover Site-15</a>
+        </div>
+        <p class="hero-note">Free on Roblox. Our community plays in French: sessions are announced on the Discord.</p>
+      </div>
+
+      <figure class="monitor" aria-label="Site-15 live">
+        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
+        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
+        <div class="monitor-top" aria-hidden="true">
+          <span>CAM-15 / forest</span>
+          <time data-clock>--:--:--</time>
+        </div>
+        <div class="monitor-screen">
+          <img src="/ressources/site15-forest-1280.webp" srcset="/ressources/site15-forest-800.webp 800w, /ressources/site15-forest-1280.webp 1280w" sizes="(max-width: 980px) 92vw, 560px" alt="Site-15, the forest area seen from a security camera" width="1280" height="720" fetchpriority="high">
+        </div>
+        <figcaption class="monitor-bar">
+          <span class="state" data-live-state>Site-15</span>
+          <span class="monitor-stats" data-live-stats hidden>
+            <span><b data-k="players">0</b> in game</span>
+            <span><b data-k="discord">0</b> on Discord</span>
+          </span>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section id="projets">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="section-title">Two facilities, one universe</h2>
+        <p class="section-intro">Site-15 contains. Zone-17 studies. Sodium will protect both.</p>
+      </div>
+
+      <div class="projects">
+        <article class="feature">
+          <div class="feature-img">
+            <img src="/ressources/site15-hall-1280.webp" srcset="/ressources/site15-hall-800.webp 800w, /ressources/site15-hall-1280.webp 1280w, /ressources/site15-hall-1732.webp 1732w" sizes="(max-width: 980px) 92vw, 1120px" alt="The Site-15 hall: lit pillars, walkways and the Foundation logo on the floor" width="1280" height="671" loading="lazy" decoding="async">
+          </div>
+          <div class="feature-body">
+            <div class="feature-main">
+              <span class="badge live">Open</span>
+              <h3 class="project-name">Site-15</h3>
+              <p class="project-desc">Players take on the staff of a Foundation facility. Your Roblox account is linked to Discord once, then your rank, your roster entry and your intranet access follow you everywhere.</p>
+              <div class="feature-links">
+                <a href="/en/projects/site-15/" class="link">Discover Site-15</a>
+                <a href="/statut/" class="link" hreflang="fr">Service status</a>
+              </div>
+            </div>
+            <div class="feature-side">
+              <p class="depts-label">6 departments</p>
+              <ul class="depts">
+                <li>Security</li><li>Science</li><li>Medical</li><li>Administration</li><li>MTF</li><li>Class D</li>
+              </ul>
+              <div class="feature-live" data-home-live hidden>
+                <div><b data-k="players">0</b><span>players in game</span></div>
+                <div><b data-k="discord">0</b><span>members on Discord</span></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-visual z17">
+            <img src="/zone17/assets/zone17-logo.svg" alt="Zone-17 &ldquo;Onyx&rdquo; emblem" width="156" height="156" loading="lazy" decoding="async">
+          </div>
+          <div class="card-body">
+            <span class="badge">In the works</span>
+            <h3 class="project-name">Zone-17 &ldquo;Onyx&rdquo;</h3>
+            <p class="project-desc">A research center buried under the rainforest, where anomalies are studied, not just contained. Eight departments, its own intranet, the same accounts as Site-15.</p>
+            <a href="/en/projects/zone-17/" class="link">Discover Zone-17</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-visual sodium" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1"><path d="M12 2.5 4 5.5v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10v-6l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+          </div>
+          <div class="card-body">
+            <span class="badge">In the works</span>
+            <h3 class="project-name">Sodium</h3>
+            <p class="project-desc">An anti-cheat designed for SCP roleplay games on Roblox.</p>
+            <p class="card-meta">Not available yet.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="studio">
+    <div class="wrap">
+      <div class="studio-grid">
+        <div class="studio-text">
+          <h2 class="section-title">The studio</h2>
+          <p>Founded in 2025, Voidline Studio builds Roblox experiences where the story matters as much as the mechanics. We would rather have a consistent world than a pretty shop window: every project starts from solid technical foundations, and the polish comes after.</p>
+          <p>The team is small and works fully online, which lets us decide quickly without lowering our standards. We explain our choices and talk directly with the community, on Roblox, Discord and this website.</p>
+        </div>
+        <ul class="principles">
+          <li>
+            <h3>Foundations first</h3>
+            <p>We build the mechanics and the tech before the scenery. A good system lasts; scenery, much less so.</p>
+          </li>
+          <li>
+            <h3>Regular updates</h3>
+            <p>Instead of long silences, we ship often, listen to community feedback and adjust as we go.</p>
+          </li>
+          <li>
+            <h3>Nothing to hide</h3>
+            <p>Our technical and design choices are explained openly to the community, without marketing spin.</p>
+          </li>
+        </ul>
+      </div>
+
+      <div class="team-head">
+        <h3>The team</h3>
+        <p>The people who move the studio forward every day.</p>
+      </div>
+      <ul class="team" data-team>
+        <li><span class="avatar"><img src="/ressources/equipe/noctyra.webp" alt="" width="56" height="56" loading="lazy"></span><div><strong>Noctyra</strong><span class="role">Owner</span><p>Founded Voidline Studio and sets its course.</p></div></li>
+        <li><span class="avatar"><img src="/ressources/equipe/esta.webp" alt="" width="56" height="56" loading="lazy"></span><div><strong>Esta</strong><span class="role">Administrator, Site-15</span><p>Runs Site-15 and keeps it working smoothly.</p></div></li>
+        <li><span class="avatar"><img src="/ressources/equipe/roman.webp" alt="" width="56" height="56" loading="lazy"></span><div><strong>Roman</strong><span class="role">Administrator, Zone-17</span><p>Runs Zone-17 &ldquo;Onyx&rdquo; and keeps it working smoothly.</p></div></li>
+        <li class="vacant"><span class="avatar"><img src="/ressources/equipe/vacant.webp" alt="" width="56" height="56" loading="lazy"></span><div><strong>Open seat</strong><span class="role">Community Manager</span><p>Handles the studio's social media and communication.</p><a class="propose" href="/postuler/?form=community_manager" hreflang="fr">Apply<span class="sr-only"> as Community Manager (form in French)</span></a></div></li>
+        <li><span class="avatar"><img src="/ressources/equipe/sans_argent.webp" alt="" width="56" height="56" loading="lazy"></span><div><strong>Sans_Argent</strong><span class="role">Developer, Builder</span><p>Builds the sets and buildings of our projects.</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="recrutement">
+    <div class="wrap">
+      <div class="section-head recruit-head">
+        <div>
+          <h2 class="section-title">Join the Site-15 team</h2>
+          <p class="section-intro" data-jobs-intro>Three positions are open right now. You apply with a form, in French.</p>
+        </div>
+        <div class="cast" aria-hidden="true">
+          <img src="/ressources/perso-homme-480.webp" srcset="/ressources/perso-homme-480.webp 1x, /ressources/perso-homme-960.webp 2x" width="282" height="480" alt="" loading="lazy" decoding="async">
+          <img src="/ressources/perso-femme-480.webp" srcset="/ressources/perso-femme-480.webp 1x, /ressources/perso-femme-960.webp 2x" width="374" height="480" alt="" loading="lazy" decoding="async">
+        </div>
+      </div>
+
+      <ul class="jobs" data-jobs>
+        <li>
+          <h3>Moderator</h3>
+          <p>Reliable, often around and at ease with the community? Join the Site-15 moderation team and help us keep a pleasant, respectful and well-organized space.</p>
+          <a href="https://forms.gle/spS6ba4xXnL41GFQ6" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">Apply<span class="sr-only"> as moderator (new tab)</span></a>
+        </li>
+        <li>
+          <h3>Event host</h3>
+          <p>Energy, ideas and a taste for hosting? Run events on Site-15 and keep the community alive.</p>
+          <a href="https://forms.gle/bpkm8AaDmvXhgyM99" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">Apply<span class="sr-only"> as event host (new tab)</span></a>
+        </li>
+        <li>
+          <h3>Community Manager</h3>
+          <p>Social media, announcements and studio communication: spread the word about Site-15 and Zone-17 and make people want to join us.</p>
+          <a href="/postuler/?form=community_manager" class="btn btn-ghost" hreflang="fr">Apply<span class="sr-only"> as Community Manager</span></a>
+        </li>
+      </ul>
+      <p class="jobs-closed" data-jobs-closed>Every application form is on the <a href="/postuler/" hreflang="fr">Apply page</a> (in French).</p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap contact-grid">
+      <div>
+        <h2 class="section-title">Frequently asked questions</h2>
+        <div class="faq">
+          <details>
+            <summary>Is it free?</summary>
+            <p>Yes. Site-15 is free to play on Roblox, and both the Discord server and the intranet are open to every player.</p>
+          </details>
+          <details>
+            <summary>Do I need to apply to play?</summary>
+            <p>No. Class D is the most direct way in. Applications are only for joining the staff: moderation and events.</p>
+          </details>
+          <details>
+            <summary>What does Voidline Studio do?</summary>
+            <p>We build games and tools on Roblox. Our flagship project is Site-15, an SCP roleplay, and we also sell Roblox scripts.</p>
+          </details>
+          <details>
+            <summary>Can I join the studio?</summary>
+            <p>Not right now: studio hiring is closed. The Site-15 team is recruiting though, see the <a href="#recrutement">open positions</a>.</p>
+          </details>
+          <details>
+            <summary>Do I need to speak French?</summary>
+            <p>The roleplay, the Discord and the staff all use French. If you can follow a conversation in French, you are welcome, whatever your level.</p>
+          </details>
+          <details>
+            <summary>The game or the intranet is down, what should I do?</summary>
+            <p>Check the <a href="/statut/" hreflang="fr">status page</a> first: maintenance and incidents are always announced there. Otherwise, open a ticket on the Discord.</p>
+          </details>
+        </div>
+      </div>
+
+      <aside class="discord-panel">
+        <svg class="mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.9A18 18 0 0 0 15.9 3.5c-.2.4-.5.9-.6 1.3a16.7 16.7 0 0 0-5 0c-.2-.4-.4-.9-.6-1.3a18 18 0 0 0-4.4 1.4C2.8 8.6 2.1 12.2 2.4 15.8a18.1 18.1 0 0 0 5.5 2.8c.4-.6.8-1.3 1.1-2a11.6 11.6 0 0 1-1.8-.9l.4-.3a12.9 12.9 0 0 0 10.8 0l.4.3c-.6.3-1.2.6-1.8.9.3.7.7 1.3 1.1 2a18 18 0 0 0 5.5-2.8c.4-4.2-.6-7.7-2.3-10.9ZM9.7 13.6c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7Zm4.6 0c-.8 0-1.5-.8-1.5-1.7s.7-1.7 1.5-1.7 1.5.8 1.5 1.7-.7 1.7-1.5 1.7Z"/></svg>
+        <h2>Another question? Come by the Discord.</h2>
+        <p>Announcements, session openings, applications and tickets: everything goes through the Site-15 Discord.<span data-discord-line hidden> <span class="count" data-k="discord">0</span> members are already there.</span></p>
+        <a class="btn btn-solid" href="https://dsc.gg/site15" target="_blank" rel="noopener noreferrer">Join the Discord<span class="sr-only"> (new tab)</span></a>
+      </aside>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/ressources/voidline-logo-white-96.png" width="20" height="17" alt="" aria-hidden="true">© 2026 Voidline Studio</span>
+    <nav aria-label="Site links">
+      <a href="/" hreflang="fr" lang="fr">Version française</a>
+      <a href="/statut/" hreflang="fr">Status</a>
+      <a href="/postuler/" hreflang="fr">Apply</a>
+      <a href="/cgu/" hreflang="fr">Terms (FR)</a>
+      <a href="/confidentialite/" hreflang="fr">Privacy (FR)</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // En-tête : fond plein après défilement
+  const header = document.querySelector('header');
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 20);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Menu : section en cours de lecture
+  (function () {
+    const links = new Map([...document.querySelectorAll('header nav a[href^="#"]')].map((a) => [a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        links.forEach((a) => a.removeAttribute('aria-current'));
+        const a = links.get(e.target.id);
+        if (a) a.setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    document.querySelectorAll('section[id]').forEach((s) => io.observe(s));
+  })();
+
+  // Horloge de la caméra (heure du visiteur), arrêtée quand l'onglet est caché
+  (function () {
+    const el = document.querySelector('[data-clock]');
+    const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    let timer = null;
+    const tick = () => { const d = new Date(); el.textContent = fmt.format(d); el.dateTime = d.toISOString(); };
+    const start = () => { if (!timer) { tick(); timer = setInterval(tick, 1000); } };
+    const stop = () => { clearInterval(timer); timer = null; };
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    start();
+  })();
+
+  // Site-15 en direct (bot) : écran du haut, carte du projet et bloc Discord.
+  // Tout reste masqué si le bot ne répond pas.
+  (function () {
+    const fmt = new Intl.NumberFormat('en-US');
+    const state = document.querySelector('[data-live-state]');
+    const groups = [document.querySelector('[data-live-stats]'), document.querySelector('[data-home-live]')];
+    const discordLine = document.querySelector('[data-discord-line]');
+    const set = (root, k, v) => root.querySelectorAll('[data-k="' + k + '"]').forEach((el) => { el.textContent = fmt.format(v); });
+
+    fetch('https://site15-bot.onrender.com/api/public/game-live')
+      .then((res) => res.ok ? res.json() : Promise.reject(res.status))
+      .then((d) => {
+        const open = Number(d.servers) > 0;
+        const hasDiscord = d.discordMembers != null;
+        const members = Number(d.discordMembers) || 0;
+
+        state.textContent = open ? 'Site-15 is open' : 'Server closed';
+        state.classList.add(open ? 'on' : 'off');
+
+        groups.forEach((root) => {
+          const p = root.querySelector('[data-k="players"]');
+          if (open) set(root, 'players', Number(d.players) || 0);
+          else p.parentElement.remove();
+          const disc = root.querySelector('[data-k="discord"]');
+          if (hasDiscord) set(root, 'discord', members);
+          else disc.parentElement.remove();
+          root.hidden = !root.querySelector('[data-k]');
+        });
+
+        if (hasDiscord && members > 0) {
+          set(discordLine, 'discord', members);
+          discordLine.hidden = false;
+        }
+      })
+      .catch(() => {});
+  })();
+
+  // Postes de recrutement, gérés par le owner dans la console (onglet
+  // Postes). Le HTML ci-dessus sert de secours si le bot ne répond pas.
+  (function () {
+    const list = document.querySelector('[data-jobs]');
+    const intro = document.querySelector('[data-jobs-intro]');
+    const closedLine = document.querySelector('[data-jobs-closed]');
+    const NUMBERS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+    // Postes connus traduits ; les autres gardent leur titre français.
+    const KNOWN = [
+      [/^mod[ée]rat/i, 'Moderator', 'Reliable, often around and at ease with the community? Join the Site-15 moderation team and help us keep a pleasant, respectful and well-organized space.'],
+      [/^animat/i, 'Event host', 'Energy, ideas and a taste for hosting? Run events on Site-15 and keep the community alive.'],
+      [/^community/i, 'Community Manager', 'Social media, announcements and studio communication: spread the word about Site-15 and Zone-17.'],
+      [/sc[ée]nari/i, 'Writer', 'Write the scenarios and the lore of our projects.'],
+      [/d[ée]velopp/i, 'Developer', 'Build, scripting, VFX or modeling in Roblox Studio.'],
+      [/s[ée]curit/i, 'Security lead', 'Leads the Security department.'],
+      [/ambassad/i, 'Ambassador', 'Represents the studio with partner communities.'],
+    ];
+    const tr = (job) => { const k = KNOWN.find(([re]) => re.test(job.title || '')); return k ? { title: k[1], description: k[2] } : { title: job.title, description: job.description || '' }; };
+    const safeUrl = (u) => typeof u === 'string' && (u.startsWith('https://') || u.startsWith('/postuler/'));
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    };
+    const lowerFirst = (t) => (t.length > 1 && t[1] === t[1].toLowerCase() ? t[0].toLowerCase() + t.slice(1) : t);
+
+    fetch('https://site15-bot.onrender.com/api/public/jobs')
+      .then((res) => res.ok ? res.json() : Promise.reject(res.status))
+      .then(({ jobs }) => {
+        if (!Array.isArray(jobs)) return;
+        const open = jobs.filter((j) => j.status === 'open');
+        const closed = jobs.filter((j) => j.status === 'closed');
+
+        list.replaceChildren(...open.map((job) => {
+          const li = el('li');
+          const t = tr(job);
+          li.append(el('h3', null, t.title), el('p', null, t.description));
+          if (safeUrl(job.applyUrl)) {
+            const a = el('a', 'btn btn-ghost', 'Apply');
+            a.href = job.applyUrl;
+            if (job.external) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+            a.append(el('span', 'sr-only', ` as ${t.title}${job.external ? ' (new tab)' : ''}`));
+            li.append(a);
+          } else {
+            li.append(el('span', 'job-soon', 'Form coming soon'));
+          }
+          return li;
+        }));
+        list.hidden = !open.length;
+
+        const n = open.length;
+        intro.textContent = n === 0
+          ? 'No position is open right now. Openings are announced on the Discord.'
+          : `${NUMBERS[n] || n} position${n > 1 ? 's are' : ' is'} open right now. You apply with a form, in French.`;
+
+        closedLine.replaceChildren();
+        if (closed.length) {
+          closedLine.append(el('strong', null, 'Closed for now:'), ' ');
+          closed.forEach((job, i) => {
+            if (i > 0) closedLine.append(i === closed.length - 1 ? ' and ' : ', ');
+            closedLine.append(tr(job).title.toLowerCase());
+          });
+          closedLine.append('. ');
+        }
+        const link = el('a', null, 'Apply page');
+        link.href = '/postuler/';
+        closedLine.append('Every application form is on the ', link, ' (in French).');
+      })
+      .catch(() => {});
+  })();
+
+  // Équipe, gérée par le owner dans la console (onglet Équipe). Le HTML
+  // ci-dessus sert de secours si le bot ne répond pas.
+  (function () {
+    const list = document.querySelector('[data-team]');
+    const BOT = 'https://site15-bot.onrender.com';
+    // Rôles et descriptions de l'équipe, écrits en français dans la console
+    const ROLE_WORDS = [[/Propriétaire/gi, 'Owner'], [/Administrat(eur|rice)/gi, 'Administrator'], [/Développeu(r|se)/gi, 'Developer'],
+      [/Buildeu(r|se)/gi, 'Builder'], [/Scénariste/gi, 'Writer'], [/Responsable/gi, 'Lead'], [/Modérat(eur|rice)/gi, 'Moderator'], [/Animat(eur|rice)/gi, 'Event host']];
+    const roleEn = (r) => ROLE_WORDS.reduce((t, [re, en]) => t.replace(re, en), String(r || ''));
+    const DESC = {
+      noctyra: 'Founded Voidline Studio and sets its course.',
+      esta: 'Runs Site-15 and keeps it working smoothly.',
+      roman: 'Runs Zone-17 "Onyx" and keeps it working smoothly.',
+      sans_argent: 'Builds the sets and buildings of our projects.',
+      '@community manager': 'Handles the studio\u2019s social media and communication.',
+    };
+    const safeAvatar = (a) => typeof a === 'string' && (/^data:image\/(webp|png|jpeg);base64,/.test(a) || /^\/ressources\/[\w./-]+$/.test(a));
+    const el = (tag, cls, text) => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    };
+
+    // « Se proposer » mène au formulaire du poste de même nom s'il est ouvert,
+    // sinon à la page Postuler.
+    const jobsReq = fetch(BOT + '/api/public/jobs')
+      .then((res) => res.ok ? res.json() : { jobs: [] })
+      .catch(() => ({ jobs: [] }));
+    const applyFor = (jobs, role) => {
+      const key = (role || '').trim().toLowerCase();
+      const job = (jobs || []).find((j) => (j.title || '').trim().toLowerCase() === key && j.applyUrl);
+      const url = job && job.applyUrl;
+      return url && (url.startsWith('/postuler/') || url.startsWith('https://')) ? url : '/postuler/';
+    };
+
+    Promise.all([fetch(BOT + '/api/public/team').then((res) => res.ok ? res.json() : Promise.reject(res.status)), jobsReq])
+      .then(([{ members }, { jobs }]) => {
+        if (!Array.isArray(members) || !members.length) return;
+        list.replaceChildren(...members.map((m) => {
+          const li = el('li', m.vacant ? 'vacant' : null);
+          const av = el('span', 'avatar');
+          const src = m.vacant ? '/ressources/equipe/vacant.webp' : (safeAvatar(m.avatar) ? m.avatar : '');
+          if (src) {
+            const img = el('img');
+            img.src = src; img.alt = ''; img.width = 56; img.height = 56; img.loading = 'lazy';
+            av.append(img);
+          } else {
+            av.textContent = (m.name || '?').trim().charAt(0).toUpperCase() || '?';
+            av.setAttribute('aria-hidden', 'true');
+          }
+          const text = el('div');
+          text.append(el('strong', null, m.vacant ? 'Open seat' : m.name), el('span', 'role', roleEn(m.role)));
+          const d = DESC[(m.name || '').toLowerCase()] || (m.vacant ? DESC['@' + (m.role || '').toLowerCase()] : null);
+          if (d) text.append(el('p', null, d));
+          if (m.vacant) {
+            const a = el('a', 'propose', 'Apply');
+            a.href = applyFor(jobs, m.role);
+            if (a.href.startsWith('https://') && !a.href.startsWith(location.origin)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+            a.append(el('span', 'sr-only', ' as ' + (roleEn(m.role) || 'member') + ' (form in French)'));
+            text.append(a);
+          }
+          li.append(av, text);
+          return li;
+        }));
+        list.style.setProperty('--cols', Math.min(members.length, 5));
+      })
+      .catch(() => {});
+  })();
+</script>
+<script src="/assets/auth-menu.js" defer></script>
+
+</body>
+</html>

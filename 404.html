@@ -13,6 +13,9 @@
     // Liens d'affiliés courts : /r/<code> (parrainage) et /p/<code> (page)
     var r = location.pathname.match(/^\/(r|p)\/([a-z0-9-]{3,24})\/?$/i);
     if (r) location.replace('/' + r[1] + '/?c=' + encodeURIComponent(r[2].toLowerCase()));
+    // Profils joueurs publics : /u/<pseudo Roblox>
+    var u = location.pathname.match(/^\/u\/([A-Za-z0-9_]{3,20})\/?$/);
+    if (u) location.replace('/u/?n=' + encodeURIComponent(u[1].toLowerCase()));
   })();
 </script>
 <title>404 Document introuvable SITE-15</title>

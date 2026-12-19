@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<script src="/assets/gban-guard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profil joueur · Voidline Studio</title>
+<meta name="description" content="Fiche publique d'un joueur de Voidline Studio : département, grade, distinctions et ancienneté.">
+<!-- Les fiches restent hors des moteurs de recherche : elles sont partagées à la main. -->
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://site15-bot.onrender.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="/ressources/voidline.ico" type="image/x-icon">
+<meta name="theme-color" content="#0A0B0E">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="Voidline Studio">
+<meta property="og:image" content="https://voidline-studio.com/ressources/og-voidline.jpg">
+<link rel="stylesheet" href="/assets/vl-base.css">
+<style>
+  .page{ padding:140px 0 100px; }
+  /* En-tête : identité à gauche, ancienneté à droite, bordures partagées */
+  .pf-head{ display:grid; grid-template-columns:1fr 300px; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .pf-head > div{ background:var(--void); }
+  .pf-id{ padding:40px 44px; display:grid; grid-template-columns:auto minmax(0,1fr); gap:28px; align-items:center; }
+  .pf-avatar{ width:112px; height:112px; border-radius:50%; overflow:hidden; background:var(--panel); border:1px solid var(--line); display:flex; align-items:center; justify-content:center;
+    font:600 40px 'Space Grotesk', sans-serif; color:var(--ink-dim); }
+  .pf-avatar img{ width:100%; height:100%; object-fit:cover; }
+  .pf-kicker{ font-size:11px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:8px; }
+  .pf-name{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:clamp(30px, 4vw, 46px); letter-spacing:-0.02em; line-height:1.05; display:flex; align-items:center; gap:12px; flex-wrap:wrap; word-break:break-word; }
+  .pf-ver{ font:600 11px 'Inter', sans-serif; letter-spacing:0.08em; text-transform:uppercase; color:var(--live); border:1px solid rgba(79,216,149,0.4); padding:3px 8px; }
+  .pf-bio{ color:var(--ink-dim); font-size:16px; margin-top:14px; max-width:36em; }
+  .pf-side{ padding:28px; display:flex; flex-direction:column; gap:20px; }
+  .pf-row{ display:flex; flex-direction:column; gap:4px; }
+  .pf-row .k{ font-size:11px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-faint); }
+  .pf-row .v{ font-size:15px; }
+  .pf-row .v small{ display:block; color:var(--ink-faint); font-size:12.5px; }
+  .pf-share{ margin-top:auto; display:flex; gap:1px; background:var(--line); border:1px solid var(--line); }
+  .pf-share button, .pf-share a{ flex:1; background:var(--void); color:var(--ink-dim); border:0; padding:11px 12px; font:500 13px 'Inter', sans-serif; cursor:pointer; text-align:center; }
+  .pf-share button:hover, .pf-share a:hover{ background:var(--panel); color:var(--ink); }
+  /* Installations */
+  .pf-sec{ margin-top:56px; padding:0; border:0; }
+  .pf-sec h2{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:24px; letter-spacing:-0.01em; margin-bottom:16px; display:flex; align-items:center; gap:12px; }
+  .pf-sec h2 .sq{ width:10px; height:10px; display:inline-block; }
+  .pf-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .pf-cell{ background:var(--void); padding:22px 24px; display:flex; flex-direction:column; gap:6px; min-height:132px; }
+  .pf-cell .dept{ font-size:11px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-faint); }
+  .pf-cell .rank{ font-family:'Space Grotesk', sans-serif; font-size:20px; font-weight:600; line-height:1.2; }
+  .pf-cell .cname{ font-size:13.5px; color:var(--ink-dim); margin-top:auto; }
+  .pf-badges{ display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:1px; background:var(--line); border:1px solid var(--line); }
+  .pf-badge{ background:var(--void); padding:16px 18px; display:grid; grid-template-columns:auto minmax(0,1fr); gap:12px; align-items:center; }
+  .pf-badge .ic{ width:38px; height:38px; display:flex; align-items:center; justify-content:center; font-size:19px; border:1px solid var(--c, var(--line)); color:var(--c, var(--ink)); }
+  .pf-badge strong{ display:block; font-size:14px; }
+  .pf-badge small{ display:block; color:var(--ink-faint); font-size:12px; }
+  .pf-empty{ border:1px solid var(--line); padding:22px 24px; color:var(--ink-dim); font-size:14px; }
+  .msg{ border:1px solid var(--line); padding:64px 32px; text-align:center; color:var(--ink-dim); }
+  .msg strong{ display:block; font-family:'Space Grotesk', sans-serif; font-size:24px; color:var(--ink); margin-bottom:8px; }
+  .msg .btn{ margin-top:20px; }
+  .skeleton{ background:linear-gradient(90deg, var(--panel), var(--void-2), var(--panel)); background-size:200% 100%; animation:shimmer 1.4s linear infinite; }
+  @keyframes shimmer{ to{ background-position:-200% 0; } }
+  .toast{ position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--panel); border:1px solid var(--line); padding:12px 18px; font-size:14px; z-index:300; }
+  @media (max-width:900px){ .pf-head{ grid-template-columns:1fr; } }
+  @media (max-width:600px){
+    .page{ padding-top:150px; }
+    .pf-id{ grid-template-columns:1fr; padding:28px 22px; gap:18px; }
+    .pf-avatar{ width:84px; height:84px; font-size:30px; }
+    .pf-side{ padding:22px; }
+  }
+  @media (prefers-reduced-motion: reduce){ .skeleton{ animation:none; } }
+</style>
+</head>
+<body>
+<div class="field"></div>
+<header>
+  <div class="wrap nav-inner">
+    <a href="/" class="wordmark"><img src="/ressources/voidline-logo-white-96.png" width="28" height="24" alt="" aria-hidden="true">Voidline Studio</a>
+    <nav aria-label="Navigation principale">
+      <ul>
+        <li><a href="/">Accueil</a></li>
+        <li><a href="/#projets">Projets</a></li>
+        <li><a href="/articles/">Articles</a></li>
+        <li><a href="/affiliation/">Affiliation</a></li>
+        <li><a href="/statut/">Statut</a></li>
+      </ul>
+    </nav>
+    <div class="auth-menu" id="auth-menu"></div>
+  </div>
+</header>
+<main class="page">
+  <div class="wrap" id="root">
+    <div class="pf-head">
+      <div class="pf-id"><div class="pf-avatar skeleton"></div><div><div class="skeleton" style="height:12px; width:90px; margin-bottom:14px;"></div><div class="skeleton" style="height:42px; width:70%;"></div></div></div>
+      <div class="pf-side"><div class="skeleton" style="height:110px;"></div></div>
+    </div>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span class="brand"><img src="/ressources/voidline-logo-white-96.png" width="20" height="17" alt="" aria-hidden="true">© 2026 Voidline Studio</span>
+    <nav aria-label="Liens du site">
+      <a href="/articles/">Articles</a>
+      <a href="/statut/">Statut</a>
+      <a href="/postuler/">Postuler</a>
+      <a href="/account/">Mon compte</a>
+      <a href="/cgu/">CGU</a>
+      <a href="/confidentialite/">Confidentialité</a>
+    </nav>
+  </div>
+</footer>
+<script>
+(function () {
+  const API = 'https://site15-bot.onrender.com';
+  const header = document.querySelector('header');
+  const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 20);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  const root = document.getElementById('root');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const safeImg = (u) => /^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? u : '';
+  const safeColor = (c) => /^#[0-9a-f]{3,8}$/i.test(String(c || '')) ? c : '';
+  const fmtMonth = (t) => new Date(t).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
+  const fmtDate = (t) => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' });
+  function since(t) {
+    const days = Math.floor((Date.now() - t) / 86400000);
+    if (days < 31) return days <= 1 ? 'depuis hier' : `depuis ${days} jours`;
+    const months = Math.floor(days / 30.44);
+    if (months < 12) return `depuis ${months} mois`;
+    const y = Math.floor(months / 12);
+    const m = months % 12;
+    return `depuis ${y} an${y > 1 ? 's' : ''}${m ? ` et ${m} mois` : ''}`;
+  }
+  function toast(text) {
+    const t = document.createElement('div');
+    t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = text;
+    document.body.append(t);
+    setTimeout(() => t.remove(), 2200);
+  }
+  function message(title, text) {
+    root.innerHTML = `<div class="msg"><strong>${esc(title)}</strong>${esc(text)}<br><a class="btn btn-ghost" href="/account/">Créer mon profil public</a></div>`;
+  }
+
+  // /u/<pseudo> (résolu par 404.html) ou /u/?n=<pseudo>
+  const handle = (new URLSearchParams(location.search).get('n') || '').trim().toLowerCase();
+  if (!/^[a-z0-9_]{3,20}$/.test(handle)) { message('Profil introuvable', 'Ce lien ne mène à aucun profil.'); return; }
+  const pretty = 'https://voidline-studio.com/u/' + handle;
+  if (history.replaceState) history.replaceState(null, '', '/u/' + handle);
+
+  const SITES = [
+    { id: 'site15', name: 'Site-15', color: '#6E76FF', link: '/projets/site-15/' },
+    { id: 'zone17', name: 'Zone-17', color: '#4FD895', link: '/projets/zone-17/' },
+  ];
+
+  fetch(API + '/api/public/profile/' + encodeURIComponent(handle))
+    .then((r) => { if (r.status === 404) throw new Error('404'); if (!r.ok) throw new Error('net'); return r.json(); })
+    .then(({ profile: p }) => {
+      document.title = `${p.username} · Profil joueur · Voidline Studio`;
+      const avatar = safeImg(p.avatar);
+      const top = p.characters[0];
+      const sen = p.seniority || {};
+      // Site-15 et Zone-17 restent séparés : un bloc par installation
+      const bySite = SITES.map((s) => ({ ...s, chars: p.characters.filter((c) => c.site === s.id) })).filter((s) => s.chars.length);
+      root.innerHTML = `
+        <div class="pf-head">
+          <div class="pf-id">
+            <div class="pf-avatar">${avatar ? `<img src="${esc(avatar)}" alt="">` : esc(p.username[0].toUpperCase())}</div>
+            <div>
+              <div class="pf-kicker">Profil joueur${top ? ` · ${esc(top.department)}` : ''}</div>
+              <h1 class="pf-name">${esc(p.username)}${p.verified ? '<span class="pf-ver" title="Compte Roblox vérifié par connexion Roblox">Vérifié</span>' : ''}</h1>
+              ${p.bio ? `<p class="pf-bio">${esc(p.bio)}</p>` : ''}
+            </div>
+          </div>
+          <div class="pf-side">
+            ${sen.discordSince ? `<div class="pf-row"><span class="k">Sur le Discord</span><span class="v">${esc(since(sen.discordSince))}<small>premier jour : ${esc(fmtMonth(sen.discordSince))}</small></span></div>` : ''}
+            ${!sen.discordSince && sen.linkedSince ? `<div class="pf-row"><span class="k">Compte lié</span><span class="v">${esc(since(sen.linkedSince))}<small>premier jour : ${esc(fmtMonth(sen.linkedSince))}</small></span></div>` : ''}
+            <div class="pf-row"><span class="k">Personnages</span><span class="v">${p.characters.length || 'Aucun affiché'}</span></div>
+            <div class="pf-row"><span class="k">Distinctions</span><span class="v">${p.badges.length}</span></div>
+            <div class="pf-share"><button type="button" id="copy">Copier le lien</button><a href="https://dsc.gg/site15" target="_blank" rel="noopener noreferrer">Nous rejoindre</a></div>
+          </div>
+        </div>
+        ${bySite.map((s) => `<section class="pf-sec" aria-label="${esc(s.name)}">
+          <h2><span class="sq" style="background:${s.color}"></span>${esc(s.name)}</h2>
+          <div class="pf-grid">${s.chars.map((c) => `<div class="pf-cell">
+            <span class="dept">${esc(c.department.replace(/^Zone-17 · /, ''))}${c.division ? ` · ${esc(c.division)}` : ''}</span>
+            <span class="rank">${esc(c.rank || 'Sans grade')}</span>
+            <span class="cname">${esc(c.name)}</span>
+          </div>`).join('')}</div>
+        </section>`).join('')}
+        ${!bySite.length ? '<section class="pf-sec"><h2>Personnages</h2><div class="pf-empty">Ce joueur n\'affiche aucun personnage pour le moment.</div></section>' : ''}
+        ${p.badges.length ? `<section class="pf-sec" aria-label="Distinctions">
+          <h2>Distinctions</h2>
+          <div class="pf-badges">${p.badges.map((b) => `<div class="pf-badge" style="--c:${safeColor(b.color) || 'var(--line)'}">
+            <span class="ic" aria-hidden="true">${esc(b.icon || '★')}</span>
+            <span><strong>${esc(b.name)}</strong><small>${esc(b.department)}${b.at ? ` · ${esc(fmtDate(b.at))}` : ''}</small></span>
+          </div>`).join('')}</div>
+        </section>` : ''}
+      `;
+      document.getElementById('copy').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(pretty); toast('Lien copié.'); } catch (e) { toast(pretty); }
+      });
+    })
+    .catch((e) => {
+      if (e.message === '404') message('Profil introuvable', "Ce joueur n'a pas de profil public, ou l'a désactivé.");
+      else { root.innerHTML = '<div class="msg"><strong>Profil indisponible</strong>Impossible de joindre le serveur pour le moment. Réessaie dans un instant.</div>'; }
+    });
+})();
+</script>
+<script src="/assets/auth-menu.js" defer></script>
+</body>
+</html>

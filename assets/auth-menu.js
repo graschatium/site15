@@ -9,6 +9,7 @@
 
   const container = document.getElementById('auth-menu');
   if (!container) return;
+  const EN = document.documentElement.lang === 'en';
 
   // ---------------------------------------------------------------------
   // Gestion du token (remplace le cookie de session cross-site, bloqué par
@@ -66,7 +67,7 @@
   function renderLoggedOut() {
     container.innerHTML = `
       <a class="auth-login-btn" href="${API_BASE}/auth/discord/login">
-        ${icon('discord')} Connexion
+        ${icon('discord')} ${EN ? 'Sign in' : 'Connexion'}
       </a>
     `;
   }
@@ -83,11 +84,11 @@
         ${icon('caret')}
       </button>
       <div class="auth-dropdown" role="menu">
-        <a href="/account/" role="menuitem">${icon('user')} Mon compte</a>
-        <a href="/rp/" role="menuitem">${icon('department')} Département</a>
+        <a href="/account/" role="menuitem">${icon('user')} ${EN ? 'My account' : 'Mon compte'}</a>
+        <a href="/rp/" role="menuitem">${icon('department')} ${EN ? 'Department' : 'Département'}</a>
         <div id="auth-admin-slot"></div>
         <hr>
-        <button class="danger" id="auth-logout" type="button" role="menuitem">${icon('logout')} Se déconnecter</button>
+        <button class="danger" id="auth-logout" type="button" role="menuitem">${icon('logout')} ${EN ? 'Sign out' : 'Se déconnecter'}</button>
       </div>
     `;
 

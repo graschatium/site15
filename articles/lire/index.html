@@ -95,6 +95,41 @@
   @keyframes shimmer{ to{ background-position:-200% 0; } }
   .toast{ position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--panel); border:1px solid var(--line); padding:12px 18px; font-size:14px; z-index:300; }
 
+  /* Sondages (dans le texte) et réactions (fin d'article) */
+  .prose .poll{ border:1px solid var(--line); background:var(--void-2); margin-top:2em; }
+  .prose .poll + *{ margin-top:2em; }
+  .poll-q{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:19px; color:var(--ink); padding:18px 22px 16px; border-bottom:1px solid var(--line); display:flex; gap:12px; align-items:baseline; }
+  .poll-q::before{ content:'Sondage'; font:600 10.5px 'Inter', sans-serif; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent-2, #A78BFA); flex-shrink:0; }
+  .prose .poll-opts{ list-style:none; padding:0; margin:0; display:grid; gap:1px; background:var(--line); }
+  .prose .poll-opts li{ margin:0; background:var(--void); }
+  .poll-opt{ position:relative; width:100%; display:flex; align-items:center; gap:14px; padding:14px 22px; background:transparent; border:0; color:var(--ink); font:500 15px/1.4 'Inter', sans-serif; text-align:left; cursor:pointer; }
+  .poll-opt:hover, .poll-opt:focus-visible{ background:var(--panel); outline:none; }
+  .poll-opt:focus-visible{ box-shadow:inset 0 0 0 1px var(--accent); }
+  .poll-opt .bar{ position:absolute; inset:0 auto 0 0; background:rgba(110,118,255,0.13); width:0; transition:width .5s ease; pointer-events:none; }
+  .poll-opt.mine .bar{ background:rgba(110,118,255,0.26); }
+  .poll-opt .box{ width:14px; height:14px; border:1px solid var(--ink-faint); flex-shrink:0; position:relative; }
+  .poll-opt.mine .box{ border-color:var(--accent); background:var(--accent); }
+  .poll-opt .txt{ position:relative; flex:1; }
+  .poll-opt .pct{ position:relative; font-variant-numeric:tabular-nums; color:var(--ink-dim); font-size:14px; }
+  .poll-foot{ display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:11px 22px; border-top:1px solid var(--line); font-size:13px; color:var(--ink-faint); }
+  .poll-foot a{ color:#B3B8FF; border:0; }
+  .react{ max-width:720px; margin:64px auto 0; border:1px solid var(--line); }
+  .react-head{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; padding:16px 22px; border-bottom:1px solid var(--line); }
+  .react-head strong{ font-family:'Space Grotesk', sans-serif; font-size:17px; font-weight:600; }
+  .react-head span{ font-size:13px; color:var(--ink-faint); }
+  .react-head a{ color:#B3B8FF; }
+  .react-row{ display:grid; grid-template-columns:repeat(5, 1fr); gap:1px; background:var(--line); }
+  .react-btn{ background:var(--void); border:0; color:var(--ink-dim); padding:16px 8px 14px; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; font:500 12.5px 'Inter', sans-serif; }
+  .react-btn .e{ font-size:24px; line-height:1; filter:grayscale(0.35); transition:transform .15s ease, filter .15s ease; }
+  .react-btn .n{ font-variant-numeric:tabular-nums; font-size:14px; color:var(--ink); font-weight:600; }
+  .react-btn:hover, .react-btn:focus-visible{ background:var(--panel); outline:none; }
+  .react-btn:focus-visible{ box-shadow:inset 0 0 0 1px var(--accent); }
+  .react-btn:hover .e{ transform:translateY(-2px); filter:none; }
+  .react-btn[aria-pressed="true"]{ background:var(--accent-soft, rgba(110,118,255,0.10)); color:var(--ink); box-shadow:inset 0 -2px 0 var(--accent); }
+  .react-btn[aria-pressed="true"] .e{ filter:none; }
+  .react-btn[disabled]{ cursor:progress; }
+  @media (max-width:520px){ .react-btn .l{ display:none; } .poll-q{ flex-direction:column; gap:6px; } }
+  @media (prefers-reduced-motion: reduce){ .poll-opt .bar, .react-btn .e{ transition:none; } }
   @media (max-width:980px){
     .art-head{ grid-template-columns:1fr; }
     .side-actions{ margin-top:4px; }
@@ -194,6 +229,107 @@
     setMeta('robots', 'noindex');
   }
 
+
+  // ---------------------------------------------------------------
+  // Réactions et sondages : lecture libre, action après connexion Discord.
+  // ---------------------------------------------------------------
+  function token() {
+    return new URLSearchParams(location.search).get('token') || localStorage.getItem('vs_token') || '';
+  }
+  function loginUrl(hash) {
+    return API + '/auth/discord/login?return_to=' + encodeURIComponent('/articles/lire/?a=' + encodeURIComponent(slug) + (hash || ''));
+  }
+  async function api(path, body) {
+    const t = token();
+    const r = await fetch(API + path, {
+      method: body ? 'POST' : 'GET',
+      headers: Object.assign({}, body ? { 'Content-Type': 'application/json' } : {}, t ? { Authorization: 'Bearer ' + t } : {}),
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (r.status === 401) { const e = new Error('auth'); e.auth = true; throw e; }
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'net');
+    return r.json();
+  }
+  function initEngagement(articleSlug) {
+    const box = document.getElementById('reactions');
+    const polls = [...document.querySelectorAll('.prose .poll')];
+    let state = null;
+    let busy = false;
+    const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+
+    function renderReactions() {
+      if (!state) return;
+      const total = state.reactions.reduce((s, r) => s + r.count, 0);
+      box.hidden = false;
+      box.innerHTML = `
+        <div class="react-head"><strong>Ton avis sur cet article</strong>
+          <span>${state.signedIn ? (total ? plural(total, 'réaction') : 'Sois le premier à réagir') : `<a href="${esc(loginUrl('#reactions'))}">Connecte-toi avec Discord</a> pour réagir`}</span></div>
+        <div class="react-row">${state.reactions.map((r) => {
+          const on = state.mine.includes(r.key);
+          return `<button type="button" class="react-btn" data-k="${esc(r.key)}" aria-pressed="${on}" aria-label="${esc(r.label)} : ${r.count}" title="${esc(r.label)}">
+            <span class="e" aria-hidden="true">${r.emoji}</span><span class="n">${r.count}</span><span class="l">${esc(r.label)}</span></button>`;
+        }).join('')}</div>`;
+      box.querySelectorAll('.react-btn').forEach((b) => b.addEventListener('click', () => react(b.dataset.k)));
+    }
+
+    function renderPoll(el) {
+      const p = state && state.polls[+el.dataset.poll];
+      if (!p) return;
+      const voted = p.mine !== null && p.mine !== undefined;
+      const ol = el.querySelector('.poll-opts');
+      // Le texte de chaque option vient du HTML rendu par le bot (déjà sûr)
+      const labels = [...ol.querySelectorAll('li')].map((li) => li.querySelector('.txt') ? li.querySelector('.txt').innerHTML : li.innerHTML);
+      ol.innerHTML = p.options.map((o, i) => {
+        const pct = p.total ? Math.round((o.count / p.total) * 100) : 0;
+        return `<li><button type="button" class="poll-opt${p.mine === i ? ' mine' : ''}" data-o="${i}" aria-pressed="${p.mine === i}">
+          <span class="bar" style="width:${voted ? pct : 0}%"></span><span class="box" aria-hidden="true"></span>
+          <span class="txt">${labels[i] !== undefined ? labels[i] : esc(o.text)}</span>${voted ? `<span class="pct">${pct} %</span>` : ''}</button></li>`;
+      }).join('');
+      let foot = el.querySelector('.poll-foot');
+      if (!foot) { foot = document.createElement('div'); foot.className = 'poll-foot'; el.append(foot); }
+      foot.innerHTML = `<span>${plural(p.total, 'vote')}</span><span>${!state.signedIn
+        ? `<a href="${esc(loginUrl(''))}">Connecte-toi avec Discord</a> pour voter`
+        : voted ? 'Tu peux changer ton vote à tout moment' : 'Les résultats s’affichent après ton vote'}</span>`;
+      ol.querySelectorAll('.poll-opt').forEach((b) => b.addEventListener('click', () => vote(+el.dataset.poll, +b.dataset.o)));
+    }
+    const renderAll = () => { renderReactions(); polls.forEach(renderPoll); };
+
+    async function react(key) {
+      if (busy) return;
+      if (!state.signedIn) { location.href = loginUrl('#reactions'); return; }
+      busy = true;
+      // Affichage immédiat, corrigé par la réponse du serveur
+      const r = state.reactions.find((x) => x.key === key);
+      const on = state.mine.includes(key);
+      r.count += on ? -1 : 1;
+      state.mine = on ? state.mine.filter((k) => k !== key) : state.mine.concat(key);
+      renderReactions();
+      try { state = await api('/api/articles/' + encodeURIComponent(articleSlug) + '/reactions', { key }); }
+      catch (e) { if (e.auth) { location.href = loginUrl('#reactions'); return; } toast('Réaction non enregistrée, réessaie.'); }
+      busy = false;
+      renderAll();
+    }
+    async function vote(n, option) {
+      if (busy) return;
+      if (!state.signedIn) { location.href = loginUrl(''); return; }
+      if (state.polls[n].mine === option) return;
+      busy = true;
+      try { state = await api('/api/articles/' + encodeURIComponent(articleSlug) + '/polls/' + n, { option }); }
+      catch (e) { if (e.auth) { location.href = loginUrl(''); return; } toast('Vote non enregistré, réessaie.'); }
+      busy = false;
+      renderAll();
+    }
+
+    api('/api/public/articles/' + encodeURIComponent(articleSlug) + '/engagement')
+      .catch((e) => (e.auth ? fetch(API + '/api/public/articles/' + encodeURIComponent(articleSlug) + '/engagement').then((r) => r.json()) : null))
+      .then((data) => {
+        if (!data || !data.reactions) return;
+        state = data;
+        renderAll();
+        if (location.hash === '#reactions') box.scrollIntoView({ block: 'center' });
+      })
+      .catch(() => {});
+  }
   if (!slug) { notFound('Article introuvable', "Ce lien ne mène à aucun article."); return; }
 
   fetch(API + '/api/public/articles/' + encodeURIComponent(slug))
@@ -245,6 +381,7 @@
           ${cover ? `<div class="art-cover"><img src="${esc(cover)}" alt="" fetchpriority="high"></div>` : ''}
           <div class="prose">${a.html}</div>
         </article>
+        <div class="react" id="reactions" role="region" aria-label="Réactions" hidden></div>
         <div class="end">
           <div><strong>Une réaction, une question ?</strong><p>${a.discussionUrl ? "L'article a son fil sur notre Discord : viens en parler avec l'équipe et la communauté." : "Rejoins notre Discord pour en parler avec l'équipe et la communauté."}</p></div>
           <a class="btn btn-solid" href="${esc(a.discussionUrl || 'https://dsc.gg/site15')}" target="_blank" rel="noopener noreferrer">${ICON.discord}${a.discussionUrl ? 'Ouvrir le fil' : 'Rejoindre le Discord'}</a>
@@ -258,6 +395,7 @@
         </section>` : ''}
       `;
 
+      initEngagement(a.slug);
       // Le lien copié a son aperçu (titre, image) sur Discord et les réseaux.
       const share = a.shareUrl || url;
       document.getElementById('copy').addEventListener('click', async () => {
