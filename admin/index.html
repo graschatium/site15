@@ -1072,6 +1072,117 @@
   .article-prose .video{ aspect-ratio:16 / 9; border:1px solid var(--line); }
   .article-prose .video iframe{ width:100%; height:100%; border:0; }
   @media (max-width:1100px){ .art-editor{ grid-template-columns:1fr !important; } .art-editor .art-write, .art-editor .art-preview-card{ display:block !important; } .art-preview-card{ position:static; max-height:none; } }
+  /* =================================================================
+     Style carré (dernière couche, comme le reste du site) : angles droits,
+     blocs en cellules qui partagent leurs bordures, couleurs pleines, pas
+     de lueur ni de dégradé. Seuls les avatars et les pastilles d'état
+     restent ronds ; l'aperçu Discord garde le look de Discord.
+     ================================================================= */
+  :root{
+    --void:#0A0B0E; --void-2:#101218; --panel:#14161D; --panel-raised:#191C25;
+    --line:#2A2D38; --line-soft:#20232C;
+    --accent:#6E76FF; --accent-2:#B3B8FF; --accent-soft:rgba(110,118,255,0.12);
+    --accent-grad:#6E76FF;
+    --ink:#ECEDF1; --ink-dim:#9297A8; --ink-faint:#7A8092;
+    --radius:0; --shadow:none;
+  }
+  *:not(.dc, .dc *), *:not(.dc, .dc *)::before, *:not(.dc, .dc *)::after{ border-radius:0 !important; }
+  .auth-avatar, .auth-avatar img, .live-dot, .viz-tip i, .rf-dot, .sidebar-footer .mono::before,
+  [style*="border-radius:50%"], [style*="border-radius:50%"] img, .ap-card-foot .av{ border-radius:50% !important; }
+  *::-webkit-scrollbar-thumb{ border-radius:0 !important; }
+
+  /* Fond : la grille carrée du site, sans halos colorés */
+  .field-texture{ background:radial-gradient(900px 620px at 76% -8%, rgba(110,118,255,0.10), transparent 62%), var(--void) !important; }
+
+  /* Rien ne flotte : pas d'ombre portée, pas de flou, pas de soulèvement */
+  .card, .subsection, .builder-section, .viz-card, .live-stat, .stats-tile, .live-server, .live-events, .cr-card,
+  table, .empty-row, .toast, .console-message-inner, .cmdk, .lay-dlg, .auth-dropdown, .head-btn, .page-clock{
+    box-shadow:none !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important;
+  }
+  .cr-card:hover, .btn:hover{ transform:none !important; }
+  .cr-card::after{ background:var(--accent) !important; }
+  .live-stat .v, .stats-tile .v, .console-header h1{ background:none !important; -webkit-background-clip:border-box !important; background-clip:border-box !important; color:var(--ink) !important; }
+  .console-header h1{ font-family:'Space Grotesk', sans-serif; font-weight:600; letter-spacing:-0.02em; }
+
+  /* En-tête du site */
+  header{ background:rgba(10,11,14,0.85) !important; border-bottom:1px solid var(--line) !important; }
+  .wordmark{ font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:16px; letter-spacing:0; text-transform:none; }
+
+  /* Barre latérale : une colonne pleine, onglets en lignes */
+  .sidebar{ background:var(--void) !important; border-right:1px solid var(--line); }
+  .sidebar-brand .brand-dot{ background:var(--accent) !important; box-shadow:none !important; }
+  .clearance-card{ background:var(--panel) !important; border:1px solid var(--line) !important; }
+  .clearance-badge{ background:var(--accent-soft) !important; border:1px solid rgba(110,118,255,0.35) !important; color:var(--accent-2) !important; }
+  .nav-group{ gap:0 !important; }
+  .nav-item{ border:1px solid transparent; }
+  .nav-item:hover{ background:var(--panel) !important; }
+  .nav-item.active{ background:var(--panel) !important; box-shadow:inset 2px 0 0 var(--accent) !important; border-color:var(--line); color:var(--ink); }
+  .nav-item.active::before{ display:none !important; }
+  .nav-item.active svg{ color:var(--accent) !important; }
+  .sidebar-footer .mono::before{ box-shadow:none !important; }
+  .console.layout-haut .nav-item.active{ box-shadow:inset 0 -2px 0 var(--accent) !important; }
+
+  /* En-tête de page */
+  .console-header{ border-bottom:1px solid var(--line) !important; }
+  .console-header .page-icon{ background:var(--panel) !important; border:1px solid var(--line) !important; color:var(--accent) !important; box-shadow:inset 0 -2px 0 var(--accent) !important; }
+  .console-header .page-clock, .head-btn{ background:var(--void) !important; }
+  .head-btn:hover{ border-color:var(--accent) !important; }
+
+  /* Boutons : à plat, comme sur le site */
+  .btn{ background:var(--accent) !important; color:#0A0B0E !important; box-shadow:none !important; filter:none !important; border:1px solid var(--accent) !important; font-weight:600; }
+  .btn:hover{ background:#8A91FF !important; border-color:#8A91FF !important; }
+  .btn.ghost{ background:var(--void) !important; color:var(--ink) !important; border-color:var(--line) !important; }
+  .btn.ghost:hover{ border-color:var(--accent) !important; color:var(--accent-2) !important; background:var(--void) !important; }
+  .btn.danger{ background:var(--void) !important; color:#F0828A !important; border-color:rgba(240,82,90,0.4) !important; }
+  .btn.danger:hover{ background:rgba(240,82,90,0.10) !important; border-color:#F0525A !important; }
+  .btn[disabled]{ opacity:0.5; }
+  .toggle-btn.active{ background:var(--accent) !important; box-shadow:none !important; }
+  .view-toggle{ gap:1px !important; padding:0 !important; background:var(--line) !important; border:1px solid var(--line) !important; }
+  .view-toggle .toggle-btn{ background:var(--void); }
+  .view-toggle .toggle-btn.active{ background:var(--panel) !important; color:var(--ink) !important; box-shadow:inset 0 -2px 0 var(--accent) !important; }
+
+  /* Champs */
+  select, input, textarea{ background:var(--void) !important; border:1px solid var(--line) !important; }
+  select:focus, input:focus, textarea:focus{ border-color:var(--accent) !important; box-shadow:none !important; }
+  .art-title-input, .art-summary-input{ border:0 !important; border-bottom:1px solid var(--line) !important; background:transparent !important; }
+  .art-summary-input{ border-bottom:0 !important; }
+  input[type="checkbox"], input[type="radio"]{ accent-color:var(--accent); }
+
+  /* Surfaces : cellules à bordure fine */
+  .card, .subsection, .builder-section, .viz-card, .live-stat, .stats-tile, .live-server, .live-events, .cr-card{ background:var(--void) !important; border:1px solid var(--line) !important; }
+  .empty-row{ background:var(--void) !important; border:1px dashed var(--line) !important; }
+  .art-editor > .card, .aff-review > *{ border:0 !important; }
+  .record-block-head .count{ background:var(--panel) !important; border:1px solid var(--line) !important; color:var(--ink-dim) !important; }
+
+  /* Rangées de tuiles = une grille de cellules qui partagent leurs bordures */
+  .live-stats, .stats-tiles, .cr-grid, .live-teams, .lay-opts, .org{ gap:1px !important; background:var(--line); border:1px solid var(--line); }
+  .live-stats > *, .stats-tiles > *, .cr-grid > *, .lay-opts > *, .org > *{ border:0 !important; background:var(--void) !important; }
+  .live-teams{ margin:0 18px 18px; padding:0 !important; }
+  .live-teams > *{ border:0 !important; background:var(--void-2) !important; }
+
+  /* Tableaux : grille nette */
+  table{ background:var(--void) !important; border:1px solid var(--line) !important; border-collapse:collapse !important; }
+  thead th{ background:var(--panel) !important; backdrop-filter:none !important; border-bottom:1px solid var(--line) !important; }
+  td, th{ border-bottom:1px solid var(--line-soft); }
+  tbody tr:nth-child(even){ background:transparent !important; }
+  tbody tr:hover{ background:var(--void-2) !important; }
+
+  /* Pastilles et étiquettes : rectangles bordés */
+  .status-pill, .sn-type, .sn-state, .live-chip, .crd-ovr-tag, .tag, .badge{ border-radius:0 !important; }
+  .live-code{ border:1px solid currentColor; }
+  .live-event{ border-left-width:2px !important; background:var(--void-2) !important; }
+
+  /* Fenêtres, menus, infobulles */
+  .toast{ background:var(--panel) !important; border:1px solid var(--line) !important; border-left:2px solid var(--accent) !important; }
+  .toast.error{ border-left-color:var(--bad, #F0525A) !important; }
+  .toast.success{ border-left-color:var(--good, #4FD895) !important; }
+  .cmdk, .lay-dlg{ background:var(--panel) !important; border:1px solid var(--line) !important; }
+  .cmdk-list li[aria-selected="true"], .cmdk-list li.active, .cmdk-list li:hover{ background:var(--void-2) !important; box-shadow:inset 2px 0 0 var(--accent); }
+  .lay-opt:has(input:checked){ background:var(--panel) !important; box-shadow:inset 0 -2px 0 var(--accent) !important; }
+  .auth-dropdown{ background:var(--panel) !important; }
+  .auth-btn{ border-color:var(--line) !important; }
+  .viz-tip{ background:var(--panel) !important; }
+  .console-message-inner{ background:var(--void) !important; border:1px solid var(--line) !important; }
 </style>
 </head>
 <body>
@@ -1081,8 +1192,8 @@
 <header>
   <div class="wrap nav-inner">
     <a href="/" class="wordmark">
-      <img src="/ressources/voidline-logo-white.png" class="logo-mark" alt="" aria-hidden="true" />
-      VOIDLINE STUDIO
+      <img src="/ressources/voidline-logo-white-96.png" class="logo-mark" width="28" height="24" alt="" aria-hidden="true" />
+      Voidline Studio
     </a>
     <nav>
       <ul>
