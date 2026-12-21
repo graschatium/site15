@@ -1,0 +1,87 @@
+/* Programme affilié : animations des boutons (style carré, aucun arrondi).
+   Chargé après le <style> de /affiliation/ et /affiliation/espace/. */
+
+/* ---------- Base : soulèvement avec ombre portée carrée ---------- */
+.btn{
+  position:relative; overflow:hidden; isolation:isolate; border-radius:0;
+  transition:background .2s ease, border-color .2s ease, color .2s ease,
+             transform .18s cubic-bezier(.2,.7,.3,1), box-shadow .18s cubic-bezier(.2,.7,.3,1);
+}
+.btn:hover{ transform:translate(-2px, -2px); }
+.btn-solid:hover{ box-shadow:3px 3px 0 #3A3F9E; }
+.btn-ghost:hover{ box-shadow:3px 3px 0 rgba(110,118,255,0.45); }
+.btn:active{ transform:translate(0, 0); box-shadow:0 0 0 transparent; transition-duration:.06s; }
+.btn:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
+
+/* ---------- Plein : reflet qui balaie le bouton ---------- */
+.btn-solid::after{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.42) 50%, transparent 70%);
+  transform:translateX(-120%);
+}
+.btn-solid:hover::after{ transform:translateX(120%); transition:transform .65s ease; }
+
+/* ---------- Contour : remplissage depuis la gauche ---------- */
+.btn-ghost::before{
+  content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:rgba(110,118,255,0.14);
+  transform:scaleX(0); transform-origin:left center;
+  transition:transform .35s cubic-bezier(.2,.7,.3,1);
+}
+.btn-ghost:hover::before{ transform:scaleX(1); }
+
+/* Flèche sur les boutons qui mènent au formulaire (cartes des parcours) */
+.btn-ghost[data-pick]::after{
+  content:'\2192'; display:inline-block; margin-left:2px;
+  transition:transform .25s cubic-bezier(.2,.7,.3,1);
+}
+.btn-ghost[data-pick]:hover::after{ transform:translateX(5px); }
+
+/* ---------- Envoi en cours : bandes qui défilent ---------- */
+.btn[disabled], .btn[aria-busy="true"]{
+  transform:none; box-shadow:none; cursor:progress;
+  background-image:repeating-linear-gradient(45deg, rgba(255,255,255,0.20) 0 8px, transparent 8px 16px);
+  background-size:22.63px 22.63px;
+  animation:affil-busy .6s linear infinite;
+}
+.btn[disabled]::after, .btn[disabled]::before{ display:none; }
+@keyframes affil-busy{ to{ background-position:22.63px 0; } }
+
+/* ---------- Confirmation (lien copié, etc.) ---------- */
+.btn.is-done{
+  background:#4FD895; border-color:#4FD895; color:#0A0B0E;
+  animation:affil-pop .32s cubic-bezier(.2,.9,.3,1.3);
+}
+.btn.is-done::after, .btn.is-done::before{ display:none; }
+@keyframes affil-pop{ 0%{ transform:scale(.94); } 60%{ transform:scale(1.04); } 100%{ transform:scale(1); } }
+
+/* ---------- Boutons texte : soulignement qui se dessine ---------- */
+.textbtn{
+  background:linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition:color .2s ease, border-color .2s ease, background-size .3s cubic-bezier(.2,.7,.3,1);
+}
+.textbtn:hover{ background-size:100% 1px; }
+.textbtn:active{ transform:translateY(1px); }
+
+/* ---------- Choix du type de demande ---------- */
+.kind{ transition:background .2s ease, box-shadow .25s cubic-bezier(.2,.7,.3,1); }
+.kind strong{ transition:transform .25s cubic-bezier(.2,.7,.3,1), color .2s ease; }
+.kind:hover strong{ transform:translateX(3px); }
+.kind:has(input:checked) strong{ transform:translateX(3px); color:#C9CCFF; }
+.kind::before{ transition:border-color .2s ease, background-color .2s ease; }
+.kind:has(input:checked)::before{ animation:affil-tick .3s cubic-bezier(.2,.9,.3,1.4); }
+@keyframes affil-tick{ 0%{ transform:scale(.5); } 70%{ transform:scale(1.2); } 100%{ transform:scale(1); } }
+
+/* ---------- Puces de réponse ---------- */
+.chip span{ transition:border-color .2s ease, color .2s ease, background .2s ease, transform .18s cubic-bezier(.2,.7,.3,1); }
+.chip:hover span{ transform:translateY(-2px); }
+.chip input:checked + span{ animation:affil-pop .28s cubic-bezier(.2,.9,.3,1.3); }
+
+/* ---------- Mouvement réduit : on garde les couleurs, pas les mouvements ---------- */
+@media (prefers-reduced-motion: reduce){
+  .btn, .btn:hover, .btn:active, .chip:hover span, .kind:hover strong, .kind:has(input:checked) strong{ transform:none; }
+  .btn-solid::after, .btn-ghost[data-pick]::after{ transition:none; }
+  .btn-solid:hover::after{ transform:translateX(-120%); }
+  .btn-ghost::before{ transition:none; }
+  .btn[disabled], .btn.is-done, .kind:has(input:checked)::before, .chip input:checked + span{ animation:none; }
+}

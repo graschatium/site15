@@ -395,6 +395,7 @@
     .codeform .linkrow{ flex-wrap:nowrap; }
   }
 </style>
+<link rel="stylesheet" href="/assets/affil-buttons.css">
 </head>
 <body>
 
@@ -492,7 +493,9 @@
         const ta = el('textarea', { style: 'position:fixed;opacity:0' }); ta.value = text; document.body.append(ta); ta.select();
         document.execCommand('copy'); ta.remove();
       }
-      const old = btn.textContent; btn.textContent = 'Copié'; setTimeout(() => { btn.textContent = old; }, 1600);
+      if (btn.classList.contains('is-done')) return;
+      const old = btn.textContent; btn.textContent = 'Copié'; btn.classList.add('is-done');
+      setTimeout(() => { btn.textContent = old; btn.classList.remove('is-done'); }, 1600);
     }
 
     const loginUrl = () => `${API}/auth/discord/login?return_to=${encodeURIComponent('/affiliation/espace/')}`;
