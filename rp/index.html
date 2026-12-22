@@ -623,7 +623,8 @@
     nav a:not(.auth-menu):not(.current){ display:none; }
   }
 </style>
-<link rel="stylesheet" href="/rp/upgrades.css?v=20261222c">
+<link rel="stylesheet" href="/rp/upgrades.css?v=20261222e">
+<link rel="stylesheet" href="/rp/evaluations.css?v=20261222e">
 <link rel="stylesheet" href="/rp/zone17-theme.css">
 </head>
 <body>
@@ -659,6 +660,7 @@
 <script src="/rp/zone17.js"></script>
 <script src="/rp/upgrades.js?v=20261222c"></script>
 <script src="/rp/upgrades-depts.js?v=20261222c"></script>
+<script src="/rp/evaluations.js?v=20261222e"></script>
 <script>
   const API_BASE = 'https://site15-bot.onrender.com';
   const TOKEN_KEY = 'vs_token';
@@ -708,7 +710,10 @@
     });
     if (res.status === 204) return null;
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || `Erreur ${res.status}`);
+    if (!res.ok) {
+      if (data.error === 'under_evaluation') window.EVAL?.onBlocked(data.restriction);
+      throw Object.assign(new Error(data.error || `Erreur ${res.status}`), { status: res.status, detail: data.detail });
+    }
     return data;
   }
 
@@ -1089,6 +1094,7 @@
       card.addEventListener('click', () => window.FIM?.renderPortal(mainRoot, renderTopChoice));
       if (grid && window.FIM) grid.appendChild(card);
     }
+    window.EVAL?.menuCard(mainRoot.querySelector('.topchoice-grid'), openEvaluations);
     document.getElementById('topchoice-directory').addEventListener('click', () => {
       window.open(`/rp/annuaire/?token=${encodeURIComponent(getToken() || '')}`, '_blank');
     });
@@ -1099,6 +1105,12 @@
       window.open('/rp/stats/', '_blank');
     });
 
+  }
+
+  // Plateforme d'évaluation (rp/evaluations.js), transversale à Site-15.
+  function openEvaluations() {
+    adminOverrideDeptId = null;
+    window.EVAL.open(mainRoot, renderTopChoice);
   }
 
   // -----------------------------------------------------------------
@@ -1778,7 +1790,7 @@
                             </td>
                             <td><button class="btn danger small rp-agent-remove-btn" data-agent-id="${escapeHtml(a.id)}">Retirer</button></td>`
                           : '';
-                        return `<tr><td>${escapeHtml(a.name || '-')}${isZ17() ? ` ${z17Accred(window.Z17APP?.accreditationOf(deptId, a.rank))}` : ''}</td>${rankCell}${agents.some((x) => x.division) ? `<td>${escapeHtml(a.division || '-')}</td>` : ''}${statusCell}</tr>`;
+                        return `<tr data-username="${escapeHtml(a.username || '')}"><td>${escapeHtml(a.name || '-')}${isZ17() ? ` ${z17Accred(window.Z17APP?.accreditationOf(deptId, a.rank))}` : ''}</td>${rankCell}${agents.some((x) => x.division) ? `<td>${escapeHtml(a.division || '-')}</td>` : ''}${statusCell}</tr>`;
                       })
                       .join('')}
                   </tbody>
@@ -5503,7 +5515,7 @@
     const deep = atHub ? readDeepLink() : null;
     if (!context.hasAnyAccess) {
       // Lien direct portail / évaluation / formation : le portail gère seul les droits.
-      if (deep && window.FIM) { window.FIM.renderPortal(mainRoot, null, deep); return; }
+      if (deep && !deep.evaluations && window.FIM) { window.FIM.renderPortal(mainRoot, null, deep); return; }
       // Membre ERI sans personnage : il garde l'accès à son Espace ERI (rp/fim.js).
       const eri = await window.FIM?.checkEri();
       if (eri) { window.FIM.renderEriSpace(mainRoot, eri, null); return; }
@@ -5514,6 +5526,7 @@
       return;
     }
 
+    if (deep?.evaluations && window.EVAL) { openEvaluations(); return; }
     if (deep && openDeepLink(deep)) return;
     // Lien direct intranet (#d=…&t=…&i=…, rp/upgrades.js).
     if (atHub && window.RPX?.openHash?.()) return;
@@ -5523,6 +5536,7 @@
 
   function readDeepLink() {
     const q = new URLSearchParams(location.search);
+    if (q.has('evaluations')) return { evaluations: true };
     if (q.has('eval')) return { evalId: q.get('eval') };
     if (q.has('formation')) return { trainingId: q.get('formation') };
     if (q.has('portail')) return { portal: true };

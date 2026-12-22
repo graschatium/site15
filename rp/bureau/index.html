@@ -248,6 +248,7 @@
     });
     if (res.status === 204) return null;
     const data = await res.json().catch(() => ({}));
+    if (data.error === 'under_evaluation') throw new Error('documents fermés, tu es en évaluation.');
     if (!res.ok) throw new Error(data.error || `Erreur ${res.status}`);
     return data;
   }

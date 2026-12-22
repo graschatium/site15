@@ -440,3 +440,6 @@ body.rpx-light header .logo-mark{ filter:invert(1); }
 .rpx-iso-prev{ margin-top:12px; padding:9px 12px; border:1px solid var(--line); background:var(--void-2); font-size:13px; color:var(--ink-dim); }
 .rpx-iso-prev.warn{ border-color:rgba(240,168,60,.45); background:rgba(240,168,60,.08); color:var(--warn); }
 @media (max-width:700px){ .rpx-cells .rpx-cell-grid{ grid-template-columns:repeat(2, 1fr); } .rpx-cell-rule{ display:none; } }
+
+/* Messages : au-dessus de la barre du bas et des fenêtres, jamais cachés */
+.toast{ bottom:74px !important; right:18px !important; z-index:9500 !important; max-width:min(420px, calc(100% - 36px)); overflow-wrap:anywhere; }
