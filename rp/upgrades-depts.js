@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   if (!window.RPX) return;
-  const { $, $$, esc, fold, api, toast, dialog, ask, errText, fmtDate, fmtDateTime, relTime, printDoc, reloadTab, isS15Dept, deptName, DEPTS } = window.RPX.util;
+  const { $, $$, esc, fold, api, toast, dialog, ask, errText, fmtDate, fmtDateTime, relTime, printDoc, reloadTab, isS15Dept, deptName, DEPTS, mdTools, showVersions, toWebp, insertAt } = window.RPX.util;
   const S = window.RPX.state;
   const once = (el, key) => { if (!el || el.dataset[key]) return false; el.dataset[key] = '1'; return true; };
   const blockByTitle = (main, re) => $$('.record-block', main).find((b) => re.test($('.record-block-head h2', b)?.textContent || ''));
@@ -612,8 +612,108 @@
     });
   }
 
+  // ---------------------------------------------------------------
+  // Rapports : modifier, retirer, versions (routes /api/rp/x/reports)
+  // ---------------------------------------------------------------
+  const repId = (card) => card.dataset.id || card.dataset.fileId || card.dataset.examId || '';
+  async function reportTools(main) {
+    const cards = $$('.post-card[data-col]', main).filter((c) => !c.dataset.rpxRep && repId(c));
+    if (!cards.length) return;
+    cards.forEach((c) => { c.dataset.rpxRep = '1'; });
+    const byCol = {};
+    cards.forEach((c) => { (byCol[c.dataset.col] = byCol[c.dataset.col] || []).push(c); });
+    await Promise.all(Object.entries(byCol).map(async ([col, list]) => {
+      const out = await api(`/api/rp/x/reports/${encodeURIComponent(col)}?ids=${encodeURIComponent(list.map(repId).join(','))}`).catch(() => null);
+      if (!out) return;
+      list.forEach((card) => {
+        const p = out.perms[repId(card)];
+        if (!p || !card.isConnected) return;
+        const bar = document.createElement('div');
+        bar.className = 'rpx-rep-tools';
+        bar.innerHTML = `<span class="rpx-rep-meta">${p.editedAt ? `Modifié ${esc(relTime(p.editedAt))}${p.editedBy ? ` par ${esc(p.editedBy)}` : ''}${p.editCount > 1 ? ` · ${p.editCount} modifications` : ''}` : ''}${p.locked ? '<span class="rpx-rep-lock">Figé</span>' : ''}</span>
+          ${p.editCount ? '<button type="button" class="rpx-tool" data-a="versions">Versions</button>' : ''}
+          ${p.canEdit && !p.locked ? '<button type="button" class="rpx-tool" data-a="edit">Modifier</button>' : ''}
+          ${p.canEdit ? '<button type="button" class="rpx-tool rpx-danger" data-a="remove">Retirer</button>' : ''}`;
+        if (!bar.querySelector('button') && !p.editedAt && !p.locked) return;
+        card.appendChild(bar);
+        bar.addEventListener('click', (e) => {
+          const a = e.target.closest('button')?.dataset.a;
+          const title = $('.post-card-title', card)?.textContent.trim() || out.label;
+          if (a === 'edit') editReport(col, repId(card));
+          if (a === 'remove') removeReport(col, repId(card), out.label, title);
+          if (a === 'versions') showVersions(col, repId(card), { title, content: '' });
+        });
+      });
+    }));
+  }
+  function fieldHtml([key, label, type, max], val) {
+    const id = `rpx-rf-${key}`;
+    if (type === 'md') return `<label class="rpx-lbl" for="${id}">${esc(label)}</label><textarea class="rpx-in rpx-rep-ta" id="${id}" data-k="${key}" rows="9" maxlength="${max}">${esc(val)}</textarea><div class="rpx-ta-tools" data-for="${id}"><label class="rpx-tool rpx-file">Joindre une image<input type="file" accept="image/png,image/jpeg,image/webp" hidden></label><span class="rpx-hint">Markdown</span></div>`;
+    if (type === 'num') return `<label class="rpx-lbl" for="${id}">${esc(label)}</label><input class="rpx-in" type="number" min="0" max="999" id="${id}" data-k="${key}" value="${esc(val)}">`;
+    return `<label class="rpx-lbl" for="${id}">${esc(label)}</label><input class="rpx-in" id="${id}" data-k="${key}" maxlength="${max}" value="${esc(val)}">`;
+  }
+  async function editReport(col, id) {
+    let data;
+    try { data = await api(`/api/rp/x/reports/${encodeURIComponent(col)}/${encodeURIComponent(id)}`); } catch (e) { toast(errText(e), 'error'); return; }
+    if (!data.canEdit || data.locked) { toast(errText({ message: data.locked ? 'signed_locked' : 'forbidden' }), 'error'); return; }
+    await dialog({
+      title: `Modifier · ${data.label}`,
+      wide: true,
+      body: `<div class="rpx-rep-form">${data.fields.map((f) => fieldHtml(f, data.item[f[0]] ?? '')).join('')}</div>
+        <p class="rpx-p rpx-rep-note">L'ancienne version est gardée dans l'historique du rapport.</p>`,
+      actions: [{ label: 'Annuler', ghost: true }, {
+        label: 'Enregistrer',
+        run: async (back) => {
+          const patch = {};
+          $$('[data-k]', back).forEach((el) => {
+            const before = String(data.item[el.dataset.k] ?? '');
+            if (el.value !== before) patch[el.dataset.k] = el.value;
+          });
+          if (!Object.keys(patch).length) { toast('Aucun changement.'); return true; }
+          await api(`/api/rp/x/reports/${encodeURIComponent(col)}/${encodeURIComponent(id)}`, { method: 'PATCH', body: { patch } });
+          toast('Rapport modifié.', 'success');
+          reloadTab();
+          return true;
+        },
+      }],
+      onMount: (back) => {
+        $$('.rpx-rep-ta', back).forEach((ta) => {
+          const bar = $(`.rpx-ta-tools[data-for="${ta.id}"]`, back);
+          mdTools(ta, bar);
+          $('input[type=file]', bar).addEventListener('change', async (e) => {
+            const file = e.target.files[0]; e.target.value = '';
+            if (!file) return;
+            try {
+              toast('Envoi de l\'image…');
+              const up = await api('/api/rp/x/images', { method: 'POST', body: { data: await toWebp(file) } });
+              insertAt(ta, `\n![${file.name.replace(/\.[^.]+$/, '').slice(0, 40)}](${up.url})\n`);
+            } catch (err) { toast(errText(err), 'error'); }
+          });
+        });
+        $('[data-k]', back)?.focus();
+      },
+    });
+  }
+  async function removeReport(col, id, label, title) {
+    await dialog({
+      title: `Retirer · ${title}`,
+      body: `<p class="rpx-p"><b>${esc(title)}</b> (${esc(label)}) disparaît de l'intranet. Il reste 30 jours dans la corbeille, d'où la direction peut le remettre.</p>
+        <label class="rpx-lbl" for="rpx-rm-r">Motif</label><input class="rpx-in" id="rpx-rm-r" maxlength="300" placeholder="Ex. : doublon, erreur de saisie">`,
+      actions: [{ label: 'Annuler', ghost: true }, {
+        label: 'Retirer', danger: true,
+        run: async (back) => {
+          await api(`/api/rp/x/reports/${encodeURIComponent(col)}/${encodeURIComponent(id)}`, { method: 'DELETE', body: { reason: $('#rpx-rm-r', back).value } });
+          toast('Rapport retiré (corbeille, 30 jours).', 'success');
+          reloadTab();
+          return true;
+        },
+      }],
+    });
+  }
+
   window.RPX.addEnhancer(Object.assign(function deptEnhancer(main) {
     bulletin(main);
+    reportTools(main);
     effectifs(main);
     annotateCards(main);
     if (S.dept === DEPTS.SEC) { securityService(main); securityCells(main); securityTickets(main); }

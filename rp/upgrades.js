@@ -53,7 +53,7 @@
   const ctx = () => (typeof context !== 'undefined' ? context : null); // eslint-disable-line no-undef
   const isS15Dept = (d) => S15_DEPTS.has(d) && !z17();
   const ERR = {
-    forbidden: 'Accès refusé.', not_found: 'Introuvable.', not_on_duty: "Cet agent n'est plus en service.", cell_busy: 'Cette cellule est déjà occupée.',
+    forbidden: 'Accès refusé.', not_found: 'Introuvable.', not_on_duty: "Cet agent n'est plus en service.", signed_locked: 'Ce rapport est figé (déposition signée ou examen validé).', nothing_to_update: 'Aucun changement.', title_required: 'Le champ principal ne peut pas être vide.', cell_busy: 'Cette cellule est déjà occupée.',
     already_signed: 'Ce document est déjà signé.', poll_closed: 'Ce sondage est fermé.', agent_not_found: 'Agent introuvable dans le roster.',
     agent_not_linked: "Cet agent n'a pas lié son compte Roblox.", image_too_large: 'Image trop lourde (600 Ko au plus).', image_invalid: 'Image illisible.',
     too_many_images: "Trop d'images envoyées cette heure-ci.", title_and_body_required: 'Titre et texte obligatoires.',
@@ -635,6 +635,47 @@
     ta.dispatchEvent(new Event('input', { bubbles: true }));
     ta.focus();
   }
+  // Barre Markdown : gras, italique, titre, liste, citation, aperçu.
+  const MD_TOOLS = [['B', 'Gras', '**', '**', 'texte'], ['I', 'Italique', '_', '_', 'texte'], ['T', 'Titre', '\n## ', '', 'Titre'], ['•', 'Liste', '\n- ', '', 'élément'], ['1.', 'Liste numérotée', '\n1. ', '', 'élément'], ['❝', 'Citation', '\n> ', '', 'citation'], ['▮', 'Texte caviardé', '{{', '}}', 'classifié']];
+  function wrapSel(ta, before, after, ph) {
+    const a = ta.selectionStart ?? ta.value.length; const b = ta.selectionEnd ?? a;
+    const sel = ta.value.slice(a, b) || ph;
+    ta.value = `${ta.value.slice(0, a)}${before}${sel}${after}${ta.value.slice(b)}`;
+    ta.selectionStart = a + before.length; ta.selectionEnd = a + before.length + sel.length;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    ta.focus();
+  }
+  function mdTools(ta, bar) {
+    if (ta.dataset.rpxMd) return;
+    ta.dataset.rpxMd = '1';
+    const g = document.createElement('span');
+    g.className = 'rpx-md-tools';
+    g.innerHTML = MD_TOOLS.map(([k, l], i) => `<button type="button" class="rpx-md-b" data-i="${i}" title="${esc(l)}" aria-label="${esc(l)}">${esc(k)}</button>`).join('')
+      + '<button type="button" class="rpx-md-b rpx-md-prev" aria-pressed="false">Aperçu</button>';
+    bar.prepend(g);
+    const prev = document.createElement('div');
+    prev.className = 'rpx-md-preview post-card-body rp-md';
+    prev.hidden = true;
+    bar.insertAdjacentElement('afterend', prev);
+    const draw = () => { prev.innerHTML = ta.value.trim() ? (typeof renderReportMd === 'function' ? renderReportMd(ta.value) : esc(ta.value)) : '<span class="rpx-empty">Rien à afficher.</span>'; }; // eslint-disable-line no-undef
+    g.addEventListener('click', (e) => {
+      const btn = e.target.closest('button'); if (!btn) return;
+      if (btn.classList.contains('rpx-md-prev')) {
+        const on = prev.hidden; prev.hidden = !on; btn.setAttribute('aria-pressed', String(on)); btn.classList.toggle('on', on);
+        if (on) draw();
+        return;
+      }
+      const [, , before, after, ph] = MD_TOOLS[Number(btn.dataset.i)];
+      wrapSel(ta, before, after, ph);
+    });
+    ta.addEventListener('input', () => { if (!prev.hidden) draw(); });
+    ta.addEventListener('keydown', (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const k = e.key.toLowerCase();
+      if (k === 'b') { e.preventDefault(); wrapSel(ta, '**', '**', 'texte'); }
+      if (k === 'i') { e.preventDefault(); wrapSel(ta, '_', '_', 'texte'); }
+    });
+  }
   const tplCache = {};
   async function templates(deptId, tab) {
     const k = `${deptId}:${tab}`;
@@ -651,8 +692,9 @@
       bar.className = 'rpx-ta-tools';
       const s15 = isS15Dept(state.dept);
       bar.innerHTML = `${s15 ? '<label class="rpx-tool rpx-file">Joindre une image<input type="file" accept="image/png,image/jpeg,image/webp" hidden></label>' : ''}
-        <span class="rpx-hint">${s15 ? '@NOM pour prévenir un agent' : ''}</span>`;
+        <span class="rpx-hint">${s15 ? 'Markdown · @NOM pour prévenir un agent' : ''}</span>`;
       ta.insertAdjacentElement('afterend', bar);
+      if (s15) mdTools(ta, bar);
       $('input[type=file]', bar)?.addEventListener('change', async (e) => {
         const file = e.target.files[0];
         e.target.value = '';
@@ -901,7 +943,7 @@
       if (!data) return;
       dialog({
         title: `Corbeille · ${deptName(deptId)}`, wide: true,
-        body: data.items.length ? `<p class="rpx-p">Un document supprimé reste ici 30 jours.</p><div class="rpx-rows">${data.items.map((t) => `<div class="rpx-row"><span><b>${esc(t.title || '(sans titre)')}</b><small>${esc(t.label)} · supprimé ${esc(relTime(t.at))} · effacé le ${esc(fmtDate(t.expiresAt))}</small></span><button type="button" class="btn small" data-restore="${esc(t.id)}">Restaurer</button></div>`).join('')}</div>` : '<p class="rpx-p">La corbeille est vide.</p>',
+        body: data.items.length ? `<p class="rpx-p">Un document ou un rapport retiré reste ici 30 jours.</p><div class="rpx-rows">${data.items.map((t) => `<div class="rpx-row"><span><b>${esc(t.title || '(sans titre)')}</b><small>${esc(t.label)} · supprimé ${esc(relTime(t.at))}${t.removedBy ? ` par ${esc(t.removedBy)}` : ''}${t.reason ? ` · motif : ${esc(t.reason)}` : ''} · effacé le ${esc(fmtDate(t.expiresAt))}</small></span><button type="button" class="btn small" data-restore="${esc(t.id)}">Restaurer</button></div>`).join('')}</div>` : '<p class="rpx-p">La corbeille est vide.</p>',
         actions: [{ label: 'Fermer' }],
         onMount: (back) => $$('[data-restore]', back).forEach((b) => b.addEventListener('click', async () => {
           b.disabled = true;
@@ -1047,7 +1089,7 @@
     startTab, onTerminal, onTab, openHash,
     addEnhancer(fn) { state.enhancers.push(fn); },
     // outils partagés avec rp/upgrades-depts.js
-    util: { $, $$, esc, fold, LS, api, toast, dialog, ask, errText, fmtDate, fmtDateTime, relTime, printDoc, reloadTab, isS15Dept, deptName, copy, DEPTS },
+    util: { $, $$, esc, fold, LS, api, toast, dialog, ask, errText, fmtDate, fmtDateTime, relTime, printDoc, reloadTab, isS15Dept, deptName, copy, DEPTS, mdTools, showVersions, toWebp, insertAt },
     state,
   };
 })();

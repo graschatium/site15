@@ -2112,13 +2112,13 @@
             ? reports
                 .map(
                   (r) => `
-          <div class="post-card" data-id="${escapeHtml(r.id)}">
+          <div class="post-card" data-col="security_reports" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head">
               <span class="post-card-title">${escapeHtml(r.title)}</span>
               <span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span>
             </div>
             ${r.involved ? `<div class="post-card-meta" style="margin-bottom:6px;">Impliqués : ${escapeHtml(r.involved)}</div>` : ''}
-            <div class="post-card-body">${escapeHtml(r.description || '')}</div>
+            <div class="post-card-body rp-md">${renderReportMd(r.description || '')}</div>
           </div>
         `
                 )
@@ -2933,9 +2933,9 @@
       ? notes
           .map(
             (n) => `
-      <div class="post-card" data-id="${escapeHtml(n.id)}">
+      <div class="post-card" data-col="medical_record_notes" data-id="${escapeHtml(n.id)}">
         <div class="post-card-head"><span class="post-card-meta">${escapeHtml(n.authorCharacterName)} · ${n.createdAt ? new Date(n.createdAt).toLocaleString('fr-FR') : ''}</span></div>
-        <div class="post-card-body">${escapeHtml(n.content)}</div>
+        <div class="post-card-body rp-md">${renderReportMd(n.content)}</div>
       </div>
     `
           )
@@ -2976,10 +2976,10 @@
             ? deaths
                 .map(
                   (d) => `
-          <div class="post-card" data-id="${escapeHtml(d.id)}">
+          <div class="post-card" data-col="medical_deaths" data-id="${escapeHtml(d.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(d.characterName)}</span><span class="post-card-meta">${escapeHtml(d.authorCharacterName)} · ${d.createdAt ? new Date(d.createdAt).toLocaleDateString('fr-FR') : ''}</span></div>
             <div class="post-card-meta" style="margin-bottom:6px;">Cause : ${escapeHtml(d.causeOfDeath || '-')}</div>
-            <div class="post-card-body">${escapeHtml(d.notes || '')}</div>
+            <div class="post-card-body rp-md">${renderReportMd(d.notes || '')}</div>
           </div>
         `
                 )
@@ -3045,13 +3045,13 @@
 
     function fileCard(f) {
       return `
-        <div class="post-card" data-file-id="${escapeHtml(f.id)}">
+        <div class="post-card" data-col="medical_classe_e" data-file-id="${escapeHtml(f.id)}">
           <div class="post-card-head">
             <span class="post-card-title">${escapeHtml(f.characterName)}</span>
             <span class="status-pill ${f.quarantineStatus === 'terminee' ? 'status-open' : 'status-taken'}">${f.quarantineStatus === 'terminee' ? 'Terminée' : 'En cours'}</span>
           </div>
           <div class="post-card-meta" style="margin-bottom:6px;">Anomalie : ${escapeHtml(f.anomalyInvolved || '-')}${f.contactDate ? ` · Contact : ${escapeHtml(f.contactDate)}` : ''}</div>
-          <div class="post-card-body">${escapeHtml(f.notes || '')}</div>
+          <div class="post-card-body rp-md">${renderReportMd(f.notes || '')}</div>
           ${f.quarantineStatus !== 'terminee' ? `<div class="sci-card-actions"><button class="btn small med-classee-end-btn" data-file-id="${escapeHtml(f.id)}">Marquer terminée</button></div>` : ''}
         </div>
       `;
@@ -3542,9 +3542,9 @@
             ? patients
                 .map(
                   (p) => `
-          <div class="post-card" data-id="${escapeHtml(p.id)}">
+          <div class="post-card" data-col="medical_division_patients" data-id="${escapeHtml(p.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(p.patientCharacterName)}</span><span class="post-card-meta">${escapeHtml(p.authorCharacterName)} · ${p.createdAt ? new Date(p.createdAt).toLocaleDateString('fr-FR') : ''}</span></div>
-            <div class="post-card-body">${escapeHtml(p.content || '')}</div>
+            <div class="post-card-body rp-md">${renderReportMd(p.content || '')}</div>
           </div>
         `
                 )
@@ -3598,9 +3598,9 @@
             ? reports
                 .map(
                   (r) => `
-          <div class="post-card" data-id="${escapeHtml(r.id)}">
+          <div class="post-card" data-col="medical_division_reports" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.title)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
-            <div class="post-card-body">${escapeHtml(r.content || '')}</div>
+            <div class="post-card-body rp-md">${renderReportMd(r.content || '')}</div>
           </div>
         `
                 )
@@ -3655,14 +3655,14 @@
 
     function examCard(e) {
       return `
-        <div class="post-card" data-exam-id="${escapeHtml(e.id)}">
+        <div class="post-card" data-col="medical_ppa_exams" data-exam-id="${escapeHtml(e.id)}">
           <div class="post-card-head">
             <span class="post-card-title">${escapeHtml(e.targetCharacterName)}</span>
             <span class="status-pill ${e.status === 'validated' ? 'status-open' : 'status-taken'}">${e.status === 'validated' ? 'Validé' : 'En attente'}</span>
           </div>
           <div class="post-card-meta" style="margin-bottom:6px;">Examinateur : ${escapeHtml(e.examinerCharacterName)} · ${e.createdAt ? new Date(e.createdAt).toLocaleDateString('fr-FR') : ''}</div>
           ${e.result ? `<div class="post-card-meta" style="margin-bottom:6px;">Résultat : ${escapeHtml(e.result)}</div>` : ''}
-          <div class="post-card-body">${escapeHtml(e.content || '')}</div>
+          <div class="post-card-body rp-md">${renderReportMd(e.content || '')}</div>
           ${
             e.status === 'validated'
               ? `<div class="post-card-meta" style="margin-top:8px;">Validé par ${escapeHtml(e.validatedBy || '-')}</div>`
@@ -3763,10 +3763,10 @@
             ? reports
                 .map(
                   (r) => `
-          <div class="post-card" data-id="${escapeHtml(r.id)}">
+          <div class="post-card" data-col="science_reports_pcs" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.matriculeScp)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.date ? escapeHtml(r.date) : (r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : '')}</span></div>
             <div class="post-card-meta" style="margin-bottom:6px;">Sécurité : ${r.agentsSecurite} · Scientifiques : ${r.scientifiques} · Classe-D : ${r.classeD}</div>
-            <div class="post-card-body">${escapeHtml(r.notes || '')}</div>
+            <div class="post-card-body rp-md">${renderReportMd(r.notes || '')}</div>
           </div>
         `
                 )
@@ -3844,10 +3844,10 @@
             ? reports
                 .map(
                   (r) => `
-          <div class="post-card" data-id="${escapeHtml(r.id)}">
+          <div class="post-card" data-col="science_reports_experience" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.matriculeScp)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.date ? escapeHtml(r.date) : (r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : '')}</span></div>
             <div class="post-card-meta" style="margin-bottom:6px;">Objectif : ${escapeHtml(r.objectif || '-')} · Scientifiques : ${r.scientifiques} · Classe-D : ${r.classeD}</div>
-            <div class="post-card-body">${escapeHtml(r.resultats || '')}</div>
+            <div class="post-card-body rp-md">${renderReportMd(r.resultats || '')}</div>
             ${r.incidents ? `<div class="post-card-meta" style="margin-top:6px; color:var(--bad);">Incidents : ${escapeHtml(r.incidents)}</div>` : ''}
           </div>
         `
@@ -3929,9 +3929,9 @@
             ? reports
                 .map(
                   (r) => `
-          <div class="post-card" data-id="${escapeHtml(r.id)}">
+          <div class="post-card" data-col="science_division_reports" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.title)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
-            <div class="post-card-body">${escapeHtml(r.content || '')}</div>
+            <div class="post-card-body rp-md">${renderReportMd(r.content || '')}</div>
           </div>
         `
                 )
@@ -4134,10 +4134,10 @@
         ${
           reports.length
             ? reports.map((r) => `
-          <div class="post-card" data-id="${escapeHtml(r.id)}">
+          <div class="post-card" data-col="admin_reports_incident" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.titre)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
             ${r.lieu ? `<div class="post-card-meta" style="margin-bottom:6px;">Lieu : ${escapeHtml(r.lieu)}</div>` : ''}
-            <div class="post-card-body">${escapeHtml(r.description || '')}</div>
+            <div class="post-card-body rp-md">${renderReportMd(r.description || '')}</div>
           </div>
         `).join('')
             : '<div class="empty-row">Aucun incident enregistré.</div>'
@@ -4203,10 +4203,10 @@
         ${
           reports.length
             ? reports.map((r) => `
-          <div class="post-card" data-id="${escapeHtml(r.id)}">
+          <div class="post-card" data-col="admin_reports_deposition" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.deposant)}</span><span class="post-card-meta">Recueilli par ${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
             ${r.personnageConcerne ? `<div class="post-card-meta" style="margin-bottom:6px;">Concerne : ${escapeHtml(r.personnageConcerne)}</div>` : ''}
-            <div class="post-card-body">${escapeHtml(r.declaration || '')}</div>
+            <div class="post-card-body rp-md">${renderReportMd(r.declaration || '')}</div>
           </div>
         `).join('')
             : '<div class="empty-row">Aucune déposition enregistrée.</div>'
@@ -4272,10 +4272,10 @@
         ${
           reports.length
             ? reports.map((r) => `
-          <div class="post-card" data-id="${escapeHtml(r.id)}">
+          <div class="post-card" data-col="admin_reports_observation" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.personnageObserve)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
             ${r.zone ? `<div class="post-card-meta" style="margin-bottom:6px;">Zone : ${escapeHtml(r.zone)}</div>` : ''}
-            <div class="post-card-body">${escapeHtml(r.notes || '')}</div>
+            <div class="post-card-body rp-md">${renderReportMd(r.notes || '')}</div>
           </div>
         `).join('')
             : '<div class="empty-row">Aucune observation enregistrée.</div>'
@@ -4485,9 +4485,9 @@
         ${
           dossiers.length
             ? dossiers.map((d) => `
-          <div class="post-card" data-id="${escapeHtml(d.id)}">
+          <div class="post-card" data-col="admin_bji_dossiers" data-id="${escapeHtml(d.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(d.subject)}</span><span class="post-card-meta">${escapeHtml(d.authorCharacterName)} · ${d.createdAt ? new Date(d.createdAt).toLocaleDateString('fr-FR') : ''}</span></div>
-            <div class="post-card-body">${escapeHtml(d.content || '')}</div>
+            <div class="post-card-body rp-md">${renderReportMd(d.content || '')}</div>
           </div>
         `).join('')
             : '<div class="empty-row">Aucun dossier ouvert.</div>'
@@ -4536,10 +4536,10 @@
       const list = document.getElementById('adm-casier-list');
       list.innerHTML = filtered.length
         ? filtered.map((r) => `
-        <div class="post-card" data-id="${escapeHtml(r.id)}">
+        <div class="post-card" data-col="admin_criminal_records" data-id="${escapeHtml(r.id)}">
           <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.characterName)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.date ? escapeHtml(r.date) : (r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : '')}</span></div>
           <div class="post-card-meta" style="margin-bottom:6px;">Verdict : ${escapeHtml(r.verdict || '-')} · Peine : ${escapeHtml(r.peine || '-')}</div>
-          <div class="post-card-body">${escapeHtml(r.natureDelit || '')}</div>
+          <div class="post-card-body rp-md">${renderReportMd(r.natureDelit || '')}</div>
         </div>
       `).join('')
         : '<div class="empty-row">Aucune entrée ne correspond.</div>';
@@ -5048,6 +5048,24 @@
       html = `<p>${escapeHtml(md || '').replace(/\n/g, '<br>')}</p>`;
     }
     return applyRedacted(html);
+  }
+
+  // Rapports : Markdown avec retours à la ligne gardés (les anciens rapports
+  // sont en texte brut). Images seulement depuis le bot (pas de pistage par
+  // une image externe), liens ouverts dans un nouvel onglet.
+  function renderReportMd(md) {
+    if (!(window.marked && window.DOMPurify)) return escapeHtml(md || '');
+    const t = document.createElement('template');
+    t.innerHTML = applyRedacted(DOMPurify.sanitize(marked.parse(md || '', { breaks: true, gfm: true })));
+    t.content.querySelectorAll('img').forEach((img) => {
+      if (!/^https:\/\/site15-bot\.onrender\.com\/api\/public\/article-images\//.test(img.getAttribute('src') || '')) {
+        img.replaceWith(document.createTextNode(`[image : ${img.getAttribute('alt') || 'lien externe'}]`));
+        return;
+      }
+      img.className = 'rpx-img'; img.loading = 'lazy';
+    });
+    t.content.querySelectorAll('a[href]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+    return t.innerHTML;
   }
 
   // Texte encadré par {{comme ceci}} dans le Markdown source s'affiche en
