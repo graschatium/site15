@@ -628,7 +628,7 @@
 </style>
 <link rel="stylesheet" href="/rp/upgrades.css?v=20261222e">
 <link rel="stylesheet" href="/rp/evaluations.css?v=20261222f">
-<link rel="stylesheet" href="/rp/life.css?v=20261222f">
+<link rel="stylesheet" href="/rp/life.css?v=20261222g">
 <link rel="stylesheet" href="/rp/zone17-theme.css">
 </head>
 <body>
@@ -662,7 +662,7 @@
 <script src="/rp/fim.js"></script>
 <script src="/zone17/config.js"></script>
 <script src="/rp/zone17.js"></script>
-<script src="/rp/upgrades.js?v=20261222f"></script>
+<script src="/rp/upgrades.js?v=20261222g"></script>
 <script src="/rp/upgrades-depts.js?v=20261222f"></script>
 <script src="/rp/evaluations.js?v=20261222f"></script>
 <script src="/rp/life.js?v=20261222f"></script>
@@ -1404,6 +1404,48 @@
     expeditions: 'enter', releves: 'document', prelevements: 'flask', alertes: 'siren', materiel: 'briefcase', convois: 'building',
     transmissions: 'radio', pannes: 'monitor',
   };
+  // Onglets rangés par catégorie (Site-15). Les pages absentes d'ici vont dans la première.
+  const TAB_GROUPS = {
+    [SECURITY_DEPT_ID]: [['Département', 'bulletin effectifs life-carriere dossiers'], ['Terrain', 'sec-service life-patrouilles sec-eit sec-reinforcement sec-card-reader'], ['Zone carcérale', 'sec-zc life-travaux'], ['Rapports et docs', 'sec-reports sec-docs life-signer']],
+    [MEDICAL_DEPT_ID]: [['Département', 'bulletin effectifs life-carriere dossiers'], ['Patients', 'rdv med-records life-visites life-ordonnances doctoscp med-classe-e med-deaths'], ['Divisions', 'med-div-psy med-div-chi med-div-bio med-specialties'], ['Documents', 'med-documents life-signer']],
+    [SCIENCE_DEPT_ID]: [['Département', 'bulletin effectifs life-carriere life-signer dossiers'], ['Recherche', 'sci-pcs sci-experience life-labos life-travaux'], ['Divisions', 'sci-div-dtma sci-div-tci sci-div-bmzb sci-div-mad sci-div-tpsp']],
+    [ADMIN_DEPT_ID]: [['Département', 'bulletin effectifs life-carriere dossiers'], ['Rapports', 'adm-incidents adm-depositions adm-observations'], ['Services', 'adm-div-bji adm-div-rh adm-desktop life-travaux'], ['Documents', 'adm-documents life-signer']],
+  };
+  const lastOfGroup = {};
+  function tabsHtml(deptId, tabs) {
+    const btn = (t, i, g) => `<button class="terminal-tab${i === 0 ? ' active' : ''}" data-tab="${t.id}"${g === undefined ? '' : ` data-group="${g}"`}>${ICONS[t.icon]}${t.label}</button>`;
+    const groups = !isZ17() && TAB_GROUPS[deptId];
+    if (!groups) return `<div class="terminal-tabs">${tabs.map((t, i) => btn(t, i)).join('')}</div>`;
+    const order = groups.map(([, ids]) => ids.split(' '));
+    const inGroup = (t) => Math.max(0, order.findIndex((ids) => ids.includes(t.id)));
+    const sorted = tabs.map((t) => [t, inGroup(t)]).sort((a, b) => a[1] - b[1] || order[a[1]].indexOf(a[0].id) - order[b[1]].indexOf(b[0].id));
+    return `<div class="terminal-tabs grouped"><div class="tab-groups">${groups.map(([label], g) => `<button type="button" class="tab-group" data-g="${g}">${label}</button>`).join('')}</div><div class="tab-subs">${sorted.map(([t, g], i) => btn(t, i, g)).join('')}</div></div>`;
+  }
+  // N'affiche que les pages de la catégorie ouverte ; un point signale du nouveau dans les autres.
+  function syncTabGroups(deptId, tabId) {
+    const bar = mainRoot.querySelector('.terminal-tabs.grouped');
+    if (!bar) return;
+    const all = [...bar.querySelectorAll('.terminal-tab')];
+    const cur = all.find((b) => b.dataset.tab === tabId);
+    if (cur) { bar.dataset.open = cur.dataset.group; lastOfGroup[`${deptId}:${cur.dataset.group}`] = tabId; }
+    all.forEach((b) => { b.hidden = b.dataset.group !== bar.dataset.open; });
+    bar.querySelectorAll('.tab-group').forEach((g) => {
+      const on = g.dataset.g === bar.dataset.open;
+      g.classList.toggle('active', on);
+      g.setAttribute('aria-expanded', String(on));
+      g.classList.toggle('fresh', !on && all.some((b) => b.dataset.group === g.dataset.g && b.querySelector('.rpx-unread, .count')));
+    });
+  }
+  function wireTabGroups(deptId) {
+    const bar = mainRoot.querySelector('.terminal-tabs.grouped');
+    if (!bar) return;
+    bar.querySelectorAll('.tab-group').forEach((g) => g.addEventListener('click', () => {
+      const pages = [...bar.querySelectorAll(`.terminal-tab[data-group="${g.dataset.g}"]`)];
+      (pages.find((b) => b.dataset.tab === lastOfGroup[`${deptId}:${g.dataset.g}`]) || pages[0])?.click();
+    }));
+    new MutationObserver(() => syncTabGroups(deptId, null)).observe(bar.querySelector('.tab-subs'), { childList: true, subtree: true });
+  }
+
   function renderTerminalShell(deptId) {
     const deptMeta = context.depts.find((d) => d.deptId === deptId);
     const character = context.characters.find((c) => c.deptId === deptId);
@@ -1488,13 +1530,7 @@
             </div>
           </div>
         </div>
-        <div class="terminal-tabs">
-          ${tabs
-            .map(
-              (t, i) => `<button class="terminal-tab${i === 0 ? ' active' : ''}" data-tab="${t.id}">${ICONS[t.icon]}${t.label}</button>`
-            )
-            .join('')}
-        </div>
+        ${tabsHtml(deptId, tabs)}
         <div class="terminal-body">
           <div class="terminal-main" id="terminal-main"></div>
           <div class="terminal-side">
@@ -1541,6 +1577,7 @@
       });
     });
 
+    wireTabGroups(deptId);
     // Onglet d'ouverture : celui d'un lien direct (#…) s'il existe, sinon le premier.
     const startTab = window.RPX?.startTab?.(deptId, tabs) || tabs[0].id;
     if (startTab !== tabs[0].id) {
@@ -1693,6 +1730,7 @@
 
   function loadTerminalTab(deptId, tabId) {
     window.FIM?.stop();
+    syncTabGroups(deptId, tabId);
     window.RPX?.onTab?.(deptId, tabId);
     if (tabId.startsWith('z17-')) loadZ17Tab(deptId, tabId);
     else if (tabId.startsWith('life-')) window.LIFE?.load(tabId, deptId);

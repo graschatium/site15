@@ -1051,6 +1051,8 @@
   });
 
   function onTerminal(deptId, tabs) {
+    // Sorti de la plateforme d'évaluation : actualiser la page ne doit plus y ramener.
+    if (new URLSearchParams(location.search).has('evaluations')) history.replaceState(null, '', location.pathname + location.hash);
     state.dept = deptId;
     state.tabs = tabs || [];
     wrapDocToc();

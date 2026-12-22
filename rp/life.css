@@ -62,3 +62,19 @@
 .life .med-subnav{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
 .life .med-subnav-btn{ flex:none; white-space:nowrap; }
 .life{ min-width:0; }
+/* Catégories d'onglets : une ligne de catégories, une ligne de pages. */
+.terminal-tabs.grouped{ display:block; position:relative; overflow:visible; }
+.tab-groups, .tab-subs{ display:flex; overflow-x:auto; scrollbar-width:none; }
+.tab-groups{ border:1px solid var(--line); margin:14px 0 2px; width:max-content; max-width:100%; box-sizing:border-box; }
+.tab-group{ flex:none; padding:11px 20px; border:0; border-right:1px solid var(--line); background:var(--panel); color:var(--ink-dim); font:600 14px 'Space Grotesk', sans-serif; cursor:pointer; white-space:nowrap; }
+.tab-group:last-child{ border-right:0; }
+.tab-group:hover{ color:var(--ink); }
+.tab-group.active{ background:var(--accent-soft); color:var(--ink); box-shadow:inset 0 -2px var(--accent); }
+.tab-group.fresh::after{ content:''; display:inline-block; width:6px; height:6px; margin-left:8px; vertical-align:middle; background:var(--accent); }
+.terminal-tab[hidden]{ display:none; }
+.terminal-tabs.grouped #rpx-refresh{ position:absolute; right:32px; top:24px; }
+@media (max-width: 760px){
+  .tab-groups{ width:auto; }
+  .tab-group{ padding:11px 13px; font-size:13px; flex:1 0 auto; }
+  .terminal-tabs.grouped #rpx-refresh{ position:static; padding:8px 0; }
+}
