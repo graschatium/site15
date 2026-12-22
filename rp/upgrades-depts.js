@@ -318,13 +318,16 @@
     const data = await api('/api/rp/x/security/cells').catch(() => null);
     if (!data || !main.isConnected) return;
     const busy = Object.fromEntries(data.cells.map((c) => [String(c.cell), c]));
-    const p = panel('rpx-cells', `<div class="record-block-head"><h2>Cellules · Zone Carcérale</h2><span class="count">${data.cells.length} / ${data.cellCount} occupées</span>${data.canConfigure ? '<button type="button" class="rpx-mini" data-cfg>Nombre de cellules</button>' : ''}</div>
+    const [m1, m2] = data.steps || [5, 10];
+    const rule = `1re fois ${m1} min · récidive ${m2} min · ensuite en attente d'un gradé (sur ${data.windowHours || 24} h)`;
+    const cellUrl = (c) => `/api/rp/x/security/cells/${encodeURIComponent(c.id)}`;
+    const p = panel('rpx-cells', `<div class="record-block-head"><h2>Isolement</h2><span class="count">${data.cells.length} / ${data.cellCount} occupées</span><span class="rpx-cell-rule">${esc(rule)}</span></div>
       <div class="rpx-cell-grid">${Array.from({ length: data.cellCount }, (_, i) => {
         const id = String(i + 1); const c = busy[id];
-        return c ? `<button type="button" class="rpx-cell busy" data-cell="${id}" data-id="${esc(c.id)}"><span class="rpx-cell-n">C${id}</span><b>${esc(c.detainee)}</b><span class="rpx-cd" data-end="${c.endAt}"></span></button>`
-          : `<button type="button" class="rpx-cell" data-cell="${id}"${data.canManage ? '' : ' disabled'}><span class="rpx-cell-n">C${id}</span><small>Libre</small></button>`;
+        if (!c) return `<button type="button" class="rpx-cell" data-cell="${id}"${data.canManage ? '' : ' disabled'}><span class="rpx-cell-n">Isolement ${id}</span><small>Libre</small></button>`;
+        return `<button type="button" class="rpx-cell busy${c.waitingOfficer ? ' wait' : ''}" data-cell="${id}" data-id="${esc(c.id)}"><span class="rpx-cell-n">Isolement ${id}${c.offense > 1 ? ` · ${c.offense}e fois` : ''}</span><b>${esc(c.detainee)}</b>${c.waitingOfficer ? '<span class="rpx-cd-wait">En attente d\'un gradé</span>' : `<span class="rpx-cd" data-end="${c.endAt}"></span>`}</button>`;
       }).join('')}</div>
-      ${data.history.length ? `<details class="rpx-hist"><summary>Dernières libérations (${data.history.length})</summary>${data.history.map((h) => `<div class="rpx-row"><span><b>C${esc(h.cell)} · ${esc(h.detainee)}</b><small>${esc(h.reason || '')} · libéré ${esc(relTime(h.releasedAt))} par ${esc(h.releasedBy || '-')}</small></span></div>`).join('')}</details>` : ''}`);
+      ${data.history.length ? `<details class="rpx-hist"><summary>Dernières libérations (${data.history.length})</summary>${data.history.map((h) => `<div class="rpx-row"><span><b>Isolement ${esc(h.cell)} · ${esc(h.detainee)}</b><small>${h.offense ? `${h.offense === 1 ? '1re' : `${h.offense}e`} fois · ` : ''}${esc(h.reason || '')} · libéré ${esc(relTime(h.releasedAt))} par ${esc(h.releasedBy || '-')}</small></span></div>`).join('')}</details>` : ''}`);
     main.firstElementChild.insertAdjacentElement('beforebegin', p);
     const tick = () => {
       if (!p.isConnected) { clearInterval(cellTimer); return; }
@@ -336,28 +339,54 @@
       });
     };
     clearInterval(cellTimer); tick(); cellTimer = setInterval(tick, 1000);
-    $('[data-cfg]', p)?.addEventListener('click', () => dialog({
-      title: 'Nombre de cellules', body: `<label class="rpx-lbl" for="rpx-cc">Cellules de la ZC</label><input class="rpx-in" id="rpx-cc" type="number" min="1" max="60" value="${data.cellCount}">`,
-      actions: [{ label: 'Annuler', ghost: true }, { label: 'Enregistrer', run: async (back) => { await api('/api/rp/x/security/cells', { method: 'POST', body: { cellCount: $('#rpx-cc', back).value } }); reloadTab(); } }],
-    }));
+    const decide = (c) => dialog({
+      title: `Décision · ${c.detainee}`,
+      body: `<p class="rpx-p">${c.waitingOfficer ? `${c.offense}e isolement en 24 h : à toi de fixer la durée.` : 'Remplace la durée restante.'}</p><label class="rpx-lbl" for="rpx-dec-m">Durée à partir de maintenant (minutes)</label><input class="rpx-in" id="rpx-dec-m" type="number" min="1" max="1440" value="${m2 * 2}">`,
+      actions: [{ label: 'Annuler', ghost: true }, { label: 'Fixer la durée', run: async (back) => { await api(cellUrl(c), { method: 'PATCH', body: { setMinutes: $('#rpx-dec-m', back).value } }); toast('Durée fixée.', 'success'); reloadTab(); } }],
+    });
     $$('.rpx-cell', p).forEach((b) => b.addEventListener('click', () => {
       const c = busy[b.dataset.cell];
       if (!c) {
         return dialog({
-          title: `Incarcérer · cellule C${b.dataset.cell}`,
+          title: `Isoler · cellule ${b.dataset.cell}`,
           body: `<label class="rpx-lbl" for="rpx-cd-n">Détenu</label><input class="rpx-in" id="rpx-cd-n" maxlength="80" placeholder="Nom RP ou matricule">
             <label class="rpx-lbl" for="rpx-cd-r">Motif</label><input class="rpx-in" id="rpx-cd-r" maxlength="300">
-            <label class="rpx-lbl" for="rpx-cd-m">Durée de la peine (minutes)</label><input class="rpx-in" id="rpx-cd-m" type="number" min="1" max="1440" value="30">`,
-          actions: [{ label: 'Annuler', ghost: true }, { label: 'Incarcérer', run: async (back) => { await api('/api/rp/x/security/cells', { method: 'POST', body: { cell: b.dataset.cell, detainee: $('#rpx-cd-n', back).value, reason: $('#rpx-cd-r', back).value, minutes: $('#rpx-cd-m', back).value } }); toast('Détenu incarcéré.', 'success'); reloadTab(); } }],
+            <div class="rpx-iso-prev" id="rpx-iso-prev">Durée : ${m1} min (1re fois). ${esc(rule)}.</div>`,
+          actions: [{ label: 'Annuler', ghost: true }, {
+            label: 'Isoler',
+            run: async (back) => {
+              const out = await api('/api/rp/x/security/cells', { method: 'POST', body: { cell: b.dataset.cell, detainee: $('#rpx-cd-n', back).value, reason: $('#rpx-cd-r', back).value } });
+              toast(out.waitingOfficer ? `${out.offense}e fois : en attente d'un gradé.` : `Isolé pour ${out.minutes} min${out.offense > 1 ? ' (récidive)' : ''}.`, out.waitingOfficer ? undefined : 'success');
+              reloadTab();
+            },
+          }],
+          onMount: (back) => {
+            const input = $('#rpx-cd-n', back); const prev = $('#rpx-iso-prev', back);
+            let t = null;
+            input.addEventListener('input', () => {
+              clearTimeout(t);
+              t = setTimeout(async () => {
+                const name = input.value.trim();
+                const r = name ? await api(`/api/rp/x/security/cells/priors?name=${encodeURIComponent(name)}`).catch(() => null) : null;
+                if (!r || !prev.isConnected) return;
+                prev.classList.toggle('warn', r.priors > 0);
+                prev.textContent = r.minutes ? `Durée : ${r.minutes} min (${r.priors ? `récidive, ${r.priors + 1}e fois en 24 h` : '1re fois'}).` : `${r.priors + 1}e fois en 24 h : pas de minuteur, en attente d'un gradé.`;
+              }, 300);
+            });
+            input.focus();
+          },
         });
       }
+      const actions = [];
+      if (data.canDecide) actions.push({ label: c.waitingOfficer ? 'Fixer la durée' : 'Changer la durée', ghost: !c.waitingOfficer, run: async () => { setTimeout(() => decide(c), 0); return true; } });
+      if (data.canDecide && !c.waitingOfficer) actions.push({ label: '+5 min', ghost: true, run: async () => { await api(cellUrl(c), { method: 'PATCH', body: { addMinutes: 5 } }); reloadTab(); } });
+      if (data.canManage && (!c.waitingOfficer || data.canDecide)) actions.push({ label: 'Libérer', danger: true, run: async () => { await api(cellUrl(c), { method: 'PATCH', body: { release: true } }); toast('Détenu libéré.', 'success'); reloadTab(); } });
+      if (!actions.length) actions.push({ label: 'Fermer' });
       return dialog({
-        title: `Cellule C${c.cell} · ${c.detainee}`,
-        body: `<div class="rpx-rows"><div class="rpx-row"><span>Motif</span><b>${esc(c.reason || '-')}</b></div><div class="rpx-row"><span>Entrée</span><b>${esc(fmtDateTime(c.startAt))} par ${esc(c.byName)}</b></div><div class="rpx-row"><span>Fin de peine</span><b>${esc(fmtDateTime(c.endAt))}</b></div></div>`,
-        actions: data.canManage ? [
-          { label: '+15 min', ghost: true, run: async () => { await api(`/api/rp/x/security/cells/${encodeURIComponent(c.id)}`, { method: 'PATCH', body: { addMinutes: 15 } }); reloadTab(); } },
-          { label: 'Libérer', danger: true, run: async () => { await api(`/api/rp/x/security/cells/${encodeURIComponent(c.id)}`, { method: 'PATCH', body: { release: true } }); toast('Détenu libéré.', 'success'); reloadTab(); } },
-        ] : [{ label: 'Fermer' }],
+        title: `Isolement ${c.cell} · ${c.detainee}`,
+        body: `<div class="rpx-rows"><div class="rpx-row"><span>Motif</span><b>${esc(c.reason || '-')}</b></div><div class="rpx-row"><span>Passage</span><b>${c.offense ? `${c.offense === 1 ? '1re' : `${c.offense}e`} fois en 24 h` : '-'}</b></div><div class="rpx-row"><span>Entrée</span><b>${esc(fmtDateTime(c.startAt))} par ${esc(c.byName)}</b></div><div class="rpx-row"><span>Fin</span><b>${c.waitingOfficer ? 'En attente d\'un gradé' : esc(fmtDateTime(c.endAt))}${c.decidedBy ? ` · décidé par ${esc(c.decidedBy)}` : ''}</b></div></div>
+          ${c.waitingOfficer && !data.canDecide ? '<p class="rpx-p rpx-rep-note">Seul un gradé (niveau 3 et plus) ou la direction peut fixer la durée ou libérer.</p>' : ''}`,
+        actions,
       });
     }));
   }

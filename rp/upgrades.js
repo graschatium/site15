@@ -53,7 +53,7 @@
   const ctx = () => (typeof context !== 'undefined' ? context : null); // eslint-disable-line no-undef
   const isS15Dept = (d) => S15_DEPTS.has(d) && !z17();
   const ERR = {
-    forbidden: 'Accès refusé.', not_found: 'Introuvable.', not_on_duty: "Cet agent n'est plus en service.", signed_locked: 'Ce rapport est figé (déposition signée ou examen validé).', nothing_to_update: 'Aucun changement.', title_required: 'Le champ principal ne peut pas être vide.', cell_busy: 'Cette cellule est déjà occupée.',
+    forbidden: 'Accès refusé.', not_found: 'Introuvable.', not_on_duty: "Cet agent n'est plus en service.", signed_locked: 'Ce rapport est figé (déposition signée ou examen validé).', nothing_to_update: 'Aucun changement.', title_required: 'Le champ principal ne peut pas être vide.', cell_busy: 'Cette cellule est déjà occupée.', already_isolated: 'Ce détenu est déjà en isolement.', officer_required: 'Réservé à un gradé (niveau 3 et plus) ou à la direction.', already_released: 'Ce détenu a déjà été libéré.', cell_and_detainee_required: 'Cellule et nom du détenu obligatoires.',
     already_signed: 'Ce document est déjà signé.', poll_closed: 'Ce sondage est fermé.', agent_not_found: 'Agent introuvable dans le roster.',
     agent_not_linked: "Cet agent n'a pas lié son compte Roblox.", image_too_large: 'Image trop lourde (600 Ko au plus).', image_invalid: 'Image illisible.',
     too_many_images: "Trop d'images envoyées cette heure-ci.", title_and_body_required: 'Titre et texte obligatoires.',

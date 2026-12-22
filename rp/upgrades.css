@@ -430,3 +430,13 @@ body.rpx-light header .logo-mark{ filter:invert(1); }
 .rpx-ta-tools .rpx-tpl{ max-width:160px; }
 .rpx-ta-tools .rpx-hint{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
 @media (max-width:700px){ .rpx-ta-tools{ flex-wrap:wrap; } .rpx-md-tools{ flex-wrap:wrap; } .rpx-ta-tools .rpx-hint{ display:none; } }
+
+/* Isolement : 4 cellules, récidive, attente d'un gradé */
+.rpx-cells .rpx-cell-grid{ grid-template-columns:repeat(4, 1fr); }
+.rpx-cells .rpx-cell{ min-height:96px; }
+.rpx-cell-rule{ margin-left:auto; font:10px 'JetBrains Mono', monospace; color:var(--ink-faint); }
+.rpx-cell.wait{ background:rgba(240,82,90,.12); box-shadow:inset 3px 0 0 var(--bad); }
+.rpx-cd-wait{ font:600 10px 'JetBrains Mono', monospace; letter-spacing:.06em; text-transform:uppercase; color:var(--bad); }
+.rpx-iso-prev{ margin-top:12px; padding:9px 12px; border:1px solid var(--line); background:var(--void-2); font-size:13px; color:var(--ink-dim); }
+.rpx-iso-prev.warn{ border-color:rgba(240,168,60,.45); background:rgba(240,168,60,.08); color:var(--warn); }
+@media (max-width:700px){ .rpx-cells .rpx-cell-grid{ grid-template-columns:repeat(2, 1fr); } .rpx-cell-rule{ display:none; } }
