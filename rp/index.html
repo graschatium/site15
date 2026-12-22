@@ -9,6 +9,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="icon" href="/ressources/voidline.ico" type="image/x-icon">
+<link rel="manifest" href="/rp/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/ressources/app-180.png">
+<meta name="theme-color" content="#08090C">
 <style>
   :root{
     --void: #08090C;
@@ -624,7 +627,8 @@
   }
 </style>
 <link rel="stylesheet" href="/rp/upgrades.css?v=20261222e">
-<link rel="stylesheet" href="/rp/evaluations.css?v=20261222e">
+<link rel="stylesheet" href="/rp/evaluations.css?v=20261222f">
+<link rel="stylesheet" href="/rp/life.css?v=20261222f">
 <link rel="stylesheet" href="/rp/zone17-theme.css">
 </head>
 <body>
@@ -658,9 +662,10 @@
 <script src="/rp/fim.js"></script>
 <script src="/zone17/config.js"></script>
 <script src="/rp/zone17.js"></script>
-<script src="/rp/upgrades.js?v=20261222c"></script>
-<script src="/rp/upgrades-depts.js?v=20261222c"></script>
-<script src="/rp/evaluations.js?v=20261222e"></script>
+<script src="/rp/upgrades.js?v=20261222f"></script>
+<script src="/rp/upgrades-depts.js?v=20261222f"></script>
+<script src="/rp/evaluations.js?v=20261222f"></script>
+<script src="/rp/life.js?v=20261222f"></script>
 <script>
   const API_BASE = 'https://site15-bot.onrender.com';
   const TOKEN_KEY = 'vs_token';
@@ -1462,6 +1467,7 @@
     }
     // Dossiers des personnages créés en jeu : onglet retiré plus bas si
     // l'utilisateur n'est pas à la direction de ce département.
+    if (!isZ17()) tabs.push(...(window.LIFE?.tabs(deptId) || []));
     if (DOSSIER_DEPTS.has(deptId)) tabs.push({ id: 'dossiers', label: 'Dossiers', icon: 'people' });
 
     mainRoot.innerHTML = `
@@ -1689,6 +1695,7 @@
     window.FIM?.stop();
     window.RPX?.onTab?.(deptId, tabId);
     if (tabId.startsWith('z17-')) loadZ17Tab(deptId, tabId);
+    else if (tabId.startsWith('life-')) window.LIFE?.load(tabId, deptId);
     else if (tabId === 'dossiers') loadDossiers(deptId);
     else if (tabId.startsWith('fim-')) window.FIM?.load(tabId, deptId);
     else if (tabId === 'bulletin' || tabId === 'effectifs') loadDeptData(deptId, tabId);

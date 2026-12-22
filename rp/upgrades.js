@@ -925,6 +925,7 @@
         <label class="rpx-switch"><input type="checkbox" data-pref="session"${p.session ? ' checked' : ''}> Mode session RP (grand texte, sans colonne latérale)</label>
         <div class="rpx-seg" role="group" aria-label="Taille du texte">${['Normal', 'Grand', 'Très grand'].map((l, i) => `<button type="button" data-size="${i}" class="${(p.size || 0) === i ? 'on' : ''}">${l}</button>`).join('')}</div>
       </section>`;
+    window.RPX.installSection?.(body);
     $$('[data-enter]', body).forEach((b) => b.addEventListener('click', () => { close(); window.enterTerminal(b.dataset.enter); }));
     $$('[data-fav]', body).forEach((b) => b.addEventListener('click', () => { close(); openItem(favs()[Number(b.dataset.fav)]); }));
     $$('[data-rec]', body).forEach((b) => b.addEventListener('click', () => { close(); openItem(LS.get(REC_KEY, [])[Number(b.dataset.rec)]); }));

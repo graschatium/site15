@@ -16,7 +16,7 @@
   const enc = encodeURIComponent;
   const TYPES = { texte: 'Réponse développée', court: 'Réponse courte', trous: 'Texte à trous', ordre: "Remettre dans l'ordre", choix: 'Choix unique', choix_multiple: 'Choix multiple' };
   const KINDS = { examen: 'Examen', concours: 'Concours', formation: 'Formation' };
-  const STATUS = { in_progress: ['En cours', 'info'], submitted: ['À corriger', 'warn'], graded: ['Note prête', 'info'], published: ['Note publiée', 'good'] };
+  const STATUS = { scheduled: ['Rattrapage prévu', 'info'], in_progress: ['En cours', 'info'], submitted: ['À corriger', 'warn'], graded: ['Note prête', 'info'], published: ['Note publiée', 'good'] };
   const LOCKS = { none: 'Documents ouverts', during: 'Documents fermés pendant la copie', open: "Documents fermés dès l'ouverture" };
   const RULES = { rank: 'Grade', division: 'Division', discord: 'Rôle Discord', agent: 'Agent' };
   const RIGHTS = [['edit', 'Créer', 'Créer et modifier les évaluations'], ['exams', 'Examens', 'Ouvrir un portail et corriger les copies'], ['trainings', 'Formations', 'Publier des formations sur le portail des formations']];
@@ -26,7 +26,7 @@
     bad_closing_date: 'La fermeture doit être dans le futur (un an au plus).', bad_date: 'La date de fin doit être dans le futur (un an au plus).', portal_closed: 'Ce portail est fermé.', no_character: 'Il te faut un personnage actif.',
     time_over: 'Le temps est écoulé : ta copie a été remise avec les dernières réponses enregistrées.', already_submitted: 'Cette copie est déjà remise.', still_composing: 'Le candidat compose encore.', own_copy: 'Tu ne peux pas corriger ta propre copie.',
     not_graded: "Valide d'abord la note.", director_required: 'Ce portail contient des copies : seule la direction peut le supprimer.', agent_not_found: 'Agent introuvable dans ce département.', already_restricted: 'Cet agent est déjà en évaluation.',
-    own_restriction: "Tu ne peux pas lever ta propre mise en évaluation : demande à un autre membre de la direction.", not_timed: "Cette copie n'a pas de limite de temps.", under_evaluation: 'Documents fermés : tu es en évaluation.', internal_error: 'Erreur du serveur, réessaie dans un instant.',
+    own_restriction: "Tu ne peux pas lever ta propre mise en évaluation : demande à un autre membre de la direction.", not_timed: "Cette copie n'a pas de limite de temps.", under_evaluation: 'Documents fermés : tu es en évaluation.', oral_only: "Épreuve orale : c'est l'évaluateur qui ouvre ta fiche.", too_early: "Ce rattrapage n'est pas encore ouvert.", two_reviewers: 'Deux correcteurs notent déjà cette copie.', not_published: "Publie d'abord la note.", already_retaken: 'Un rattrapage a déjà été accordé pour cette copie.', parts_required: 'Choisis au moins une partie.', marks_missing: 'Il reste des questions à noter.', internal_error: 'Erreur du serveur, réessaie dans un instant.',
   };
   const msg = (e) => e?.detail && typeof e.detail === 'string' ? e.detail : ERR[e?.message] || e?.message || 'Erreur.';
   const fr = (n) => String(Math.round((Number(n) || 0) * 100) / 100).replace('.', ',');
@@ -122,23 +122,34 @@
   const verdict = (r) => (r.elimine ? tag('Éliminé', 'bad') : r.admis === true ? tag('Admis', 'good') : r.admis === false ? tag('Non admis', 'bad') : '');
   async function viewMine({ main }) {
     const cur = home.copies.filter((c) => c.status === 'in_progress');
-    const past = home.copies.filter((c) => c.status !== 'in_progress');
+    const retakes = home.copies.filter((c) => c.status === 'scheduled');
+    const past = home.copies.filter((c) => c.status !== 'in_progress' && c.status !== 'scheduled');
+    const todo = home.open.length + cur.length + retakes.length;
     main.innerHTML = `
-      ${block('À passer', `<span class="count">${home.open.length + cur.length}</span>`, home.open.length + cur.length ? `<div class="ev-cards">${cur.map((c) => `
+      ${block('À passer', `<span class="count">${todo}</span>`, todo ? `<div class="ev-cards">${cur.map((c) => `
         <article class="ev-card"><div class="ev-card-top">${tag('En cours', 'warn')}<span>${esc(c.deptName)}</span></div><h3>${esc(c.title)}</h3>
-          <p>${c.deadlineAt ? `À remettre avant le ${esc(fmtDateTime(c.deadlineAt))}.` : 'Sans limite de temps.'}</p><button class="btn small" type="button" data-copy="${esc(c.id)}">Reprendre ma copie</button></article>`).join('')}${home.open.map((s) => `
+          <p>${c.deadlineAt ? `À remettre avant le ${esc(fmtDateTime(c.deadlineAt))}.` : 'Sans limite de temps.'}</p><button class="btn small" type="button" data-copy="${esc(c.id)}">Reprendre ma copie</button></article>`).join('')}${retakes.map((c) => `
+        <article class="ev-card"><div class="ev-card-top">${tag('Rattrapage', 'warn')}<span>${esc(c.deptName)}</span></div><h3>${esc(c.title)}</h3>
+          <p>${esc((c.partTitles || []).join(', '))} · ${c.minutes ? `${fr(c.minutes)} min` : 'sans limite de temps'}${c.availableAt > Date.now() ? ` · à partir du ${esc(fmtDateTime(c.availableAt))}` : ''}</p>
+          <button class="btn small" type="button" data-begin="${esc(c.id)}"${c.availableAt > Date.now() ? ' disabled' : ''}>Commencer le rattrapage</button></article>`).join('')}${home.open.map((s) => `
         <article class="ev-card"><div class="ev-card-top">${tag(KINDS[s.type])}<span>${esc(s.deptName)}</span></div><h3>${esc(s.title)}</h3>
-          <p>${s.questions} questions · noté sur ${fr(s.noteSur)} · ${s.dureeMinutes ? `${fr(s.dureeMinutes)} min` : 'sans limite de temps'}${s.closesAt ? ` · ferme le ${esc(fmtDateTime(s.closesAt))}` : ''}</p>
-          <button class="btn small" type="button" data-start="${esc(s.id)}">Voir et commencer</button></article>`).join('')}</div>` : empty("Aucune évaluation n'est ouverte pour toi en ce moment."))}
+          <p>${s.questions} questions · noté sur ${fr(s.noteSur)} · ${s.oral ? 'épreuve orale ou pratique' : s.dureeMinutes ? `${fr(s.dureeMinutes)} min` : 'sans limite de temps'}${s.closesAt ? ` · ferme le ${esc(fmtDateTime(s.closesAt))}` : ''}</p>
+          ${s.oral ? `<p>Présente-toi à ${esc(s.byName)} : ton évaluateur te note en direct.</p>` : `<button class="btn small" type="button" data-start="${esc(s.id)}">Voir et commencer</button>`}</article>`).join('')}</div>` : empty("Aucune évaluation n'est ouverte pour toi en ce moment."))}
       ${block('Mes copies', `<span class="count">${past.length}</span>`, past.length ? `<div class="ev-list">${past.map((c) => `
         <button type="button" class="ev-row link" data-copy="${esc(c.id)}"><span class="ev-row-main"><b>${esc(c.title)}</b><small>${esc(c.deptName)} · remise le ${esc(fmtDateTime(c.submittedAt))}</small></span>${c.result ? `<span class="ev-note">${fr(c.result.note)}<small>/${fr(c.result.sur)}</small></span>${verdict(c.result)}` : tag('En correction', 'info')}</button>`).join('')}</div>` : empty('Tes copies remises et tes notes apparaîtront ici.'))}`;
     $$('[data-copy]', main).forEach((b) => b.addEventListener('click', () => show(viewCopy, b.dataset.copy)));
+    $$('[data-begin]', main).forEach((b) => b.addEventListener('click', () => run(b, async () => {
+      const c = retakes.find((x) => x.id === b.dataset.begin);
+      if (!(await ask(c.title, `${c.minutes ? `Tu as ${fr(c.minutes)} minutes. ` : ''}Tu ne repasses que : ${(c.partTitles || []).join(', ')}. La nouvelle note remplace l'ancienne sur ${c.partTitles?.length > 1 ? 'ces parties' : 'cette partie'}.`, 'Commencer'))) return;
+      await api(`${B}/copies/${enc(c.id)}/begin`, { method: 'POST' });
+      show(viewCopy, c.id);
+    })));
     $$('[data-start]', main).forEach((b) => b.addEventListener('click', () => {
       const s = home.open.find((x) => x.id === b.dataset.start);
       dialog({
         title: s.title,
         body: `${s.description ? `<p class="rpx-p">${esc(s.description)}</p>` : ''}${s.consignes ? `<div class="ev-md">${md(s.consignes)}</div>` : ''}
-          <ul class="ev-points">${s.dureeMinutes ? `<li>Tu as <b>${fr(s.dureeMinutes)} minutes</b>. Le temps démarre maintenant et continue même si tu fermes la page.</li>` : ''}${s.lock !== 'none' ? "<li>Les documents de l'intranet te sont fermés jusqu'à la remise de ta copie.</li>" : ''}<li>Tes réponses s'enregistrent toutes seules. Une seule tentative.</li></ul>`,
+          <ul class="ev-points">${s.dureeMinutes ? `<li>Tu as <b>${fr(s.dureeMinutes)} minutes</b>. Le temps démarre maintenant et continue même si tu fermes la page.</li>` : ''}${s.lock !== 'none' ? "<li>Les documents de l'intranet te sont fermés jusqu'à la remise de ta copie.</li>" : ''}<li>Tes réponses s'enregistrent toutes seules. Une seule tentative.</li><li>Reste sur cette page : le correcteur voit combien de fois tu l'as quittée.</li></ul>`,
         actions: [{ label: 'Plus tard', ghost: true }, { label: 'Commencer', run: async () => {
           try { const out = await api(`${B}/sessions/${enc(s.id)}/start`, { method: 'POST' }); show(viewCopy, out.id); return true; } catch (e) { toast(msg(e), 'error'); return false; }
         } }],
@@ -172,6 +183,7 @@
   async function viewCopy(v, id) {
     const c = await api(`${B}/copies/${enc(id)}`);
     if (v.stale()) return;
+    if (c.status === 'scheduled') { backToMine(); return; }
     if (c.status !== 'in_progress') { copyResult(v, c); return; }
     const { main } = v;
     const ev = c.evaluation; const answers = c.answers || {};
@@ -225,7 +237,14 @@
     const touch = (qid, value) => { answers[qid] = value; dirty = true; count(); plan(2500); };
     const onUnload = (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } };
     window.addEventListener('beforeunload', onUnload);
-    const cleanup = () => { clearTimeout(timer); clearInterval(clock); window.removeEventListener('beforeunload', onUnload); leave = null; };
+    // Sorties de page : comptées quand l'onglet n'est plus affiché.
+    let away = null;
+    const onHide = () => {
+      if (over) return;
+      if (document.hidden) { away = Date.now(); api(`${B}/copies/${enc(id)}/exit`, { method: 'POST', body: {} }).catch(() => {}); save(); } else if (away) { api(`${B}/copies/${enc(id)}/exit`, { method: 'POST', body: { back: true, ms: Date.now() - away } }).catch(() => {}); away = null; }
+    };
+    document.addEventListener('visibilitychange', onHide);
+    const cleanup = () => { document.removeEventListener('visibilitychange', onHide); clearTimeout(timer); clearInterval(clock); window.removeEventListener('beforeunload', onUnload); leave = null; };
     function finish() { cleanup(); if (!v.stale()) backToMine(); }
     leave = async () => {
       await save();
@@ -300,12 +319,12 @@
   function copyResult({ main }, c) {
     const r = c.result; let n = 0;
     main.innerHTML = `<button class="btn ghost small" type="button" id="ev-ret">← Mes évaluations</button>
-      <div class="ev-result"><div><h2>${esc(c.title)}</h2><p>${esc(c.deptName)} · copie de ${esc(c.name)} · remise le ${esc(fmtDateTime(c.submittedAt))}${c.correctorName ? ` · corrigée par ${esc(c.correctorName)}` : ''}</p></div>${r ? `<div class="ev-big">${fr(r.note)}<small>/${fr(r.sur)}</small></div>${verdict(r)}` : tag('En correction', 'info')}</div>
+      <div class="ev-result"><div><h2>${esc(c.title)}${c.retake ? ' · rattrapage' : ''}</h2><p>${esc(c.deptName)} · copie de ${esc(c.name)} · remise le ${esc(fmtDateTime(c.submittedAt))}${c.correctorName ? ` · corrigée par ${esc(c.correctorName)}` : ''}</p></div>${r ? `<div class="ev-big">${fr(r.note)}<small>/${fr(r.sur)}</small></div>${verdict(r)}` : tag('En correction', 'info')}</div>
       ${!r ? empty('Ta copie est remise. Tu recevras un message privé quand la note sera publiée.') : `
         ${r.elimine ? `<div class="rpx-band bad"><span>Question éliminatoire non validée : ${esc(r.eliminations.join(' · '))}</span></div>` : ''}
         <div class="rpx-kpis">${r.parties.filter((p) => p.sur).map((p) => `<div><b>${fr(p.points)}<i>/${fr(p.sur)}</i></b><small>${esc(p.titre)}</small></div>`).join('')}</div>
         ${c.commentaire ? `<div class="ev-consignes"><h3>Avis du correcteur</h3><div class="ev-md">${md(c.commentaire)}</div></div>` : ''}
-        ${c.evaluation ? c.evaluation.parties.map((p) => `<section class="ev-part"><div class="ev-part-head"><h2>${esc(p.titre)}</h2></div>${p.questions.map((q) => { n += 1; const m = c.marks[q.id] || {}; return `<div class="ev-q">${qHead(q, n)}${answerHtml(q, c.answers[q.id])}<div class="ev-mark-view">${q.coef && p.sur && m.points !== undefined ? `<b>${fr(m.points)}/${fr(q.coef)}</b>` : ''}${m.valide === false ? tag('Non validée', 'bad') : m.valide ? tag('Validée', 'good') : ''}${m.commentaire ? `<span>${esc(m.commentaire)}</span>` : ''}</div></div>`; }).join('')}</section>`).join('') : ''}`}`;
+        ${c.evaluation ? c.evaluation.parties.map((p) => `<section class="ev-part"><div class="ev-part-head"><h2>${esc(p.titre)}</h2></div>${p.questions.map((q) => { n += 1; const m = c.marks[q.id] || {}; return `<div class="ev-q">${qHead(q, n)}${c.oral ? '' : answerHtml(q, c.answers[q.id])}<div class="ev-mark-view">${q.coef && p.sur && m.points !== undefined ? `<b>${fr(m.points)}/${fr(q.coef)}</b>` : ''}${m.valide === false ? tag('Non validée', 'bad') : m.valide ? tag('Validée', 'good') : ''}${m.commentaire ? `<span>${esc(m.commentaire)}</span>` : ''}</div></div>`; }).join('')}</section>`).join('') : ''}`}`;
     $('#ev-ret', main).addEventListener('click', backToMine);
   }
 
@@ -345,12 +364,14 @@
         <div class="ev-two"><div><label class="rpx-lbl" for="evp-end">Fermeture (facultatif)</label><input class="rpx-in" type="datetime-local" id="evp-end" min="${localInput(Date.now())}"></div>
           <div><label class="rpx-lbl" for="evp-lock">Documents de l'intranet</label><select class="rpx-in" id="evp-lock"><option value="during">Fermés pendant la copie</option>${director ? "<option value=\"open\">Fermés dès l'ouverture du portail</option>" : ''}<option value="none">Laissés ouverts</option></select></div></div>
         <label class="rpx-switch"><input type="checkbox" id="evp-dm" checked> Prévenir les candidats par message privé (40 au plus)</label>
+        <label class="rpx-switch"><input type="checkbox" id="evp-anon"> Copies anonymes : le nom apparaît à la publication</label>
+        <label class="rpx-switch"><input type="checkbox" id="evp-double"> Double correction : deux correcteurs notent sans se voir</label>
         <label class="rpx-switch"><input type="checkbox" id="evp-show" checked> Montrer la copie corrigée au candidat avec sa note</label>`,
       actions: [{ label: 'Annuler', ghost: true }, { label: 'Ouvrir le portail', run: async (back) => {
         const end = $('#evp-end', back).value;
         try {
           aud.all = $('#evp-all', back).checked;
-          const out = await api(`${B}/sessions`, { method: 'POST', body: { deptId: dept, templateId: $('#evp-t', back).value, audience: aud, closesAt: end ? new Date(end).getTime() : null, lock: $('#evp-lock', back).value, notify: $('#evp-dm', back).checked, showCopy: $('#evp-show', back).checked } });
+          const out = await api(`${B}/sessions`, { method: 'POST', body: { deptId: dept, templateId: $('#evp-t', back).value, audience: aud, closesAt: end ? new Date(end).getTime() : null, lock: $('#evp-lock', back).value, notify: $('#evp-dm', back).checked, showCopy: $('#evp-show', back).checked, anonymous: $('#evp-anon', back).checked && !$('#evp-anon', back).disabled, double: $('#evp-double', back).checked } });
           toast(`Portail ouvert pour ${out.targets} agent${out.targets > 1 ? 's' : ''}.`, 'success');
           tab = 'sessions'; frame();
           return true;
@@ -376,24 +397,64 @@
           chips();
         });
         $('#evp-chips', back).addEventListener('click', (e) => { const b = e.target.closest('[data-key]'); if (b) { aud[b.dataset.key].splice(Number(b.dataset.i), 1); chips(); } });
-        fill(); chips();
+        // Une épreuve orale se note devant le candidat : ni anonymat, ni documents à fermer.
+        const kind = () => { const o = !!items.find((i) => i.id === $('#evp-t', back).value)?.oral; $('#evp-anon', back).disabled = o; $('#evp-lock', back).disabled = o; if (o) $('#evp-lock', back).value = 'none'; };
+        $('#evp-t', back).addEventListener('change', kind);
+        kind(); fill(); chips();
       },
     });
   }
 
+  const exitText = (c) => (c.exits?.n ? `Page quittée ${c.exits.n} fois${c.exits.ms >= 1000 ? `, ${c.exits.ms < 60000 ? `${Math.round(c.exits.ms / 1000)} s` : `${Math.round(c.exits.ms / 60000)} min`} en tout` : ''}` : '');
+  const stateTag = (c) => (c.arbitrage ? tag('À arbitrer', 'bad') : c.status === 'submitted' && c.reviews === 1 ? tag('1 avis sur 2', 'warn') : tag(...STATUS[c.status]));
+  function retakeDialog(c, s, done) {
+    const parts = c.result.parties;
+    dialog({
+      title: `Rattrapage · ${c.name}`,
+      body: `<p class="rpx-p">Choisis les parties à repasser. La nouvelle note les remplace, les autres sont gardées.</p>
+        ${parts.map((p, i) => `<label class="rpx-switch"><input type="checkbox" data-part="${i}"${p.sur && p.points < p.sur / 2 ? ' checked' : ''}> ${esc(p.titre)}${p.sur ? ` · ${fr(p.points)}/${fr(p.sur)}` : ''}</label>`).join('')}
+        <div class="ev-two"><div><label class="rpx-lbl" for="evt-d">Possible à partir de</label><select class="rpx-in" id="evt-d"><option value="0">Maintenant</option><option value="24">Demain</option><option value="72" selected>Dans 3 jours</option><option value="168">Dans 7 jours</option><option value="336">Dans 14 jours</option></select></div>
+        ${s.oral ? '' : '<div><label class="rpx-lbl" for="evt-m">Durée en minutes</label><input class="rpx-in" type="number" min="1" max="1440" id="evt-m" placeholder="Au prorata"></div>'}</div>`,
+      actions: [{ label: 'Annuler', ghost: true }, { label: 'Accorder le rattrapage', run: async (back) => {
+        try {
+          await api(`${B}/copies/${enc(c.id)}/retake`, { method: 'POST', body: { parts: $$('[data-part]:checked', back).map((x) => Number(x.dataset.part)), delayHours: Number($('#evt-d', back).value), minutes: $('#evt-m', back)?.value || null } });
+          toast('Rattrapage accordé.', 'success'); done(); return true;
+        } catch (e) { toast(msg(e), 'error'); return false; }
+      } }],
+      onMount: (back) => { if (s.oral) $('#evt-d', back).closest('.ev-two').remove(); },
+    });
+  }
+  async function viewStats({ main, stale }, src, back) {
+    const d = await api(`${B}/stats?${src.session ? `session=${enc(src.session)}` : `template=${enc(src.template)}`}`);
+    if (stale()) return;
+    const top = Math.max(1, ...(d.repartition || []));
+    main.innerHTML = `<button class="btn ghost small" type="button" id="ev-ret">← Retour</button>
+      <div class="ev-result"><div><h2>${esc(src.title)}</h2><p>${d.copies ? `${d.copies} copie${d.copies > 1 ? 's' : ''} notée${d.copies > 1 ? 's' : ''}${src.template ? `, ${d.sessions} portail${d.sessions > 1 ? 's' : ''}` : ''}. Les rattrapages ne comptent pas.` : 'Aucune copie notée.'}</p></div></div>
+      ${d.copies ? `<div class="rpx-kpis">${[['Moyenne', `${fr(d.moyenne)}<i>/${fr(d.sur)}</i>`], ['Médiane', fr(d.mediane)], ['Plus basse', fr(d.min)], ['Plus haute', fr(d.max)], ['Admis', d.reussite === null ? '-' : `${d.reussite}<i> %</i>`], ['Éliminés', d.elimines]].map(([l, v]) => `<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+      ${block('Répartition des notes', '', `<div class="ev-bars">${d.repartition.map((n, i) => `<div><span>${fr((i * d.sur) / 5)} à ${fr(((i + 1) * d.sur) / 5)}</span><i><b style="width:${(n / top) * 100}%"></b></i><em>${n}</em></div>`).join('')}</div>`)}
+      ${block('Questions, de la plus ratée à la mieux réussie', '', `<div class="ev-bars wide">${d.questions.map((q) => `<div><span>${esc(q.titre)}${q.refus ? ` <small>${q.refus} refus éliminatoire${q.refus > 1 ? 's' : ''}</small>` : ''}</span><i><b class="${q.reussite < 40 ? 'bad' : q.reussite < 65 ? 'warn' : ''}" style="width:${q.reussite}%"></b></i><em>${q.reussite} %</em></div>`).join('')}</div>`)}` : empty('Les statistiques apparaissent dès la première note validée.')}`;
+    $('#ev-ret', main).addEventListener('click', back);
+  }
+
   async function viewSession({ main, stale }, id) {
-    const { session: s, copies, waiting } = await api(`${B}/sessions/${enc(id)}`);
+    const { session: s, copies, waiting, waitingCount } = await api(`${B}/sessions/${enc(id)}`);
     if (stale()) return;
     const reload = () => show(viewSession, id);
     const act = (path, method = 'POST', body) => api(`${B}/${path}`, { method, ...(body ? { body } : {}) });
     main.innerHTML = `<button class="btn ghost small" type="button" id="ev-ret">← Portails</button>
-      <div class="ev-result"><div><h2>${esc(s.title)}</h2><p>${esc(audienceText(s.audience))}</p><p>${s.closesAt ? `Fermeture le ${esc(fmtDateTime(s.closesAt))}` : 'Fermeture à la main'} · ${s.dureeMinutes ? `${fr(s.dureeMinutes)} min` : 'sans limite de temps'} · ${esc(LOCKS[s.lock])}</p></div>${s.open ? tag('Ouvert', 'good') : tag('Fermé')}</div>
-      <div class="ev-actions">${s.open ? '<button class="btn small" type="button" data-a="link">Copier le lien</button><button class="btn ghost small" type="button" data-a="close">Fermer le portail</button>' : '<button class="btn ghost small" type="button" data-a="reopen">Rouvrir le portail</button>'}${s.counts.graded ? `<button class="btn small" type="button" data-a="publish">Publier les notes prêtes (${s.counts.graded})</button>` : ''}<button class="btn danger small" type="button" data-a="delete">Supprimer</button></div>
-      ${block('Copies', `<span class="count">${copies.length}</span>`, copies.length ? `<div class="ev-table"><table><thead><tr><th>Candidat</th><th>État</th><th>Remise</th><th>Note</th><th></th></tr></thead><tbody>${copies.map((c) => `<tr><td><b>${esc(c.name)}</b><br><small>${esc([c.rank, c.deptName].filter(Boolean).join(' · '))}</small></td><td>${tag(...STATUS[c.status])}</td><td>${c.submittedAt ? `${esc(fmtDateTime(c.submittedAt))}${c.auto ? '<br><small>Remise automatique</small>' : ''}` : c.deadlineAt ? `Avant ${esc(fmtDateTime(c.deadlineAt))}` : '-'}</td><td>${c.result ? `<b>${fr(c.result.note)}/${fr(c.result.sur)}</b> ${verdict(c.result)}` : '-'}</td>
-        <td><div class="ev-cell-btns">${c.status === 'in_progress' ? (c.deadlineAt ? `<button class="btn ghost small" type="button" data-time="${esc(c.id)}">+ 10 min</button>` : '') : `<button class="btn small" type="button" data-grade="${esc(c.id)}">${c.status === 'submitted' ? 'Corriger' : 'Revoir'}</button>`}<button class="btn danger small" type="button" data-reset="${esc(c.id)}" data-n="${esc(c.name)}">Refaire passer</button></div></td></tr>`).join('')}</tbody></table></div>` : empty('Aucune copie pour le moment.'))}
-      ${waiting.length ? block("N'ont pas commencé", `<span class="count">${waiting.length}</span>`, `<p class="ev-wait">${waiting.map(esc).join(', ')}</p>`) : ''}`;
+      <div class="ev-result"><div><h2>${esc(s.title)}</h2><p>${esc(audienceText(s.audience))}</p><p>${s.closesAt ? `Fermeture le ${esc(fmtDateTime(s.closesAt))}` : 'Fermeture à la main'} · ${s.oral ? 'épreuve orale ou pratique' : `${s.dureeMinutes ? `${fr(s.dureeMinutes)} min` : 'sans limite de temps'} · ${esc(LOCKS[s.lock])}`}${s.anonymous ? ' · copies anonymes' : ''}${s.double ? ' · double correction' : ''}</p></div>${s.open ? tag('Ouvert', 'good') : tag('Fermé')}</div>
+      <div class="ev-actions">${s.open ? '<button class="btn small" type="button" data-a="link">Copier le lien</button><button class="btn ghost small" type="button" data-a="close">Fermer le portail</button>' : '<button class="btn ghost small" type="button" data-a="reopen">Rouvrir le portail</button>'}${s.counts.graded ? `<button class="btn small" type="button" data-a="publish">Publier les notes prêtes (${s.counts.graded})</button>` : ''}<button class="btn ghost small" type="button" data-a="stats">Statistiques</button>${s.double ? '<button class="btn ghost small" type="button" data-a="single">Arrêter la double correction</button>' : ''}<button class="btn danger small" type="button" data-a="delete">Supprimer</button></div>
+      ${block('Copies', `<span class="count">${copies.length}</span>`, copies.length ? `<div class="ev-table"><table><thead><tr><th>Candidat</th><th>État</th><th>${s.oral ? 'Évaluation' : 'Remise'}</th><th>Note</th><th></th></tr></thead><tbody>${copies.map((c) => `<tr><td><b>${esc(c.name)}</b><br><small>${esc([c.retake ? 'Rattrapage' : '', c.rank, c.deptName].filter(Boolean).join(' · '))}</small></td><td>${stateTag(c)}</td><td>${c.submittedAt ? `${esc(fmtDateTime(c.submittedAt))}${c.auto ? '<br><small>Remise automatique</small>' : ''}${exitText(c) ? `<br><small>${exitText(c)}</small>` : ''}` : c.status === 'scheduled' ? `Dès le ${esc(fmtDateTime(c.availableAt))}` : c.deadlineAt ? `Avant ${esc(fmtDateTime(c.deadlineAt))}` : '-'}</td><td>${c.result ? `<b>${fr(c.result.note)}/${fr(c.result.sur)}</b> ${verdict(c.result)}` : '-'}${c.gap !== null && c.gap !== undefined ? `<br><small>Écart entre correcteurs : ${fr(c.gap)}</small>` : ''}</td>
+        <td><div class="ev-cell-btns">${c.status === 'in_progress' ? (c.deadlineAt ? `<button class="btn ghost small" type="button" data-time="${esc(c.id)}">+ 10 min</button>` : '') : c.status === 'scheduled' ? '' : `<button class="btn small" type="button" data-grade="${esc(c.id)}">${c.arbitrage ? 'Arbitrer' : c.status === 'submitted' ? (c.mine ? 'Revoir mon avis' : 'Corriger') : 'Revoir'}</button>`}${c.status === 'published' && !c.retaken ? `<button class="btn ghost small" type="button" data-retake="${esc(c.id)}">Rattrapage</button>` : ''}<button class="btn danger small" type="button" data-reset="${esc(c.id)}" data-n="${esc(c.name)}">Refaire passer</button></div></td></tr>`).join('')}</tbody></table></div>` : empty('Aucune copie pour le moment.'))}
+      ${s.oral && s.open && waiting.length ? block('À évaluer', `<span class="count">${waiting.length}</span>`, `<div class="ev-list">${waiting.map((w) => `<div class="ev-row"><span class="ev-row-main"><b>${esc(w.name)}</b></span><button class="btn small" type="button" data-oral="${esc(w.username)}">Évaluer maintenant</button></div>`).join('')}</div>`)
+    : waiting.length ? block("N'ont pas commencé", `<span class="count">${waiting.length}</span>`, `<p class="ev-wait">${waiting.map((w) => esc(w.name)).join(', ')}</p>`)
+      : waitingCount ? `<p class="ev-wait">${waitingCount} candidat${waitingCount > 1 ? 's n\'ont' : ' n\'a'} pas commencé.</p>` : ''}`;
     $('#ev-ret', main).addEventListener('click', frame);
+    $$('[data-oral]', main).forEach((b) => b.addEventListener('click', () => run(b, async () => { const r = await act(`sessions/${enc(id)}/oral`, 'POST', { username: b.dataset.oral }); show(viewGrade, r.id, id); })));
+    $$('[data-retake]', main).forEach((b) => b.addEventListener('click', () => retakeDialog(copies.find((c) => c.id === b.dataset.retake), s, reload)));
     const ACT = {
+      stats: async () => show(viewStats, { session: id, title: s.title }, () => show(viewSession, id)),
+      single: async () => { if (await ask('Arrêter la double correction', "Une seule note suffira. Une copie déjà notée par un correcteur garde cette note.", 'Arrêter')) { await act(`sessions/${enc(id)}/single`); reload(); } },
       link: async () => { await navigator.clipboard.writeText(`${location.origin}/rp/?evaluations`); toast('Lien copié.', 'success'); },
       close: async () => { if (await ask('Fermer le portail', `Plus personne ne pourra commencer.${s.counts.in_progress ? ` ${s.counts.in_progress} copie(s) en cours seront remises telles quelles.` : ''}`, 'Fermer le portail')) { await act(`sessions/${enc(id)}/close`); reload(); } },
       reopen: async () => { await act(`sessions/${enc(id)}/reopen`); reload(); },
@@ -426,18 +487,19 @@
     let n = 0; let dirty = false;
     main.innerHTML = `<button class="btn ghost small" type="button" id="ev-ret">← Retour au portail</button>
       <div class="ev-grade"><div>
-        <div class="ev-result"><div><h2>${esc(d.title)}</h2><p>Copie de <b>${esc(d.copy.name)}</b>${d.copy.rank ? ` · ${esc(d.copy.rank)}` : ''} · ${esc(d.copy.deptName)} · remise le ${esc(fmtDateTime(d.copy.submittedAt))}${d.copy.auto ? ' (automatique)' : ''}</p></div></div>
+        <div class="ev-result"><div><h2>${esc(d.title)}</h2><p>Copie de <b>${esc(d.copy.name)}</b>${d.copy.rank ? ` · ${esc(d.copy.rank)}` : ''} ${d.copy.deptName ? ` · ${esc(d.copy.deptName)}` : ''}${d.oral ? ' · épreuve orale ou pratique' : ` · remise le ${esc(fmtDateTime(d.copy.submittedAt))}${d.copy.auto ? ' (automatique)' : ''}`}${d.copy.retake ? ' · rattrapage' : ''}</p>${exitText(d.copy) ? `<p>${exitText(d.copy)}. Changer d'onglet n'est pas une preuve de triche.</p>` : ''}</div></div>
+        ${d.phase === 'review' ? '<div class="rpx-band info"><span>Double correction : ta note reste cachée à l\'autre correcteur, et la sienne à toi.</span></div>' : d.phase === 'arbitrage' ? `<div class="rpx-band warn"><span>Les deux correcteurs ne sont pas d'accord (écart de ${fr(d.copy.gap)} points${d.reviews.length ? ` : ${d.reviews.map((r) => esc(r.name)).join(' et ')}` : ''}). Fixe la note finale : les points affichés sont leur moyenne.</span></div>` : ''}
         <nav class="ev-nav" aria-label="Parties"></nav>
-        ${ev.parties.map((p, i) => `<section class="ev-part"><div class="ev-part-head"><h2>${esc(p.titre)}</h2><span>${w[i] ? `${fr(w[i])} points` : 'Hors note'}</span></div>${p.questions.map((q) => { n += 1; const m = marks[q.id] || {}; const pts = q.coef > 0 && w[i] > 0; return `<div class="ev-q" data-g="${q.id}">${qHead(q, n)}${answerHtml(q, d.answers[q.id], 'grade')}${keyHtml(q)}
+        ${ev.parties.map((p, i) => `<section class="ev-part"><div class="ev-part-head"><h2>${esc(p.titre)}</h2><span>${w[i] ? `${fr(w[i])} points` : 'Hors note'}</span></div>${p.questions.map((q) => { n += 1; const m = marks[q.id] || {}; const pts = q.coef > 0 && w[i] > 0; return `<div class="ev-q" data-g="${q.id}">${qHead(q, n)}${d.oral ? '' : answerHtml(q, d.answers[q.id], 'grade')}${keyHtml(q)}${d.reviews.length ? `<p class="ev-two-marks">${d.reviews.map((r) => { const x = r.marks[q.id] || {}; return `<span>${esc(r.name)} : <b>${x.points !== undefined ? fr(x.points) : '-'}</b>${x.valide === true ? ' validée' : x.valide === false ? ' non validée' : ''}</span>`; }).join('')}</p>` : ''}
           <div class="ev-mark">${pts ? `<div class="ev-pts"><input type="number" min="0" max="${q.coef}" step="0.25" inputmode="decimal" aria-label="Points, question ${n}" data-p value="${m.points ?? ''}"><span>/ ${fr(q.coef)}</span>${[[0, '0'], [q.coef / 2, 'Moitié'], [q.coef, 'Tout']].map(([x, l]) => `<button type="button" class="rpx-mini" data-set="${x}">${l}</button>`).join('')}${fresh && d.suggestions[q.id] !== undefined ? '<em>proposé</em>' : ''}</div>` : ''}
             ${q.eliminatoire ? `<div class="rpx-seg small" role="group" aria-label="Question éliminatoire"><button type="button" data-ok="1" class="${m.valide === true ? 'on' : ''}">Validée</button><button type="button" data-ok="0" class="${m.valide === false ? 'on' : ''}">Non validée</button></div>` : ''}
             <input class="ev-com" data-c maxlength="1000" placeholder="Commentaire (facultatif)" aria-label="Commentaire, question ${n}" value="${esc(m.commentaire || '')}"></div></div>`; }).join('')}</section>`).join('')}
       </div>
       <aside class="ev-side"><div class="ev-side-in"><div class="rpx-lbl">Note</div><div class="ev-big" id="evg-note"></div><div id="evg-state" role="status"></div>
         <label class="rpx-lbl" for="evg-com">Avis général</label><textarea id="evg-com" rows="5" maxlength="3000">${esc(d.commentaire)}</textarea>
-        ${d.copy.status === 'published' ? '<button class="btn" type="button" data-save="1">Enregistrer la note</button>' : `<button class="btn" type="button" data-save="1">Valider la note</button><button class="btn ghost" type="button" data-save="pub">Valider et publier</button><button class="btn ghost" type="button" data-save="0">Finir plus tard</button>`}</div></aside></div>`;
+        ${d.copy.status === 'published' ? '<button class="btn" type="button" data-save="1">Enregistrer la note</button>' : `<button class="btn" type="button" data-save="1">${d.phase === 'review' ? 'Rendre mon avis' : 'Valider la note'}</button>${d.phase === 'review' ? '' : '<button class="btn ghost" type="button" data-save="pub">Valider et publier</button>'}<button class="btn ghost" type="button" data-save="0">Finir plus tard</button>`}</div></aside></div>`;
     const state = () => {
-      const miss = []; const out = []; let note = 0;
+      const miss = []; const out = []; let note = d.acquired || 0;
       ev.parties.forEach((p, i) => {
         const coef = p.questions.reduce((s, q) => s + q.coef, 0);
         p.questions.forEach((q) => {
@@ -475,10 +537,10 @@
     $$('[data-save]', main).forEach((b) => b.addEventListener('click', () => run(b, async () => {
       const done = b.dataset.save !== '0'; const s = state();
       if (done && s.miss.length) { toast(`Il reste ${s.miss.length} question(s) à noter.`, 'error'); $('.ev-miss', main)?.click(); return; }
-      await api(`${B}/copies/${enc(id)}/marks`, { method: 'PUT', body: { marks, commentaire: $('#evg-com', main).value, done } });
+      const r = await api(`${B}/copies/${enc(id)}/marks`, { method: 'PUT', body: { marks, commentaire: $('#evg-com', main).value, done } });
       dirty = false;
       if (b.dataset.save === 'pub') await api(`${B}/copies/${enc(id)}/publish`, { method: 'POST' });
-      toast(b.dataset.save === 'pub' ? 'Note publiée, le candidat est prévenu.' : done ? 'Note enregistrée.' : 'Correction gardée pour plus tard.', 'success');
+      toast(b.dataset.save === 'pub' ? 'Note publiée, le candidat est prévenu.' : r.waiting ? 'Avis rendu. La note sera prête après le deuxième correcteur.' : r.arbitrage ? `Écart de ${fr(r.gap)} points : la copie est à arbitrer.` : done ? 'Note enregistrée.' : 'Correction gardée pour plus tard.', 'success');
       leave = null; show(viewSession, sessionId);
     })));
     draw();
@@ -494,17 +556,21 @@
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
   const blankQ = () => ({ type: 'texte', titre: '', enonce: '', coef: 1 });
-  const blankEval = () => ({ titre: '', type: 'examen', description: '', consignes: '', noteSur: 20, dureeMinutes: null, noteMinimale: null, parties: [{ titre: 'Première partie', points: null, questions: [blankQ()] }] });
+  const blankEval = () => ({ titre: '', type: 'examen', epreuve: 'ecrit', description: '', consignes: '', noteSur: 20, dureeMinutes: null, noteMinimale: null, parties: [{ titre: 'Première partie', points: null, questions: [blankQ()] }] });
   async function viewLibrary({ main, stale }) {
-    const { items, canEdit } = await api(`${B}/library?dept=${enc(dept)}`);
+    const [{ items, canEdit }, bank] = await Promise.all([api(`${B}/library?dept=${enc(dept)}`), api(`${B}/bank?dept=${enc(dept)}`)]);
     if (stale()) return;
     const canOpen = home.rights[dept]?.exams;
     main.innerHTML = block('Évaluations', canEdit ? '<button class="btn ghost small" type="button" id="evl-tpl">Modèle JSON</button><button class="btn ghost small" type="button" id="evl-imp">Importer un JSON</button><button class="btn small" type="button" id="evl-new">Nouvelle évaluation</button>' : `<span class="count">${items.length}</span>`,
-      items.length ? `<div class="ev-list">${items.map((t) => `<div class="ev-row"><span class="ev-row-main"><b>${esc(t.title)}</b><small>${esc(KINDS[t.type])} · ${t.parties} partie${t.parties > 1 ? 's' : ''}, ${t.questions} question${t.questions > 1 ? 's' : ''} · sur ${fr(t.noteSur)}${t.dureeMinutes ? ` · ${fr(t.dureeMinutes)} min` : ''} · modifiée le ${esc(fmtDate(t.updatedAt))} par ${esc(t.byName)}</small></span><span class="ev-cell-btns">
-        ${canOpen ? `<button class="btn small" type="button" data-open="${esc(t.id)}">Ouvrir un portail</button>` : ''}${canEdit ? `<button class="btn ghost small" type="button" data-edit="${esc(t.id)}">Modifier</button><button class="btn ghost small" type="button" data-dup="${esc(t.id)}">Dupliquer</button>` : ''}<button class="btn ghost small" type="button" data-exp="${esc(t.id)}">Exporter</button>${canEdit ? `<button class="btn danger small" type="button" data-del="${esc(t.id)}" data-n="${esc(t.title)}">Supprimer</button>` : ''}</span></div>`).join('')}</div>` : empty('La bibliothèque est vide. Crée une évaluation ou importe un fichier JSON.'));
+      items.length ? `<div class="ev-list">${items.map((t) => `<div class="ev-row"><span class="ev-row-main"><b>${esc(t.title)}</b><small>${esc(KINDS[t.type])}${t.oral ? ' oral' : ''} · ${t.parties} partie${t.parties > 1 ? 's' : ''}, ${t.questions} question${t.questions > 1 ? 's' : ''}${t.pool > t.questions ? ` tirées parmi ${t.pool}` : ''} · sur ${fr(t.noteSur)}${t.dureeMinutes ? ` · ${fr(t.dureeMinutes)} min` : ''} · modifiée le ${esc(fmtDate(t.updatedAt))} par ${esc(t.byName)}</small></span><span class="ev-cell-btns">
+        ${canOpen ? `<button class="btn small" type="button" data-open="${esc(t.id)}">Ouvrir un portail</button><button class="btn ghost small" type="button" data-stats="${esc(t.id)}">Statistiques</button>` : ''}${canEdit ? `<button class="btn ghost small" type="button" data-edit="${esc(t.id)}">Modifier</button><button class="btn ghost small" type="button" data-dup="${esc(t.id)}">Dupliquer</button>` : ''}<button class="btn ghost small" type="button" data-exp="${esc(t.id)}">Exporter</button>${canEdit ? `<button class="btn danger small" type="button" data-del="${esc(t.id)}" data-n="${esc(t.title)}">Supprimer</button>` : ''}</span></div>`).join('')}</div>` : empty('La bibliothèque est vide. Crée une évaluation ou importe un fichier JSON.'))
+      + block('Banque de questions', `<span class="count">${bank.items.length}</span>`, bank.items.length ? `<div class="ev-list">${bank.items.map((q) => `<div class="ev-row"><span class="ev-row-main"><b>${esc(q.question.titre || q.question.enonce.slice(0, 140))}</b><small>${esc(TYPES[q.question.type])} · coef. ${fr(q.question.coef)} · ajoutée par ${esc(q.byName)}</small></span>${tag(q.theme)}${bank.canEdit ? `<span class="ev-cell-btns"><button class="btn ghost small" type="button" data-theme="${esc(q.id)}" data-v="${esc(q.theme)}">Thème</button><button class="btn danger small" type="button" data-bdel="${esc(q.id)}">Retirer</button></span>` : ''}</div>`).join('')}</div>` : empty('Aucune question. Dans l\'éditeur, « Vers la banque » garde une question pour la réutiliser.'));
     const get = (id) => api(`${B}/library/${enc(id)}`).then((r) => r.evaluation);
     const on = (key, fn) => $$(`[data-${key}]`, main).forEach((b) => b.addEventListener('click', () => run(b, () => fn(b.dataset[key], b))));
     on('open', openPortal);
+    on('stats', async (id) => show(viewStats, { template: id, title: items.find((t) => t.id === id).title }, frame));
+    on('bdel', async (id) => { if (await ask('Retirer la question', 'Elle quitte la banque. Les évaluations qui la contiennent ne changent pas.', 'Retirer', true)) { await api(`${B}/bank/${enc(id)}`, { method: 'DELETE' }); frame(); } });
+    on('theme', async (id, b) => { const t = await askTheme(b.dataset.v, bank.items); if (t) { await api(`${B}/bank/${enc(id)}`, { method: 'PATCH', body: { theme: t } }); frame(); } });
     on('edit', async (id) => show(viewEditor, await get(id), id));
     on('dup', async (id) => { const e = await get(id); e.titre = `${e.titre} (copie)`.slice(0, 150); show(viewEditor, e, null); });
     on('exp', async (id) => { const e = await get(id); download(e.titre, e); });
@@ -512,6 +578,28 @@
     $('#evl-new', main)?.addEventListener('click', () => show(viewEditor, blankEval(), null));
     $('#evl-tpl', main)?.addEventListener('click', (e) => run(e.currentTarget, async () => download('modele-evaluation', (await api(`${B}/example`)).evaluation)));
     $('#evl-imp', main)?.addEventListener('click', importDialog);
+  }
+  async function askTheme(value, items) {
+    let theme = null;
+    await dialog({
+      title: 'Thème de la question',
+      body: `<label class="rpx-lbl" for="evb-t">Thème</label><input class="rpx-in" id="evb-t" maxlength="60" list="evb-l" value="${esc(value || '')}" placeholder="Ex. : Règlement"><datalist id="evb-l">${[...new Set(items.map((i) => i.theme))].map((t) => `<option value="${esc(t)}">`).join('')}</datalist>`,
+      actions: [{ label: 'Annuler', ghost: true }, { label: 'Enregistrer', run: async (back) => { theme = $('#evb-t', back).value.trim() || 'Général'; return true; } }],
+    });
+    return theme;
+  }
+  // Choix de questions de la banque, par thème ; renvoie des copies à placer dans l'évaluation.
+  async function pickFromBank() {
+    const { items } = await api(`${B}/bank?dept=${enc(dept)}`);
+    if (!items.length) { toast('La banque est vide : utilise « Vers la banque » sur une question.', 'error'); return []; }
+    let out = [];
+    await dialog({
+      title: 'Ajouter depuis la banque', wide: true,
+      body: `<label class="rpx-lbl" for="evb-f">Thème</label><select class="rpx-in" id="evb-f"><option value="">Tous les thèmes</option>${[...new Set(items.map((i) => i.theme))].map((t) => `<option>${esc(t)}</option>`).join('')}</select><div class="ev-pick">${items.map((q, i) => `<label class="ev-opt" data-t="${esc(q.theme)}"><input type="checkbox" value="${i}"><span>${esc(q.question.titre || q.question.enonce.slice(0, 200))}<small>${esc(q.theme)} · ${esc(TYPES[q.question.type])}</small></span></label>`).join('')}</div>`,
+      actions: [{ label: 'Annuler', ghost: true }, { label: 'Ajouter', run: async (back) => { out = $$('.ev-pick input:checked', back).map((x) => JSON.parse(JSON.stringify(items[Number(x.value)].question))); return true; } }],
+      onMount: (back) => $('#evb-f', back).addEventListener('change', (e) => $$('.ev-pick label', back).forEach((l) => { l.hidden = !!e.target.value && l.dataset.t !== e.target.value; })),
+    });
+    return out;
   }
   function importDialog() {
     dialog({
@@ -546,21 +634,22 @@
       if (q.type === 'ordre') special = `${area(`${p}elements`, "Éléments, un par ligne, dans le BON ordre (mélangés pour le candidat)", lines(q.elements), 6)}<label class="rpx-switch"><input type="checkbox" data-f="${p}extremitesFixes"${q.extremitesFixes ? ' checked' : ''}> Donner le premier et le dernier</label>`;
       if (q.type === 'choix' || q.type === 'choix_multiple') special = area(`${p}options`, 'Options, une par ligne. Mets * devant une bonne réponse', (q.options || []).map((o, k) => `${(q.bonnes || []).includes(k) ? '*' : ''}${o}`).join('\n'), 5, '*Keter\nEuclide');
       if (q.type === 'trous') special = area(`${p}lignes`, 'Une phrase par ligne : texte | nombre de cases, ou texte | mots attendus', (q.lignes || []).map((l) => `${l.texte} | ${l.reponses?.length ? l.reponses.join(' ') : l.cases}`).join('\n'), 4, '1. Une arme | 6\nSécuriser, | Contenir Protéger');
-      return `<div class="ev-q"><div class="ev-eq-head"><b>Question ${j + 1}</b><select data-f="${p}type" aria-label="Type de question">${Object.entries(TYPES).map(([k, l]) => `<option value="${k}"${q.type === k ? ' selected' : ''}>${l}</option>`).join('')}</select><span class="ev-cell-btns"><button type="button" class="rpx-mini" data-op="up" data-i="${i}" data-j="${j}" aria-label="Monter la question"${j ? '' : ' disabled'}>↑</button><button type="button" class="rpx-mini" data-op="down" data-i="${i}" data-j="${j}" aria-label="Descendre la question"${j < ev.parties[i].questions.length - 1 ? '' : ' disabled'}>↓</button><button type="button" class="rpx-mini" data-op="copy" data-i="${i}" data-j="${j}">Dupliquer</button><button type="button" class="rpx-mini" data-op="rm" data-i="${i}" data-j="${j}">Retirer</button></span></div>
+      return `<div class="ev-q"><div class="ev-eq-head"><b>Question ${j + 1}</b><select data-f="${p}type" aria-label="Type de question">${Object.entries(TYPES).map(([k, l]) => `<option value="${k}"${q.type === k ? ' selected' : ''}>${l}</option>`).join('')}</select><span class="ev-cell-btns"><button type="button" class="rpx-mini" data-op="up" data-i="${i}" data-j="${j}" aria-label="Monter la question"${j ? '' : ' disabled'}>↑</button><button type="button" class="rpx-mini" data-op="down" data-i="${i}" data-j="${j}" aria-label="Descendre la question"${j < ev.parties[i].questions.length - 1 ? '' : ' disabled'}>↓</button><button type="button" class="rpx-mini" data-op="copy" data-i="${i}" data-j="${j}">Dupliquer</button><button type="button" class="rpx-mini" data-op="bank" data-i="${i}" data-j="${j}">Vers la banque</button><button type="button" class="rpx-mini" data-op="rm" data-i="${i}" data-j="${j}">Retirer</button></span></div>
         <div class="ev-form">${area(`${p}enonce`, 'Énoncé (Markdown)', q.enonce, 3)}${special}<div class="ev-two">${inp(`${p}titre`, 'Titre (facultatif)', q.titre, 'maxlength="200"')}${inp(`${p}coef`, 'Coef.', q.coef ?? 1, number)}</div>${area(`${p}corrige`, 'Corrigé, vu du correcteur seulement (facultatif)', q.corrige, 2)}
         <div class="ev-checks"><label class="rpx-switch"><input type="checkbox" data-f="${p}eliminatoire"${q.eliminatoire ? ' checked' : ''}> Éliminatoire</label><label class="rpx-switch"><input type="checkbox" data-f="${p}optionnelle"${q.optionnelle ? ' checked' : ''}> Facultative</label></div></div></div>`;
     }
-    const points = () => { const w = weights(ev); $$('[data-w]', main).forEach((el) => { el.textContent = w[Number(el.dataset.w)] ? `vaut ${fr(w[Number(el.dataset.w)])} sur ${fr(ev.noteSur)}` : 'hors note'; }); };
+    const points = () => { const w = weights(ev); $$('[data-w]', main).forEach((el) => { el.textContent = w[Number(el.dataset.w)] ? `vaut ${ev.parties.some((p) => p.tirage) ? 'environ ' : ''}${fr(w[Number(el.dataset.w)])} sur ${fr(ev.noteSur)}` : 'hors note'; }); };
     function draw() {
       main.innerHTML = `<div class="ev-bar"><div><b>${id ? "Modifier l'évaluation" : 'Nouvelle évaluation'}</b><small>${esc(home.depts.find((d) => d.id === dept)?.name || '')}</small></div><button class="btn ghost small" type="button" id="eve-cancel">Retour</button><button class="btn small" type="button" id="eve-save">Enregistrer</button></div><div class="ev-err" id="eve-err" role="alert"></div>
         <section class="ev-part"><div class="ev-part-head"><h2>Général</h2></div><div class="ev-q"><div class="ev-form">
           <div class="ev-two">${inp('titre', 'Titre', ev.titre, 'maxlength="150"')}<div><label for="eve-type">Type</label><select id="eve-type" data-f="type">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}"${(ev.type || 'examen') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div></div>
           <div class="ev-three">${inp('noteSur', 'Noté sur', ev.noteSur ?? 20, number)}${inp('noteMinimale', 'Note pour être admis (facultatif)', ev.noteMinimale, number)}${inp('dureeMinutes', 'Durée en minutes (facultatif)', ev.dureeMinutes, number)}</div>
           ${inp('description', 'Description', ev.description, 'maxlength="1000"')}${area('consignes', 'Consignes (Markdown)', ev.consignes, 4)}
-          <div><label for="eve-affichage">Affichage pour le candidat</label><select id="eve-affichage" data-f="affichage"><option value="complet">Toutes les parties sur une page</option><option value="parties"${ev.affichage === 'parties' ? ' selected' : ''}>Partie par partie</option></select></div></div></div></section>
+          <div class="ev-half"><div><label for="eve-epreuve">Épreuve</label><select id="eve-epreuve" data-f="epreuve"><option value="ecrit">Écrite : le candidat remplit une copie</option><option value="oral"${ev.epreuve === 'oral' ? ' selected' : ''}>Orale ou pratique : l'évaluateur note en direct</option></select></div>
+          <div><label for="eve-affichage">Affichage pour le candidat</label><select id="eve-affichage" data-f="affichage"><option value="complet">Toutes les parties sur une page</option><option value="parties"${ev.affichage === 'parties' ? ' selected' : ''}>Partie par partie</option></select></div></div></div></div></section>
         ${ev.parties.map((p, i) => `<section class="ev-part"><div class="ev-part-head"><h2>Partie ${i + 1}</h2><span data-w="${i}"></span><span class="ev-cell-btns"><button type="button" class="rpx-mini" data-op="pup" data-i="${i}" aria-label="Monter la partie"${i ? '' : ' disabled'}>↑</button><button type="button" class="rpx-mini" data-op="pdown" data-i="${i}" aria-label="Descendre la partie"${i < ev.parties.length - 1 ? '' : ' disabled'}>↓</button><button type="button" class="rpx-mini" data-op="prm" data-i="${i}"${ev.parties.length > 1 ? '' : ' disabled'}>Retirer la partie</button></span></div>
-          <div class="ev-q"><div class="ev-form"><div class="ev-two">${inp(`${i}.titre`, 'Titre de la partie', p.titre, 'maxlength="200"')}${inp(`${i}.points`, 'Points de la partie (vide : selon les coefs)', p.points, number)}</div>${area(`${i}.consigne`, 'Consigne de la partie (facultatif)', p.consigne, 2)}<label class="rpx-switch"><input type="checkbox" data-f="${i}.optionnelle"${p.optionnelle ? ' checked' : ''}> Partie facultative</label></div></div>
-          ${p.questions.map((q, j) => qForm(q, i, j)).join('')}<div class="ev-add"><button class="btn ghost small" type="button" data-op="add" data-i="${i}">Ajouter une question</button></div></section>`).join('')}
+          <div class="ev-q"><div class="ev-form">${inp(`${i}.titre`, 'Titre de la partie', p.titre, 'maxlength="200"')}<div class="ev-half">${inp(`${i}.points`, 'Points de la partie (vide : selon les coefs)', p.points, number)}${inp(`${i}.tirage`, `Questions tirées au sort (vide : les ${p.questions.length})`, p.tirage, 'type="number" step="1" min="1" inputmode="numeric"')}</div>${area(`${i}.consigne`, 'Consigne de la partie (facultatif)', p.consigne, 2)}<label class="rpx-switch"><input type="checkbox" data-f="${i}.optionnelle"${p.optionnelle ? ' checked' : ''}> Partie facultative</label></div></div>
+          ${p.questions.map((q, j) => qForm(q, i, j)).join('')}<div class="ev-add"><button class="btn ghost small" type="button" data-op="add" data-i="${i}">Ajouter une question</button> <button class="btn ghost small" type="button" data-op="frombank" data-i="${i}">Depuis la banque</button></div></section>`).join('')}
         <div class="ev-end"><button class="btn ghost" type="button" data-op="padd">Ajouter une partie</button></div>`;
       points();
       $('#eve-cancel', main).addEventListener('click', async () => { if (await canLeave()) frame(); });
@@ -589,6 +678,17 @@
       const i = Number(b.dataset.i); const j = Number(b.dataset.j); const qs = ev.parties[i]?.questions;
       const swap = (a, x, y) => { [a[x], a[y]] = [a[y], a[x]]; };
       const op = b.dataset.op;
+      if (op === 'bank') {
+        await run(b, async () => {
+          const { items } = await api(`${B}/bank?dept=${enc(dept)}`);
+          const theme = await askTheme(ev.parties[i].titre, items);
+          if (!theme) return;
+          await api(`${B}/bank`, { method: 'POST', body: { deptId: dept, theme, question: qs[j] } });
+          toast('Question gardée dans la banque.', 'success');
+        });
+        return;
+      }
+      if (op === 'frombank') { const got = await run(b, pickFromBank); if (!got?.length) return; if (qs.length === 1 && !qs[0].enonce && !qs[0].titre) qs.length = 0; qs.push(...got); }
       if (op === 'add') qs.push(blankQ());
       if (op === 'copy') qs.splice(j + 1, 0, JSON.parse(JSON.stringify(qs[j])));
       if (op === 'rm') { if (qs.length === 1) { toast('Une partie garde au moins une question.', 'error'); return; } qs.splice(j, 1); }

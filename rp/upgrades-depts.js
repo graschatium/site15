@@ -518,12 +518,12 @@
     if (!once(block, 'rpxReq')) return;
     const data = await api('/api/rp/x/science/requests').catch(() => null);
     if (!data || !block.isConnected) return;
-    const ST = { pending: 'En attente', approved: 'Validée', rejected: 'Refusée' };
+    const ST = { pending: 'En attente', approved: 'Validée', rejected: 'Refusée', done: 'Test réalisé' };
     const p = panel('rpx-sci-req', `<div class="record-block-head"><h2>Demandes d'expérience</h2><span class="count">${data.requests.filter((r) => r.status === 'pending').length} en attente</span><button type="button" class="rpx-mini" data-new>+ Nouvelle demande</button></div>
       ${data.requests.length ? data.requests.slice(0, 20).map((r) => `<div class="post-card rpx-req ${esc(r.status)}" data-req="${esc(r.id)}"><div class="post-card-head"><span class="post-card-title">${esc(r.anomaly)}</span><span class="rpx-tag st-${esc(r.status)}">${ST[r.status] || r.status}</span></div>
         <div class="post-card-meta">${esc(r.byName)} · ${esc(fmtDateTime(r.createdAt))}${r.date ? ` · prévue ${esc(r.date)}` : ''} · <span class="rpx-risk ${esc(r.risk)}">Risque ${esc(RISK_L[r.risk] || r.risk)}</span>${r.staff ? ` · ${esc(r.staff)}` : ''}</div>
         <div class="post-card-body">${esc(r.protocol)}</div>
-        ${r.decidedBy ? `<div class="post-card-meta">${ST[r.status]} par ${esc(r.decidedBy)}${r.reason ? ` · ${esc(r.reason)}` : ''}</div>` : ''}
+        ${r.decidedBy ? `<div class="post-card-meta">${r.status === 'done' ? 'Validée' : ST[r.status]} par ${esc(r.decidedBy)}${r.reason ? ` · ${esc(r.reason)}` : ''}</div>` : ''}${r.summary ? `<div class="post-card-body"><b>Résultat :</b> ${esc(r.summary)}</div><div class="post-card-meta">Test réalisé par ${esc(r.doneBy)} le ${esc(fmtDateTime(r.doneAt))}</div>` : ''}${r.status === 'approved' && (data.canDecide || r.byName === myName()) ? '<div class="sci-card-actions"><button type="button" class="btn small" data-done>Test réalisé</button></div>' : ''}
         ${data.canDecide && r.status === 'pending' ? '<div class="sci-card-actions"><button type="button" class="btn small" data-dec="approve">Valider</button><button type="button" class="btn ghost small" data-dec="reject">Refuser</button></div>' : ''}</div>`).join('') : '<div class="empty-row">Aucune demande.</div>'}`);
     block.insertAdjacentElement('beforebegin', p);
     $('[data-new]', p).addEventListener('click', () => dialog({
@@ -534,6 +534,10 @@
         <label class="rpx-lbl" for="rpx-sr-s">Personnel demandé</label><input class="rpx-in" id="rpx-sr-s" maxlength="300" placeholder="Ex. : 2 agents DS, 3 Classe-D">
         <label class="rpx-lbl" for="rpx-sr-p">Protocole</label><textarea class="rpx-in" id="rpx-sr-p" rows="6"></textarea>`,
       actions: [{ label: 'Annuler', ghost: true }, { label: 'Envoyer à la direction', run: async (back) => { await api('/api/rp/x/science/requests', { method: 'POST', body: { anomaly: $('#rpx-sr-a', back).value, risk: $('#rpx-sr-r', back).value, date: $('#rpx-sr-d', back).value, staff: $('#rpx-sr-s', back).value, protocol: $('#rpx-sr-p', back).value } }); toast('Demande envoyée à la direction.', 'success'); reloadTab(); } }],
+    }));
+    $$('[data-done]', p).forEach((b) => b.addEventListener('click', () => {
+      const id = b.closest('[data-req]').dataset.req;
+      dialog({ title: 'Résultat du test', body: '<label class="rpx-lbl" for="rpx-sr-res">Ce qui s\'est passé</label><textarea class="rpx-in" id="rpx-sr-res" rows="6" maxlength="3000"></textarea>', actions: [{ label: 'Annuler', ghost: true }, { label: 'Enregistrer', run: async (back) => { const summary = $('#rpx-sr-res', back).value.trim(); if (!summary) { toast('Écris le résultat du test.', 'error'); return false; } await api(`/api/rp/x/life/tests/${encodeURIComponent(id)}`, { method: 'PATCH', body: { summary } }); toast('Résultat enregistré.', 'success'); reloadTab(); return true; } }] });
     }));
     $$('[data-dec]', p).forEach((b) => b.addEventListener('click', () => {
       const id = b.closest('[data-req]').dataset.req;

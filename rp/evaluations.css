@@ -149,6 +149,25 @@
 .ev-file{ display:inline-block; margin:0 0 10px; text-transform:none; letter-spacing:0; }
 .ev-json{ font-family:'JetBrains Mono', monospace !important; font-size:12px !important; }
 
+/* Statistiques, banque, double correction */
+.ev-half{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.ev-bars{ border:1px solid var(--line); background:var(--panel); }
+.ev-bars > div{ display:grid; grid-template-columns:120px 1fr 48px; align-items:center; gap:14px; padding:10px 16px; border-bottom:1px solid var(--line); font-size:13.5px; }
+.ev-bars > div:last-child{ border-bottom:0; }
+.ev-bars.wide > div{ grid-template-columns:minmax(0, 1.4fr) 1fr 48px; }
+.ev-bars span{ overflow-wrap:anywhere; line-height:1.45; }
+.ev-bars small{ color:var(--bad); font-size:12px; }
+.ev-bars i{ display:block; height:10px; background:var(--void-2); }
+.ev-bars i b{ display:block; height:100%; background:var(--accent); }
+.ev-bars i b.warn{ background:var(--warn); }
+.ev-bars i b.bad{ background:var(--bad); }
+.ev-bars em{ font-style:normal; text-align:right; font-variant-numeric:tabular-nums; color:var(--ink-dim); }
+.ev-two-marks{ display:flex; gap:20px; flex-wrap:wrap; margin-top:10px; font-size:13.5px; color:var(--ink-dim); }
+.ev-two-marks b{ color:var(--ink); }
+.ev-pick{ max-height:46vh; overflow:auto; margin-top:12px; padding-top:1px; }
+.ev-pick small{ display:block; font-size:12px; color:var(--ink-dim); margin-top:3px; }
+.ev-pick [hidden]{ display:none; }
+
 /* Dans le reste de l'intranet */
 .ev-menu-n{ color:var(--warn); }
 .ev-agent-btn{ margin-right:6px; }
@@ -163,7 +182,9 @@
 }
 @media (max-width: 640px){
   .ev-body{ padding:20px 16px 0; }
-  .ev-two, .ev-three, .ev-aud{ grid-template-columns:1fr; }
+  .ev-two, .ev-half, .ev-three, .ev-aud{ grid-template-columns:1fr; }
+  .ev-bars > div, .ev-bars.wide > div{ grid-template-columns:1fr 48px; }
+  .ev-bars span{ grid-column:1 / -1; }
   #evo-t{ grid-column:auto; }
   .ev-row, .ev-result{ flex-wrap:wrap; }
   .ev-row-main, .ev-result > div:first-child{ flex-basis:100%; }
