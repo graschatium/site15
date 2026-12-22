@@ -2620,7 +2620,7 @@
       <div class="stat-cell"><div class="stat-value">${amOnDuty ? 'OUI' : 'NON'}</div><div class="stat-label">Toi</div></div>
     `;
     document.getElementById('journal-panel').innerHTML = log.length
-      ? log.slice(0, 4).map((l) => `<div class="journal-entry"><span class="journal-time">${l.createdAt ? new Date(l.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''}</span><span class="journal-text">${escapeHtml(l.characterName)} · ${l.action === 'start' ? 'prise' : 'fin'}</span></div>`).join('')
+      ? log.slice(0, 4).map((l) => `<div class="journal-entry"><span class="journal-time">${l.createdAt ? new Date(l.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''}</span><span class="journal-text">${escapeHtml(l.characterName)} · ${l.action === 'start' ? 'prise' : l.forced ? 'fin forcée' : 'fin'}</span></div>`).join('')
       : '<div class="journal-entry"><span class="journal-text">Aucune activité.</span></div>';
 
     main.innerHTML = `
@@ -2656,7 +2656,7 @@
             ? `<table>
                 <thead><tr><th>Personnage</th><th>Action</th><th>Date/heure</th></tr></thead>
                 <tbody>
-                  ${log.map((l) => `<tr><td>${escapeHtml(l.characterName)}</td><td>${l.action === 'start' ? 'Prise de service' : 'Fin de service'}</td><td class="mono-cell">${l.createdAt ? new Date(l.createdAt).toLocaleString('fr-FR') : '-'}</td></tr>`).join('')}
+                  ${log.map((l) => `<tr><td>${escapeHtml(l.characterName)}</td><td>${l.action === 'start' ? 'Prise de service' : l.forced ? `Fin forcée par ${escapeHtml(l.forcedBy || '-')}${l.reason ? ` · ${escapeHtml(l.reason)}` : ''}` : 'Fin de service'}</td><td class="mono-cell">${l.createdAt ? new Date(l.createdAt).toLocaleString('fr-FR') : '-'}</td></tr>`).join('')}
                 </tbody>
               </table>`
             : '<div class="empty-row">Aucun historique.</div>'

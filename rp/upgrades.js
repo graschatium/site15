@@ -53,7 +53,7 @@
   const ctx = () => (typeof context !== 'undefined' ? context : null); // eslint-disable-line no-undef
   const isS15Dept = (d) => S15_DEPTS.has(d) && !z17();
   const ERR = {
-    forbidden: 'Accès refusé.', not_found: 'Introuvable.', cell_busy: 'Cette cellule est déjà occupée.',
+    forbidden: 'Accès refusé.', not_found: 'Introuvable.', not_on_duty: "Cet agent n'est plus en service.", cell_busy: 'Cette cellule est déjà occupée.',
     already_signed: 'Ce document est déjà signé.', poll_closed: 'Ce sondage est fermé.', agent_not_found: 'Agent introuvable dans le roster.',
     agent_not_linked: "Cet agent n'a pas lié son compte Roblox.", image_too_large: 'Image trop lourde (600 Ko au plus).', image_invalid: 'Image illisible.',
     too_many_images: "Trop d'images envoyées cette heure-ci.", title_and_body_required: 'Titre et texte obligatoires.',

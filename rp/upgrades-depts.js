@@ -267,6 +267,7 @@
         ${staff.onDuty.length && !staff.onDuty.some((s) => (s.level || 0) >= 3) ? '<div class="rpx-band warn">Aucun officier en service : pas de hiérarchie sur le terrain.</div>' : ''}`);
       top.insertAdjacentElement('beforebegin', p);
     }
+    if (staff?.canForce) forceButtons(main);
     if (board) {
       const max = Math.max(1, ...board.rows.map((r) => r.hours));
       const p = panel('rpx-board', `<div class="record-block-head"><h2>Heures de service · 7 jours</h2><span class="count">${board.rows.length}</span><div class="rpx-seg small">${[7, 30].map((d) => `<button type="button" data-days="${d}" class="${d === 7 ? 'on' : ''}">${d} j</button>`).join('')}</div></div><div class="rpx-board-list"></div>`);
@@ -280,6 +281,35 @@
       }));
       main.appendChild(p);
     }
+  }
+  // Mise hors service forcée (officiers et direction).
+  function forceButtons(main) {
+    const block = blockByTitle(main, /^Actuellement en service/);
+    const table = block && $('table', block);
+    if (!table || !once(table, 'rpxForce')) return;
+    $('thead tr', table)?.insertAdjacentHTML('beforeend', '<th></th>');
+    $$('tbody tr', table).forEach((tr) => {
+      const name = tr.cells[0]?.textContent.trim();
+      const td = document.createElement('td');
+      td.style.textAlign = 'right';
+      if (name && name !== myName()) {
+        td.innerHTML = '<button type="button" class="btn danger small">Mettre hors service</button>';
+        $('button', td).addEventListener('click', () => dialog({
+          title: `Mettre hors service · ${name}`,
+          body: `<p class="rpx-p">Termine le service de <b>${esc(name)}</b> à sa place (oubli, déconnexion, sanction). L'historique indiquera que la fin a été forcée et par qui, et l'agent est prévenu par message privé.</p>
+            <label class="rpx-lbl" for="rpx-force-r">Motif</label><input class="rpx-in" id="rpx-force-r" maxlength="300" placeholder="Ex. : déconnecté sans finir son service">`,
+          actions: [{ label: 'Annuler', ghost: true }, {
+            label: 'Mettre hors service', danger: true,
+            run: async (back) => {
+              await api('/api/rp/x/security/service/force', { method: 'POST', body: { name, reason: $('#rpx-force-r', back).value } });
+              toast(`${name} est hors service.`, 'success');
+              reloadTab();
+            },
+          }],
+        }));
+      }
+      tr.appendChild(td);
+    });
   }
   let cellTimer = null;
   async function securityCells(main) {
@@ -594,5 +624,4 @@
     onTerminal(deptId) { if (deptId === DEPTS.SEC) alertBanner(); else $('#rpx-alert')?.remove(); },
     onRoot() { if (!$('.terminal-screen')) hubCounts(); },
   }));
-  void myName;
 })();
