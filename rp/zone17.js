@@ -343,6 +343,66 @@
   }
   const regPath = (deptId, regId, id = '') => `/api/z17/depts/${encodeURIComponent(deptId)}/registers/${encodeURIComponent(regId)}${id ? `/${encodeURIComponent(id)}` : ''}`;
 
+  // Carte des secteurs d'exploration : une case par secteur, avec le nombre
+  // de passages (expéditions, relevés), le dernier statut et la dernière date.
+  function sectorMap(reg, list) {
+    const by = {};
+    list.forEach((r) => {
+      const key = String(r.fields?.secteur || '').trim() || 'Secteur non précisé';
+      const cur = by[key] || (by[key] = { n: 0, last: null });
+      cur.n += 1;
+      if (!cur.last || (r.createdAt || 0) > (cur.last.createdAt || 0)) cur.last = r;
+    });
+    const cells = Object.entries(by).sort((a, b) => (b[1].last?.createdAt || 0) - (a[1].last?.createdAt || 0));
+    if (!cells.length) return '<div class="empty">Aucun secteur renseigné pour l\'instant.</div>';
+    return `<div class="z17-map">${cells.map(([name, c]) => `<button type="button" class="z17-map-cell" data-open="${esc(c.last.id)}">
+        <span class="z17-map-name">${esc(name)}</span>
+        <span class="z17-map-n">${c.n} ${c.n > 1 ? 'passages' : 'passage'}</span>
+        <span class="z17-map-last">${statusChip(reg, c.last.status)} ${fmtDate(c.last.createdAt)}</span>
+      </button>`).join('')}</div>`;
+  }
+  // Prélèvements des 30 derniers jours, en barres empilées par nature.
+  function sampleChart(list) {
+    const DAY = 86400000;
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    const t0 = start.getTime() - 29 * DAY;
+    const natureOf = (r) => String(r.fields?.nature || '').trim() || 'Autre';
+    const counts = {};
+    list.forEach((r) => { counts[natureOf(r)] = (counts[natureOf(r)] || 0) + 1; });
+    const natures = Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 5);
+    const COLORS = ['#4FD895', '#6E76FF', '#F0A83C', '#4FB8D8', '#D08A3A'];
+    const days = Array.from({ length: 30 }, () => ({}));
+    list.forEach((r) => {
+      const i = Math.floor(((r.createdAt || 0) - t0) / DAY);
+      if (i < 0 || i > 29) return;
+      const n = natures.includes(natureOf(r)) ? natureOf(r) : natures[natures.length - 1];
+      days[i][n] = (days[i][n] || 0) + 1;
+    });
+    const max = Math.max(1, ...days.map((d) => Object.values(d).reduce((a, b) => a + b, 0)));
+    const W = 600; const H = 160; const bw = W / 30;
+    const bars = days.map((d, i) => {
+      let y = H;
+      return natures.map((n, k) => {
+        const v = d[n] || 0;
+        if (!v) return '';
+        const h = (v / max) * (H - 10);
+        y -= h;
+        return `<rect x="${(i * bw + 2).toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 4).toFixed(1)}" height="${h.toFixed(1)}" fill="${COLORS[k]}"><title>${esc(n)} : ${v} (${new Date(t0 + i * DAY).toLocaleDateString('fr-FR')})</title></rect>`;
+      }).join('');
+    }).join('');
+    const total = days.reduce((a, d) => a + Object.values(d).reduce((x, y) => x + y, 0), 0);
+    return `<div class="panel z17-chart">
+      <div class="z17-chart-head"><span>Prélèvements des 30 derniers jours</span><b>${total}</b></div>
+      <svg viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="Prélèvements par jour sur 30 jours, par nature">
+        <line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="currentColor" stroke-opacity=".25"/>
+        ${bars}
+        <text x="0" y="${H + 14}" font-size="10" fill="currentColor" opacity=".6">${new Date(t0).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' })}</text>
+        <text x="${W}" y="${H + 14}" font-size="10" fill="currentColor" opacity=".6" text-anchor="end">aujourd'hui</text>
+      </svg>
+      <div class="z17-chart-legend">${natures.length ? natures.map((n, k) => `<span><i style="background:${COLORS[k]}"></i>${esc(n)}</span>`).join('') : '<span>Aucun prélèvement.</span>'}</div>
+    </div>`;
+  }
+
   async function mountRegister(el, deptId, regId, opts = {}) {
     const reg = registerOf(deptId, regId);
     if (!reg) { el.innerHTML = '<div class="empty">Registre indisponible.</div>'; return; }
@@ -354,6 +414,12 @@
     if (filter === 'open') list = list.filter((r) => !isDone(reg, r.status));
     if (filter === 'mine') list = list.filter((r) => r.isMine);
     const segs = [['open', 'À traiter'], ['all', 'Tout'], ['mine', 'Mes dépôts']];
+    // Exploration : carte des secteurs. Biosurveillance : courbe des prélèvements.
+    const hasMap = deptId === 'z17_exploration' && reg.fields.some((f) => f.key === 'secteur');
+    const hasChart = deptId === 'z17_biosurveillance' && regId === 'prelevements';
+    if (hasMap) segs.push(['map', 'Carte']);
+    if (hasChart) segs.push(['chart', 'Courbe']);
+    if (filter === 'map' || filter === 'chart') list = data.records || [];
     el.innerHTML = `${opts.back ? `<button class="crumb" id="reg-crumb" type="button">${ICONS.back} ${esc(opts.back.label)}</button>` : ''}
       <div class="toolbar">
         <span class="eyebrow">${esc(reg.label)} · ${esc(deptName(deptId))}</span>
@@ -362,7 +428,8 @@
         ${data.canCreate ? `<button class="btn small" id="reg-new" type="button">${ICONS.plus} ${esc(reg.title)}</button>` : ''}
       </div>
       ${data.onlyMine ? `<div class="notice">${ICONS.info}<div>Registre du département ${esc(deptName(deptId))} : tu n'y vois que tes propres dépôts.</div></div>` : ''}
-      <div class="panel"><div class="rows">${list.length ? list.map((r) => `<div class="row clickable" data-open="${esc(r.id)}" tabindex="0">
+      ${filter === 'map' ? sectorMap(reg, list) : filter === 'chart' ? sampleChart(list) : ''}
+      <div class="panel"${filter === 'map' || filter === 'chart' ? ' hidden' : ''}><div class="rows">${list.length ? list.map((r) => `<div class="row clickable" data-open="${esc(r.id)}" tabindex="0">
           <span class="ref">${esc(r.reference)}</span>
           <div class="main"><div class="t">${esc(r.title)}</div><div class="s">${reg.fields.slice(0, 2).map((f) => esc(r.fields?.[f.key] || '-')).join(' · ')} · ${esc(r.authorName)} · ${fmtDateTime(r.createdAt)}${r.followUps ? ` · ${r.followUps} suivi${r.followUps > 1 ? 's' : ''}` : ''}</div></div>
           ${r.classification ? classifHtml(r.classification) : ''}${statusChip(reg, r.status)}
@@ -471,6 +538,30 @@
           </div></button>`;
       }).join('')}</div>`;
     el.querySelectorAll('[data-reg]').forEach((b) => b.addEventListener('click', () => mountRegister(el, b.dataset.dept, b.dataset.reg, { filter: 'mine', back: { label: 'Guichet', go: home } })));
+    // Suivi : toutes mes demandes, tous registres confondus, les plus récentes d'abord.
+    const regs = data.registers || [];
+    const track = document.createElement('div');
+    track.className = 'panel z17-track';
+    track.innerHTML = '<div class="z17-track-head">Mes demandes</div><div class="empty">Chargement du suivi…</div>';
+    el.appendChild(track);
+    const rows = [];
+    await Promise.all(regs.map(async (r) => {
+      const reg = registerOf(r.deptId, r.registerId);
+      const out = await api(regPath(r.deptId, r.registerId)).catch(() => null);
+      (out?.records || []).filter((x) => x.isMine).forEach((x) => rows.push({ ...x, reg, deptId: r.deptId, registerId: r.registerId }));
+    }));
+    if (!track.isConnected) return;
+    rows.sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+    track.innerHTML = `<div class="z17-track-head">Mes demandes <b>${rows.length}</b></div>${rows.length ? `<div class="rows">${rows.slice(0, 30).map((x) => `<div class="row clickable" tabindex="0" data-tdept="${esc(x.deptId)}" data-treg="${esc(x.registerId)}" data-tid="${esc(x.id)}">
+        <span class="ref">${esc(x.reference)}</span>
+        <div class="main"><div class="t">${esc(x.title)}</div><div class="s">${esc(x.reg?.label || '')} · ${esc(deptName(x.deptId))} · ${fmtDateTime(x.updatedAt || x.createdAt)}</div></div>
+        ${x.reg ? statusChip(x.reg, x.status) : ''}
+      </div>`).join('')}</div>` : '<div class="empty">Tu n\'as déposé aucune demande.</div>'}`;
+    track.querySelectorAll('[data-tid]').forEach((row) => {
+      const open = () => mountRecord(el, row.dataset.tdept, row.dataset.treg, row.dataset.tid, { back: { label: 'Guichet', go: home } });
+      row.addEventListener('click', open);
+      row.addEventListener('keydown', (e) => { if (e.key === 'Enter') open(); });
+    });
   }
 
   // Point d'entrée : chaque montage resynchronise le contexte de l'hôte.

@@ -111,86 +111,61 @@
   /* ---------- Messages simples (pas d'accès, chargement, erreur) ---------- */
   .center-screen{ min-height:calc(100vh - 88px); display:flex; align-items:center; justify-content:center; padding:40px 24px; }
 
-  /* ---------- Séquence de boot plein écran (connexion IRC-15) ---------- */
+  /* ---------- Écran de chargement (style carré, étapes réelles) ---------- */
   .boot-overlay{
     position:fixed; inset:0; z-index:500; display:flex; align-items:center; justify-content:center; overflow:hidden;
-    background:
-      radial-gradient(900px 520px at 50% 38%, rgba(110,118,255,0.11), transparent 70%),
-      var(--void);
-    transition:opacity .45s ease;
+    background:var(--void); transition:opacity .35s ease;
   }
   .boot-overlay.leaving{ opacity:0; }
   .boot-overlay::before{
-    /* Grille discrète + très légères lignes de balayage */
     content:''; position:absolute; inset:0; pointer-events:none;
-    background-image:
-      linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px),
-      repeating-linear-gradient(to bottom, rgba(255,255,255,0.018) 0 1px, transparent 1px 4px);
-    background-size:56px 56px, 56px 56px, auto;
-    mask-image:radial-gradient(ellipse 70% 60% at 50% 45%, black 20%, transparent 80%);
+    background-image:linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size:48px 48px;
+    mask-image:radial-gradient(ellipse 60% 55% at 50% 50%, black 10%, transparent 75%);
   }
-  .boot-watermark{
-    position:absolute; top:50%; left:50%; transform:translate(-50%, -50%);
-    width:min(60vw, 720px); opacity:0.035; pointer-events:none; filter:grayscale(1);
+  .boot-frame{
+    position:relative; z-index:2; width:calc(100% - 32px); max-width:640px;
+    display:grid; grid-template-columns:minmax(0, 1fr); gap:1px; background:var(--line); border:1px solid var(--line);
+    animation:boot-rise .35s ease both;
   }
-  .boot-content{
-    position:relative; z-index:2; width:calc(100% - 40px); max-width:560px; padding:30px 30px 26px;
-    background:rgba(18,20,27,0.72); border:1px solid var(--line); border-radius:6px;
-    backdrop-filter:blur(14px); box-shadow:0 30px 80px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.04);
-    animation:boot-rise .5s cubic-bezier(.2,.7,.2,1) both;
-  }
-  @keyframes boot-rise{ from{ opacity:0; transform:translateY(10px) scale(.985); } }
-  .boot-header{ display:flex; align-items:center; gap:18px; }
-  .boot-ring{ position:relative; width:58px; height:58px; flex-shrink:0; }
-  .boot-ring svg{ position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
-  .boot-ring .track{ stroke:var(--line); }
-  .boot-ring .bar{ stroke:url(#boot-grad); stroke-linecap:round; transition:stroke-dashoffset .5s ease; }
-  .boot-ring .spin{ stroke:rgba(110,118,255,0.35); stroke-dasharray:14 140; animation:boot-spin 1.6s linear infinite; transform-origin:50% 50%; }
-  @keyframes boot-spin{ to{ transform:rotate(360deg); } }
-  .boot-ring-label{
-    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    font-family:'JetBrains Mono', monospace; font-weight:600; font-size:12px; letter-spacing:.04em; color:var(--ink);
-  }
-  .boot-ring-logo{ position:absolute; inset:15px; width:28px; height:28px; object-fit:contain; }
-  .boot-header-text{ flex:1; min-width:0; }
-  .boot-network{ font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent-2); }
-  .boot-title{ font-family:'Space Grotesk', sans-serif; font-size:21px; font-weight:600; color:var(--ink); margin-top:3px; letter-spacing:-.01em; }
-  .boot-percent{ font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--ink-dim); align-self:flex-start; margin-top:4px; }
-  .boot-progress{ height:3px; background:var(--line); border-radius:3px; overflow:hidden; margin:22px 0 18px; }
-  .boot-progress i{
-    display:block; height:100%; width:0; border-radius:3px;
-    background:linear-gradient(90deg, var(--accent), var(--accent-2));
-    box-shadow:0 0 12px rgba(110,118,255,0.6); transition:width .5s ease;
-  }
-  /* Hauteur réservée pour toutes les étapes : la carte ne bouge pas pendant l'animation. */
-  .boot-log{ display:flex; flex-direction:column; gap:2px; font-size:13.5px; min-height:calc(var(--boot-lines, 7) * 36px); }
-  .boot-line{
-    display:flex; align-items:center; gap:12px; padding:7px 10px; border-radius:4px;
-    animation:boot-in .35s ease both;
-  }
-  .boot-line.current{ background:rgba(110,118,255,0.07); }
-  @keyframes boot-in{ from{ opacity:0; transform:translateY(4px); } }
-  .boot-line-icon{
-    width:18px; height:18px; flex-shrink:0; border-radius:50%; display:flex; align-items:center; justify-content:center;
-    border:1.5px solid var(--line);
-  }
-  .boot-line-icon svg{ width:11px; height:11px; }
-  .boot-line.current .boot-line-icon{ border-color:rgba(110,118,255,0.25); border-top-color:var(--accent); animation:boot-spin .8s linear infinite; }
-  .boot-line.done .boot-line-icon{ border-color:transparent; background:rgba(79,216,149,0.14); color:var(--good); }
-  .boot-line.warn .boot-line-icon{ border-color:transparent; background:rgba(240,168,60,0.14); color:var(--warn); }
-  .boot-line-text{ flex:1; min-width:0; color:var(--ink-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .boot-line.current .boot-line-text{ color:var(--ink); }
-  .boot-line-status{ font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.08em; color:var(--good); flex-shrink:0; opacity:0; transition:opacity .25s ease; }
-  .boot-line.done .boot-line-status, .boot-line.warn .boot-line-status{ opacity:1; }
-  .boot-line.warn .boot-line-status{ color:var(--warn); }
-  .boot-footer{
-    display:flex; justify-content:space-between; gap:12px; margin-top:18px; padding-top:14px; border-top:1px solid var(--line);
-    font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint);
-  }
+  @keyframes boot-rise{ from{ opacity:0; transform:translateY(8px); } }
+  .boot-frame > *{ background:var(--panel); }
+  .boot-corner{ position:absolute; width:14px; height:14px; border-color:var(--accent); border-style:solid; z-index:3; }
+  .boot-corner.tl{ top:-6px; left:-6px; border-width:2px 0 0 2px; }
+  .boot-corner.tr{ top:-6px; right:-6px; border-width:2px 2px 0 0; }
+  .boot-corner.bl{ bottom:-6px; left:-6px; border-width:0 0 2px 2px; }
+  .boot-corner.br{ bottom:-6px; right:-6px; border-width:0 2px 2px 0; }
+  .boot-head{ display:grid; grid-template-columns:72px minmax(0, 1fr) auto; align-items:stretch; gap:1px; background:var(--line); }
+  .boot-head > *{ background:var(--panel); }
+  .boot-logo{ display:flex; align-items:center; justify-content:center; }
+  .boot-logo img{ width:34px; height:auto; }
+  .boot-id{ padding:16px 20px; }
+  .boot-kicker{ font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-faint); }
+  .boot-title{ font-family:'Space Grotesk', sans-serif; font-size:22px; font-weight:600; color:var(--ink); margin-top:4px; letter-spacing:-.01em; }
+  .boot-clock{ display:flex; flex-direction:column; justify-content:center; align-items:flex-end; padding:0 20px; font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink-dim); gap:4px; }
+  .boot-clock b{ font-size:15px; color:var(--ink); font-weight:500; }
+  .boot-steps{ display:flex; flex-direction:column; gap:1px; background:var(--line); }
+  .boot-step{ display:grid; grid-template-columns:44px minmax(0, 1fr) 104px; align-items:center; background:var(--panel); min-height:44px; }
+  .boot-step .n{ font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--ink-faint); text-align:center; }
+  .boot-step .t{ font-size:13.5px; color:var(--ink-faint); padding-right:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .boot-step .s{ justify-self:end; margin-right:14px; font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.1em; padding:3px 7px; color:var(--ink-faint); border:1px solid var(--line); white-space:nowrap; }
+  .boot-step.current{ background:var(--panel-raised); box-shadow:inset 2px 0 0 var(--accent); }
+  .boot-step.current .t, .boot-step.done .t{ color:var(--ink); }
+  .boot-step.current .n{ color:var(--accent); }
+  .boot-step.current .s{ color:var(--accent); border-color:rgba(110,118,255,0.45); animation:boot-blink 1s steps(2) infinite; }
+  .boot-step.done .s{ color:#08090C; background:var(--good); border-color:var(--good); }
+  .boot-step.warn .s{ color:#08090C; background:var(--warn); border-color:var(--warn); }
+  .boot-step.fail .s{ color:#08090C; background:var(--bad); border-color:var(--bad); }
+  @keyframes boot-blink{ 50%{ opacity:.35; } }
+  .boot-bar{ display:grid; grid-template-columns:repeat(24, minmax(0, 1fr)); gap:3px; padding:14px 16px; }
+  .boot-bar i{ height:8px; background:var(--line); transition:background .2s ease; }
+  .boot-bar i.on{ background:var(--accent); }
+  .boot-foot{ display:flex; justify-content:space-between; gap:12px; padding:11px 16px; font-family:'JetBrains Mono', monospace; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-faint); }
+  .boot-foot b{ color:var(--ink-dim); font-weight:500; }
+  @media (max-width:520px){ .boot-head{ grid-template-columns:56px minmax(0, 1fr); } .boot-clock{ display:none; } .boot-step{ grid-template-columns:36px minmax(0, 1fr) 72px; } }
   @media (prefers-reduced-motion: reduce){
-    .boot-content, .boot-line{ animation:none; }
-    .boot-ring .spin, .boot-line.current .boot-line-icon{ animation:none; }
+    .boot-frame, .boot-step.current .s{ animation:none; }
+    .boot-bar i{ transition:none; }
   }
   .console-message-inner{ max-width:400px; text-align:center; }
   .console-message-inner .display{ font-family:'Space Grotesk', sans-serif; font-size:22px; margin-bottom:10px; }
@@ -648,6 +623,7 @@
     nav a:not(.auth-menu):not(.current){ display:none; }
   }
 </style>
+<link rel="stylesheet" href="/rp/upgrades.css">
 <link rel="stylesheet" href="/rp/zone17-theme.css">
 </head>
 <body>
@@ -681,6 +657,8 @@
 <script src="/rp/fim.js"></script>
 <script src="/zone17/config.js"></script>
 <script src="/rp/zone17.js"></script>
+<script src="/rp/upgrades.js"></script>
+<script src="/rp/upgrades-depts.js"></script>
 <script>
   const API_BASE = 'https://site15-bot.onrender.com';
   const TOKEN_KEY = 'vs_token';
@@ -1453,7 +1431,7 @@
       tabs.push({ id: 'sec-zc', label: 'Supervision ZC', icon: 'camera' });
       tabs.push({ id: 'sec-eit', label: 'Demande EIT', icon: 'siren' });
       tabs.push({ id: 'sec-reinforcement', label: 'Renfort', icon: 'radio' });
-      tabs.push({ id: 'sec-docs', label: 'Docs DSE', icon: 'folder' });
+      tabs.push({ id: 'sec-docs', label: 'Docs DS', icon: 'folder' });
       tabs.push({ id: 'sec-service', label: 'Service', icon: 'badge' });
       tabs.push({ id: 'sec-card-reader', label: 'Lecteur de carte', icon: 'monitor' });
     }
@@ -1545,7 +1523,13 @@
       });
     });
 
-    loadTerminalTab(deptId, tabs[0].id);
+    // Onglet d'ouverture : celui d'un lien direct (#…) s'il existe, sinon le premier.
+    const startTab = window.RPX?.startTab?.(deptId, tabs) || tabs[0].id;
+    if (startTab !== tabs[0].id) {
+      mainRoot.querySelectorAll('.terminal-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === startTab));
+    }
+    window.RPX?.onTerminal?.(deptId, tabs);
+    loadTerminalTab(deptId, startTab);
 
     if (DOSSIER_DEPTS.has(deptId)) {
       fetchDossiers().then((data) => {
@@ -1643,7 +1627,7 @@
       <div class="record-block">
         <div class="record-block-head"><h2>Historique</h2><span class="count">${closed.length}</span></div>
         ${closed.length ? closed.map((c) => `
-          <div class="post-card">
+          <div class="post-card" data-id="${escapeHtml(c.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(fullName(c))}</span><span class="post-card-meta">${escapeHtml(c.statusLabel)} par ${escapeHtml(c.decidedBy || '-')} le ${dossierDate(c.decidedAt)}</span></div>
             ${c.reason || c.deathReason ? `<div class="post-card-meta">${escapeHtml(c.deathReason || c.reason)}</div>` : ''}
           </div>`).join('') : '<div class="empty-row">Aucun dossier refusé ni personnage décédé.</div>'}
@@ -1691,6 +1675,7 @@
 
   function loadTerminalTab(deptId, tabId) {
     window.FIM?.stop();
+    window.RPX?.onTab?.(deptId, tabId);
     if (tabId.startsWith('z17-')) loadZ17Tab(deptId, tabId);
     else if (tabId === 'dossiers') loadDossiers(deptId);
     else if (tabId.startsWith('fim-')) window.FIM?.load(tabId, deptId);
@@ -1860,7 +1845,7 @@
               ? announcements
                   .map(
                     (a) => `
-              <div class="post-card">
+              <div class="post-card" data-id="${escapeHtml(a.id)}">
                 <div class="post-card-head">
                   <span class="post-card-title">${escapeHtml(a.title)}</span>
                   <span class="post-card-meta">${escapeHtml(a.authorName)} · ${a.createdAt ? new Date(a.createdAt).toLocaleDateString('fr-FR') : ''}</span>
@@ -2127,7 +2112,7 @@
             ? reports
                 .map(
                   (r) => `
-          <div class="post-card">
+          <div class="post-card" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head">
               <span class="post-card-title">${escapeHtml(r.title)}</span>
               <span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span>
@@ -2414,7 +2399,7 @@
       <div class="wiki-layout">
         <div class="wiki-toc">
           <div class="wiki-toc-head">
-            <span class="record-block-head-title">Docs DSE</span>
+            <span class="record-block-head-title">Docs DS</span>
             <span class="count">${docs.length}${isDirector ? ' · Tri Directeur' : ''}</span>
           </div>
           <div class="field-row" style="margin-top:10px;">
@@ -2575,7 +2560,7 @@
 
     const doc = secDocsCache.find((d) => d.id === secDocsSelectedId);
     if (!doc) {
-      article.innerHTML = `<div class="wiki-empty"><div class="wiki-empty-title">Docs DSE</div><p>Sélectionne un document dans le sommaire${canManage ? ', ou clique sur "+ Nouveau document" pour en publier un.' : '.'}</p></div>`;
+      article.innerHTML = `<div class="wiki-empty"><div class="wiki-empty-title">Docs DS</div><p>Sélectionne un document dans le sommaire${canManage ? ', ou clique sur "+ Nouveau document" pour en publier un.' : '.'}</p></div>`;
       return;
     }
 
@@ -2948,7 +2933,7 @@
       ? notes
           .map(
             (n) => `
-      <div class="post-card">
+      <div class="post-card" data-id="${escapeHtml(n.id)}">
         <div class="post-card-head"><span class="post-card-meta">${escapeHtml(n.authorCharacterName)} · ${n.createdAt ? new Date(n.createdAt).toLocaleString('fr-FR') : ''}</span></div>
         <div class="post-card-body">${escapeHtml(n.content)}</div>
       </div>
@@ -2991,7 +2976,7 @@
             ? deaths
                 .map(
                   (d) => `
-          <div class="post-card">
+          <div class="post-card" data-id="${escapeHtml(d.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(d.characterName)}</span><span class="post-card-meta">${escapeHtml(d.authorCharacterName)} · ${d.createdAt ? new Date(d.createdAt).toLocaleDateString('fr-FR') : ''}</span></div>
             <div class="post-card-meta" style="margin-bottom:6px;">Cause : ${escapeHtml(d.causeOfDeath || '-')}</div>
             <div class="post-card-body">${escapeHtml(d.notes || '')}</div>
@@ -3557,7 +3542,7 @@
             ? patients
                 .map(
                   (p) => `
-          <div class="post-card">
+          <div class="post-card" data-id="${escapeHtml(p.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(p.patientCharacterName)}</span><span class="post-card-meta">${escapeHtml(p.authorCharacterName)} · ${p.createdAt ? new Date(p.createdAt).toLocaleDateString('fr-FR') : ''}</span></div>
             <div class="post-card-body">${escapeHtml(p.content || '')}</div>
           </div>
@@ -3613,7 +3598,7 @@
             ? reports
                 .map(
                   (r) => `
-          <div class="post-card">
+          <div class="post-card" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.title)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
             <div class="post-card-body">${escapeHtml(r.content || '')}</div>
           </div>
@@ -3778,7 +3763,7 @@
             ? reports
                 .map(
                   (r) => `
-          <div class="post-card">
+          <div class="post-card" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.matriculeScp)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.date ? escapeHtml(r.date) : (r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : '')}</span></div>
             <div class="post-card-meta" style="margin-bottom:6px;">Sécurité : ${r.agentsSecurite} · Scientifiques : ${r.scientifiques} · Classe-D : ${r.classeD}</div>
             <div class="post-card-body">${escapeHtml(r.notes || '')}</div>
@@ -3859,7 +3844,7 @@
             ? reports
                 .map(
                   (r) => `
-          <div class="post-card">
+          <div class="post-card" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.matriculeScp)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.date ? escapeHtml(r.date) : (r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : '')}</span></div>
             <div class="post-card-meta" style="margin-bottom:6px;">Objectif : ${escapeHtml(r.objectif || '-')} · Scientifiques : ${r.scientifiques} · Classe-D : ${r.classeD}</div>
             <div class="post-card-body">${escapeHtml(r.resultats || '')}</div>
@@ -3944,7 +3929,7 @@
             ? reports
                 .map(
                   (r) => `
-          <div class="post-card">
+          <div class="post-card" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.title)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
             <div class="post-card-body">${escapeHtml(r.content || '')}</div>
           </div>
@@ -4149,7 +4134,7 @@
         ${
           reports.length
             ? reports.map((r) => `
-          <div class="post-card">
+          <div class="post-card" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.titre)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
             ${r.lieu ? `<div class="post-card-meta" style="margin-bottom:6px;">Lieu : ${escapeHtml(r.lieu)}</div>` : ''}
             <div class="post-card-body">${escapeHtml(r.description || '')}</div>
@@ -4218,7 +4203,7 @@
         ${
           reports.length
             ? reports.map((r) => `
-          <div class="post-card">
+          <div class="post-card" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.deposant)}</span><span class="post-card-meta">Recueilli par ${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
             ${r.personnageConcerne ? `<div class="post-card-meta" style="margin-bottom:6px;">Concerne : ${escapeHtml(r.personnageConcerne)}</div>` : ''}
             <div class="post-card-body">${escapeHtml(r.declaration || '')}</div>
@@ -4287,7 +4272,7 @@
         ${
           reports.length
             ? reports.map((r) => `
-          <div class="post-card">
+          <div class="post-card" data-id="${escapeHtml(r.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.personnageObserve)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.createdAt ? new Date(r.createdAt).toLocaleString('fr-FR') : ''}</span></div>
             ${r.zone ? `<div class="post-card-meta" style="margin-bottom:6px;">Zone : ${escapeHtml(r.zone)}</div>` : ''}
             <div class="post-card-body">${escapeHtml(r.notes || '')}</div>
@@ -4500,7 +4485,7 @@
         ${
           dossiers.length
             ? dossiers.map((d) => `
-          <div class="post-card">
+          <div class="post-card" data-id="${escapeHtml(d.id)}">
             <div class="post-card-head"><span class="post-card-title">${escapeHtml(d.subject)}</span><span class="post-card-meta">${escapeHtml(d.authorCharacterName)} · ${d.createdAt ? new Date(d.createdAt).toLocaleDateString('fr-FR') : ''}</span></div>
             <div class="post-card-body">${escapeHtml(d.content || '')}</div>
           </div>
@@ -4551,7 +4536,7 @@
       const list = document.getElementById('adm-casier-list');
       list.innerHTML = filtered.length
         ? filtered.map((r) => `
-        <div class="post-card">
+        <div class="post-card" data-id="${escapeHtml(r.id)}">
           <div class="post-card-head"><span class="post-card-title">${escapeHtml(r.characterName)}</span><span class="post-card-meta">${escapeHtml(r.authorCharacterName)} · ${r.date ? escapeHtml(r.date) : (r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : '')}</span></div>
           <div class="post-card-meta" style="margin-bottom:6px;">Verdict : ${escapeHtml(r.verdict || '-')} · Peine : ${escapeHtml(r.peine || '-')}</div>
           <div class="post-card-body">${escapeHtml(r.natureDelit || '')}</div>
@@ -5347,19 +5332,17 @@
   // Rendue directement dans <body> (pas dans mainRoot) pour recouvrir
   // vraiment tout l'écran, header compris.
   // -----------------------------------------------------------------
-  const BOOT_LINES = [
-    { text: 'Connexion sécurisée au Voidline Réseau...', status: 'OK' },
-    { text: "Vérification du protocole d'authentification...", status: 'OK' },
-    { text: 'Récupération de votre identité Discord...', status: 'OK' },
-    { text: 'Synchronisation du registre du personnel...', status: 'OK' },
-    { text: 'Installations détectées : Site-15, Zone-17.', status: 'OK' },
-    { text: '2 anomalies en observation active.', status: 'WARN', warn: true },
-    { text: 'Connexion établie, bienvenue sur le Voidline Réseau.', status: 'OK' },
+  // Écran de chargement : chaque étape suit le vrai chargement (session,
+  // contexte, accès), sans durée imposée. Une étape ne passe à OK que quand
+  // ce qu'elle annonce est fait.
+  const BOOT_STEPS = [
+    { id: 'session', text: 'Ouverture de la session sécurisée' },
+    { id: 'identity', text: 'Vérification de ton identité Discord' },
+    { id: 'roster', text: 'Lecture du registre du personnel' },
+    { id: 'access', text: 'Calcul des accès et accréditations' },
+    { id: 'terminal', text: 'Préparation du terminal' },
   ];
-
-  const BOOT_RING_LEN = 2 * Math.PI * 25; // circonférence de l'anneau (r = 25)
-  const CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-  const WARN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 6v7M12 17.5v.5"/></svg>';
+  const BOOT_SEGMENTS = 24;
 
   function renderBootSequence() {
     const overlay = document.createElement('div');
@@ -5367,28 +5350,23 @@
     overlay.id = 'boot-overlay';
     overlay.setAttribute('role', 'status');
     overlay.setAttribute('aria-live', 'polite');
+    const now = new Date();
     overlay.innerHTML = `
-      <img class="boot-watermark" src="/ressources/voidline-logo-white.png" alt="" aria-hidden="true">
-      <div class="boot-content">
-        <div class="boot-header">
-          <div class="boot-ring" aria-hidden="true">
-            <svg viewBox="0 0 58 58">
-              <defs><linearGradient id="boot-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6E76FF"/><stop offset="1" stop-color="#A78BFA"/></linearGradient></defs>
-              <circle class="track" cx="29" cy="29" r="25" fill="none" stroke-width="3"/>
-              <circle class="spin" cx="29" cy="29" r="25" fill="none" stroke-width="3"/>
-              <circle class="bar" id="boot-ring-bar" cx="29" cy="29" r="25" fill="none" stroke-width="3" stroke-dasharray="${BOOT_RING_LEN}" stroke-dashoffset="${BOOT_RING_LEN}"/>
-            </svg>
-            <img class="boot-ring-logo" src="/ressources/voidline-logo-white.png" alt="">
+      <div class="boot-frame">
+        <span class="boot-corner tl"></span><span class="boot-corner tr"></span><span class="boot-corner bl"></span><span class="boot-corner br"></span>
+        <div class="boot-head">
+          <div class="boot-logo"><img src="/ressources/voidline-logo-white-96.png" alt="Voidline"></div>
+          <div class="boot-id">
+            <div class="boot-kicker">Voidline Studio · intranet RP</div>
+            <div class="boot-title">Connexion au Voidline Réseau</div>
           </div>
-          <div class="boot-header-text">
-            <div class="boot-network">Voidline Studio</div>
-            <div class="boot-title">Voidline Réseau</div>
-          </div>
-          <div class="boot-percent" id="boot-percent">0 %</div>
+          <div class="boot-clock"><b>${now.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</b>${now.toLocaleDateString('fr-FR')}</div>
         </div>
-        <div class="boot-progress"><i id="boot-progress-bar"></i></div>
-        <div class="boot-log" id="boot-log" style="--boot-lines:${BOOT_LINES.length}"></div>
-        <div class="boot-footer"><span>Initialisation du terminal</span><span id="boot-step">Étape 0/${BOOT_LINES.length}</span></div>
+        <div class="boot-steps" id="boot-steps">
+          ${BOOT_STEPS.map((st, i) => `<div class="boot-step" data-step="${st.id}"><span class="n">0${i + 1}</span><span class="t">${escapeHtml(st.text)}</span><span class="s">ATTENTE</span></div>`).join('')}
+        </div>
+        <div class="boot-bar" id="boot-bar" aria-hidden="true">${'<i></i>'.repeat(BOOT_SEGMENTS)}</div>
+        <div class="boot-foot"><span id="boot-status">Initialisation</span><b id="boot-percent">0 %</b></div>
       </div>
     `;
     document.body.appendChild(overlay);
@@ -5398,54 +5376,55 @@
     const overlay = document.getElementById('boot-overlay');
     if (!overlay) return;
     overlay.classList.add('leaving');
-    setTimeout(() => overlay.remove(), 450);
+    setTimeout(() => overlay.remove(), 350);
   }
 
-  function runBootAnimation() {
-    return new Promise((resolve) => {
-      const logEl = document.getElementById('boot-log');
-      const total = BOOT_LINES.length;
-      let i = 0;
+  function bootSet(stepId, state, label) {
+    const el = document.querySelector(`#boot-steps [data-step="${stepId}"]`);
+    if (!el) return;
+    el.classList.remove('current', 'done', 'warn', 'fail');
+    el.classList.add(state);
+    el.querySelector('.s').textContent = label || { current: 'EN COURS', done: 'OK', warn: 'ATTENTION', fail: 'ÉCHEC' }[state];
+    const done = document.querySelectorAll('#boot-steps .boot-step.done, #boot-steps .boot-step.warn').length;
+    const pct = Math.round((done / BOOT_STEPS.length) * 100);
+    const lit = Math.round((done / BOOT_STEPS.length) * BOOT_SEGMENTS);
+    document.querySelectorAll('#boot-bar i').forEach((i, n) => i.classList.toggle('on', n < lit));
+    const p = document.getElementById('boot-percent');
+    if (p) p.textContent = `${pct} %`;
+    const st = document.getElementById('boot-status');
+    if (st && state === 'current') st.textContent = BOOT_STEPS.find((x) => x.id === stepId)?.text || '';
+  }
 
-      function setProgress(done) {
-        const pct = Math.round((done / total) * 100);
-        const bar = document.getElementById('boot-progress-bar');
-        const ring = document.getElementById('boot-ring-bar');
-        const label = document.getElementById('boot-percent');
-        const step = document.getElementById('boot-step');
-        if (bar) bar.style.width = `${pct}%`;
-        if (ring) ring.style.strokeDashoffset = String(BOOT_RING_LEN * (1 - done / total));
-        if (label) label.textContent = `${pct} %`;
-        if (step) step.textContent = `Étape ${done}/${total}`;
-      }
-
-      function finish(el, line) {
-        if (!el) return;
-        el.classList.remove('current');
-        el.classList.add(line.warn ? 'warn' : 'done');
-        el.querySelector('.boot-line-icon').innerHTML = line.warn ? WARN_ICON : CHECK_ICON;
-      }
-
-      function next() {
-        if (!logEl) { resolve(); return; }
-        finish(logEl.lastElementChild, BOOT_LINES[i - 1] || {});
-        setProgress(i);
-        if (i >= total) { setTimeout(resolve, 380); return; }
-        const line = BOOT_LINES[i];
-        const div = document.createElement('div');
-        div.className = 'boot-line current';
-        div.innerHTML = `
-          <span class="boot-line-icon"></span>
-          <span class="boot-line-text">${escapeHtml(line.text)}</span>
-          <span class="boot-line-status">${escapeHtml(line.status || 'OK')}</span>
-        `;
-        logEl.appendChild(div);
-        i += 1;
-        setTimeout(next, 380 + Math.random() * 300);
-      }
-
-      setTimeout(next, 350);
-    });
+  // Avance les étapes au rythme du chargement réel de `contextPromise`.
+  async function runBootAnimation(contextPromise) {
+    const wait = (ms) => new Promise((r) => setTimeout(r, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ms));
+    bootSet('session', 'current');
+    await wait(140);
+    bootSet('session', 'done');
+    bootSet('identity', 'current');
+    const result = await contextPromise;
+    if (!result.ok) {
+      bootSet('identity', 'fail');
+      const st = document.getElementById('boot-status');
+      if (st) st.textContent = 'Connexion impossible';
+      await wait(500);
+      return;
+    }
+    const data = result.data || {};
+    bootSet('identity', 'done');
+    bootSet('roster', 'current');
+    await wait(120);
+    const n = (data.characters || []).length;
+    bootSet('roster', n ? 'done' : 'warn', n ? `${n} PERSO.` : 'AUCUN');
+    bootSet('access', 'current');
+    await wait(120);
+    bootSet('access', data.banned ? 'fail' : 'done', data.banned ? 'BLOQUÉ' : `${(data.depts || []).length} ACCÈS`);
+    bootSet('terminal', 'current');
+    await wait(160);
+    bootSet('terminal', 'done');
+    const st = document.getElementById('boot-status');
+    if (st) st.textContent = 'Connexion établie';
+    await wait(220);
   }
 
   async function init() {
@@ -5466,7 +5445,6 @@
     applySiteTheme(startSite);
 
     renderBootSequence();
-    const bootPromise = runBootAnimation();
     const contextPromise = Promise.all([
       apiFetch('/api/rp/context'),
       startSite === 'zone17' ? apiFetch('/api/z17/meta').catch(() => null) : null,
@@ -5474,7 +5452,9 @@
       .then(([data, meta]) => ({ ok: true, data, meta }))
       .catch((err) => ({ ok: false, error: err.message }));
 
-    const [, result] = await Promise.all([bootPromise, contextPromise]);
+    const bootDone = runBootAnimation(contextPromise);
+    const result = await contextPromise;
+    await bootDone;
     removeBootSequence();
 
     if (!result.ok) {
@@ -5517,6 +5497,8 @@
     }
 
     if (deep && openDeepLink(deep)) return;
+    // Lien direct intranet (#d=…&t=…&i=…, rp/upgrades.js).
+    if (atHub && window.RPX?.openHash?.()) return;
     if (atHub) renderHub();
     else renderTopChoice();
   }
