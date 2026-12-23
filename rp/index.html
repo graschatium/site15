@@ -184,6 +184,50 @@
     position:absolute; top:50%; left:50%; transform:translate(-50%, -50%);
     width:min(55vw, 640px); opacity:0.06; filter:grayscale(1); pointer-events:none;
   }
+  /* Écran de maintenance : feuille à blocs, logo posé sur son tracé */
+  .mt-sheet{ width:min(720px, 100%); border:1px solid var(--line); background:#0A0B0E; text-align:left; }
+  .mt-plan{ display:block; width:100%; height:auto; }
+  .mt-tape{ height:14px; background:repeating-linear-gradient(135deg, var(--warn) 0 14px, #0A0B0E 14px 28px); background-size:39.6px 100%; animation:mt-tape 2.4s linear infinite; }
+  @keyframes mt-tape{ to{ background-position:39.6px 0; } }
+  .mt-body{ padding:30px 32px 32px; }
+  .mt-body h1{ margin:0 0 12px; font-family:'Space Grotesk', 'Inter', sans-serif; font-size:clamp(26px, 5.4vw, 42px); line-height:1.05; font-weight:700; letter-spacing:-0.01em; text-wrap:balance; color:var(--ink); }
+  .mt-body p{ margin:0; font-size:15px; line-height:1.65; color:var(--ink-dim); max-width:52ch; }
+  .mt-body strong{ color:var(--ink); }
+  .mt-links{ display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--line); border-top:1px solid var(--line); }
+  .mt-links a{ padding:18px 32px; background:#0A0B0E; color:var(--ink); font-size:14px; font-weight:600; text-decoration:none; }
+  .mt-links a:hover{ background:var(--panel-raised); }
+  .mt-links a.main{ background:var(--warn); color:#0A0B0E; }
+  .mt-links a.main:hover{ background:#F6BE68; }
+  .mt-back{ display:flex; align-items:center; gap:10px; width:100%; padding:16px 32px; border:0; border-top:1px solid var(--line); background:none; color:var(--ink-dim); font:600 12px 'JetBrains Mono', monospace; letter-spacing:0.06em; cursor:pointer; }
+  .mt-back:hover{ color:var(--ink); background:var(--panel); }
+  .mt-back svg{ width:14px; height:14px; }
+  .mt-links a:focus-visible, .mt-back:focus-visible{ outline:2px solid var(--ink); outline-offset:-4px; }
+  .mt-sheet.dept{ width:min(1040px, 100%); display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 6fr); }
+  .mt-sheet.dept .mt-main{ display:flex; flex-direction:column; border-left:1px solid var(--line); }
+  .mt-sheet.dept .mt-body{ flex:1; }
+  .mt-dept{ position:relative; overflow:hidden; min-height:560px; background:var(--dept); }
+  .mt-dept img{ position:absolute; left:50%; top:9%; height:122%; max-width:none; transform:translateX(-50%); }
+  .mt-ribbon{ position:absolute; left:-15%; width:130%; background:var(--warn); color:#0A0B0E; border-block:5px solid #0A0B0E; overflow:hidden; }
+  .mt-ribbon > div{ display:flex; align-items:center; width:max-content; padding:9px 0; white-space:nowrap; font:700 20px/1 'Space Grotesk', 'Inter', sans-serif; text-transform:uppercase; animation:mt-ribbon 90s linear infinite; }
+  .mt-ribbon span, .mt-ribbon b{ padding:0 18px; font-weight:700; }
+  .mt-ribbon b::before{ content:''; display:inline-block; width:44px; height:16px; margin-right:36px; vertical-align:-1px; background:repeating-linear-gradient(135deg, #0A0B0E 0 8px, transparent 8px 16px); }
+  .mt-ribbon b::after{ content:''; display:inline-block; width:44px; height:16px; margin-left:36px; vertical-align:-1px; background:repeating-linear-gradient(135deg, #0A0B0E 0 8px, transparent 8px 16px); }
+  .mt-ribbon.back{ top:15%; transform:rotate(9deg); background:#0A0B0E; color:var(--dept); }
+  .mt-ribbon.back b::before, .mt-ribbon.back b::after{ background:repeating-linear-gradient(135deg, var(--dept) 0 8px, transparent 8px 16px); }
+  .mt-ribbon.back > div{ animation-direction:reverse; }
+  .mt-ribbon.front{ bottom:15%; transform:rotate(-7deg); }
+  @keyframes mt-ribbon{ to{ transform:translateX(-50%); } }
+  @media (max-width:820px){
+    .mt-sheet.dept{ grid-template-columns:1fr; }
+    .mt-sheet.dept .mt-main{ border-left:0; }
+    .mt-sheet.dept .mt-plan, .mt-sheet.dept .mt-tape{ display:none; }
+    .mt-dept{ min-height:320px; }
+    .mt-dept img{ height:165%; top:7%; }
+    .mt-ribbon > div{ font-size:15px; padding:7px 0; }
+  }
+  @media (max-width:520px){ .mt-links{ grid-template-columns:1fr; } .mt-body{ padding:24px 22px; } .mt-links a, .mt-back{ padding-left:22px; padding-right:22px; } }
+  @media (prefers-reduced-motion:reduce){ .mt-tape, .mt-ribbon > div{ animation:none; } }
+
   .ban-content{ position:relative; z-index:2; max-width:420px; }
   .ban-icon{ width:52px; height:52px; margin:0 auto 22px; color:var(--bad); }
   .ban-icon svg{ width:100%; height:100%; }
@@ -992,20 +1036,38 @@
   // Écran de maintenance, global (tout l'intranet coupé) ou pour un
   // département précis. Toujours contournable en revenant au menu si ce
   // n'est que le département qui est en maintenance (pas le global).
-  function renderMaintenanceScreen(deptName) {
+  function renderMaintenanceScreen(deptName, deptId) {
+    // Un département coupé : son personnage sur sa couleur, derrière des
+    // rubans à son nom. Département sans visuel : même écran que l'intranet.
+    const look = {
+      security: { color: '#4FA8F0', art: 'securite' },
+      medical: { color: '#F2849E', art: 'medical' },
+      scientifique_mmqbrd32f2z7: { color: '#5CCFC0', art: 'scientifique' },
+      administratif_mmqbmvq8ikle: { color: '#E3C15C', art: 'administratif' },
+    }[deptId];
+    const tape = (cls) => `<div class="mt-ribbon ${cls}"><div>${`<span>${escapeHtml(deptName)}</span><b>Maintenance</b>`.repeat(12)}</div></div>`;
     mainRoot.innerHTML = `
-      <div class="ban-screen">
-        <img class="boot-watermark" src="/ressources/voidline-logo-white.png" alt="" aria-hidden="true">
-        <div class="ban-content">
-          <div class="ban-icon" style="color:var(--warn);">${ICONS.info}</div>
-          <div class="ban-title" style="color:var(--warn);">MAINTENANCE EN COURS</div>
-          <p class="ban-text">${deptName ? `L'intranet <strong>${escapeHtml(deptName)}</strong> est actuellement en maintenance.` : "L'intranet RP (IRC-15) est actuellement en maintenance."} Réessaie un peu plus tard.</p>
-          <div style="display:flex; gap:10px; justify-content:center; margin-top:20px; flex-wrap:wrap;">
-            <a href="https://voidline-studio.com/statut/" target="_blank" rel="noopener" class="btn ghost small" style="text-decoration:none;">Voir la page de statut</a>
-            <a href="https://dsc.gg/site15" target="_blank" rel="noopener" class="btn small" style="text-decoration:none;">Rejoindre le Discord</a>
+      <div class="ban-screen mt-screen">
+        <section class="mt-sheet${look ? ' dept' : ''}">
+          ${look ? `<div class="mt-dept" style="--dept:${look.color}" aria-hidden="true">
+            ${tape('back')}
+            <img src="/ressources/maintenance/dept-${look.art}.webp" alt="">
+            ${tape('front')}
+          </div>` : ''}
+          <div class="mt-main">
+          <img class="mt-plan" src="/ressources/maintenance/en-cours-plan.svg" alt="" width="720" height="400">
+          <div class="mt-tape" aria-hidden="true"></div>
+          <div class="mt-body">
+            <h1>MAINTENANCE EN COURS</h1>
+            <p>${deptName ? `L'intranet <strong>${escapeHtml(deptName)}</strong> est actuellement en maintenance.` : "L'intranet RP (IRC-15) est actuellement en maintenance."} Réessaie un peu plus tard.</p>
           </div>
-          ${deptName ? `<div style="margin-top:18px;"><button class="terminal-breadcrumb" id="maintenance-back-btn" style="margin:0 auto;">${ICONS.back} RETOUR AU MENU</button></div>` : ''}
-        </div>
+          <div class="mt-links">
+            <a href="https://voidline-studio.com/statut/" target="_blank" rel="noopener">Voir la page de statut</a>
+            <a class="main" href="https://dsc.gg/site15" target="_blank" rel="noopener">Rejoindre le Discord</a>
+          </div>
+          ${deptName ? `<button class="mt-back" id="maintenance-back-btn" type="button">${ICONS.back} RETOUR AU MENU</button>` : ''}
+          </div>
+        </section>
       </div>
     `;
     document.getElementById('maintenance-back-btn')?.addEventListener('click', renderTopChoice);
@@ -1333,7 +1395,7 @@
 
     if (context.maintenance?.departments?.[deptId]) {
       const deptMeta = context.depts.find((d) => d.deptId === deptId);
-      renderMaintenanceScreen(deptMeta?.name || deptId);
+      renderMaintenanceScreen(deptMeta?.name || deptId, deptId);
       return;
     }
     renderTerminalShell(deptId);
