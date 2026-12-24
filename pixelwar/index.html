@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pixel War | Voidline</title>
+<meta name="description" content="Pixel War de Voidline : une seule toile, quatre départements de Site-15. Pose ton pixel et défends ton territoire.">
+<link rel="canonical" href="https://voidline-studio.com/pixelwar/">
+<meta property="og:title" content="Pixel War | Voidline">
+<meta property="og:description" content="Une seule toile, quatre départements de Site-15.">
+<meta property="og:image" content="https://voidline-studio.com/ressources/og-voidline.jpg">
+<meta name="theme-color" content="#08090C">
+<script src="/assets/gban-guard.js"></script>
+<link rel="icon" href="/ressources/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<canvas id="vue" tabindex="0" aria-label="Toile de 200 sur 200 pixels. Flèches pour déplacer le curseur, Entrée pour poser."></canvas>
+
+<div id="bandeau" hidden role="status"><div id="ba-img"></div><div id="ba-txt"><small id="ba-sur"></small><b id="ba-titre"></b><span id="ba-texte"></span></div></div>
+
+<header>
+  <a class="marque" href="/" title="Retour au site"><img src="/ressources/voidline-logo-white-96.png" alt="Voidline"><b>Pixel War</b></a>
+  <div class="case"><small id="t-nom">Fin dans</small><b id="temps">--</b></div>
+  <div class="case ligne"><small>En ligne</small><b id="ligne">0</b></div>
+  <button id="b-connexion" hidden>Connexion</button>
+  <button id="b-staff" hidden aria-expanded="false" aria-controls="staff">Staff</button>
+</header>
+
+<aside id="cote">
+  <ol id="rang"></ol>
+  <div id="alertes"></div>
+</aside>
+
+<aside id="staff" hidden aria-label="Panneau staff">
+  <div id="volets"><button data-v="evts" aria-pressed="true">Événements</button><button data-v="partie" aria-pressed="false">Partie</button><button data-v="gens" aria-pressed="false">Joueurs</button></div>
+  <section id="v-evts">
+    <ul id="evts"></ul>
+    <div class="col">
+      <button data-a="auto" id="s-auto">Activer les événements automatiques</button>
+      <button data-a="zone" id="s-zone">Confiner la zone centrale</button>
+      <button data-a="simules" id="s-simules">Ajouter des joueurs simulés</button>
+    </div>
+    <form id="f-annonce"><label for="annonce">Annonce à tous les joueurs</label><div><input id="annonce" maxlength="160" required autocomplete="off" placeholder="Fin de la guerre à 21 h"><button>Envoyer</button></div></form>
+  </section>
+  <section id="v-partie" hidden>
+    <dl id="chiffres">
+      <div><dt>En ligne</dt><dd id="c-ligne">0</dd></div>
+      <div><dt>Toile remplie</dt><dd id="c-rempli">0 %</dd></div>
+    </dl>
+    <p id="p-partie"></p>
+    <div class="col">
+      <button data-a="pause" id="s-pause">Mettre en pause</button>
+      <div class="deux"><button data-a="temps" data-h="-1">Retirer 1 h</button><button data-a="temps" data-h="1">Ajouter 1 h</button></div>
+      <button data-a="terminer" data-sur="Confirmer la fin">Terminer la guerre</button>
+    </div>
+    <form id="f-guerre"><b>Nouvelle guerre</b>
+      <label for="g-debut">Début, vide pour maintenant</label><input id="g-debut" type="datetime-local">
+      <label for="g-heures">Durée en heures</label><input id="g-heures" type="number" min="1" max="336" value="48" required>
+      <label for="g-delai">Attente entre deux pixels, en secondes</label><input id="g-delai" type="number" min="1" max="3600" value="60" required>
+      <button id="g-lancer">Lancer cette guerre</button>
+    </form>
+    <form id="f-delai"><label for="delai">Attente entre deux pixels, en secondes</label><div><input id="delai" type="number" min="1" max="3600" step="1" required><button>Appliquer</button></div></form>
+    <div id="actions"><b>Dernières actions du staff</b><ul></ul></div>
+  </section>
+  <section id="v-gens" hidden>
+    <div class="col"><button id="b-effacer">Effacer une zone de la toile</button></div>
+    <input id="cherche" type="search" placeholder="Chercher un pseudo" aria-label="Chercher un pseudo" autocomplete="off">
+    <ul id="liste"></ul>
+    <p id="vide">Aucun joueur pour l'instant.</p>
+  </section>
+</aside>
+<div id="gomme" hidden><span id="g-texte"></span><button id="g-ok" disabled>Effacer</button><button id="g-non">Annuler</button></div>
+
+<div id="info" hidden><i></i><span><b id="in-nom"></b><small id="in-dep"></small></span><button id="in-annule">Annuler ses pixels</button></div>
+<p id="toast" role="status" hidden></p>
+
+<div id="vues">
+  <button id="v-plus" aria-label="Zoomer">+</button>
+  <button id="v-moins" aria-label="Dézoomer">−</button>
+  <button id="v-tout">Toile entière</button>
+  <button id="v-terr" aria-pressed="false">Territoires</button>
+  <button id="v-film">Timelapse</button>
+  <button id="v-son" aria-pressed="true">Son activé</button>
+</div>
+
+<footer>
+  <div id="etat"><b id="pret">Prêt</b><small id="aide">Choisis une couleur, puis clique sur la toile</small><i id="jauge"></i></div>
+  <div id="palette" role="group" aria-label="Couleurs"></div>
+</footer>
+
+<div id="attente" hidden><b id="at-titre"></b><span id="at-temps"></span><small id="at-texte"></small></div>
+
+<section id="entree" hidden>
+  <form>
+    <div class="haut">
+      <h1>Pixel War</h1>
+      <p>Une seule toile, quatre départements. Pose un pixel, attends, recommence. Celui qui tient le plus de cases à la fin gagne.</p>
+    </div>
+    <fieldset id="choix"><legend>Choisis ton département</legend></fieldset>
+    <div class="bas">
+      <p id="qui"></p>
+      <div><button id="go">Rejoindre la guerre</button><button id="voir" type="button">Regarder sans jouer</button></div>
+      <small id="err" role="alert"></small>
+    </div>
+  </form>
+</section>
+
+<section id="film" hidden role="dialog" aria-modal="true" aria-label="Timelapse">
+  <div>
+    <h2 id="f-titre">La guerre en accéléré</h2>
+    <canvas id="f-toile" width="200" height="200"></canvas>
+    <input id="f-pos" type="range" min="0" max="1000" value="0" aria-label="Avancement">
+    <div class="actions"><button id="f-jouer">Rejouer</button><button id="f-image">Télécharger l'image</button><button id="f-fermer">Fermer</button></div>
+  </div>
+</section>
+<script src="jeu.js?v=2"></script>
+</body>
+</html>

@@ -6278,7 +6278,7 @@
         ${
           configured.length
             ? `<table>
-                <thead><tr><th>Rôle</th><th>Rosters</th><th>Sanctions</th><th>Absences</th><th>Animation</th><th>Candidatures</th><th>Accès RP complet</th><th>Portail</th><th></th></tr></thead>
+                <thead><tr><th>Rôle</th><th>Rosters</th><th>Sanctions</th><th>Absences</th><th>Animation</th><th>Candidatures</th><th>Accès RP complet</th><th>Portail</th><th>Pixel War</th><th></th></tr></thead>
                 <tbody>
                   ${configured
                     .map(
@@ -6308,6 +6308,13 @@
                           <option value="" ${!p.portal ? 'selected' : ''}>Aucun</option>
                           <option value="view" ${p.portal === 'view' ? 'selected' : ''}>Accès</option>
                           <option value="manage" ${p.portal === 'manage' ? 'selected' : ''}>Gestion</option>
+                        </select>
+                      </td>
+                      <td>
+                        <select class="perm-pixelwar-select" data-role-id="${escapeHtml(p.roleId)}" title="Modérer = pixels et joueurs. Gérer = aussi les événements, les annonces, le début et la fin">
+                          <option value="" ${!p.pixelwar ? 'selected' : ''}>Aucun</option>
+                          <option value="moderate" ${p.pixelwar === 'moderate' ? 'selected' : ''}>Modérer</option>
+                          <option value="manage" ${p.pixelwar === 'manage' ? 'selected' : ''}>Gérer</option>
                         </select>
                       </td>
                       <td>
@@ -6357,6 +6364,14 @@
               <option value="manage">Gestion (toutes les formations, appel, résultats publics)</option>
             </select>
           </div>
+          <div class="field-row">
+            <label>Pixel War</label>
+            <select id="new-role-pixelwar">
+              <option value="">Aucun</option>
+              <option value="moderate">Modérer (annuler, suspendre, effacer)</option>
+              <option value="manage">Gérer (tout, dont les événements et la fin)</option>
+            </select>
+          </div>
           <div class="field-row" style="display:flex; align-items:center; gap:20px; padding-top:22px; flex-wrap:wrap;">
             
             <label style="display:flex; align-items:center; gap:6px; margin:0; text-transform:none; font-family:'Inter',sans-serif; font-size:13px; color:var(--ink);"><input type="checkbox" id="new-role-absences"> Absences</label>
@@ -6379,11 +6394,12 @@
       const applications = row.querySelector('[data-field="applications"]').checked;
       const rpFullAccess = row.querySelector('[data-field="rpFullAccess"]').checked;
       const portal = row.querySelector('.perm-portal-select').value || null;
+      const pixelwar = row.querySelector('.perm-pixelwar-select').value || null;
 
       try {
         await apiFetch(`/api/admin/permissions/${encodeURIComponent(roleId)}`, {
           method: 'PUT',
-          body: JSON.stringify({ label, rosters, sanctions, absences, animations, applications, rpFullAccess, portal }),
+          body: JSON.stringify({ label, rosters, sanctions, absences, animations, applications, rpFullAccess, portal, pixelwar }),
         });
         showToast('Permissions enregistrées.', 'success');
       } catch (err) {
@@ -6424,11 +6440,12 @@
       const applications = document.getElementById('new-role-applications').checked;
       const rpFullAccess = document.getElementById('new-role-rpfullaccess').checked;
       const portal = document.getElementById('new-role-portal').value || null;
+      const pixelwar = document.getElementById('new-role-pixelwar').value || null;
 
       try {
         await apiFetch(`/api/admin/permissions/${encodeURIComponent(roleId)}`, {
           method: 'PUT',
-          body: JSON.stringify({ label, rosters, sanctions, absences, animations, applications, rpFullAccess, portal }),
+          body: JSON.stringify({ label, rosters, sanctions, absences, animations, applications, rpFullAccess, portal, pixelwar }),
         });
         showToast('Rôle ajouté.', 'success');
         loadPermissionsTab();
