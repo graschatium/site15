@@ -1132,7 +1132,7 @@
 
     document.getElementById('open-directory-link').addEventListener('click', (e) => {
       e.preventDefault();
-      window.open(`/rp/annuaire/?q=${encodeURIComponent(agent.name)}&token=${encodeURIComponent(getToken() || '')}`, '_blank');
+      window.open(`/rp/annuaire/?q=${encodeURIComponent(agent.name)}`, '_blank');
     });
 
     document.getElementById('edit-equipment-btn').addEventListener('click', () => openEquipmentModal(agent));

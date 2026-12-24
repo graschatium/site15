@@ -701,8 +701,8 @@
 
 <div id="toast" class="toast"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+<script src="/assets/vendor/marked-9.1.6.min.js"></script>
+<script src="/assets/vendor/purify-3.5.2.min.js"></script>
 <script src="/rp/fim.js"></script>
 <script src="/zone17/config.js"></script>
 <script src="/rp/zone17.js"></script>
@@ -1163,10 +1163,10 @@
     }
     window.EVAL?.menuCard(mainRoot.querySelector('.topchoice-grid'), openEvaluations);
     document.getElementById('topchoice-directory').addEventListener('click', () => {
-      window.open(`/rp/annuaire/?token=${encodeURIComponent(getToken() || '')}`, '_blank');
+      window.open(`/rp/annuaire/`, '_blank');
     });
     document.getElementById('topchoice-messages').addEventListener('click', () => {
-      window.open(`/rp/messagerie/?token=${encodeURIComponent(getToken() || '')}`, '_blank');
+      window.open(`/rp/messagerie/`, '_blank');
     });
     document.getElementById('topchoice-stats').addEventListener('click', () => {
       window.open('/rp/stats/', '_blank');
@@ -1269,10 +1269,10 @@
     document.getElementById('z17-incidents').addEventListener('click', () => renderZ17Standalone('incidents'));
     document.getElementById('z17-requests').addEventListener('click', () => renderZ17Standalone('requests'));
     document.getElementById('z17-directory').addEventListener('click', () => {
-      window.open(`/rp/annuaire/?site=zone17&token=${encodeURIComponent(getToken() || '')}`, '_blank');
+      window.open(`/rp/annuaire/?site=zone17`, '_blank');
     });
     document.getElementById('z17-messages').addEventListener('click', () => {
-      window.open(`/rp/messagerie/?site=zone17&token=${encodeURIComponent(getToken() || '')}`, '_blank');
+      window.open(`/rp/messagerie/?site=zone17`, '_blank');
     });
   }
 
@@ -5100,7 +5100,7 @@
       </div>
     `;
     document.getElementById('open-bureau-btn').addEventListener('click', () => {
-      window.open(`/rp/bureau/?token=${encodeURIComponent(getToken() || '')}`, '_blank');
+      window.open(`/rp/bureau/`, '_blank');
     });
   }
 
@@ -5116,7 +5116,7 @@
       </div>
     `;
     document.getElementById('open-doctoscp-btn').addEventListener('click', () => {
-      window.open(`/rp/doctoscp/?token=${encodeURIComponent(getToken() || '')}`, '_blank');
+      window.open(`/rp/doctoscp/`, '_blank');
     });
   }
 
@@ -5132,7 +5132,7 @@
       </div>
     `;
     document.getElementById('open-card-reader-btn').addEventListener('click', () => {
-      window.open(`/rp/lecteur-carte/?token=${encodeURIComponent(getToken() || '')}`, '_blank');
+      window.open(`/rp/lecteur-carte/`, '_blank');
     });
   }
 
