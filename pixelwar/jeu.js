@@ -24,6 +24,11 @@ const EVTS = {
   panne: { nom: 'Panne de courant', quoi: 'Lampe torche, 30 s', c: '#A2A7B8' },
   ruee: { nom: 'Ruée', quoi: 'Attente ÷ 3, 1 min', c: '#4FD895' },
   strategique: { nom: 'Zone stratégique', quoi: 'À tenir 90 s, +200', lieu: 1, c: '#8F96FF' },
+  ogive: { nom: 'Ogive Alpha', quoi: 'Rase un grand cercle', lieu: 1, c: '#F0525A', ex: 1 },
+  trounoir: { nom: 'Trou noir', quoi: 'Avale la zone, 15 s', lieu: 1, c: '#A78BFA', ex: 1 },
+  marque: { nom: 'Marque Voidline', quoi: 'Imprime le logo', lieu: 1, c: '#8F96FF', ex: 1 },
+  frenesie: { nom: 'Frénésie', quoi: '1 pixel par seconde', c: '#4FD895', ex: 1 },
+  perso: { nom: 'Événement', c: '#E3C15C' },
 };
 const nb = (n) => n.toLocaleString('fr-FR');
 
@@ -87,10 +92,22 @@ function rocher(c, e, t) {
   }
   for (let b = -4; b <= 4; b++) for (let a = -4; a <= 4; a++) if (a * a + b * b < 19) { c.fillStyle = a - b > 3 ? '#8A6A5C' : (a * 3 + b * 5) % 7 === 0 ? '#1B1416' : '#4A3A3A'; c.fillRect(px + (a - .5) * p, py + (b - .5) * p, p + .6, p + .6); }
 }
+function cercle(c, e, t) { // ogive : compte à rebours ; trou noir : anneaux qui se referment
+  const cx = ox + (e.x + .5) * z, cy = oy + (e.y + .5) * z, R = e.r * z, o = e.type === 'ogive', q = o ? '240,82,90' : '167,139,250';
+  c.fillStyle = `rgba(${q},.2)`; c.strokeStyle = `rgb(${q})`; c.lineWidth = 4; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.fill(); c.stroke();
+  if (o) {
+    const s = String(Math.max(0, Math.ceil((e.fin - t) / 1000))), h = Math.max(28, R * .9); c.font = `700 ${h}px 'Space Grotesk'`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.lineWidth = 8; c.strokeStyle = '#08090C'; c.strokeText(s, cx, cy); c.fillStyle = '#fff'; c.fillText(s, cx, cy);
+  } else {
+    c.lineWidth = 2; for (let k = 0; k < 4; k++) { const a = calme.matches ? k / 4 : (k / 4 + t / 1600) % 1; c.beginPath(); c.arc(cx, cy, R * (1 - a), 0, 7); c.stroke(); }
+    c.fillStyle = '#08090C'; c.beginPath(); c.arc(cx, cy, R * .22, 0, 7); c.fill();
+  }
+}
 function effets(c, t) {
   for (const e of etat.evts) {
     if (e.type === 'meteorite') rocher(c, e, t);
-    else if (e.type === 'seisme' || e.type === 'strategique') {
+    else if (e.type === 'ogive' || e.type === 'trounoir') cercle(c, e, t);
+    else if (e.type === 'seisme' || e.type === 'strategique' || e.type === 'marque') {
       const w = (2 * e.r + 1) * z; c.strokeStyle = e.type === 'seisme' ? '#F0A83C' : '#6E76FF'; c.lineWidth = 4; c.strokeRect(ox + (e.x - e.r) * z, oy + (e.y - e.r) * z, w, w);
     }
   }
@@ -103,7 +120,7 @@ function nuit(c) { // panne : tout est noir sauf un rond autour du curseur
 }
 function dessiner() {
   requestAnimationFrame(dessiner);
-  if (chocs.length || pops.length || (etat && etat.evts.some((e) => e.type === 'meteorite' || e.type === 'seisme'))) aDessiner = true;
+  if (chocs.length || pops.length || (etat && etat.evts.some((e) => ['meteorite', 'seisme', 'ogive', 'trounoir'].includes(e.type)))) aDessiner = true;
   if (sale) { pc.putImageData(img, 0, 0); sale = false; aDessiner = true; }
   if (!aDessiner) return; aDessiner = false;
   const c = x2; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#08090C'; c.fillRect(0, 0, lx, ly);
@@ -125,7 +142,7 @@ function dessiner() {
     c.strokeStyle = '#F0525A'; c.lineWidth = 3; const r = b.r + 1;
     c.strokeRect(ox + (b.x - r) * z, oy + (b.y - r) * z, (2 * r + 1) * z, (2 * r + 1) * z);
   }
-  if (etat) { effets(c, maintenant()); if (actif('panne')) nuit(c); }
+  if (etat) { effets(c, maintenant()); if (actif('panne') || actif('perso')?.nuit) nuit(c); }
   if (gomme && gomme.a) {
     const r = rect(); c.fillStyle = 'rgba(240,82,90,.35)'; c.strokeStyle = '#F0525A'; c.lineWidth = 3;
     c.fillRect(ox + r.x * z, oy + r.y * z, r.l * z, r.h * z); c.strokeRect(ox + r.x * z, oy + r.y * z, r.l * z, r.h * z);
@@ -209,7 +226,7 @@ function viser(p, garde) {
   clearTimeout(infoT); const n = ++infoN;
   if (!p) { $('info').hidden = true; return; }
   infoT = setTimeout(async () => {
-    const r = await fetch(`${API}/pixel?i=${p.y * L + p.x}`).then((r) => r.json()).catch(() => ({}));
+    const r = await fetch(`${API}/pixel?i=${p.y * L + p.x}&passe=${passe}`).then((r) => r.json()).catch(() => ({}));
     if (n !== infoN) return;
     $('info').hidden = !r.nom; if (!r.nom) return;
     infoId = r.id; $('info').style.setProperty('--c', r.e ? EQUIPES[r.e].c : '#6E76FF');
@@ -241,7 +258,7 @@ async function poser(p) {
   if (r.attente) { pret = Date.now() + r.attente; delai = r.ok ? r.attente : delai; }
   if (r.code === 401) { moi = null; deconnecte(); return entrer(); }
   if (!r.ok) return dire(r.erreur || 'Le pixel n\'a pas été posé.');
-  moi.n = r.n; voirTerritoires(false); son(r.repare ? 'repare' : 'pixel'); pops.push({ ...p, t: performance.now(), c: COULEURS[couleur][0] }); redessine();
+  moi.n = r.n; voirTerritoires(false); son(); pops.push({ ...p, t: performance.now(), c: COULEURS[couleur][0] }); redessine();
 }
 function choisir(c) { couleur = c; document.querySelectorAll('#palette button').forEach((b, k) => b.setAttribute('aria-pressed', k === c)); redessine(); }
 COULEURS.forEach(([h, nom], k) => {
@@ -249,51 +266,19 @@ COULEURS.forEach(([h, nom], k) => {
   b.onclick = () => { choisir(k); voirTerritoires(false); }; $('palette').append(b);
 });
 
-/* Sons : pixel.wav pour les pixels, le reste est fabriqué par le navigateur. */
-let ac = null, sortie, muet = localStorage.getItem('pw-muet') === '1', clic = null;
+/* Son : un seul, pixel.wav, quand on pose soi-même un pixel. */
+let ac = null, muet = localStorage.getItem('pw-muet') === '1', clic = null;
 function ouvrirSon() {
-  if (!ac) { ac = new AudioContext(); const k = ac.createDynamicsCompressor(); sortie = ac.createGain(); sortie.gain.value = .5; sortie.connect(k).connect(ac.destination);
-    fetch('pixel.wav').then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((b) => { clic = b; }).catch(() => {}); }
+  if (!ac) { ac = new AudioContext(); fetch('pixel.wav').then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)).then((b) => { clic = b; }).catch(() => {}); }
   if (ac.state === 'suspended') ac.resume();
 }
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, ouvrirSon, { capture: true });
-// Style console 8 bits : volume en escalier, tout passe par un filtre qui coupe les aigus.
-function escalier(t, d, v, coupe) {
-  const g = ac.createGain(), k = ac.createBiquadFilter(), a = ac.currentTime + t; k.type = 'lowpass'; k.frequency.value = coupe;
-  for (let i = 0; i < 12; i++) g.gain.setValueAtTime(v * (1 - i / 12) ** 1.4, a + d * i / 12);
-  g.gain.setValueAtTime(0, a + d); k.connect(g).connect(sortie); return k;
+function son() {
+  if (muet || !clic || ac.state !== 'running') return;
+  const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = clic; g.gain.value = .65; s.connect(g).connect(ac.destination); s.start();
 }
-function carre(f, t, d, v = .3, f2 = f) {
-  const o = ac.createOscillator(), a = ac.currentTime + t; o.type = 'square';
-  for (let i = 0; i < 10; i++) o.frequency.setValueAtTime(f * (f2 / f) ** (i / 9), a + d * i / 10);
-  o.connect(escalier(t, d, v, 700)); o.start(a); o.stop(a + d);
-}
-// Explosion : bruit dont chaque valeur est tenue, de plus en plus longtemps, sur 8 niveaux.
-function boum(t, d, v, f1 = 2400, f2 = 180) {
-  const sr = ac.sampleRate, n = Math.ceil(sr * d), b = ac.createBuffer(1, n, sr), x = b.getChannelData(0); let tenue = 0, val = 0;
-  for (let i = 0; i < n; i++) { if (--tenue <= 0) { val = Math.round(Math.random() * 7) / 3.5 - 1; tenue = sr / (f1 * (f2 / f1) ** (i / n)); } x[i] = val; }
-  const s = ac.createBufferSource(); s.buffer = b; s.connect(escalier(t, d, v, 1100)); s.start(ac.currentTime + t);
-}
-function toc(t = 0) { if (!clic) return; const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = clic; g.gain.value = 1.3; s.connect(g).connect(sortie); s.start(ac.currentTime + t); }
-const SONS = {
-  pixel() { toc(); }, // premier clic du fichier « clavier iPhone »
-  repare() { toc(); carre(196, .05, .07, .22); carre(262, .12, .12, .22); },
-  impact(r) { const k = r > 6 ? 1 : .55; boum(0, .35 + .75 * k, .55 + .4 * k); carre(110, 0, .3 * k + .1, .5 * k, 35); },
-  breche() { [0, .26, .52].forEach((t) => { carre(147, t, .12, .35); carre(98, t + .12, .13, .35); }); },
-  meteorite() { carre(220, 0, .75, .32, 55); boum(.1, .8, .35, 500, 1200); },
-  pluie() { [0, .2, .4].forEach((t, k) => { carre(200 - k * 30, t, .18, .32, 60); boum(t + .14, .16, .4, 1500, 300); }); },
-  seisme() { [0, .16, .32, .48, .64].forEach((t) => boum(t, .2, .65, 420, 110)); carre(55, 0, .8, .35, 41); },
-  panne() { carre(165, 0, .9, .38, 28); boum(0, .1, .4, 1600, 400); },
-  ruee() { [98, 131, 165, 196].forEach((f, k) => carre(f, k * .09, .1, .32)); carre(196, .4, .2, .32); },
-  strategique() { [131, 131, 196].forEach((f, k) => carre(f, k * .15, k === 2 ? .3 : .1, .34)); },
-  gain() { [131, 165, 196, 262].forEach((f, k) => carre(f, k * .11, k === 3 ? .4 : .11, .34)); },
-  perte() { [165, 131, 98].forEach((f, k) => carre(f, k * .17, .2, .34, f * .85)); boum(.5, .5, .5); },
-  staff() { carre(131, 0, .14, .3); carre(196, .16, .3, .3); },
-  info() { carre(147, 0, .08, .24); carre(196, .09, .12, .24); },
-};
-function son(n, x) { if (!muet && ac && ac.state === 'running') SONS[n](x); }
 function boutonSon() { $('v-son').textContent = muet ? 'Son coupé' : 'Son activé'; $('v-son').setAttribute('aria-pressed', !muet); }
-$('v-son').onclick = () => { muet = !muet; localStorage.setItem('pw-muet', muet ? '1' : '0'); boutonSon(); if (!muet) son('info'); }; boutonSon();
+$('v-son').onclick = () => { muet = !muet; localStorage.setItem('pw-muet', muet ? '1' : '0'); boutonSon(); son(); }; boutonSon();
 
 /* Bandeau d'annonce : une à la fois, les suivantes attendent leur tour. */
 const ICONES = {
@@ -303,6 +288,11 @@ const ICONES = {
   seisme: ['...........', '.....#.....', '.....#.....', '....#.#....', '.#..#.#..#.', '#.#.#.#.#.#', '...##.##...', '....#.#....', '......#....', '......#....', '...........'],
   panne: ['......##...', '.....##....', '....##.....', '...##......', '..#######..', '.....###...', '....##.....', '...##......', '..##.......', '..#........', '...........'],
   ruee: ['...........', '#....#.....', '##...##....', '.##...##...', '..##...##..', '...##...##.', '..##...##..', '.##...##...', '##...##....', '#....#.....', '...........'],
+  ogive: ['.....#.....', '....###....', '....###....', '...#####...', '...#####...', '...#####...', '...#####...', '..#######..', '.##.###.##.', '.#..###..#.', '....#.#....'],
+  trounoir: ['...#####...', '..#.....#..', '.#..###..#.', '#..#...#..#', '#.#..#..#.#', '#.#.###.#.#', '#.#..#..#.#', '#..#...#..#', '.#..###..#.', '..#.....#..', '...#####...'],
+  marque: ['...........', '###.....###', '###.....###', '.###...###.', '.###...###.', '..###.###..', '..###.###..', '...#####...', '...#####...', '....###....', '.....#.....'],
+  frenesie: ['...........', '...#...#...', '.#..#...#..', '..#..#...#.', '...#..#...#', '....#..#...', '...#..#...#', '..#..#...#.', '.#..#...#..', '...#...#...', '...........'],
+  perso: ['.....#.....', '.....#.....', '....###....', '....###....', '###########', '.#########.', '..#######..', '..#######..', '..###.###..', '.###...###.', '.#.......#.'],
   strategique: ['.#.........', '.########..', '.########..', '.######....', '.########..', '.########..', '.#.........', '.#.........', '.#.........', '###........', '...........'],
 };
 const icone = (t) => `<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true">${ICONES[t].map((l, y) => [...l].map((q, x) => (q === '#' ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : '')).join('')).join('')}</svg>`;
@@ -320,7 +310,7 @@ function suivante() {
   const k = cadre(); b.style.paddingLeft = `${k.x}px`; b.style.paddingRight = `${Math.max(16, lx - k.x - k.l)}px`;
   $('ba-img').innerHTML = a.genre === 'gain' ? `<img class="perso" src="/ressources/maintenance/dept-${EQUIPES[a.e].art}.webp" alt="">` : a.genre === 'staff' ? '<img class="logo" src="/ressources/voidline-logo-white-96.png" alt="">' : a.type ? icone(a.type) : '';
   $('ba-sur').textContent = a.genre === 'staff' ? 'Annonce du staff' : ''; $('ba-titre').textContent = a.titre; $('ba-texte').textContent = a.texte;
-  void b.offsetWidth; b.hidden = false; document.body.classList.add('annonce'); son(a.genre === 'evt' ? a.type : a.genre);
+  void b.offsetWidth; b.hidden = false; document.body.classList.add('annonce');
   bandeauT = setTimeout(() => { b.classList.add('sort'); bandeauT = setTimeout(suivante, 320); }, ms);
 }
 
@@ -334,17 +324,20 @@ let compte = { nom: '', staff: 0, choix: [] };
 const connexion = () => { location.href = `${SERVEUR}/auth/discord/login?return_to=${encodeURIComponent('/pixelwar/')}`; };
 function deconnecte() { localStorage.removeItem(TOKEN_KEY); compte = { nom: '', staff: 0, choix: [] }; $('b-connexion').hidden = false; $('b-staff').hidden = true; }
 function entrer() {
+  if (cachee) return;
   const c = !!compte.nom; $('entree').hidden = false; $('err').textContent = ''; $('go').textContent = c ? 'Rejoindre la guerre' : 'Se connecter avec Discord';
   $('qui').textContent = !c ? 'Connecte-toi pour jouer avec ton département.' : compte.choix.length === 1 ? `${compte.nom}, tu joues pour le département de ton personnage.` : `${compte.nom}, choisis ton département. Tu ne pourras plus en changer pendant cette guerre.`;
   document.querySelectorAll('[name=dep]').forEach((i) => { const ok = c && compte.choix.includes(+i.value); i.disabled = !ok; i.parentElement.classList.toggle('non', c && !ok); if (ok && compte.choix.length === 1) i.checked = true; });
 }
 async function identifier() {
+  $('ca-staff').hidden = !!jeton();
   if (!jeton()) { $('b-connexion').hidden = false; if (etat && etat.existe && !etat.finie) entrer(); return; }
   const r = await envoyer('/moi');
-  if (r.code === 401) { deconnecte(); if (etat && etat.existe && !etat.finie) entrer(); return; }
+  if (r.code === 401) { deconnecte(); $('ca-staff').hidden = false; if (etat && etat.existe && !etat.finie) entrer(); return; }
   if (!r.ok) { setTimeout(identifier, 4000); return; }
   compte = r; $('b-connexion').hidden = true; $('b-staff').hidden = !r.staff;
-  document.querySelectorAll('#volets button').forEach((b) => { b.hidden = r.staff < 2 && b.dataset.v !== 'gens'; });
+  if (r.passe && r.passe !== passe) { passe = r.passe; if (cachee) { flux.close(); return connecter(); } }
+  voletsVisibles(); $('x-libre').textContent = r.joueur && r.joueur.libre ? 'Attendre comme les autres' : 'Poser sans attendre';
   if (r.joueur) installer(r.joueur); else if (etat && etat.existe && !etat.finie) entrer();
 }
 $('b-connexion').onclick = connexion; $('voir').onclick = () => { $('entree').hidden = true; };
@@ -392,7 +385,8 @@ function alertes() {
   if (z0.dataset.cle !== cle) {
     z0.dataset.cle = cle; z0.replaceChildren(...l.map((t) => {
       const d = document.createElement('div'); d.className = 'al'; d.dataset.t = t; d.style.setProperty('--c', EVTS[t].c);
-      d.innerHTML = `<div><b>${EVTS[t].nom}</b><span></span></div>${EVTS[t].lieu ? '<button>Y aller</button>' : ''}`;
+      d.innerHTML = `<div><b></b><span></span></div>${EVTS[t].lieu ? '<button>Y aller</button>' : ''}`;
+      d.querySelector('b').textContent = actif(t).nom || EVTS[t].nom;
       if (EVTS[t].lieu) d.lastChild.onclick = () => { const e = actif(t); if (e) aller(e.x, e.y, Math.max(6, Math.min(20, 380 / (2 * e.r)))); };
       return d;
     }));
@@ -409,9 +403,15 @@ function meneur({ x, y, r }) {
 
 /* Panneau staff */
 let joueursT, volet = 'evts';
+// Quand le propriétaire se réserve les commandes, « Gérer » redescend à « Modérer ».
+const droits = () => (compte.staff === 2 && etat && etat.reserve ? 1 : compte.staff);
+function voletsVisibles() {
+  const n = droits(); document.querySelectorAll('#volets button').forEach((b) => { b.hidden = b.dataset.v === 'moi' ? n < 3 : n < 2 && b.dataset.v !== 'gens'; });
+  if (!$('staff').hidden && n < 2 && volet !== 'gens') ouvrirVolet('gens');
+}
 function panneau(o) {
   $('staff').hidden = !o; document.body.classList.toggle('gere', o); $('b-staff').setAttribute('aria-expanded', o); clearInterval(joueursT);
-  if (o) { finMode(); if (compte.staff < 2) volet = 'gens'; $('delai').value = etat ? etat.delai / 1000 : 5; panneauStaff(); ouvrirVolet(volet); }
+  if (o) { finMode(); if (droits() < 2) volet = 'gens'; $('delai').value = etat ? etat.delai / 1000 : 5; panneauStaff(); ouvrirVolet(volet); }
   if (!bouge) entiere(); redessine();
 }
 $('b-staff').onclick = () => panneau($('staff').hidden);
@@ -424,12 +424,12 @@ document.querySelectorAll('#volets button').forEach((b) => { b.onclick = () => o
 function mettre(id, t) { if (!$(id).classList.contains('sur') && $(id).textContent !== t) $(id).textContent = t; }
 const maintenant = () => (etat && etat.pause) || Date.now() + decal;
 const actif = (t) => etat && (t === 'breche' ? etat.breche : etat.evts.find((e) => e.type === t));
-for (const [t, v] of Object.entries(EVTS)) {
+for (const [t, v] of Object.entries(EVTS).filter(([t]) => t !== 'perso')) {
   const li = document.createElement('li'); li.dataset.t = t;
   li.innerHTML = `<div><b>${v.nom}</b><small>${v.quoi}</small></div>${v.lieu ? `<button data-vise aria-label="Viser : ${v.nom}">Viser</button>` : '<i></i>'}<button data-go aria-label="Lancer : ${v.nom}">Lancer</button>`;
-  $('evts').append(li);
+  $(v.ex ? 'exclu' : 'evts').append(li);
 }
-$('evts').onclick = (e) => {
+$('evts').onclick = $('exclu').onclick = (e) => {
   const b = e.target.closest('button'); if (!b) return; const type = b.closest('li').dataset.t;
   if ('vise' in b.dataset) return viserEvt(type);
   ordre(actif(type) ? 'arreter' : 'lancer', { type });
@@ -445,7 +445,11 @@ function panneauStaff() {
   mettre('s-auto', etat.auto ? 'Couper les événements automatiques' : 'Activer les événements automatiques');
   mettre('s-zone', etat.zoneFermee ? 'Ouvrir la zone centrale' : 'Confiner la zone centrale');
   mettre('s-simules', etat.simules ? 'Couper les joueurs simulés' : 'Ajouter des joueurs simulés');
-  for (const li of $('evts').children) {
+  voletsVisibles();
+  mettre('x-etat', etat.couverte ? 'Le jeu est caché. Les joueurs voient la page d\'attente, seul le staff peut jouer.' : 'Le jeu est ouvert à tous.');
+  mettre('x-cacher', etat.couverte ? 'Ouvrir la Pixel War à tous' : 'Cacher le jeu aux joueurs'); mettre('x-reserver', etat.reserve ? 'Rendre les commandes au staff' : 'Réserver les commandes à toi seul');
+  if (volet === 'moi') montrerModeles();
+  for (const li of document.querySelectorAll('#evts li,#exclu li')) {
     const a = actif(li.dataset.t), v = EVTS[li.dataset.t], go = li.querySelector('[data-go]'), vi = li.querySelector('[data-vise]');
     li.className = a ? 'on' : ''; go.textContent = a ? 'Arrêter' : 'Lancer'; if (vi) vi.hidden = !!a;
     li.querySelector('small').textContent = a ? `En cours, ${duree(a.fin - maintenant())}` : v.quoi;
@@ -468,6 +472,41 @@ $('f-guerre').onsubmit = async (e) => {
 };
 $('f-annonce').onsubmit = async (e) => { e.preventDefault(); if ((await ordre('annonce', { texte: $('annonce').value })).ok) $('annonce').value = ''; };
 
+/* Onglet du propriétaire */
+let modeles = [], texteLu = false;
+function montrerModeles() {
+  const a = actif('perso'), cle = JSON.stringify([modeles, a && a.nom]), u = $('modeles'); if (u.dataset.cle === cle) return; u.dataset.cle = cle;
+  u.replaceChildren(...modeles.map((q) => {
+    const li = document.createElement('li'), on = a && a.nom === q.nom; li.className = on ? 'on' : ''; li.innerHTML = '<div><b></b><small></small></div><button data-sup data-sur="Confirmer">Supprimer</button><button data-go></button>';
+    li.querySelector('b').textContent = q.nom; li.querySelector('small').textContent = [`${q.s} s`, q.vitesse > 1 && `vitesse x${q.vitesse}`, q.points && `+${q.points} par pixel`, q.nuit && 'dans le noir'].filter(Boolean).join(', ');
+    const [s, g] = li.querySelectorAll('button'); g.textContent = on ? 'Arrêter' : 'Lancer';
+    g.onclick = () => (on ? ordre('arreter', { type: 'perso' }) : ordre('perso', { modele: q.id }));
+    s.onclick = async () => { if (confirme(s)) { await ordre('supprimer', { modele: q.id }); chargerJoueurs(); } }; return li;
+  }));
+  if (!modeles.length) { const li = document.createElement('li'); li.innerHTML = '<div><small>Aucun pour l\'instant. Crée le premier juste en dessous.</small></div>'; u.append(li); }
+}
+$('f-texte').onsubmit = (e) => { e.preventDefault(); ordre('texte', { texte: $('x-texte').value }); };
+$('f-creer').onsubmit = async (e) => {
+  e.preventDefault(); const r = await ordre('creer', { nom: $('x-nom').value, texte: $('x-mot').value, s: +$('x-s').value, vitesse: +$('x-vit').value, points: +$('x-pts').value, nuit: $('x-nuit').checked });
+  if (r.ok) { $('f-creer').reset(); chargerJoueurs(); }
+};
+$('f-points').onsubmit = (e) => { e.preventDefault(); ordre('points', { e: +$('x-dep').value, n: +$('x-n').value }); };
+$('x-libre').onclick = async () => { const r = await ordre('sansattente', {}); if (r.ok) { pret = 0; $('x-libre').textContent = r.libre ? 'Attendre comme les autres' : 'Poser sans attendre'; } };
+
+/* Page d'attente, tant que le jeu est caché aux joueurs */
+let cachee = false, passe = '';
+EQUIPES.slice(1, 5).forEach((e) => { const li = document.createElement('li'); li.style.background = e.c; li.innerHTML = `<img src="/ressources/maintenance/dept-${e.art}.webp" alt="">`; $('ca-deps').append(li); });
+$('ca-staff').onclick = connexion;
+function pixelsCache() { // chaque colonne monte plus ou moins haut, en gros pixels
+  const c = $('ca-px'), w = c.clientWidth, h = c.clientHeight, p = w < 700 ? 13 : 22; if (!w || !h) return; c.width = w; c.height = h; const g = c.getContext('2d');
+  for (let a = 0; a * p < w; a++) { const e = EQUIPES[1 + Math.min(3, Math.floor(a * p / w * 4))].c; for (let b = 0; b * p < h; b++) if (Math.random() < (1 - b * p / h) ** 2.2) { g.fillStyle = e; g.fillRect(a * p, h - (b + 1) * p, p, p); } }
+}
+function couvrir(texte) {
+  const deja = cachee; cachee = true; panneau(false); fermerFilm(); $('entree').hidden = true; $('cache').hidden = false;
+  $('ca-texte').textContent = texte || 'La toile n\'est pas encore ouverte. L\'ouverture sera annoncée sur le Discord.';
+  moi = null; etat = null; toile.fill(VIDE); equipe.fill(0); file.length = 0; if (!deja) { toutPeindre(); pixelsCache(); identifier(); }
+}
+
 /* Liste des joueurs : les lignes sont gardées pour ne pas perdre un clic en cours. */
 function montrerActions(l) {
   $('actions').hidden = !l.length;
@@ -475,7 +514,7 @@ function montrerActions(l) {
 }
 const lignes = new Map(); let joueurs = [];
 async function chargerJoueurs() {
-  try { const r = await fetch(`${API}/staff/joueurs`, { headers: { authorization: `Bearer ${jeton()}` } }); if (!r.ok) return; const d = await r.json(); joueurs = d.joueurs; montrerActions(d.actions); } catch { return; }
+  try { const r = await fetch(`${API}/staff/joueurs`, { headers: { authorization: `Bearer ${jeton()}` } }); if (!r.ok) return; const d = await r.json(); joueurs = d.joueurs; montrerActions(d.actions); if (d.modeles) { modeles = d.modeles; montrerModeles(); if (!texteLu) { texteLu = true; $('x-texte').value = d.texte; } } } catch { return; }
   joueurs.sort((a, b) => a.simule - b.simule || b.tient - a.tient || a.id - b.id); listeJoueurs();
 }
 function listeJoueurs() {
@@ -543,7 +582,7 @@ function jouer() {
   fanim = requestAnimationFrame(pas);
 }
 async function ouvrirFilm() {
-  let b; try { b = await fetch(`${API}/histoire`).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }); } catch { return dire('Le serveur ne répond pas.'); }
+  let b; try { b = await fetch(`${API}/histoire?passe=${passe}`).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }); } catch { return dire('Le serveur ne répond pas.'); }
   if (!b.byteLength) return dire('Aucun pixel posé pour l\'instant.');
   film = new Uint8Array(b); fpos = Infinity;
   const g = etat.scores.indexOf(Math.max(...etat.scores));
@@ -561,18 +600,20 @@ $('f-image').onclick = () => {
 
 /* Direct */
 function recevoir(e) {
-  etat = e; classement(); redessine(); $('ligne').textContent = e.enLigne;
+  if (etat && e.evts.some((q) => q.type === 'frenesie') && !actif('frenesie')) pret = 0;
+  etat = e; $('c-cache').hidden = !e.couverte; classement(); redessine(); $('ligne').textContent = e.enLigne;
   panneauStaff();
-  if (e.finie && etaitFinie === false) { if (tel()) panneau(false); son('gain'); ouvrirFilm(); }
+  if (e.finie && etaitFinie === false) { if (tel()) panneau(false); ouvrirFilm(); }
   etaitFinie = e.finie; horloge();
 }
 let flux, repriseT, connu = false;
 const octets = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 function connecter() {
-  clearTimeout(repriseT); flux = new EventSource(`${API}/flux`);
+  clearTimeout(repriseT); flux = new EventSource(`${API}/flux${passe ? `?passe=${passe}` : ''}`);
+  flux.addEventListener('couverte', (m) => couvrir(JSON.parse(m.data).texte));
   flux.addEventListener('tout', (m) => {
     const d = JSON.parse(m.data); toile = octets(d.toile); equipe = octets(d.equipe); zone = d.zone;
-    decal = d.maintenant - Date.now();
+    decal = d.maintenant - Date.now(); if (cachee) { cachee = false; connu = false; $('cache').hidden = true; }
     recevoir(d.etat); toutPeindre(); if (!bouge) entiere(); if (!connu) { connu = true; identifier(); }
   });
   flux.addEventListener('px', (m) => {
@@ -581,7 +622,7 @@ function connecter() {
     sale = true;
   });
   flux.addEventListener('etat', (m) => recevoir(JSON.parse(m.data)));
-  flux.addEventListener('impact', (m) => { chocs.push({ ...JSON.parse(m.data), t: performance.now() }); son('impact', chocs[chocs.length - 1].r); redessine(); });
+  flux.addEventListener('impact', (m) => { chocs.push({ ...JSON.parse(m.data), t: performance.now() }); redessine(); });
   flux.addEventListener('annonce', (m) => annonce(JSON.parse(m.data)));
   flux.addEventListener('recharger', () => setTimeout(() => location.reload(), Math.random() * 1500));
   // Coupure (mise à jour du bot, réseau) : on se rebranche, la toile est renvoyée en entier.
@@ -589,5 +630,5 @@ function connecter() {
 }
 connecter();
 
-addEventListener('resize', taille); document.fonts.ready.then(taille); taille(); choisir(4); toutPeindre(); requestAnimationFrame(dessiner);
+addEventListener('resize', () => { taille(); if (cachee) pixelsCache(); }); document.fonts.ready.then(taille); taille(); choisir(4); toutPeindre(); requestAnimationFrame(dessiner);
 }

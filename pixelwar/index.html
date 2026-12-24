@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <canvas id="vue" tabindex="0" aria-label="Toile de 200 sur 200 pixels. Flèches pour déplacer le curseur, Entrée pour poser."></canvas>
@@ -26,6 +26,7 @@
   <a class="marque" href="/" title="Retour au site"><img src="/ressources/voidline-logo-white-96.png" alt="Voidline"><b>Pixel War</b></a>
   <div class="case"><small id="t-nom">Fin dans</small><b id="temps">--</b></div>
   <div class="case ligne"><small>En ligne</small><b id="ligne">0</b></div>
+  <div class="case" id="c-cache" hidden><small>Visible par</small><b>Staff seul</b></div>
   <button id="b-connexion" hidden>Connexion</button>
   <button id="b-staff" hidden aria-expanded="false" aria-controls="staff">Staff</button>
 </header>
@@ -36,9 +37,9 @@
 </aside>
 
 <aside id="staff" hidden aria-label="Panneau staff">
-  <div id="volets"><button data-v="evts" aria-pressed="true">Événements</button><button data-v="partie" aria-pressed="false">Partie</button><button data-v="gens" aria-pressed="false">Joueurs</button></div>
+  <div id="volets"><button data-v="evts" aria-pressed="true">Événements</button><button data-v="partie" aria-pressed="false">Partie</button><button data-v="gens" aria-pressed="false">Joueurs</button><button data-v="moi" aria-pressed="false" hidden>Exclusif</button></div>
   <section id="v-evts">
-    <ul id="evts"></ul>
+    <ul id="evts" class="evts"></ul>
     <div class="col">
       <button data-a="auto" id="s-auto">Activer les événements automatiques</button>
       <button data-a="zone" id="s-zone">Confiner la zone centrale</button>
@@ -71,6 +72,27 @@
     <input id="cherche" type="search" placeholder="Chercher un pseudo" aria-label="Chercher un pseudo" autocomplete="off">
     <ul id="liste"></ul>
     <p id="vide">Aucun joueur pour l'instant.</p>
+  </section>
+  <section id="v-moi" hidden>
+    <p id="x-etat"></p>
+    <div class="col"><button data-a="cacher" id="x-cacher" data-sur="Confirmer">Ouvrir à tous</button></div>
+    <form id="f-texte"><label for="x-texte">Message de la page cachée</label><div><input id="x-texte" maxlength="160" autocomplete="off" placeholder="Ouverture samedi à 21 h"><button>Enregistrer</button></div></form>
+    <h3>Événements exclusifs</h3>
+    <ul id="exclu" class="evts"></ul>
+    <h3>Tes événements</h3>
+    <ul id="modeles" class="evts"></ul>
+    <form id="f-creer">
+      <label for="x-nom">Nom</label><input id="x-nom" maxlength="32" required autocomplete="off" placeholder="Heure dorée">
+      <label for="x-mot">Message aux joueurs</label><input id="x-mot" maxlength="110" autocomplete="off" placeholder="Chaque pixel rapporte plus">
+      <label for="x-s">Durée en secondes</label><input id="x-s" type="number" min="5" max="900" value="60" required>
+      <label for="x-vit">Vitesse de pose</label><select id="x-vit"><option value="1">Normale</option><option value="2">2 fois plus vite</option><option value="3">3 fois plus vite</option><option value="5">5 fois plus vite</option><option value="10">10 fois plus vite</option></select>
+      <label for="x-pts">Points en plus par pixel</label><select id="x-pts"><option value="0">Aucun</option><option>1</option><option>2</option><option>5</option><option>10</option></select>
+      <label class="coche"><input id="x-nuit" type="checkbox"> Plonger la toile dans le noir</label>
+      <button class="large">Créer l'événement</button>
+    </form>
+    <h3>Pouvoirs</h3>
+    <div class="col"><button data-a="reserver" id="x-reserver">Réserver les commandes à toi seul</button><button id="x-libre">Poser sans attendre</button></div>
+    <form id="f-points"><label for="x-dep">Donner ou retirer des points</label><select id="x-dep"><option value="1">Sécurité</option><option value="2">Médical</option><option value="3">Scientifique</option><option value="4">Administratif</option></select><div><input id="x-n" type="number" min="-5000" max="5000" value="100" required aria-label="Nombre de points, négatif pour retirer"><button>Donner</button></div></form>
   </section>
 </aside>
 <div id="gomme" hidden><span id="g-texte"></span><button id="g-ok" disabled>Effacer</button><button id="g-non">Annuler</button></div>
@@ -109,6 +131,13 @@
   </form>
 </section>
 
+<section id="cache" hidden>
+  <a href="/"><img src="/ressources/voidline-logo-white-96.png" alt=""><b>Voidline</b></a>
+  <div><h1>Pixel War</h1><p id="ca-texte"></p><button id="ca-staff">Accès staff</button></div>
+  <canvas id="ca-px" aria-hidden="true"></canvas>
+  <ul id="ca-deps" aria-hidden="true"></ul>
+</section>
+
 <section id="film" hidden role="dialog" aria-modal="true" aria-label="Timelapse">
   <div>
     <h2 id="f-titre">La guerre en accéléré</h2>
@@ -117,6 +146,6 @@
     <div class="actions"><button id="f-jouer">Rejouer</button><button id="f-image">Télécharger l'image</button><button id="f-fermer">Fermer</button></div>
   </div>
 </section>
-<script src="jeu.js?v=2"></script>
+<script src="jeu.js?v=4"></script>
 </body>
 </html>

@@ -22,11 +22,11 @@ button.sur{background:var(--rouge)!important;color:#14060A}
 button:disabled{color:var(--gris);cursor:default}
 #staff{position:fixed;top:88px;left:16px;bottom:128px;width:330px;overflow:auto;background:var(--pan);border:1px solid var(--trait);z-index:2}
 #volets{display:flex;position:sticky;top:0;z-index:1}#volets button{flex:1 1 auto;padding:0 8px;border-width:0 1px 1px 0}#volets button:last-child{border-right:0}#volets button[aria-pressed=true]{background:var(--encre);color:var(--fond)}
-#evts{list-style:none}
-#evts li{display:grid;grid-template-columns:1fr auto auto;border-bottom:1px solid var(--trait);position:relative}
-#evts li>div{padding:9px 10px 9px 16px;line-height:1.25}#evts b{display:block}
-#evts button{border-width:0 0 0 1px;padding:0 11px;background:var(--haut)}#evts button:hover{background:var(--trait)}
-#evts li.on::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--rouge)}#evts li.on small{color:#FF9BA0}
+.evts{list-style:none}
+.evts li{display:grid;grid-template-columns:1fr auto auto;border-bottom:1px solid var(--trait);position:relative}
+.evts li>div{padding:9px 10px 9px 16px;line-height:1.25}.evts b{display:block}
+.evts button{border-width:0 0 0 1px;padding:0 11px;background:var(--haut)}.evts button:hover{background:var(--trait)}
+.evts li.on::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--rouge)}.evts li.on small{color:#FF9BA0}
 .col{display:grid;padding:14px 16px}.col>*,.deux button{margin-top:-1px}.col button{background:var(--haut)}.col button:hover{background:var(--trait)}
 .deux{display:grid;grid-template-columns:1fr 1fr}.deux button+button{margin-left:-1px}
 #staff form{padding:0 16px 16px}#staff form label{display:block;color:var(--gris);font-size:14px;margin-bottom:6px}
@@ -126,6 +126,17 @@ fieldset label:has(:focus-visible){outline:3px solid #fff;outline-offset:-10px}
 #attente b{font-size:22px}#attente span{font:700 44px/1.1 'Space Grotesk';font-variant-numeric:tabular-nums}#attente span:empty{display:none}#attente small{font-size:15px}
 #staff form>b,#actions>b{display:block;font-size:17px;margin:14px 0 8px}#f-guerre label{margin-top:10px}#f-guerre #g-lancer{width:100%;margin-top:14px}
 #actions{padding:0 16px 16px}#actions ul{list-style:none}#actions li{font-size:13px;color:var(--gris);padding:6px 0;border-top:1px solid var(--trait)}
+
+#staff h3{font:600 17px/1.2 'Space Grotesk';padding:18px 16px 10px;border-top:1px solid var(--trait)}#staff .col+form+h3{margin-top:0}#x-etat{padding:14px 16px 0}#v-moi .evts{border-top:1px solid var(--trait)}#f-creer{padding-top:14px!important}
+#staff select{width:100%;height:44px;padding:0 8px;font:16px Inter;color:var(--encre);background:var(--fond);border:1px solid var(--trait);border-radius:0}#f-creer label{margin-top:10px}#f-creer .large{width:100%;margin-top:14px}#f-points select{margin-bottom:-1px}
+#staff .coche{display:flex;align-items:center;gap:10px;color:var(--encre);min-height:44px}#staff .coche input{width:20px;height:20px;accent-color:var(--accent)}
+#cache{position:fixed;inset:0;z-index:6;background:var(--fond);display:grid;grid-template-rows:auto 1fr minmax(60px,20vh) 34vh;overflow:hidden}
+#cache>a{display:flex;align-items:center;gap:12px;padding:22px 32px;color:inherit;text-decoration:none;font:600 18px 'Space Grotesk';width:max-content}#cache>a img{height:24px}
+#cache>div{padding:0 32px;align-self:center;min-width:0}#cache h1{font:700 clamp(56px,13vw,176px)/.9 'Space Grotesk';letter-spacing:-.045em}#cache p{font-size:clamp(17px,1.7vw,22px);margin-top:20px;max-width:36em;overflow-wrap:anywhere}#ca-staff{margin-top:20px}
+#ca-px{width:100%;height:100%;display:block}#ca-deps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);min-height:0}#ca-deps li{overflow:hidden;min-height:0}#ca-deps img{width:100%;height:100%;object-fit:contain;object-position:bottom;display:block}
+@media(max-width:700px){#cache{grid-template-rows:auto 1fr 14vh 26vh}#cache>a{padding:18px 20px}#cache>div{padding:0 20px}#ca-deps img{object-fit:cover;object-position:top}}
+@media(max-height:560px){#cache{grid-template-rows:auto 1fr 12vh 24vh}#cache>a{padding:12px 20px}#cache h1{font-size:52px}#cache p{margin-top:8px;font-size:15px}#ca-staff{margin-top:8px}}
+@media(max-width:700px),(max-height:560px){#c-cache{display:none}}
 
 #film{position:fixed;inset:0;background:rgba(8,9,12,.92);z-index:4;display:grid;place-items:center;padding:16px;overflow:auto}
 #film>div{width:min(620px,100%,calc(100dvh - 210px));min-width:min(300px,100%)}
