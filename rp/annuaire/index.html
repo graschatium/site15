@@ -719,7 +719,9 @@
     try {
       const statusData = await fetch(`${API_BASE}/api/status`).then((r) => r.json());
       const grid = document.getElementById('status-grid');
-      const components = statusData.components || [];
+      // Services communs et ceux de l'installation affichée.
+      const otherSite = RP_SITE === 'zone17' ? 'site15' : 'zone17';
+      const components = (statusData.components || []).filter((c) => c.group !== otherSite);
       const incidents = (statusData.incidents || []).filter((i) => i.status !== 'resolved');
 
       grid.innerHTML = `

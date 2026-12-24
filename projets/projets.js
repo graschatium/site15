@@ -147,7 +147,8 @@
   var statusEl = document.querySelector('[data-live="status"]');
   if (statusEl) {
     getJSON('/api/status').then(function (data) {
-      var comps = data.components || [];
+      // Page Site-15 : les services de la Zone-17 n'y ont pas leur place.
+      var comps = (data.components || []).filter(function (c) { return c.group !== 'zone17'; });
       if (!comps.length) throw new Error('vide');
       statusEl.innerHTML = comps.map(function (c) {
         var s = STATUS[c.status] ? c.status : 'operational';

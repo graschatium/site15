@@ -1183,6 +1183,14 @@
   .st-svc-state{ display:inline-flex; align-items:center; gap:7px; font-size:12.5px; color:var(--ink-dim); white-space:nowrap; }
   .st-svc-state i{ width:8px; height:8px; border-radius:50% !important; background:var(--c); }
   .st-svc-upd{ font-size:11.5px; color:var(--ink-faint); }
+  .st-svc-desc{ font-size:12.5px; color:var(--ink-dim); line-height:1.45; margin-top:-4px; }
+  .st-svc.off{ opacity:.6; }
+  .st-svc-tools{ display:flex; flex-wrap:wrap; gap:6px; padding-top:10px; border-top:1px solid var(--line); }
+  .st-svc-tools .btn:disabled{ opacity:.35; cursor:default; }
+  .st-svc-bar{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .st-group{ margin-top:18px; } .st-group:first-of-type{ margin-top:0; }
+  .st-group-head{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:8px; }
+  .st-group-head h3{ font:600 15px 'Space Grotesk', sans-serif; color:var(--ink); margin-right:auto; }
 
   .st-list{ display:flex; flex-direction:column; gap:1px; background:var(--line); border:1px solid var(--line); }
   .st-inc, .st-maint{ background:var(--void); padding:16px 18px; }
@@ -6903,6 +6911,13 @@
   const SEV_COLORS = { minor: '#F0A83C', major: '#F0763C', critical: '#F0525A' };
   const INC_ORDER = ['investigating', 'identified', 'monitoring', 'resolved'];
   let statusShowHistory = false;
+  let statusManage = false; // boutons de gestion des services affichés
+  const ST_ERRORS = {
+    name_required: 'le nom est obligatoire.', name_too_long: 'le nom est trop long (60 caractères au plus).',
+    invalid_group: 'groupe inconnu.', too_many_components: 'nombre maximum de services atteint (30).',
+    component_not_found: "ce service n'existe plus.", forbidden: "tu n'as pas la permission.",
+    too_many_requests: 'trop de demandes, réessaie dans une minute.',
+  };
   // Modèles d'incident : remplissent le formulaire d'un clic.
   const INCIDENT_TEMPLATES = [
     { name: 'Bot hors ligne', title: 'Bot Discord hors ligne', severity: 'major', components: ['bot_discord'],
@@ -6933,28 +6948,61 @@
     const body = document.getElementById('console-body');
     body.innerHTML = '<div class="center-msg">Chargement…</div>';
 
-    let data, maintenance, monitor;
+    let data, maintenance, monitor, managed;
     try {
-      [data, maintenance, monitor] = await Promise.all([
+      [data, maintenance, monitor, managed] = await Promise.all([
         apiFetch('/api/status'),
         apiFetch('/api/admin/rp-maintenance'),
         apiFetch('/api/admin/status/monitor').catch(() => null),
+        apiFetch('/api/admin/status/components'), // services masqués compris
       ]);
     } catch (err) {
       body.innerHTML = `<div class="center-msg">Erreur : ${escapeHtml(err.message)}</div>`;
       return;
     }
 
-    const components = data.components || [];
+    const components = managed.components || [];
+    const visible = components.filter((c) => !c.hidden);
+    const groups = managed.groups || [];
     const incidents = data.incidents || [];
     const announcements = data.maintenanceAnnouncements || [];
     const active = incidents.filter((i) => i.status !== 'resolved');
     const resolved = incidents.filter((i) => i.status === 'resolved');
     const plannedOpen = announcements.filter((m) => m.status !== 'completed');
     const planned = [...plannedOpen, ...announcements.filter((m) => m.status === 'completed').slice(0, 3)];
-    const worst = components.reduce((w, c) => (ST_SEV[c.status] > ST_SEV[w] ? c.status : w), 'operational');
+    const worst = visible.reduce((w, c) => (ST_SEV[c.status] > ST_SEV[w] ? c.status : w), 'operational');
     const rpDepts = RP_MAINTENANCE_DEPTS.filter((d) => maintenance.departments && maintenance.departments[d.id]).length;
-    const nameOf = (id) => (components.find((c) => c.id === id) || {}).name || id;
+    const nameOf = (id) => (components.find((c) => c.id === id) || {}).name || (data.componentNames || {})[id] || id;
+
+    const serviceCell = (c, i, list) => `<div class="st-svc${c.hidden ? ' off' : ''}" style="--c:${ST_COLORS[c.status] || ST_COLORS.operational}" data-id="${escapeHtml(c.id)}">
+      <div class="st-svc-head">
+        <span class="st-svc-name">${escapeHtml(c.name)}</span>
+        ${c.hidden ? '<span class="st-tag">Masqué</span>' : `<span class="st-svc-state"><i></i>${escapeHtml(STATUS_LABELS[c.status] || c.status)}</span>`}
+      </div>
+      ${c.description ? `<div class="st-svc-desc">${escapeHtml(c.description)}</div>` : ''}
+      <div class="st-seg st-grid3" role="radiogroup" aria-label="État de ${escapeHtml(c.name)}">
+        ${Object.keys(STATUS_LABELS).sort((a, b) => ST_SEV[a] - ST_SEV[b]).map((s) => `<button type="button" role="radio" class="st-svc-set" data-id="${escapeHtml(c.id)}" data-s="${s}" aria-checked="${c.status === s}" style="--sc:${ST_COLORS[s]}" title="${escapeHtml(STATUS_LABELS[s])}"><i></i>${escapeHtml(ST_SHORT[s])}</button>`).join('')}
+      </div>
+      <span class="st-svc-upd">${c.updatedAt ? `Modifié ${escapeHtml(stAgo(c.updatedAt))}` : ''}</span>
+      ${statusManage ? `<div class="st-svc-tools">
+        <button class="btn ghost small" data-act="up" aria-label="Monter ${escapeHtml(c.name)}" ${i === 0 ? 'disabled' : ''}>↑</button>
+        <button class="btn ghost small" data-act="down" aria-label="Descendre ${escapeHtml(c.name)}" ${i === list.length - 1 ? 'disabled' : ''}>↓</button>
+        <button class="btn ghost small" data-act="edit">Modifier</button>
+        <button class="btn ghost small" data-act="hide">${c.hidden ? 'Afficher' : 'Masquer'}</button>
+        <button class="btn danger small" data-act="del">Supprimer</button>
+      </div>` : ''}
+    </div>`;
+    const groupBlock = (g) => {
+      const list = components.filter((c) => c.group === g.id);
+      if (!list.length) return '';
+      return `<div class="st-group" data-group="${escapeHtml(g.id)}">
+        <div class="st-group-head"><h3>${escapeHtml(g.name)}</h3>
+          <button class="btn ghost small st-group-set" data-s="operational">Tout remettre OK</button>
+          <button class="btn ghost small st-group-set" data-s="maintenance">Tout en maintenance</button>
+        </div>
+        <div class="st-services">${list.map(serviceCell).join('')}</div>
+      </div>`;
+    };
 
     const incidentCell = (i) => {
       const ups = [...(i.updates || [])].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
@@ -7012,20 +7060,14 @@
       <div id="st-form"></div>
 
       <div class="record-block">
-        <div class="record-block-head"><h2>Services</h2><span class="count">${components.length}</span></div>
+        <div class="record-block-head"><h2>Services</h2><span class="count">${visible.length}${visible.length < components.length ? ` + ${components.length - visible.length} masqué${components.length - visible.length > 1 ? 's' : ''}` : ''}</span></div>
         <p class="art-hint" style="margin:-6px 0 12px;">Clique sur un état pour le changer : la page publique et le message de statut Discord se mettent à jour tout de suite.</p>
-        <div class="st-services">
-          ${components.map((c) => `<div class="st-svc" style="--c:${ST_COLORS[c.status] || ST_COLORS.operational}">
-            <div class="st-svc-head">
-              <span class="st-svc-name">${escapeHtml(c.name)}</span>
-              <span class="st-svc-state"><i></i>${escapeHtml(STATUS_LABELS[c.status] || c.status)}</span>
-            </div>
-            <div class="st-seg st-grid3" role="radiogroup" aria-label="État de ${escapeHtml(c.name)}">
-              ${Object.keys(STATUS_LABELS).sort((a, b) => ST_SEV[a] - ST_SEV[b]).map((s) => `<button type="button" role="radio" class="st-svc-set" data-id="${escapeHtml(c.id)}" data-s="${s}" aria-checked="${c.status === s}" style="--sc:${ST_COLORS[s]}" title="${escapeHtml(STATUS_LABELS[s])}"><i></i>${escapeHtml(ST_SHORT[s])}</button>`).join('')}
-            </div>
-            <span class="st-svc-upd">Modifié ${escapeHtml(stAgo(c.updatedAt))}</span>
-          </div>`).join('')}
+        <div class="st-svc-bar">
+          <button class="btn small" id="st-svc-add">Ajouter un service</button>
+          <button class="btn ghost small" id="st-svc-manage" aria-pressed="${statusManage}">${statusManage ? 'Terminer' : 'Gérer les services'}</button>
         </div>
+        <div id="st-svc-form"></div>
+        ${groups.map(groupBlock).join('') || '<div class="empty-row">Aucun service.</div>'}
       </div>
 
       ${monitor ? `<div class="record-block">
@@ -7090,7 +7132,7 @@
 
     const run = async (fn, okMsg) => {
       try { await fn(); showToast(okMsg, 'success'); loadStatusTab(); }
-      catch (err) { showToast(`Erreur : ${err.message}`, 'error'); }
+      catch (err) { showToast(`Erreur : ${ST_ERRORS[err.message] || err.message}`, 'error'); }
     };
 
     // Services
@@ -7098,6 +7140,58 @@
       if (b.getAttribute('aria-checked') === 'true') return;
       run(() => apiFetch(`/api/admin/status/components/${encodeURIComponent(b.dataset.id)}`, { method: 'PATCH', body: JSON.stringify({ status: b.dataset.s }) }),
         `${STATUS_LABELS[b.dataset.s]} : service mis à jour.`);
+    }));
+
+    // Gestion des services : ajout, réglages, ordre, visibilité, suppression
+    const compUrl = (id) => `/api/admin/status/components${id ? `/${encodeURIComponent(id)}` : ''}`;
+    const svcForm = document.getElementById('st-svc-form');
+    const openServiceForm = (c) => {
+      svcForm.innerHTML = `<div class="card st-formcard" style="border-top:1px solid var(--line) !important; margin-bottom:14px;">
+        <div class="st-form-head"><h3>${c ? `Modifier « ${escapeHtml(c.name)} »` : 'Ajouter un service'}</h3><button class="btn ghost small" id="st-s-x">Fermer</button></div>
+        <div class="field-grid">
+          <div class="field-row"><label for="st-s-name">Nom</label><input id="st-s-name" maxlength="60" placeholder="Ex : Pixel War" value="${escapeHtml(c ? c.name : '')}"></div>
+          <div class="field-row"><label for="st-s-group">Groupe</label><select id="st-s-group">${groups.map((g) => `<option value="${escapeHtml(g.id)}" ${c && c.group === g.id ? 'selected' : ''}>${escapeHtml(g.name)}</option>`).join('')}</select></div>
+        </div>
+        <div class="field-row"><label for="st-s-desc">Description (facultative)</label><input id="st-s-desc" maxlength="160" placeholder="Affichée sous le nom, sur la page publique" value="${escapeHtml(c ? c.description : '')}"></div>
+        <label class="st-inline-check"><input type="checkbox" id="st-s-show" ${c && c.hidden ? '' : 'checked'}> Visible sur la page publique et sur Discord</label>
+        <div class="st-form-foot"><span class="art-hint" style="margin:0;">${c ? "L'historique du service est gardé." : 'Le service démarre en « Opérationnel ».'}</span><button class="btn" id="st-s-send">${c ? 'Enregistrer' : 'Ajouter le service'}</button></div>
+      </div>`;
+      document.getElementById('st-s-x').addEventListener('click', () => { svcForm.innerHTML = ''; });
+      document.getElementById('st-s-send').addEventListener('click', () => {
+        const fields = {
+          name: document.getElementById('st-s-name').value.trim(), group: document.getElementById('st-s-group').value,
+          description: document.getElementById('st-s-desc').value.trim(), hidden: !document.getElementById('st-s-show').checked,
+        };
+        if (!fields.name) { showToast('Le nom est obligatoire.', 'error'); return; }
+        run(() => apiFetch(compUrl(c && c.id), { method: c ? 'PATCH' : 'POST', body: JSON.stringify(fields) }), c ? 'Service modifié.' : 'Service ajouté.');
+      });
+      svcForm.scrollIntoView({ block: 'center' });
+      document.getElementById('st-s-name').focus();
+    };
+    document.getElementById('st-svc-add').addEventListener('click', () => openServiceForm(null));
+    document.getElementById('st-svc-manage').addEventListener('click', () => { statusManage = !statusManage; loadStatusTab(); });
+    body.querySelectorAll('.st-svc-tools [data-act]').forEach((b) => b.addEventListener('click', async () => {
+      const c = components.find((x) => x.id === b.closest('.st-svc').dataset.id);
+      const act = b.dataset.act;
+      if (act === 'edit') openServiceForm(c);
+      else if (act === 'hide') run(() => apiFetch(compUrl(c.id), { method: 'PATCH', body: JSON.stringify({ hidden: !c.hidden }) }), c.hidden ? 'Service affiché.' : 'Service masqué.');
+      else if (act === 'del') {
+        if (!await uiConfirm(`Supprimer « ${c.name} » ?\nIl disparaît de la page de statut avec son historique de 90 jours. Pour le retirer un moment, utilise plutôt « Masquer ».`, { okLabel: 'Supprimer' })) return;
+        run(() => apiFetch(compUrl(c.id), { method: 'DELETE' }), 'Service supprimé.');
+      } else {
+        const list = components.filter((x) => x.group === c.group);
+        const other = list[list.indexOf(c) + (act === 'up' ? -1 : 1)];
+        if (!other) return;
+        const ids = components.map((x) => (x === c ? other.id : x === other ? c.id : x.id));
+        run(() => apiFetch('/api/admin/status/components-order', { method: 'PUT', body: JSON.stringify({ ids }) }), 'Ordre enregistré.');
+      }
+    }));
+    body.querySelectorAll('.st-group-set').forEach((b) => b.addEventListener('click', async () => {
+      const g = groups.find((x) => x.id === b.closest('.st-group').dataset.group);
+      const ids = visible.filter((c) => c.group === g.id).map((c) => c.id);
+      const status = b.dataset.s;
+      if (!await uiConfirm(`Passer tous les services « ${g.name} » en « ${STATUS_LABELS[status]} » ?`)) return;
+      run(() => apiFetch('/api/admin/status/components-status', { method: 'PUT', body: JSON.stringify({ ids, status }) }), `${g.name} : ${STATUS_LABELS[status]}.`);
     }));
 
     // Choix dans un groupe de boutons
@@ -7167,7 +7261,7 @@
           <div class="field-row"><label>Gravité</label><div class="st-seg" id="st-f-sev" role="radiogroup">${Object.entries(INCIDENT_SEVERITY_LABELS).map(([v, l], i) => `<button type="button" role="radio" data-s="${v}" aria-checked="${i === 0}" style="--sc:${SEV_COLORS[v]}"><i></i>${escapeHtml(l)}</button>`).join('')}</div></div>
           <div class="field-row"><label>État de départ</label><div class="st-seg" id="st-f-st" role="radiogroup">${INC_ORDER.slice(0, 3).map((s, i) => `<button type="button" role="radio" data-s="${s}" aria-checked="${i === 0}">${escapeHtml(INCIDENT_STATUS_LABELS[s])}</button>`).join('')}</div></div>
         </div>
-        <div class="field-row"><label>Services touchés</label><div class="st-checks">${components.map((c) => `<label><input type="checkbox" value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</label>`).join('')}</div></div>
+        <div class="field-row"><label>Services touchés</label><div class="st-checks">${visible.map((c) => `<label><input type="checkbox" value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</label>`).join('')}</div></div>
         <div class="field-row"><label for="st-f-desc">Premier message</label><textarea id="st-f-desc" rows="3" placeholder="Ce que les joueurs constatent et ce que vous faites."></textarea></div>
         <label class="st-inline-check"><input type="checkbox" id="st-f-apply" checked> Passer les services touchés en « ${escapeHtml(STATUS_LABELS.partial_outage)} »</label>
         <div class="st-form-foot"><span class="art-hint" style="margin:0;">Annoncé dans le salon d'alertes avec la mention « Alertes statut ».</span><button class="btn" id="st-f-send">Ouvrir l'incident</button></div>
@@ -7220,7 +7314,7 @@
           <div class="field-row"><label for="st-m-at">Début</label><input type="datetime-local" id="st-m-at"></div>
           <div class="field-row"><label for="st-m-dur">Durée prévue</label><select id="st-m-dur"><option value="">Non précisée</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 heure</option><option value="120">2 heures</option><option value="240">4 heures</option></select></div>
         </div>
-        <div class="field-row"><label>Services mis en maintenance</label><div class="st-checks" id="st-m-comps">${components.map((c) => `<label><input type="checkbox" value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</label>`).join('')}</div></div>
+        <div class="field-row"><label>Services mis en maintenance</label><div class="st-checks" id="st-m-comps">${visible.map((c) => `<label><input type="checkbox" value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</label>`).join('')}</div></div>
         <label class="st-inline-check"><input type="checkbox" id="st-m-auto" checked> Démarrer et terminer automatiquement aux heures prévues</label>
         <div class="field-row"><label for="st-m-msg">Message</label><textarea id="st-m-msg" rows="3" placeholder="Ce qui sera coupé et pourquoi."></textarea></div>
         <div class="st-form-foot"><span class="art-hint" style="margin:0;" id="st-m-prev">Annoncée dans le salon d'alertes avec la mention « Alertes statut ».</span><button class="btn" id="st-m-send">Publier l'annonce</button></div>
