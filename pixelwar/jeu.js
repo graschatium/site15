@@ -36,7 +36,7 @@ const nb = (n) => n.toLocaleString('fr-FR');
 let toile = new Uint8Array(L * HT).fill(VIDE), equipe = new Uint8Array(L * HT), etat = null, zone = null, delai = 5000;
 let moi = null, couleur = 4, pret = 0, territoires = false, curseur = null, enCours = false, etaitFinie = null;
 let dessinGuide = null, guideVisible = true, guideOpacite = 35, dessinSelection = false, dessinSelectionType = 'dessin', selectionDessin = null;
-let sondageVote = null, sondageCle = '', voteProtection = null, protectionsCle = '', voteProtectionEnCours = false;
+let sondageVote = null, sondageCle = '', sondageFinId = '', sondageFinT = 0, sondageCacheT = 0, voteProtection = null, protectionsCle = '', voteProtectionEnCours = false;
 let decal = 0; // horloge du serveur - la nôtre
 
 /* Toile hors écran : un pixel par case, agrandie au dessin. */
@@ -409,7 +409,17 @@ async function voterSondage(i) {
   sondageVote = { id: r.id, choix: i }; afficherSondage(etat && etat.sondage);
 }
 function afficherSondage(s) {
-  $('sondage').hidden = !s; if (!s) { sondageCle = ''; return; }
+  const panneauSondage = $('sondage');
+  if (!s) {
+    clearTimeout(sondageFinT); clearTimeout(sondageCacheT); sondageFinT = sondageCacheT = 0; sondageFinId = ''; sondageCle = '';
+    panneauSondage.classList.remove('pixel-disparait'); panneauSondage.hidden = true; return;
+  }
+  if (!s.ouvert && sondageFinId === s.id && panneauSondage.hidden) return;
+  if (s.ouvert && sondageFinId) {
+    clearTimeout(sondageFinT); clearTimeout(sondageCacheT); sondageFinT = sondageCacheT = 0; sondageFinId = '';
+    panneauSondage.classList.remove('pixel-disparait');
+  }
+  panneauSondage.hidden = false;
   $('sondage-q').textContent = s.question;
   const cle = JSON.stringify([s.id, s.options]);
   if (cle !== sondageCle) {
@@ -425,6 +435,18 @@ function afficherSondage(s) {
     b.setAttribute('aria-pressed', dejaVote && sondageVote.choix === i);
   });
   $('sondage-resultat').textContent = s.ouvert ? (dejaVote ? `Ton vote est enregistré · ${total} vote${total === 1 ? '' : 's'}` : moi ? `${total} vote${total === 1 ? '' : 's'} · un vote par joueur` : 'Connecte-toi et rejoins la guerre pour voter.') : `Sondage terminé · ${total} vote${total === 1 ? '' : 's'}`;
+  if (!s.ouvert && sondageFinId !== s.id) {
+    clearTimeout(sondageFinT); clearTimeout(sondageCacheT); panneauSondage.classList.remove('pixel-disparait'); sondageFinId = s.id;
+    sondageFinT = setTimeout(() => {
+      if (sondageFinId !== s.id) return;
+      panneauSondage.classList.add('pixel-disparait');
+      sondageCacheT = setTimeout(() => {
+        if (sondageFinId !== s.id) return;
+        panneauSondage.hidden = true; panneauSondage.classList.remove('pixel-disparait'); sondageCle = '';
+        sondageCacheT = 0;
+      }, 650);
+    }, 3000);
+  }
 }
 async function voterProtection(oui) {
   if (!moi) return entrer();
