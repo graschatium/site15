@@ -454,7 +454,7 @@ function afficherProtectionVote(p) {
   $('protection-vote-oui').setAttribute('aria-pressed', !!(dejaVote && voteProtection.oui));
   $('protection-vote-non').setAttribute('aria-pressed', !!(dejaVote && !voteProtection.oui));
   const info = !compte.nom ? 'Connecte-toi avec Discord pour voter.' : !moi ? 'Rejoins la guerre pour voter.' : dejaVote ? 'Ton vote est enregistré sur ton compte.' : 'Un vote par compte Discord.';
-  $('protection-vote-resultat').textContent = `${p.oui} oui · ${p.non} non · 5 votes minimum · clôture manuelle · ${info}`;
+  $('protection-vote-resultat').textContent = `${p.oui} oui · ${p.non} non · clôture manuelle par le propriétaire · ${info}`;
 }
 $('protection-vote-oui').onclick = () => voterProtection(true);
 $('protection-vote-non').onclick = () => voterProtection(false);
@@ -841,9 +841,9 @@ function recevoir(e) {
   etat = e; $('c-cache').hidden = !e.couverte; classement(); afficherSondage(e.sondage); afficherProtectionVote(e.protectionVote);
   afficherProtections(e.protections); $('b-protection-annuler').hidden = !e.protectionVote;
   $('b-protection-terminer').hidden = !e.protectionVote;
-  $('b-protection-terminer').disabled = !e.protectionVote || e.protectionVote.total < 5;
-  $('b-protection-terminer').textContent = !e.protectionVote ? 'Clôturer le vote' : e.protectionVote.total < 5 ? `5 votes requis (${e.protectionVote.total}/5)` : 'Clôturer le vote';
-  $('protection-attente').textContent = e.protectionVote ? `${e.protectionVote.oui} oui · ${e.protectionVote.non} non · 5 votes minimum · clôture manuelle par le propriétaire` : 'Les zones approuvées bloquent les pixels des joueurs. Le staff peut intervenir.';
+  $('b-protection-terminer').disabled = !e.protectionVote || e.protectionVote.total < 1;
+  $('b-protection-terminer').textContent = !e.protectionVote ? 'Clôturer le vote' : e.protectionVote.total < 1 ? 'En attente du premier vote' : 'Clôturer le vote';
+  $('protection-attente').textContent = e.protectionVote ? `${e.protectionVote.oui} oui · ${e.protectionVote.non} non · clôture manuelle dès 1 vote par le propriétaire` : 'Les zones approuvées bloquent les pixels des joueurs. Le staff peut intervenir.';
   redessine(); $('ligne').textContent = e.enLigne;
   panneauStaff();
   if (e.finie && etaitFinie === false) { if (tel()) panneau(false); ouvrirFilm(); }
