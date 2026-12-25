@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <canvas id="vue" tabindex="0" aria-label="Toile de 200 sur 200 pixels. Flèches pour déplacer le curseur, Entrée pour poser."></canvas>
@@ -75,7 +75,7 @@
   </section>
   <section id="v-moi" hidden>
     <p id="x-etat"></p>
-    <div class="col"><button data-a="cacher" id="x-cacher" data-sur="Confirmer">Ouvrir à tous</button></div>
+    <div class="col"><button data-a="cacher" id="x-cacher" data-sur="Confirmer">Ouvrir à tous</button><button id="x-reveal">Voir l'animation d'ouverture</button></div>
     <form id="f-texte"><label for="x-texte">Message de la page cachée</label><div><input id="x-texte" maxlength="160" autocomplete="off" placeholder="Ouverture samedi à 21 h"><button>Enregistrer</button></div></form>
     <h3>Événements exclusifs</h3>
     <ul id="exclu" class="evts"></ul>
@@ -138,6 +138,8 @@
   <ul id="ca-deps" aria-hidden="true"></ul>
 </section>
 
+<canvas id="reveal" hidden aria-hidden="true"></canvas>
+
 <section id="film" hidden role="dialog" aria-modal="true" aria-label="Timelapse">
   <div>
     <h2 id="f-titre">La guerre en accéléré</h2>
@@ -146,6 +148,6 @@
     <div class="actions"><button id="f-jouer">Rejouer</button><button id="f-image">Télécharger l'image</button><button id="f-fermer">Fermer</button></div>
   </div>
 </section>
-<script src="jeu.js?v=4"></script>
+<script src="jeu.js?v=5"></script>
 </body>
 </html>

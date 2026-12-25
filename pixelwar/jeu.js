@@ -224,7 +224,7 @@ function viser(p, garde) {
   if (p && curseur && p.x === curseur.x && p.y === curseur.y) return;
   curseur = p; redessine(); if (garde) return;
   clearTimeout(infoT); const n = ++infoN;
-  if (!p) { $('info').hidden = true; return; }
+  if (!p || toile[p.y * L + p.x] === VIDE) { $('info').hidden = true; return; } // case vide : rien à demander au bot
   infoT = setTimeout(async () => {
     const r = await fetch(`${API}/pixel?i=${p.y * L + p.x}&passe=${passe}`).then((r) => r.json()).catch(() => ({}));
     if (n !== infoN) return;
@@ -233,7 +233,7 @@ function viser(p, garde) {
     $('in-nom').textContent = r.nom;
     $('in-dep').textContent = `${r.e ? EQUIPES[r.e].nom : 'Météorite'} · ${p.x}, ${p.y}${r.simule ? ' · simulé' : ''}`;
     $('in-annule').hidden = !compte.staff || !r.id;
-  }, 140);
+  }, 220);
 }
 
 /* Actions */
@@ -298,7 +298,7 @@ const ICONES = {
 const icone = (t) => `<svg viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true">${ICONES[t].map((l, y) => [...l].map((q, x) => (q === '#' ? `<rect x="${x}" y="${y}" width="1" height="1"/>` : '')).join('')).join('')}</svg>`;
 const file = []; let bandeauT = 0;
 function annonce(a) {
-  if (!$('entree').hidden) return;
+  if (!$('entree').hidden || leve) return;
   if (a.genre === 'info') { const k = file.findIndex((x) => x.genre === 'info'); if (k >= 0) file.splice(k, 1); }
   file.push(a); if (file.length > 6) file.shift(); if (!bandeauT) suivante();
 }
@@ -497,11 +497,43 @@ $('x-libre').onclick = async () => { const r = await ordre('sansattente', {}); i
 let cachee = false, passe = '';
 EQUIPES.slice(1, 5).forEach((e) => { const li = document.createElement('li'); li.style.background = e.c; li.innerHTML = `<img src="/ressources/maintenance/dept-${e.art}.webp" alt="">`; $('ca-deps').append(li); });
 $('ca-staff').onclick = connexion;
+const grain = (w) => (w < 700 ? 13 : Math.max(22, Math.round(w / 90)));
 function pixelsCache() { // chaque colonne monte plus ou moins haut, en gros pixels
-  const c = $('ca-px'), w = c.clientWidth, h = c.clientHeight, p = w < 700 ? 13 : 22; if (!w || !h) return; c.width = w; c.height = h; const g = c.getContext('2d');
+  const c = $('ca-px'), w = c.clientWidth, h = c.clientHeight, p = grain(w); if (!w || !h) return; c.width = w; c.height = h; const g = c.getContext('2d');
   for (let a = 0; a * p < w; a++) { const e = EQUIPES[1 + Math.min(3, Math.floor(a * p / w * 4))].c; for (let b = 0; b * p < h; b++) if (Math.random() < (1 - b * p / h) ** 2.2) { g.fillStyle = e; g.fillRect(a * p, h - (b + 1) * p, p, p); } }
 }
+/* Ouverture à tous : les pixels du bas montent et remplissent l'écran, le V de
+   Voidline s'y dessine, puis tout éclate depuis le centre et montre la toile. */
+let leve = null; // révélation en cours : { fin }
+function reveler(plein, apres) { // plein : écran couvert ; apres : fini
+  if (leve) leve.fin();
+  if (document.hidden || calme.matches) { plein(); return apres(); }
+  const c = $('reveal'), w = c.width = innerWidth, h = c.height = innerHeight, g = c.getContext('2d'), p = grain(w), C = Math.ceil(w / p), R = Math.ceil(h / p), l = [];
+  const mx = (C - 1) / 2, my = (R - 1) / 2, H = Math.round(Math.min(27, R * .55, C * .58)), k = H / 27, loin = Math.hypot(mx, my);
+  const dansV = (a, b) => { const y = b - my + H / 2, d = Math.abs(a - mx), o = (H - 1 - y) * .42; return y >= 0 && y < H && d >= o - .5 && d < o + 6 * k; };
+  for (let a = 0; a < C; a++) for (let b = 0; b < R; b++) {
+    const e = Math.min(3, Math.max(0, Math.floor((a + (Math.random() - .5) * 3) / C * 4))), v = dansV(a, b), n = Math.random();
+    l.push({ x: a * p, y: h - (R - b) * p, c: COULEURS[4 + e * 2 + (n < .16 ? 1 : 0)][0], v: v ? 1250 + (b - my + H / 2) / H * 450 : 0,
+      a: (R - b) / R * 750 + Math.random() * 280, d: 2300 + Math.hypot(a - mx, b - my) / loin * 850 + Math.random() * 260 + (v ? 200 : 0) });
+  }
+  const t0 = performance.now(); let anim = 0, couvert = false, fini = false;
+  const couvre = () => { if (!couvert) { couvert = true; plein(); } };
+  const moi = { fin() { if (fini) return; fini = true; cancelAnimationFrame(anim); clearTimeout(t1); clearTimeout(t2); c.hidden = true; if (leve === moi) leve = null; } };
+  const pas = () => {
+    const t = performance.now() - t0; g.clearRect(0, 0, w, h);
+    for (const q of l) {
+      const s = Math.min(1, (t - q.a) / 170, 1 - (t - q.d) / 300); if (s <= 0) continue;
+      const m = Math.ceil(p * s), o = Math.floor((p - m) / 2); g.fillStyle = q.v && t > q.v ? '#FFFFFF' : q.c; g.fillRect(q.x + o, q.y + o, m, m);
+    }
+    anim = requestAnimationFrame(pas);
+  };
+  // Minuteries à part : la page s'ouvre même si l'onglet passe en arrière-plan.
+  const t1 = setTimeout(couvre, 1240), t2 = setTimeout(() => { couvre(); moi.fin(); apres(); }, 3750);
+  leve = moi; c.hidden = false; pas();
+}
+$('x-reveal').onclick = () => { panneau(false); reveler(() => {}, () => panneau(true)); };
 function couvrir(texte) {
+  if (leve) leve.fin();
   const deja = cachee; cachee = true; panneau(false); fermerFilm(); $('entree').hidden = true; $('cache').hidden = false;
   $('ca-texte').textContent = texte || 'La toile n\'est pas encore ouverte. L\'ouverture sera annoncée sur le Discord.';
   moi = null; etat = null; toile.fill(VIDE); equipe.fill(0); file.length = 0; if (!deja) { toutPeindre(); pixelsCache(); identifier(); }
@@ -601,6 +633,7 @@ $('f-image').onclick = () => {
 /* Direct */
 function recevoir(e) {
   if (etat && e.evts.some((q) => q.type === 'frenesie') && !actif('frenesie')) pret = 0;
+  if (etat && etat.couverte && !e.couverte && !cachee) reveler(() => {}, () => {}); // le staff voit aussi l'ouverture
   etat = e; $('c-cache').hidden = !e.couverte; classement(); redessine(); $('ligne').textContent = e.enLigne;
   panneauStaff();
   if (e.finie && etaitFinie === false) { if (tel()) panneau(false); ouvrirFilm(); }
@@ -613,8 +646,10 @@ function connecter() {
   flux.addEventListener('couverte', (m) => couvrir(JSON.parse(m.data).texte));
   flux.addEventListener('tout', (m) => {
     const d = JSON.parse(m.data); toile = octets(d.toile); equipe = octets(d.equipe); zone = d.zone;
-    decal = d.maintenant - Date.now(); if (cachee) { cachee = false; connu = false; $('cache').hidden = true; }
-    recevoir(d.etat); toutPeindre(); if (!bouge) entiere(); if (!connu) { connu = true; identifier(); }
+    decal = d.maintenant - Date.now(); const ouvre = cachee && !d.etat.couverte; if (cachee) { cachee = false; connu = false; if (!ouvre) $('cache').hidden = true; }
+    recevoir(d.etat); toutPeindre(); if (!bouge) entiere();
+    if (connu) return; connu = true;
+    if (ouvre) reveler(() => { $('cache').hidden = true; }, identifier); else identifier();
   });
   flux.addEventListener('px', (m) => {
     const l = JSON.parse(m.data);
