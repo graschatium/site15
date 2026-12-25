@@ -494,7 +494,7 @@ $('f-points').onsubmit = (e) => { e.preventDefault(); ordre('points', { e: +$('x
 $('x-libre').onclick = async () => { const r = await ordre('sansattente', {}); if (r.ok) { pret = 0; $('x-libre').textContent = r.libre ? 'Attendre comme les autres' : 'Poser sans attendre'; } };
 
 /* Page d'attente, tant que le jeu est caché aux joueurs */
-let cachee = false, passe = '';
+let cachee = false, passe = '', premiere = 0;
 EQUIPES.slice(1, 5).forEach((e) => { const li = document.createElement('li'); li.style.background = e.c; li.innerHTML = `<img src="/ressources/maintenance/dept-${e.art}.webp" alt="">`; $('ca-deps').append(li); });
 $('ca-staff').onclick = connexion;
 const grain = (w) => (w < 700 ? 13 : Math.max(22, Math.round(w / 90)));
@@ -505,6 +505,9 @@ function pixelsCache() { // chaque colonne monte plus ou moins haut, en gros pix
 /* Ouverture à tous : les pixels du bas montent et remplissent l'écran, le V de
    Voidline s'y dessine, puis tout éclate depuis le centre et montre la toile. */
 let leve = null; // révélation en cours : { fin }
+// Chacun ne la voit qu'une fois, à l'ouverture ou à sa première visite ensuite.
+const VUE = 'pw-ouverture-vue', dejaVue = () => { try { return localStorage.getItem(VUE) === '1'; } catch { return true; } };
+const marquerVue = () => { try { localStorage.setItem(VUE, '1'); } catch { /* ignoré */ } };
 function reveler(plein, apres) { // plein : écran couvert ; apres : fini
   if (leve) leve.fin();
   if (document.hidden || calme.matches) { plein(); return apres(); }
@@ -533,7 +536,7 @@ function reveler(plein, apres) { // plein : écran couvert ; apres : fini
 }
 $('x-reveal').onclick = () => { panneau(false); reveler(() => {}, () => panneau(true)); };
 function couvrir(texte) {
-  if (leve) leve.fin();
+  clearTimeout(premiere); if (leve) leve.fin();
   const deja = cachee; cachee = true; panneau(false); fermerFilm(); $('entree').hidden = true; $('cache').hidden = false;
   $('ca-texte').textContent = texte || 'La toile n\'est pas encore ouverte. L\'ouverture sera annoncée sur le Discord.';
   moi = null; etat = null; toile.fill(VIDE); equipe.fill(0); file.length = 0; if (!deja) { toutPeindre(); pixelsCache(); identifier(); }
@@ -633,7 +636,7 @@ $('f-image').onclick = () => {
 /* Direct */
 function recevoir(e) {
   if (etat && e.evts.some((q) => q.type === 'frenesie') && !actif('frenesie')) pret = 0;
-  if (etat && etat.couverte && !e.couverte && !cachee) reveler(() => {}, () => {}); // le staff voit aussi l'ouverture
+  if (etat && etat.couverte && !e.couverte && !cachee && !document.hidden && !dejaVue()) { marquerVue(); reveler(() => {}, () => {}); } // le staff voit aussi l'ouverture
   etat = e; $('c-cache').hidden = !e.couverte; classement(); redessine(); $('ligne').textContent = e.enLigne;
   panneauStaff();
   if (e.finie && etaitFinie === false) { if (tel()) panneau(false); ouvrirFilm(); }
@@ -646,10 +649,13 @@ function connecter() {
   flux.addEventListener('couverte', (m) => couvrir(JSON.parse(m.data).texte));
   flux.addEventListener('tout', (m) => {
     const d = JSON.parse(m.data); toile = octets(d.toile); equipe = octets(d.equipe); zone = d.zone;
-    decal = d.maintenant - Date.now(); const ouvre = cachee && !d.etat.couverte; if (cachee) { cachee = false; connu = false; if (!ouvre) $('cache').hidden = true; }
+    decal = d.maintenant - Date.now(); const ouvre = cachee && !d.etat.couverte; if (cachee) { cachee = false; connu = false; }
     recevoir(d.etat); toutPeindre(); if (!bouge) entiere();
     if (connu) return; connu = true;
-    if (ouvre) reveler(() => { $('cache').hidden = true; }, identifier); else identifier();
+    if (d.etat.couverte || document.hidden || dejaVue()) { $('cache').hidden = true; return identifier(); }
+    // Première visite après l'ouverture : la page d'attente s'affiche un instant, puis s'ouvre.
+    marquerVue(); $('ca-staff').hidden = true; if (!ouvre) { $('cache').hidden = false; $('ca-texte').textContent = 'La toile est ouverte.'; pixelsCache(); }
+    premiere = setTimeout(() => reveler(() => { $('cache').hidden = true; }, identifier), ouvre ? 0 : 1100);
   });
   flux.addEventListener('px', (m) => {
     const l = JSON.parse(m.data);
