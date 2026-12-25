@@ -36,7 +36,7 @@ const nb = (n) => n.toLocaleString('fr-FR');
 let toile = new Uint8Array(L * HT).fill(VIDE), equipe = new Uint8Array(L * HT), etat = null, zone = null, delai = 5000;
 let moi = null, couleur = 4, pret = 0, territoires = false, curseur = null, enCours = false, etaitFinie = null;
 let dessinGuide = null, guideVisible = true, guideOpacite = 35, dessinSelection = false, dessinSelectionType = 'dessin', selectionDessin = null;
-let sondageVote = null, sondageCle = '', voteProtection = null, protectionsCle = '';
+let sondageVote = null, sondageCle = '', voteProtection = null, protectionsCle = '', voteProtectionEnCours = false;
 let decal = 0; // horloge du serveur - la nôtre
 
 /* Toile hors écran : un pixel par case, agrandie au dessin. */
@@ -377,13 +377,13 @@ async function identifier() {
   if (!r.ok) { setTimeout(identifier, 4000); return; }
   compte = r; sondageVote = r.sondageVote; voteProtection = r.voteProtection; $('b-connexion').hidden = true; $('b-staff').hidden = !r.staff;
   if (r.passe && r.passe !== passe) { passe = r.passe; if (cachee) { flux.close(); return connecter(); } }
-  voletsVisibles(); $('x-libre').textContent = r.joueur && r.joueur.libre ? 'Attendre comme les autres' : 'Poser sans attendre';
+  voletsVisibles(); afficherProtectionVote(etat && etat.protectionVote); $('x-libre').textContent = r.joueur && r.joueur.libre ? 'Attendre comme les autres' : 'Poser sans attendre';
   if (r.joueur) installer(r.joueur); else if (etat && etat.existe && !etat.finie) entrer();
 }
 $('b-connexion').onclick = connexion; $('voir').onclick = () => { $('entree').hidden = true; };
 function installer(j) {
   moi = j; pret = Date.now() + j.attente; document.body.style.setProperty('--moi', EQUIPES[j.e].c);
-  $('entree').hidden = true; choisir(2 + j.e * 2); classement(); afficherSondage(etat && etat.sondage);
+  $('entree').hidden = true; choisir(2 + j.e * 2); classement(); afficherSondage(etat && etat.sondage); afficherProtectionVote(etat && etat.protectionVote);
 }
 $('v-guide').onclick = () => { guideVisible = !guideVisible; $('v-guide').setAttribute('aria-pressed', guideVisible); redessine(); };
 $('v-guide-opacity').oninput = () => { guideOpacite = +$('v-guide-opacity').value; redessine(); };
@@ -428,10 +428,21 @@ function afficherSondage(s) {
 }
 async function voterProtection(oui) {
   if (!moi) return entrer();
-  const id = etat?.protectionVote?.id; if (!id) return;
-  const r = await envoyer('/protection/voter', { oui });
-  if (!r.ok) return dire(r.erreur || 'Impossible d’enregistrer ton vote.');
-  voteProtection = { id, oui }; afficherProtectionVote(etat && etat.protectionVote);
+  const id = etat?.protectionVote?.id; if (!id || voteProtectionEnCours) return;
+  voteProtectionEnCours = true; afficherProtectionVote(etat.protectionVote);
+  try {
+    const r = await envoyer('/protection/voter', { oui });
+    if (!r.ok) {
+      if (r.code === 409) {
+        const m = await envoyer('/moi');
+        if (m.ok) voteProtection = m.voteProtection;
+      }
+      return dire(r.erreur || 'Impossible d’enregistrer ton vote.');
+    }
+    voteProtection = { id, oui };
+  } finally {
+    voteProtectionEnCours = false; afficherProtectionVote(etat && etat.protectionVote);
+  }
 }
 function afficherProtectionVote(p) {
   $('protection-vote').hidden = !p;
@@ -439,13 +450,15 @@ function afficherProtectionVote(p) {
   const dejaVote = voteProtection?.id === p.id;
   $('protection-vote-q').textContent = `Protéger « ${p.nom} » ?`;
   $('protection-vote-details').textContent = `Zone proposée : ${p.taille} × ${p.taille} cases à ${p.px}, ${p.py}.`;
-  $('protection-vote-oui').disabled = $('protection-vote-non').disabled = !moi || dejaVote;
+  $('protection-vote-oui').disabled = $('protection-vote-non').disabled = voteProtectionEnCours || !moi || dejaVote;
   $('protection-vote-oui').setAttribute('aria-pressed', !!(dejaVote && voteProtection.oui));
   $('protection-vote-non').setAttribute('aria-pressed', !!(dejaVote && !voteProtection.oui));
-  $('protection-vote-resultat').textContent = `${p.oui} oui · ${p.non} non · ${Math.max(0, 5 - p.total)} vote${p.total === 4 ? '' : 's'} avant décision · majorité requise`;
+  const info = !compte.nom ? 'Connecte-toi avec Discord pour voter.' : !moi ? 'Rejoins la guerre pour voter.' : dejaVote ? 'Ton vote est enregistré sur ton compte.' : 'Un vote par compte Discord.';
+  $('protection-vote-resultat').textContent = `${p.oui} oui · ${p.non} non · ${Math.max(0, 5 - p.total)} vote${p.total === 4 ? '' : 's'} avant décision · majorité requise · ${info}`;
 }
 $('protection-vote-oui').onclick = () => voterProtection(true);
 $('protection-vote-non').onclick = () => voterProtection(false);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && jeton() && etat?.protectionVote) identifier(); });
 $('entree').firstElementChild.onsubmit = async (ev) => {
   ev.preventDefault(); if (!compte.nom) return connexion();
   const choix = document.querySelector('[name=dep]:checked'); if (!choix) { $('err').textContent = 'Choisis un département.'; return; }
