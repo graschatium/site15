@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <canvas id="vue" tabindex="0" aria-label="Toile de 200 sur 200 pixels. Flèches pour déplacer le curseur, Entrée pour poser."></canvas>
@@ -69,6 +69,39 @@
   </section>
   <section id="v-gens" hidden>
     <div class="col"><button id="b-effacer">Effacer une zone de la toile</button></div>
+    <div id="outils-dessins">
+    <h3>Bibliothèque de dessins</h3>
+    <p class="outil-aide">Sélectionne une zone déjà peinte pour l’enregistrer comme modèle.</p>
+    <div class="col"><button id="b-capture-dessin">Sélectionner une zone sur la toile</button></div>
+    <form id="f-save-dessin" hidden><label for="x-dessin-nom">Nom du dessin</label><input id="x-dessin-nom" maxlength="32" required autocomplete="off"><button class="large">Ajouter à la bibliothèque</button></form>
+    <ul id="dessins" class="evts"></ul>
+    <form id="f-guide" hidden>
+      <label for="x-guide-dessin">Modèle à afficher</label><select id="x-guide-dessin"></select>
+      <div class="coord"><label for="x-guide-x">X</label><input id="x-guide-x" type="number" min="0" value="0"><label for="x-guide-y">Y</label><input id="x-guide-y" type="number" min="0" value="0"></div>
+      <label for="x-guide-opacity">Transparence du modèle</label><input id="x-guide-opacity" type="range" min="10" max="80" value="35">
+      <button class="large">Afficher aux joueurs</button><button type="button" id="b-guide-off">Masquer le modèle</button>
+    </form>
+    <div id="outil-protection">
+      <h3>Protection d’une œuvre</h3>
+      <div id="protection-owner">
+        <p class="outil-aide">Le propriétaire sélectionne l’œuvre à protéger et la soumet au vote.</p>
+        <div class="col"><button id="b-capture-protection">Proposer une protection</button></div>
+        <form id="f-protection" hidden><label for="x-protection-nom">Nom de l’œuvre</label><input id="x-protection-nom" maxlength="32" required autocomplete="off"><button class="large">Soumettre au vote des joueurs</button></form>
+      </div>
+      <p id="protection-attente"></p>
+      <div class="col"><button id="b-protection-annuler" hidden>Annuler le vote</button></div>
+      <label class="protection-duree" for="x-protection-minutes">Désactivation temporaire (minutes)</label><input id="x-protection-minutes" type="number" min="1" max="1440" value="60">
+      <ul id="protections" class="evts"></ul>
+    </div>
+    </div>
+    <div id="outil-sondage">
+    <h3>Sondage joueurs</h3>
+    <form id="f-sondage">
+      <label for="x-sondage-q">Question</label><input id="x-sondage-q" maxlength="100" required placeholder="Quel dessin doit-on créer ?">
+      <label for="x-sondage-options">Choix (un par ligne, 2 à 5)</label><textarea id="x-sondage-options" rows="4" required placeholder="Logo&#10;Fleur"></textarea>
+      <button class="large">Ouvrir le sondage</button><button type="button" id="b-sondage-close">Fermer le sondage</button>
+    </form>
+    </div>
     <input id="cherche" type="search" placeholder="Chercher un pseudo" aria-label="Chercher un pseudo" autocomplete="off">
     <ul id="liste"></ul>
     <p id="vide">Aucun joueur pour l'instant.</p>
@@ -112,6 +145,8 @@
   <button id="v-moins" aria-label="Dézoomer">−</button>
   <button id="v-tout">Toile entière</button>
   <button id="v-terr" aria-pressed="false">Territoires</button>
+  <button id="v-guide" hidden aria-pressed="true">Modèle</button>
+  <input id="v-guide-opacity" hidden type="range" min="10" max="80" value="35" aria-label="Transparence du modèle">
   <button id="v-film">Timelapse</button>
   <button id="v-son" aria-pressed="true">Son activé</button>
 </div>
@@ -152,9 +187,11 @@
     <h2 id="f-titre">La guerre en accéléré</h2>
     <canvas id="f-toile" width="200" height="200"></canvas>
     <input id="f-pos" type="range" min="0" max="1000" value="0" aria-label="Avancement">
-    <div class="actions"><button id="f-jouer">Rejouer</button><button id="f-image">Télécharger l'image</button><button id="f-fermer">Fermer</button></div>
+    <div class="actions"><button id="f-jouer">Rejouer</button><button id="f-image">Télécharger l'image</button><button id="f-video">Exporter la vidéo</button><button id="f-fermer">Fermer</button></div>
   </div>
 </section>
-<script src="jeu.js?v=7"></script>
+<aside id="sondage" hidden aria-live="polite"><b id="sondage-q"></b><div id="sondage-choix"></div><small id="sondage-resultat"></small></aside>
+<aside id="protection-vote" hidden aria-live="polite"><b id="protection-vote-q"></b><small id="protection-vote-details"></small><div><button id="protection-vote-oui">Oui</button><button id="protection-vote-non">Non</button></div><small id="protection-vote-resultat"></small></aside>
+<script src="jeu.js?v=8"></script>
 </body>
 </html>

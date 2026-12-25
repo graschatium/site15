@@ -35,6 +35,8 @@ const nb = (n) => n.toLocaleString('fr-FR');
 
 let toile = new Uint8Array(L * HT).fill(VIDE), equipe = new Uint8Array(L * HT), etat = null, zone = null, delai = 5000;
 let moi = null, couleur = 4, pret = 0, territoires = false, curseur = null, enCours = false, etaitFinie = null;
+let dessinGuide = null, guideVisible = true, guideOpacite = 35, dessinSelection = false, dessinSelectionType = 'dessin', selectionDessin = null;
+let sondageVote = null, sondageCle = '', voteProtection = null, protectionsCle = '';
 let decal = 0; // horloge du serveur - la nôtre
 
 /* Toile hors écran : un pixel par case, agrandie au dessin. */
@@ -128,6 +130,9 @@ function dessiner() {
   const c = x2; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#08090C'; c.fillRect(0, 0, lx, ly);
   if (!calme.matches && (chocs.length || (etat && etat.evts.some((e) => e.type === 'seisme')))) { const f = chocs.length ? 6 : 3; c.translate((Math.random() - .5) * f, (Math.random() - .5) * f); }
   c.imageSmoothingEnabled = false; c.drawImage(petit, ox, oy, L * z, HT * z);
+  if (dessinGuide && guideVisible) {
+    c.globalAlpha = guideOpacite / 100; c.drawImage(dessinGuide.canvas, ox + dessinGuide.x * z, oy + dessinGuide.y * z, dessinGuide.w * z, dessinGuide.h * z); c.globalAlpha = 1;
+  }
   if (z >= 12) {
     c.strokeStyle = 'rgba(8,9,12,.16)'; c.lineWidth = 1; c.beginPath();
     const x0 = Math.max(0, Math.floor(-ox / z)), x1 = Math.min(L, Math.ceil((lx - ox) / z)), y0 = Math.max(0, Math.floor(-oy / z)), y1 = Math.min(HT, Math.ceil((ly - oy) / z));
@@ -145,9 +150,23 @@ function dessiner() {
     c.strokeRect(ox + (b.x - r) * z, oy + (b.y - r) * z, (2 * r + 1) * z, (2 * r + 1) * z);
   }
   if (etat) { effets(c, maintenant()); if (actif('panne') || actif('perso')?.nuit) nuit(c); }
+  if (etat?.protections) for (const p of etat.protections) if (p.active) {
+    c.fillStyle = 'rgba(110,118,255,.12)'; c.fillRect(ox + p.x * z, oy + p.y * z, p.taille * z, p.taille * z);
+    c.strokeStyle = '#8F96FF'; c.lineWidth = 3; c.strokeRect(ox + p.x * z, oy + p.y * z, p.taille * z, p.taille * z);
+  }
+  if (etat?.protectionVote) {
+    const p = etat.protectionVote, sx = ox + p.px * z, sy = oy + p.py * z;
+    c.fillStyle = 'rgba(240,168,60,.08)'; c.fillRect(sx, sy, p.taille * z, p.taille * z);
+    c.strokeStyle = '#F0A83C'; c.lineWidth = 3; c.setLineDash([8, 5]); c.strokeRect(sx, sy, p.taille * z, p.taille * z); c.setLineDash([]);
+  }
   if (gomme && gomme.a) {
     const r = rect(); c.fillStyle = 'rgba(240,82,90,.35)'; c.strokeStyle = '#F0525A'; c.lineWidth = 3;
     c.fillRect(ox + r.x * z, oy + r.y * z, r.l * z, r.h * z); c.strokeRect(ox + r.x * z, oy + r.y * z, r.l * z, r.h * z);
+  }
+  if (selectionDessin) {
+    c.fillStyle = 'rgba(110,118,255,.2)'; c.strokeStyle = '#8F96FF'; c.lineWidth = 2;
+    c.fillRect(ox + selectionDessin.x * z, oy + selectionDessin.y * z, selectionDessin.l * z, selectionDessin.h * z);
+    c.strokeRect(ox + selectionDessin.x * z, oy + selectionDessin.y * z, selectionDessin.l * z, selectionDessin.h * z);
   }
   // Le pixel posé rebondit et lâche un carré de sa couleur.
   const n = performance.now(); pops = pops.filter((k) => n - k.t < 380);
@@ -170,6 +189,10 @@ const bloquee = (p) => etat && zone && etat.zoneFermee && p.x >= zone.x && p.x <
 const doigts = new Map(); let depart = null, pince = 0, glisse = false;
 vue.onpointerdown = (e) => {
   try { vue.setPointerCapture(e.pointerId); } catch {}
+  if (dessinSelection && e.button === 0) {
+    const p = caseEn(e.clientX, e.clientY); if (!p) return;
+    selectionDessin = { x: p.x, y: p.y, l: 1, h: 1, pointer: e.pointerId }; doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); redessine(); return;
+  }
   doigts.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (gomme && doigts.size === 1 && e.button === 0) { gomme.a = gomme.b = bornee(e); gomme.trace = true; texteGomme(); redessine(); return; }
   if (gomme) gomme.trace = false;
@@ -178,6 +201,11 @@ vue.onpointerdown = (e) => {
 const ecart = () => { const [a, b] = [...doigts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 vue.onpointermove = (e) => {
   const d = doigts.get(e.pointerId);
+  if (selectionDessin?.pointer === e.pointerId && d) {
+    const p = caseEn(e.clientX, e.clientY);
+    if (p) { selectionDessin.x0 = Math.min(selectionDessin.x, p.x); selectionDessin.y0 = Math.min(selectionDessin.y, p.y); selectionDessin.l = Math.abs(p.x - selectionDessin.x) + 1; selectionDessin.h = Math.abs(p.y - selectionDessin.y) + 1; }
+    return redessine();
+  }
   if (gomme && gomme.trace && d) { gomme.b = bornee(e); texteGomme(); return redessine(); }
   if (d) {
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
@@ -192,6 +220,16 @@ vue.onpointermove = (e) => {
   if (e.pointerType === 'mouse' && !gomme) viser(caseEn(e.clientX, e.clientY));
 };
 vue.onpointerup = vue.onpointercancel = (e) => {
+  if (selectionDessin?.pointer === e.pointerId) {
+    doigts.delete(e.pointerId); selectionDessin.pointer = null;
+    if (e.type === 'pointercancel') { selectionDessin = null; return redessine(); }
+    if (selectionDessin.l > 64 || selectionDessin.h > 64) { selectionDessin = null; dire('Un dessin ne peut pas dépasser 64 × 64 cases.'); return redessine(); }
+    selectionDessin.x = selectionDessin.x0 ?? selectionDessin.x; selectionDessin.y = selectionDessin.y0 ?? selectionDessin.y;
+    panneau(true);
+    if (dessinSelectionType === 'protection') { $('f-protection').hidden = false; $('x-protection-nom').focus(); }
+    else { $('f-save-dessin').hidden = false; $('x-dessin-nom').focus(); }
+    return redessine();
+  }
   if (gomme && gomme.trace) { gomme.trace = false; doigts.delete(e.pointerId); return; }
   const clic = e.type === 'pointerup' && doigts.size === 1 && !glisse; doigts.delete(e.pointerId);
   if (!doigts.size) vue.classList.remove('tire');
@@ -209,7 +247,7 @@ vue.onpointerleave = () => { if (!doigts.size) viser(null, true); };
 vue.oncontextmenu = (e) => e.preventDefault();
 vue.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(-e.deltaY * .0016), e.clientX, e.clientY); if (!gomme) viser(caseEn(e.clientX, e.clientY)); }, { passive: false });
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (!$('film').hidden) fermerFilm(); else if (gomme || cible) finMode(); else panneau(false); return; }
+  if (e.key === 'Escape') { if (dessinSelection || selectionDessin) { dessinSelection = false; selectionDessin = null; $('f-save-dessin').hidden = $('f-protection').hidden = true; redessine(); } else if (!$('film').hidden) fermerFilm(); else if (gomme || cible) finMode(); else panneau(false); return; }
   if (document.activeElement !== vue) return;
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (d) {
@@ -337,7 +375,7 @@ async function identifier() {
   const r = await envoyer('/moi');
   if (r.code === 401) { deconnecte(); $('ca-staff').hidden = false; if (etat && etat.existe && !etat.finie) entrer(); return; }
   if (!r.ok) { setTimeout(identifier, 4000); return; }
-  compte = r; $('b-connexion').hidden = true; $('b-staff').hidden = !r.staff;
+  compte = r; sondageVote = r.sondageVote; voteProtection = r.voteProtection; $('b-connexion').hidden = true; $('b-staff').hidden = !r.staff;
   if (r.passe && r.passe !== passe) { passe = r.passe; if (cachee) { flux.close(); return connecter(); } }
   voletsVisibles(); $('x-libre').textContent = r.joueur && r.joueur.libre ? 'Attendre comme les autres' : 'Poser sans attendre';
   if (r.joueur) installer(r.joueur); else if (etat && etat.existe && !etat.finie) entrer();
@@ -345,8 +383,69 @@ async function identifier() {
 $('b-connexion').onclick = connexion; $('voir').onclick = () => { $('entree').hidden = true; };
 function installer(j) {
   moi = j; pret = Date.now() + j.attente; document.body.style.setProperty('--moi', EQUIPES[j.e].c);
-  $('entree').hidden = true; choisir(2 + j.e * 2); classement();
+  $('entree').hidden = true; choisir(2 + j.e * 2); classement(); afficherSondage(etat && etat.sondage);
 }
+$('v-guide').onclick = () => { guideVisible = !guideVisible; $('v-guide').setAttribute('aria-pressed', guideVisible); redessine(); };
+$('v-guide-opacity').oninput = () => { guideOpacite = +$('v-guide-opacity').value; redessine(); };
+function recevoirGuide(d) {
+  dessinGuide = null; $('v-guide').hidden = !d; $('v-guide-opacity').hidden = !d;
+  if (d) {
+    const c = document.createElement('canvas'); c.width = d.w; c.height = d.h;
+    const g = c.getContext('2d'), image = g.createImageData(d.w, d.h), pixels = octets(d.pixels);
+    for (let i = 0; i < pixels.length; i++) {
+      if (pixels[i] === VIDE) continue;
+      const [r, v, b] = PAL[pixels[i]]; image.data.set([r, v, b, 255], i * 4);
+    }
+    g.putImageData(image, 0, 0); dessinGuide = { ...d, canvas: c };
+    guideOpacite = d.opacite; $('v-guide-opacity').value = guideOpacite; guideVisible = true;
+    $('v-guide').setAttribute('aria-pressed', true);
+  }
+  redessine();
+}
+async function voterSondage(i) {
+  if (!moi) return entrer();
+  const r = await envoyer('/sondage/voter', { choix: i });
+  if (!r.ok) return dire(r.erreur || 'Impossible d’enregistrer ton vote.');
+  sondageVote = { id: r.id, choix: i }; afficherSondage(etat && etat.sondage);
+}
+function afficherSondage(s) {
+  $('sondage').hidden = !s; if (!s) { sondageCle = ''; return; }
+  $('sondage-q').textContent = s.question;
+  const cle = JSON.stringify([s.id, s.options]);
+  if (cle !== sondageCle) {
+    sondageCle = cle; const conteneur = $('sondage-choix');
+    conteneur.replaceChildren(...s.options.map((option, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.onclick = () => voterSondage(i); return b;
+    }));
+  }
+  const dejaVote = sondageVote?.id === s.id, total = s.votes.reduce((a, b) => a + b, 0);
+  [...$('sondage-choix').children].forEach((b, i) => {
+    b.textContent = `${s.options[i]} · ${nb(s.votes[i])}`;
+    b.disabled = !moi || !s.ouvert || dejaVote;
+    b.setAttribute('aria-pressed', dejaVote && sondageVote.choix === i);
+  });
+  $('sondage-resultat').textContent = s.ouvert ? (dejaVote ? `Ton vote est enregistré · ${total} vote${total === 1 ? '' : 's'}` : moi ? `${total} vote${total === 1 ? '' : 's'} · un vote par joueur` : 'Connecte-toi et rejoins la guerre pour voter.') : `Sondage terminé · ${total} vote${total === 1 ? '' : 's'}`;
+}
+async function voterProtection(oui) {
+  if (!moi) return entrer();
+  const id = etat?.protectionVote?.id; if (!id) return;
+  const r = await envoyer('/protection/voter', { oui });
+  if (!r.ok) return dire(r.erreur || 'Impossible d’enregistrer ton vote.');
+  voteProtection = { id, oui }; afficherProtectionVote(etat && etat.protectionVote);
+}
+function afficherProtectionVote(p) {
+  $('protection-vote').hidden = !p;
+  if (!p) return;
+  const dejaVote = voteProtection?.id === p.id;
+  $('protection-vote-q').textContent = `Protéger « ${p.nom} » ?`;
+  $('protection-vote-details').textContent = `Zone proposée : ${p.taille} × ${p.taille} cases à ${p.px}, ${p.py}.`;
+  $('protection-vote-oui').disabled = $('protection-vote-non').disabled = !moi || dejaVote;
+  $('protection-vote-oui').setAttribute('aria-pressed', !!(dejaVote && voteProtection.oui));
+  $('protection-vote-non').setAttribute('aria-pressed', !!(dejaVote && !voteProtection.oui));
+  $('protection-vote-resultat').textContent = `${p.oui} oui · ${p.non} non · ${Math.max(0, 5 - p.total)} vote${p.total === 4 ? '' : 's'} avant décision · majorité requise`;
+}
+$('protection-vote-oui').onclick = () => voterProtection(true);
+$('protection-vote-non').onclick = () => voterProtection(false);
 $('entree').firstElementChild.onsubmit = async (ev) => {
   ev.preventDefault(); if (!compte.nom) return connexion();
   const choix = document.querySelector('[name=dep]:checked'); if (!choix) { $('err').textContent = 'Choisis un département.'; return; }
@@ -409,6 +508,8 @@ let joueursT, volet = 'evts';
 const droits = () => (compte.staff === 2 && etat && etat.reserve ? 1 : compte.staff);
 function voletsVisibles() {
   const n = droits(); document.querySelectorAll('#volets button').forEach((b) => { b.hidden = b.dataset.v === 'moi' ? n < 3 : n < 2 && b.dataset.v !== 'gens'; });
+  $('outils-dessins').hidden = $('outil-sondage').hidden = n < 2;
+  $('outil-protection').hidden = n < 2; $('protection-owner').hidden = n < 3;
   if (!$('staff').hidden && n < 2 && volet !== 'gens') ouvrirVolet('gens');
 }
 function panneau(o) {
@@ -476,7 +577,35 @@ $('f-guerre').onsubmit = async (e) => {
 $('f-annonce').onsubmit = async (e) => { e.preventDefault(); if ((await ordre('annonce', { texte: $('annonce').value })).ok) $('annonce').value = ''; };
 
 /* Onglet du propriétaire */
-let modeles = [], texteLu = false;
+let modeles = [], texteLu = false, dessinsStaff = [], dessinGuideId = null, dessinsCle = '';
+function afficherProtections(l) {
+  const cle = JSON.stringify(l || []); if (cle === protectionsCle) return; protectionsCle = cle;
+  const u = $('protections');
+  u.replaceChildren(...(l || []).map((p) => {
+    const li = document.createElement('li'); li.innerHTML = '<div><b></b><small></small></div><button data-off>Pause</button><button data-delete data-sur="Confirmer">Supprimer</button>';
+    li.querySelector('b').textContent = p.nom; li.querySelector('small').textContent = `${p.taille} × ${p.taille} · ${p.active ? 'active' : `inactive${p.reprise ? ` jusqu’à ${new Date(p.reprise).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}`}`;
+    const [off, del] = li.querySelectorAll('button'); off.textContent = p.active ? 'Désactiver' : 'Désactivée'; off.disabled = !p.active; off.onclick = () => ordre('protectionOff', { id: p.id, minutes: +$('x-protection-minutes').value });
+    del.onclick = async () => { if (confirme(del)) { await ordre('protectionSupprimer', { id: p.id }); afficherProtections(etat?.protections); } };
+    return li;
+  }));
+  if (!l?.length) { const li = document.createElement('li'); li.innerHTML = '<div><small>Aucune œuvre protégée.</small></div>'; u.append(li); }
+}
+function montrerDessins(l, guide) {
+  dessinsStaff = l || []; dessinGuideId = guide && guide.id;
+  const cle = JSON.stringify([dessinsStaff, dessinGuideId]); if (cle === dessinsCle) return; dessinsCle = cle;
+  const liste = $('dessins'), select = $('x-guide-dessin');
+  liste.replaceChildren(); select.replaceChildren();
+  for (const d of dessinsStaff) {
+    const o = document.createElement('option'); o.value = d.id; o.textContent = `${d.nom} · ${d.w} × ${d.h}`; select.append(o);
+    const li = document.createElement('li'); li.innerHTML = '<div><b></b><small></small></div><button data-show>Afficher</button><button data-delete>Supprimer</button>';
+    li.querySelector('b').textContent = d.nom; li.querySelector('small').textContent = `${d.w} × ${d.h} pixels`;
+    li.querySelector('[data-show]').onclick = () => { select.value = d.id; $('x-guide-x').value = selectionDessin?.x ?? 0; $('x-guide-y').value = selectionDessin?.y ?? 0; $('f-guide').hidden = false; $('x-guide-opacity').value = $('v-guide-opacity').value || 35; $('f-guide').requestSubmit(); };
+    li.querySelector('[data-delete]').onclick = async (e) => { const b = e.currentTarget; if (confirme(b)) { await ordre('supprimerDessin', { id: d.id }); chargerJoueurs(); } };
+    liste.append(li);
+  }
+  $('f-guide').hidden = !dessinsStaff.length;
+  $('b-guide-off').hidden = !dessinGuideId;
+}
 function montrerModeles() {
   const a = actif('perso'), cle = JSON.stringify([modeles, a && a.nom]), u = $('modeles'); if (u.dataset.cle === cle) return; u.dataset.cle = cle;
   u.replaceChildren(...modeles.map((q) => {
@@ -489,6 +618,31 @@ function montrerModeles() {
   if (!modeles.length) { const li = document.createElement('li'); li.innerHTML = '<div><small>Aucun pour l\'instant. Crée le premier juste en dessous.</small></div>'; u.append(li); }
 }
 $('f-texte').onsubmit = (e) => { e.preventDefault(); ordre('texte', { texte: $('x-texte').value }); };
+$('b-capture-dessin').onclick = () => { dessinSelectionType = 'dessin'; dessinSelection = true; selectionDessin = null; $('f-save-dessin').hidden = $('f-protection').hidden = true; panneau(false); dire('Fais glisser sur la toile pour sélectionner le dessin.'); };
+$('b-capture-protection').onclick = () => { dessinSelectionType = 'protection'; dessinSelection = true; selectionDessin = null; $('f-protection').hidden = $('f-save-dessin').hidden = true; panneau(false); dire('Sélectionne l’œuvre à soumettre au vote.'); };
+$('f-save-dessin').onsubmit = async (e) => {
+  e.preventDefault(); if (!selectionDessin) return;
+  const { x, y, l: w, h } = selectionDessin, p = new Uint8Array(w * h).fill(VIDE);
+  for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) { const c = toile[(y + b) * L + x + a]; p[b * w + a] = c < 16 ? c : VIDE; }
+  let brut = ''; for (const c of p) brut += String.fromCharCode(c);
+  const r = await ordre('dessin', { nom: $('x-dessin-nom').value, w, h, pixels: btoa(brut) });
+  if (r.ok) { $('f-save-dessin').reset(); $('f-save-dessin').hidden = true; selectionDessin = null; chargerJoueurs(); redessine(); }
+};
+$('f-protection').onsubmit = async (e) => {
+  e.preventDefault(); if (!selectionDessin) return;
+  const { x, y, l: w, h } = selectionDessin;
+  const r = await ordre('protectionDemander', { nom: $('x-protection-nom').value, x, y, w, h });
+  if (r.ok) { $('f-protection').reset(); $('f-protection').hidden = true; selectionDessin = null; chargerJoueurs(); redessine(); }
+};
+$('b-protection-annuler').onclick = () => ordre('protectionAnnuler');
+$('f-guide').onsubmit = async (e) => { e.preventDefault(); await ordre('guider', { id: $('x-guide-dessin').value, x: +$('x-guide-x').value, y: +$('x-guide-y').value, opacite: +$('x-guide-opacity').value }); };
+$('b-guide-off').onclick = () => ordre('guideOff');
+$('f-sondage').onsubmit = async (e) => {
+  e.preventDefault(); const options = $('x-sondage-options').value.split(/\r?\n/).map((v) => v.trim()).filter(Boolean);
+  const r = await ordre('sondage', { question: $('x-sondage-q').value, options });
+  if (r.ok) { $('f-sondage').reset(); }
+};
+$('b-sondage-close').onclick = () => ordre('fermerSondage');
 $('f-creer').onsubmit = async (e) => {
   e.preventDefault(); const r = await ordre('creer', { nom: $('x-nom').value, texte: $('x-mot').value, s: +$('x-s').value, vitesse: +$('x-vit').value, points: +$('x-pts').value, nuit: $('x-nuit').checked });
   if (r.ok) { $('f-creer').reset(); chargerJoueurs(); }
@@ -543,7 +697,7 @@ function couvrir(texte) {
   clearTimeout(premiere); if (leve) leve.fin();
   const deja = cachee; cachee = true; panneau(false); fermerFilm(); $('entree').hidden = true; $('cache').hidden = false;
   $('ca-texte').textContent = texte || 'La toile n\'est pas encore ouverte. L\'ouverture sera annoncée sur le Discord.';
-  moi = null; etat = null; toile.fill(VIDE); equipe.fill(0); file.length = 0; if (!deja) { toutPeindre(); pixelsCache(); identifier(); }
+  moi = null; etat = null; recevoirGuide(null); afficherSondage(null); afficherProtectionVote(null); toile.fill(VIDE); equipe.fill(0); file.length = 0; if (!deja) { toutPeindre(); pixelsCache(); identifier(); }
 }
 
 /* Liste des joueurs : les lignes sont gardées pour ne pas perdre un clic en cours. */
@@ -553,7 +707,10 @@ function montrerActions(l) {
 }
 const lignes = new Map(); let joueurs = [];
 async function chargerJoueurs() {
-  try { const r = await fetch(`${API}/staff/joueurs`, { headers: { authorization: `Bearer ${jeton()}` } }); if (!r.ok) return; const d = await r.json(); joueurs = d.joueurs; montrerActions(d.actions); if (d.modeles) { modeles = d.modeles; montrerModeles(); if (!texteLu) { texteLu = true; $('x-texte').value = d.texte; } } } catch { return; }
+  try { const r = await fetch(`${API}/staff/joueurs`, { headers: { authorization: `Bearer ${jeton()}` } }); if (!r.ok) return; const d = await r.json(); joueurs = d.joueurs; montrerActions(d.actions);
+    if (d.dessins) montrerDessins(d.dessins, d.guide);
+    if (d.modeles) { modeles = d.modeles; montrerModeles(); if (!texteLu) { texteLu = true; $('x-texte').value = d.texte; } }
+  } catch { return; }
   joueurs.sort((a, b) => a.simule - b.simule || b.tient - a.tient || a.id - b.id); listeJoueurs();
 }
 function listeJoueurs() {
@@ -629,19 +786,48 @@ async function ouvrirFilm() {
   if ($('film').hidden) avantFilm = document.activeElement;
   $('film').hidden = false; $('f-jouer').focus(); jouer();
 }
-function fermerFilm() { cancelAnimationFrame(fanim); $('film').hidden = true; if (avantFilm) avantFilm.focus(); }
+function fermerFilm() { cancelAnimationFrame(fanim); if (exportRecorder && exportRecorder.state !== 'inactive') arreterExport(); $('film').hidden = true; if (avantFilm) avantFilm.focus(); }
 $('v-film').onclick = ouvrirFilm; $('f-fermer').onclick = fermerFilm; $('f-jouer').onclick = jouer;
 $('f-pos').oninput = () => { cancelAnimationFrame(fanim); filmA(Math.floor(film.length / 4 * $('f-pos').value / 1000)); };
 $('f-image').onclick = () => {
   const c = document.createElement('canvas'); const f = $('f-toile'), k = Math.floor(1600 / Math.max(f.width, f.height)); c.width = f.width * k; c.height = f.height * k; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(f, 0, 0, c.width, c.height);
   const a = document.createElement('a'); a.download = 'pixel-war-voidline.png'; a.href = c.toDataURL('image/png'); a.click();
 };
+let exportRecorder = null, exportFrame = 0, exportTimeout = 0;
+function arreterExport() {
+  clearTimeout(exportTimeout); cancelAnimationFrame(exportFrame);
+  if (exportRecorder && exportRecorder.state !== 'inactive') exportRecorder.stop();
+}
+$('f-video').onclick = () => {
+  const sortie = document.createElement('canvas'), f = $('f-toile'), k = Math.max(1, Math.floor(1600 / Math.max(f.width, f.height)));
+  sortie.width = f.width * k; sortie.height = f.height * k;
+  const g = sortie.getContext('2d'); g.imageSmoothingEnabled = false;
+  if (!sortie.captureStream || !window.MediaRecorder) return dire('L’export vidéo WebM n’est pas pris en charge par ce navigateur.');
+  const fluxVideo = sortie.captureStream(30), mimeType = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((m) => MediaRecorder.isTypeSupported(m));
+  if (!mimeType) { fluxVideo.getTracks().forEach((t) => t.stop()); return dire('Ce navigateur ne propose pas de format vidéo compatible.'); }
+  const morceaux = []; exportRecorder = new MediaRecorder(fluxVideo, { mimeType });
+  exportRecorder.ondataavailable = (e) => { if (e.data.size) morceaux.push(e.data); };
+  exportRecorder.onstop = () => {
+    fluxVideo.getTracks().forEach((t) => t.stop()); cancelAnimationFrame(exportFrame);
+    $('f-video').disabled = false; $('f-video').textContent = 'Exporter la vidéo';
+    if (!morceaux.length) return dire('La vidéo n’a pas pu être créée.');
+    const url = URL.createObjectURL(new Blob(morceaux, { type: mimeType })), a = document.createElement('a');
+    a.href = url; a.download = 'pixel-war-voidline.webm'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60e3);
+  };
+  exportRecorder.onerror = () => { arreterExport(); dire('Erreur pendant l’export vidéo.'); };
+  const copier = () => { g.clearRect(0, 0, sortie.width, sortie.height); g.drawImage(f, 0, 0, sortie.width, sortie.height); exportFrame = requestAnimationFrame(copier); };
+  copier(); exportRecorder.start(); $('f-video').disabled = true; $('f-video').textContent = 'Export en cours…'; jouer();
+  exportTimeout = setTimeout(() => { cancelAnimationFrame(fanim); arreterExport(); }, 12400);
+};
 
 /* Direct */
 function recevoir(e) {
   if (etat && e.evts.some((q) => q.type === 'frenesie') && !actif('frenesie')) pret = 0;
   if (etat && etat.couverte && !e.couverte && !cachee && !document.hidden && !dejaVue()) { marquerVue(); reveler(() => {}, () => {}); } // le staff voit aussi l'ouverture
-  etat = e; $('c-cache').hidden = !e.couverte; classement(); redessine(); $('ligne').textContent = e.enLigne;
+  etat = e; $('c-cache').hidden = !e.couverte; classement(); afficherSondage(e.sondage); afficherProtectionVote(e.protectionVote);
+  afficherProtections(e.protections); $('b-protection-annuler').hidden = !e.protectionVote;
+  $('protection-attente').textContent = e.protectionVote ? `${e.protectionVote.oui} oui · ${e.protectionVote.non} non · décision à partir de 5 votes` : 'Les zones approuvées bloquent les pixels des joueurs. Le staff peut intervenir.';
+  redessine(); $('ligne').textContent = e.enLigne;
   panneauStaff();
   if (e.finie && etaitFinie === false) { if (tel()) panneau(false); ouvrirFilm(); }
   etaitFinie = e.finie; horloge();
@@ -661,6 +847,7 @@ function connecter() {
     marquerVue(); $('ca-staff').hidden = true; if (!ouvre) { $('cache').hidden = false; $('ca-texte').textContent = 'La toile est ouverte.'; pixelsCache(); }
     premiere = setTimeout(() => reveler(() => { $('cache').hidden = true; }, identifier), ouvre ? 0 : 1100);
   });
+  flux.addEventListener('guide', (m) => recevoirGuide(JSON.parse(m.data)));
   flux.addEventListener('px', (m) => {
     const l = JSON.parse(m.data);
     for (let k = 0; k < l.length; k += 3) { toile[l[k]] = l[k + 1]; equipe[l[k]] = l[k + 2]; peindre(img.data, l[k], l[k + 1], l[k + 2], territoires); }
