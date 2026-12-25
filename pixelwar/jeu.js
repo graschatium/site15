@@ -160,8 +160,14 @@ function dessiner() {
     c.strokeStyle = '#F0A83C'; c.lineWidth = 3; c.setLineDash([8, 5]); c.strokeRect(sx, sy, p.taille * z, p.taille * z); c.setLineDash([]);
   }
   if (gomme && gomme.a) {
-    const r = rect(); c.fillStyle = 'rgba(240,82,90,.35)'; c.strokeStyle = '#F0525A'; c.lineWidth = 3;
-    c.fillRect(ox + r.x * z, oy + r.y * z, r.l * z, r.h * z); c.strokeRect(ox + r.x * z, oy + r.y * z, r.l * z, r.h * z);
+    const r = rect();
+    c.fillStyle = gomme.action === 'remplir' ? `${COULEURS[gomme.couleur][0]}88` : 'rgba(240,82,90,.35)';
+    c.strokeStyle = gomme.action === 'remplir' ? COULEURS[gomme.couleur][0] : '#F0525A'; c.lineWidth = 3; c.beginPath();
+    if (gomme.forme === 'cercle') c.ellipse(ox + (r.x + r.l / 2) * z, oy + (r.y + r.h / 2) * z, r.l * z / 2, r.h * z / 2, 0, 0, Math.PI * 2);
+    else if (gomme.forme === 'triangle') { c.moveTo(ox + (r.x + r.l / 2) * z, oy + r.y * z); c.lineTo(ox + (r.x + r.l) * z, oy + (r.y + r.h) * z); c.lineTo(ox + r.x * z, oy + (r.y + r.h) * z); c.closePath(); }
+    else if (gomme.forme === 'carre') { const cote = Math.min(r.l, r.h); c.rect(ox + (r.x + (r.l - cote) / 2) * z, oy + (r.y + (r.h - cote) / 2) * z, cote * z, cote * z); }
+    else c.rect(ox + r.x * z, oy + r.y * z, r.l * z, r.h * z);
+    c.fill(); c.stroke();
   }
   if (selectionDessin) {
     c.fillStyle = 'rgba(110,118,255,.2)'; c.strokeStyle = '#8F96FF'; c.lineWidth = 2;
@@ -785,16 +791,41 @@ let gomme = null; // { a, b } coins du rectangle
 const rect = () => { const { a, b } = gomme; return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), l: Math.abs(a.x - b.x) + 1, h: Math.abs(a.y - b.y) + 1 }; };
 function texteGomme() {
   $('g-ok').disabled = !gomme.a;
-  if (!gomme.a) { $('g-texte').textContent = 'Trace un rectangle sur la toile'; return; }
-  const r = rect(); $('g-texte').textContent = `Zone de ${r.l} × ${r.h}`;
+  $('g-ok').textContent = gomme.action === 'remplir' ? 'Remplir' : 'Effacer';
+  if (!gomme.a) { $('g-texte').textContent = 'Trace une zone sur la toile'; return; }
+  const r = rect(), forme = { rectangle: 'rectangle', cercle: 'cercle', carre: 'carré', triangle: 'triangle' }[gomme.forme] || 'rectangle';
+  $('g-texte').textContent = `${forme} · ${r.l} × ${r.h} · ${gomme.action === 'remplir' ? COULEURS[gomme.couleur][1] : 'effacement'}`;
 }
 let cible = null; // événement en attente d'un clic sur la toile
-function finMode() { gomme = cible = null; $('gomme').hidden = true; redessine(); }
+function finMode() { gomme = cible = null; $('gomme').hidden = true; $('gomme').classList.remove('remplissage'); $('g-annuler').hidden = true; redessine(); }
 function mode() { if (tel()) panneau(false); finMode(); entiere(); $('gomme').hidden = false; $('info').hidden = true; }
 $('b-effacer').onclick = () => { mode(); gomme = {}; $('g-ok').hidden = false; texteGomme(); };
+$('x-remplir-couleur').replaceChildren(...COULEURS.map(([hex, nom], i) => { const o = document.createElement('option'); o.value = i; o.textContent = nom; o.style.backgroundColor = hex; return o; }));
+$('x-remplir-couleur').value = String(couleur);
+$('b-remplir').onclick = () => {
+  couleur = +$('x-remplir-couleur').value; choisir(couleur); voirTerritoires(false);
+  mode(); gomme = { action: 'remplir', forme: $('x-remplir-forme').value, couleur }; $('gomme').classList.add('remplissage'); $('g-ok').hidden = false; texteGomme();
+};
 function viserEvt(t) { mode(); cible = t; $('g-ok').hidden = true; $('g-texte').textContent = `${EVTS[t].nom} : clique à l'endroit voulu`; }
 $('g-non').onclick = finMode;
-$('g-ok').onclick = async () => { const r = await ordre('effacer', rect()); if (r.ok) { dire(r.n ? `${nb(r.n)} case${r.n > 1 ? 's' : ''} effacée${r.n > 1 ? 's' : ''}.` : 'Cette zone était déjà vide.'); finMode(); } };
+$('g-ok').onclick = async () => {
+  if (!gomme?.a) return;
+  $('g-ok').disabled = true;
+  const action = gomme.action, forme = gomme.forme, teinte = gomme.couleur;
+  const r = await ordre(action === 'remplir' ? 'remplir' : 'effacer', action === 'remplir' ? { ...rect(), forme, couleur: teinte } : rect());
+  if (r.ok) {
+    if (action === 'remplir') { $('g-annuler').hidden = $('b-remplir-retour').hidden = !r.retour; $('g-texte').textContent = r.dit; }
+    else { dire(r.n ? `${nb(r.n)} case${r.n > 1 ? 's' : ''} effacée${r.n > 1 ? 's' : ''}.` : 'Cette zone était déjà vide.'); finMode(); }
+  }
+  if (gomme) $('g-ok').disabled = !gomme.a;
+};
+async function annulerRemplissage() {
+  const r = await ordre('annulerRemplissage');
+  $('g-annuler').hidden = $('b-remplir-retour').hidden = true;
+  if (r.ok) $('g-texte').textContent = r.dit;
+}
+$('g-annuler').onclick = annulerRemplissage;
+$('b-remplir-retour').onclick = annulerRemplissage;
 const bornee = (e) => ({ x: Math.min(L - 1, Math.max(0, Math.floor((e.clientX - ox) / z))), y: Math.min(HT - 1, Math.max(0, Math.floor((e.clientY - oy) / z))) });
 
 $('v-plus').onclick = () => zoom(1.6); $('v-moins').onclick = () => zoom(1 / 1.6); $('v-tout').onclick = entiere;
