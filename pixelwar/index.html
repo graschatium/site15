@@ -84,8 +84,9 @@
     <div id="outil-protection">
       <h3>Protection d’une œuvre</h3>
       <div id="protection-owner">
-        <p class="outil-aide">Le propriétaire sélectionne l’œuvre à protéger et la soumet au vote.</p>
+        <p class="outil-aide">Le propriétaire sélectionne l’œuvre et soumet la demande au vote. Après 5 votes minimum, il clôture le vote; une majorité de « oui » parmi les votants approuve la protection.</p>
         <div class="col"><button id="b-capture-protection">Proposer une protection</button></div>
+        <div class="col"><button id="b-protection-terminer" data-sur="Confirmer la clôture" hidden>Clôturer le vote</button></div>
         <form id="f-protection" hidden><label for="x-protection-nom">Nom de l’œuvre</label><input id="x-protection-nom" maxlength="32" required autocomplete="off"><button class="large">Soumettre au vote des joueurs</button></form>
       </div>
       <p id="protection-attente"></p>
@@ -192,6 +193,6 @@
 </section>
 <aside id="sondage" hidden aria-live="polite"><b id="sondage-q"></b><div id="sondage-choix"></div><small id="sondage-resultat"></small></aside>
 <aside id="protection-vote" hidden aria-live="polite"><b id="protection-vote-q"></b><small id="protection-vote-details"></small><div><button id="protection-vote-oui">Oui</button><button id="protection-vote-non">Non</button></div><small id="protection-vote-resultat"></small></aside>
-<script src="jeu.js?v=8"></script>
+<script src="jeu.js?v=9"></script>
 </body>
 </html>
