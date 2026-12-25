@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <canvas id="vue" tabindex="0" aria-label="Toile de 200 sur 200 pixels. Flèches pour déplacer le curseur, Entrée pour poser."></canvas>
@@ -77,6 +77,13 @@
     <p id="x-etat"></p>
     <div class="col"><button data-a="cacher" id="x-cacher" data-sur="Confirmer">Ouvrir à tous</button><button id="x-reveal">Voir l'animation d'ouverture</button></div>
     <form id="f-texte"><label for="x-texte">Message de la page cachée</label><div><input id="x-texte" maxlength="160" autocomplete="off" placeholder="Ouverture samedi à 21 h"><button>Enregistrer</button></div></form>
+    <h3>Agrandir la toile</h3>
+    <p id="x-dim"></p>
+    <form id="f-grand">
+      <label for="x-cote">Ajouter un morceau</label><select id="x-cote"><option value="droite">À droite</option><option value="bas">En bas</option></select>
+      <label for="x-taille">Taille du morceau</label><select id="x-taille"><option value="25">25 cases</option><option value="50" selected>50 cases</option><option value="100">100 cases</option></select>
+      <button id="x-grand" class="large" data-sur="Confirmer l'agrandissement">Agrandir la toile</button>
+    </form>
     <h3>Événements exclusifs</h3>
     <ul id="exclu" class="evts"></ul>
     <h3>Tes événements</h3>
@@ -148,6 +155,6 @@
     <div class="actions"><button id="f-jouer">Rejouer</button><button id="f-image">Télécharger l'image</button><button id="f-fermer">Fermer</button></div>
   </div>
 </section>
-<script src="jeu.js?v=6"></script>
+<script src="jeu.js?v=7"></script>
 </body>
 </html>

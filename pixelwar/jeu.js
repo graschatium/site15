@@ -8,7 +8,8 @@ const SERVEUR = LOCAL ? '' : 'https://site15-bot.onrender.com', API = `${SERVEUR
   if (t) { localStorage.setItem(TOKEN_KEY, t); u.searchParams.delete('token'); }
   if (t || u.searchParams.has('error')) { u.searchParams.delete('error'); history.replaceState({}, '', u.pathname + u.search + u.hash); }
 }
-const L = 200, VIDE = 255, CORROMPU = 16;
+let L = 200, HT = 200; // largeur et hauteur de la toile, données par le serveur
+const VIDE = 255, CORROMPU = 16;
 const COULEURS = [['#FFFFFF', 'Blanc'], ['#9297A8', 'Gris'], ['#3A3E4B', 'Anthracite'], ['#0E1016', 'Noir'], ['#4FA8F0', 'Bleu sécurité'], ['#1F5F9E', 'Bleu foncé'], ['#F2849E', 'Rose médical'], ['#A93A5C', 'Framboise'],
   ['#5CCFC0', 'Turquoise scientifique'], ['#1F7F78', 'Canard'], ['#E3C15C', 'Or administratif'], ['#A6741E', 'Bronze'], ['#6E76FF', 'Indigo Voidline'], ['#A78BFA', 'Lavande'], ['#F0525A', 'Rouge'], ['#4FD895', 'Vert']];
 const EQUIPES = [null, { nom: 'Sécurité', c: '#4FA8F0', art: 'securite', mot: 'Tenir la ligne' }, { nom: 'Médical', c: '#F2849E', art: 'medical', mot: 'Réparer la toile' },
@@ -32,19 +33,20 @@ const EVTS = {
 };
 const nb = (n) => n.toLocaleString('fr-FR');
 
-let toile = new Uint8Array(L * L).fill(VIDE), equipe = new Uint8Array(L * L), etat = null, zone = null, delai = 5000;
+let toile = new Uint8Array(L * HT).fill(VIDE), equipe = new Uint8Array(L * HT), etat = null, zone = null, delai = 5000;
 let moi = null, couleur = 4, pret = 0, territoires = false, curseur = null, enCours = false, etaitFinie = null;
 let decal = 0; // horloge du serveur - la nôtre
 
 /* Toile hors écran : un pixel par case, agrandie au dessin. */
-const petit = document.createElement('canvas'); petit.width = petit.height = L;
-const pc = petit.getContext('2d'), img = pc.createImageData(L, L);
+const petit = document.createElement('canvas'); petit.width = L; petit.height = HT;
+const pc = petit.getContext('2d'); let img = pc.createImageData(L, HT);
+function dimensions(l, h) { if (l === L && h === HT) return; L = petit.width = l; HT = petit.height = h; img = pc.createImageData(L, HT); $('vue').setAttribute('aria-label', `Toile de ${L} sur ${HT} pixels. Flèches pour déplacer le curseur, Entrée pour poser.`); }
 function peindre(d, i, c, e, terr) {
   let q = c === VIDE ? RFOND : c === CORROMPU ? ((i * 7 + (i >> 5)) % 3 ? [46, 6, 14] : [196, 28, 44]) : PAL[c];
   if (terr && c !== CORROMPU) q = c === VIDE ? RFOND : PALE[e];
   d[i * 4] = q[0]; d[i * 4 + 1] = q[1]; d[i * 4 + 2] = q[2]; d[i * 4 + 3] = 255;
 }
-function toutPeindre() { for (let i = 0; i < L * L; i++) peindre(img.data, i, toile[i], equipe[i], territoires); sale = true; }
+function toutPeindre() { for (let i = 0; i < L * HT; i++) peindre(img.data, i, toile[i], equipe[i], territoires); sale = true; }
 
 /* Vue */
 const vue = $('vue'), x2 = vue.getContext('2d');
@@ -62,21 +64,21 @@ function cadre() { // place libre entre les panneaux, mesurée sur la page
   return { x: g, y: h, l: Math.max(60, d - g), h: Math.max(60, b - h) };
 }
 function entiere() {
-  const c = cadre(); z = Math.max(1, Math.min(c.l, c.h) / L);
-  ox = c.x + (c.l - L * z) / 2; oy = c.y + (c.h - L * z) / 2; bouge = false; redessine();
+  const c = cadre(); z = Math.max(.5, Math.min(c.l / L, c.h / HT));
+  ox = c.x + (c.l - L * z) / 2; oy = c.y + (c.h - HT * z) / 2; bouge = false; redessine();
 }
 function taille() {
   dpr = Math.min(devicePixelRatio || 1, 2); lx = innerWidth; ly = innerHeight;
   vue.width = lx * dpr; vue.height = ly * dpr; document.body.style.setProperty('--pied', `${document.querySelector('footer').offsetHeight}px`); bouge ? borner() : entiere();
 }
 function borner() {
-  const m = 80; ox = Math.min(lx - m, Math.max(m - L * z, ox)); oy = Math.min(ly - m, Math.max(m - L * z, oy)); redessine();
+  const m = 80; ox = Math.min(lx - m, Math.max(m - L * z, ox)); oy = Math.min(ly - m, Math.max(m - HT * z, oy)); redessine();
 }
 function zoom(f, x = lx / 2, y = ly / 2) {
-  const n = Math.min(48, Math.max(1, z * f)); ox = x - (x - ox) * n / z; oy = y - (y - oy) * n / z; z = n; bouge = true; borner();
+  const n = Math.min(48, Math.max(.5, z * f)); ox = x - (x - ox) * n / z; oy = y - (y - oy) * n / z; z = n; bouge = true; borner();
 }
 function aller(cx, cy, n) { z = n; const c = cadre(); ox = c.x + c.l / 2 - (cx + .5) * z; oy = c.y + c.h / 2 - (cy + .5) * z; bouge = true; borner(); }
-const caseEn = (x, y) => { const a = Math.floor((x - ox) / z), b = Math.floor((y - oy) / z); return a >= 0 && b >= 0 && a < L && b < L ? { x: a, y: b } : null; };
+const caseEn = (x, y) => { const a = Math.floor((x - ox) / z), b = Math.floor((y - oy) / z); return a >= 0 && b >= 0 && a < L && b < HT ? { x: a, y: b } : null; };
 
 const calme = matchMedia('(prefers-reduced-motion:reduce)'); let chocs = [], pops = [];
 // Rocher en gros pixels : il tombe en diagonale pendant les 3 dernières secondes.
@@ -125,10 +127,10 @@ function dessiner() {
   if (!aDessiner) return; aDessiner = false;
   const c = x2; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#08090C'; c.fillRect(0, 0, lx, ly);
   if (!calme.matches && (chocs.length || (etat && etat.evts.some((e) => e.type === 'seisme')))) { const f = chocs.length ? 6 : 3; c.translate((Math.random() - .5) * f, (Math.random() - .5) * f); }
-  c.imageSmoothingEnabled = false; c.drawImage(petit, ox, oy, L * z, L * z);
+  c.imageSmoothingEnabled = false; c.drawImage(petit, ox, oy, L * z, HT * z);
   if (z >= 12) {
     c.strokeStyle = 'rgba(8,9,12,.16)'; c.lineWidth = 1; c.beginPath();
-    const x0 = Math.max(0, Math.floor(-ox / z)), x1 = Math.min(L, Math.ceil((lx - ox) / z)), y0 = Math.max(0, Math.floor(-oy / z)), y1 = Math.min(L, Math.ceil((ly - oy) / z));
+    const x0 = Math.max(0, Math.floor(-ox / z)), x1 = Math.min(L, Math.ceil((lx - ox) / z)), y0 = Math.max(0, Math.floor(-oy / z)), y1 = Math.min(HT, Math.ceil((ly - oy) / z));
     for (let k = x0; k <= x1; k++) { c.moveTo(ox + k * z, oy + y0 * z); c.lineTo(ox + k * z, oy + y1 * z); }
     for (let k = y0; k <= y1; k++) { c.moveTo(ox + x0 * z, oy + k * z); c.lineTo(ox + x1 * z, oy + k * z); }
     c.stroke();
@@ -212,7 +214,7 @@ addEventListener('keydown', (e) => {
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (d) {
     e.preventDefault(); const p = curseur || { x: 100, y: 60 };
-    viser({ x: Math.min(L - 1, Math.max(0, p.x + d[0])), y: Math.min(L - 1, Math.max(0, p.y + d[1])) });
+    viser({ x: Math.min(L - 1, Math.max(0, p.x + d[0])), y: Math.min(HT - 1, Math.max(0, p.y + d[1])) });
     const sx = ox + curseur.x * z, sy = oy + curseur.y * z; if (sx < 40 || sy < 90 || sx > lx - 40 || sy > ly - 160) aller(curseur.x, curseur.y, z);
   } else if (e.key === 'Enter' && curseur && !e.repeat) poser(curseur);
   else if (e.key === '+') zoom(1.4); else if (e.key === '-') zoom(1 / 1.4);
@@ -254,7 +256,7 @@ async function poser(p) {
   if (!etat.commencee) return dire('La guerre n\'a pas encore commencé.');
   if (bloquee(p)) return dire('Cette zone est confinée.');
   if (Date.now() < pret) return dire(`Encore ${Math.ceil((pret - Date.now()) / 1000)} s à attendre.`);
-  enCours = true; const r = await envoyer('/poser', { i: p.y * L + p.x, c: couleur }); enCours = false;
+  enCours = true; const r = await envoyer('/poser', { i: p.y * L + p.x, c: couleur, l: L }); enCours = false;
   if (r.attente) { pret = Date.now() + r.attente; delai = r.ok ? r.attente : delai; }
   if (r.code === 401) { moi = null; deconnecte(); return entrer(); }
   if (!r.ok) return dire(r.erreur || 'Le pixel n\'a pas été posé.');
@@ -397,7 +399,7 @@ function alertes() {
   }
 }
 function meneur({ x, y, r }) {
-  const s = [0, 0, 0, 0, 0, 0]; for (let b = y - r; b <= y + r; b++) for (let a = x - r; a <= x + r; a++) if (a >= 0 && b >= 0 && a < L && b < L) s[equipe[b * L + a]]++;
+  const s = [0, 0, 0, 0, 0, 0]; for (let b = y - r; b <= y + r; b++) for (let a = x - r; a <= x + r; a++) if (a >= 0 && b >= 0 && a < L && b < HT) s[equipe[b * L + a]]++;
   const q = s.slice(1, 5), m = Math.max(...q); return m && q.filter((v) => v === m).length === 1 ? `${EQUIPES[q.indexOf(m) + 1].nom} mène` : 'Égalité';
 }
 
@@ -436,8 +438,8 @@ $('evts').onclick = $('exclu').onclick = (e) => {
 };
 function panneauStaff() {
   if (!etat || $('staff').hidden) return;
-  let plein = 0; for (let i = 0; i < L * L; i++) if (toile[i] !== VIDE) plein++;
-  mettre('c-ligne', nb(etat.enLigne)); mettre('c-rempli', `${(plein / L / L * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`);
+  let plein = 0; for (let i = 0; i < L * HT; i++) if (toile[i] !== VIDE) plein++;
+  mettre('c-ligne', nb(etat.enLigne)); mettre('c-rempli', `${(plein / L / HT * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`);
   $('f-guerre').hidden = etat.existe && !etat.finie; $('f-delai').hidden = !$('f-guerre').hidden;
   $('v-partie').querySelector('.col').hidden = !$('f-guerre').hidden; $('s-simules').hidden = !etat.dev;
   mettre('p-partie', !etat.existe ? 'Aucune guerre programmée.' : etat.finie ? 'La guerre est terminée.' : !etat.commencee ? `Début dans ${duree(etat.debut - maintenant())}.` : `${etat.pause ? 'En pause' : 'En cours'}, il reste ${duree(etat.fin - maintenant())}.`);
@@ -448,6 +450,7 @@ function panneauStaff() {
   voletsVisibles();
   mettre('x-etat', etat.couverte ? 'Le jeu est caché. Les joueurs voient la page d\'attente, seul le staff peut jouer.' : 'Le jeu est ouvert à tous.');
   mettre('x-cacher', etat.couverte ? 'Ouvrir la Pixel War à tous' : 'Cacher le jeu aux joueurs'); mettre('x-reserver', etat.reserve ? 'Rendre les commandes au staff' : 'Réserver les commandes à toi seul');
+  mettre('x-dim', `La toile fait ${L} × ${HT}, remplie à ${(plein / L / HT * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %. 400 × 400 au plus. Ce qui est ajouté ne peut pas être retiré.`);
   if (volet === 'moi') montrerModeles();
   for (const li of document.querySelectorAll('#evts li,#exclu li')) {
     const a = actif(li.dataset.t), v = EVTS[li.dataset.t], go = li.querySelector('[data-go]'), vi = li.querySelector('[data-vise]');
@@ -490,6 +493,7 @@ $('f-creer').onsubmit = async (e) => {
   e.preventDefault(); const r = await ordre('creer', { nom: $('x-nom').value, texte: $('x-mot').value, s: +$('x-s').value, vitesse: +$('x-vit').value, points: +$('x-pts').value, nuit: $('x-nuit').checked });
   if (r.ok) { $('f-creer').reset(); chargerJoueurs(); }
 };
+$('f-grand').onsubmit = (e) => { e.preventDefault(); if (confirme($('x-grand'))) ordre('agrandir', { cote: $('x-cote').value, n: +$('x-taille').value }); };
 $('f-points').onsubmit = (e) => { e.preventDefault(); ordre('points', { e: +$('x-dep').value, n: +$('x-n').value }); };
 $('x-libre').onclick = async () => { const r = await ordre('sansattente', {}); if (r.ok) { pret = 0; $('x-libre').textContent = r.libre ? 'Attendre comme les autres' : 'Poser sans attendre'; } };
 
@@ -598,17 +602,17 @@ $('b-effacer').onclick = () => { mode(); gomme = {}; $('g-ok').hidden = false; t
 function viserEvt(t) { mode(); cible = t; $('g-ok').hidden = true; $('g-texte').textContent = `${EVTS[t].nom} : clique à l'endroit voulu`; }
 $('g-non').onclick = finMode;
 $('g-ok').onclick = async () => { const r = await ordre('effacer', rect()); if (r.ok) { dire(r.n ? `${nb(r.n)} case${r.n > 1 ? 's' : ''} effacée${r.n > 1 ? 's' : ''}.` : 'Cette zone était déjà vide.'); finMode(); } };
-const bornee = (e) => ({ x: Math.min(L - 1, Math.max(0, Math.floor((e.clientX - ox) / z))), y: Math.min(L - 1, Math.max(0, Math.floor((e.clientY - oy) / z))) });
+const bornee = (e) => ({ x: Math.min(L - 1, Math.max(0, Math.floor((e.clientX - ox) / z))), y: Math.min(HT - 1, Math.max(0, Math.floor((e.clientY - oy) / z))) });
 
 $('v-plus').onclick = () => zoom(1.6); $('v-moins').onclick = () => zoom(1 / 1.6); $('v-tout').onclick = entiere;
 function voirTerritoires(o) { if (o === territoires) return; territoires = o; $('v-terr').setAttribute('aria-pressed', o); toutPeindre(); }
 $('v-terr').onclick = () => { voirTerritoires(!territoires); if (territoires) dire('Vue Territoires : chaque case a la couleur de son département.'); };
 
 /* Timelapse */
-const fc = $('f-toile').getContext('2d'); let film = null, fpos = 0, fimg = null, fanim = 0, avantFilm = null;
+const fc = $('f-toile').getContext('2d'); let film = null, filmH = 200, fpos = 0, fimg = null, fanim = 0, avantFilm = null;
 function filmA(n) {
-  if (n < fpos) { fimg = fc.createImageData(L, L); for (let i = 0; i < L * L; i++) peindre(fimg.data, i, VIDE); fpos = 0; }
-  for (; fpos < n; fpos++) { const k = fpos * 4; peindre(fimg.data, film[k] | film[k + 1] << 8, film[k + 2], film[k + 3]); }
+  if (n < fpos) { fimg = fc.createImageData($('f-toile').width, filmH); for (let i = 0; i < fimg.width * filmH; i++) peindre(fimg.data, i, VIDE); fpos = 0; }
+  for (; fpos < n; fpos++) { const k = fpos * 4; peindre(fimg.data, film[k] | film[k + 1] << 8 | film[k + 3] >> 3 << 16, film[k + 2], film[k + 3] & 7); }
   fc.putImageData(fimg, 0, 0); $('f-pos').value = fpos / (film.length / 4) * 1000;
 }
 function jouer() {
@@ -619,7 +623,7 @@ function jouer() {
 async function ouvrirFilm() {
   let b; try { b = await fetch(`${API}/histoire?passe=${passe}`).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); }); } catch { return dire('Le serveur ne répond pas.'); }
   if (!b.byteLength) return dire('Aucun pixel posé pour l\'instant.');
-  film = new Uint8Array(b); fpos = Infinity;
+  film = new Uint8Array(b); fpos = Infinity; $('f-toile').width = L; filmH = $('f-toile').height = HT; $('f-toile').style.aspectRatio = `${L} / ${HT}`;
   const g = etat.scores.indexOf(Math.max(...etat.scores));
   $('f-titre').textContent = etat.finie && etat.scores[g] ? `${EQUIPES[g + 1].nom} gagne avec ${nb(etat.scores[g])} points` : 'La guerre en accéléré';
   if ($('film').hidden) avantFilm = document.activeElement;
@@ -629,7 +633,7 @@ function fermerFilm() { cancelAnimationFrame(fanim); $('film').hidden = true; if
 $('v-film').onclick = ouvrirFilm; $('f-fermer').onclick = fermerFilm; $('f-jouer').onclick = jouer;
 $('f-pos').oninput = () => { cancelAnimationFrame(fanim); filmA(Math.floor(film.length / 4 * $('f-pos').value / 1000)); };
 $('f-image').onclick = () => {
-  const c = document.createElement('canvas'); c.width = c.height = 1600; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage($('f-toile'), 0, 0, 1600, 1600);
+  const c = document.createElement('canvas'); const f = $('f-toile'), k = Math.floor(1600 / Math.max(f.width, f.height)); c.width = f.width * k; c.height = f.height * k; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(f, 0, 0, c.width, c.height);
   const a = document.createElement('a'); a.download = 'pixel-war-voidline.png'; a.href = c.toDataURL('image/png'); a.click();
 };
 
@@ -645,10 +649,10 @@ function recevoir(e) {
 let flux, repriseT, connu = false;
 const octets = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 function connecter() {
-  clearTimeout(repriseT); flux = new EventSource(`${API}/flux${passe ? `?passe=${passe}` : ''}`);
+  clearTimeout(repriseT); flux = new EventSource(`${API}/flux?v=2${passe ? `&passe=${passe}` : ''}`);
   flux.addEventListener('couverte', (m) => couvrir(JSON.parse(m.data).texte));
   flux.addEventListener('tout', (m) => {
-    const d = JSON.parse(m.data); toile = octets(d.toile); equipe = octets(d.equipe); zone = d.zone;
+    const d = JSON.parse(m.data); if (gomme || cible) finMode(); dimensions(d.l || 200, d.h || 200); toile = octets(d.toile); equipe = octets(d.equipe); zone = d.zone;
     decal = d.maintenant - Date.now(); const ouvre = cachee && !d.etat.couverte; if (cachee) { cachee = false; connu = false; }
     recevoir(d.etat); toutPeindre(); if (!bouge) entiere();
     if (connu) return; connu = true;
