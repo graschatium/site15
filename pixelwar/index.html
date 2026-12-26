@@ -55,6 +55,7 @@
     <p id="p-partie"></p>
     <div class="col">
       <button data-a="pause" id="s-pause">Mettre en pause</button>
+      <button data-a="derniereHeure" id="s-derniere-heure" aria-pressed="false">Activer l’interface de la dernière heure</button>
       <div class="deux"><button data-a="temps" data-h="-1">Retirer 1 h</button><button data-a="temps" data-h="1">Ajouter 1 h</button></div>
       <button data-a="terminer" data-sur="Confirmer la fin">Terminer la guerre</button>
     </div>
@@ -201,6 +202,11 @@
 </section>
 <aside id="sondage" hidden aria-live="polite"><b id="sondage-q"></b><div id="sondage-choix"></div><small id="sondage-resultat"></small></aside>
 <aside id="protection-vote" hidden aria-live="polite"><b id="protection-vote-q"></b><small id="protection-vote-details"></small><div><button id="protection-vote-oui">Oui</button><button id="protection-vote-non">Non</button></div><small id="protection-vote-resultat"></small></aside>
-<script src="jeu.js?v=11"></script>
+<aside id="derniere-heure" hidden aria-live="polite">
+  <div class="dh-entete"><span>ÉVÉNEMENT SPÉCIAL</span><b>DERNIÈRE HEURE</b><strong id="dh-temps">60:00</strong></div>
+  <p>Les œuvres protégées résistent aux dégâts des événements. Chaque pixel compte.</p>
+  <ol id="dh-equipes"></ol>
+</aside>
+<script src="jeu.js?v=13"></script>
 </body>
 </html>

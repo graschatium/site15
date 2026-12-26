@@ -36,7 +36,7 @@ const nb = (n) => n.toLocaleString('fr-FR');
 let toile = new Uint8Array(L * HT).fill(VIDE), equipe = new Uint8Array(L * HT), etat = null, zone = null, delai = 5000;
 let moi = null, couleur = 4, pret = 0, territoires = false, curseur = null, enCours = false, etaitFinie = null;
 let dessinGuide = null, guideVisible = true, guideOpacite = 35, dessinSelection = false, dessinSelectionType = 'dessin', selectionDessin = null;
-let sondageVote = null, sondageCle = '', sondageFinId = '', sondageFinT = 0, sondageCacheT = 0, voteProtection = null, protectionsCle = '', voteProtectionEnCours = false;
+let sondageVote = null, sondageCle = '', sondageFinId = '', sondageFinT = 0, sondageCacheT = 0, voteProtection = null, protectionsCle = '', voteProtectionEnCours = false, derniereHeureScores = '';
 let decal = 0; // horloge du serveur - la nôtre
 
 /* Toile hors écran : un pixel par case, agrandie au dessin. */
@@ -506,6 +506,24 @@ function duree(ms) {
   const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), d = (n) => String(n).padStart(2, '0');
   return h ? `${h} h ${d(m)}` : `${m}:${d(s % 60)}`;
 }
+function afficherDerniereHeure() {
+  const active = !!(etat?.derniereHeure && !etat.finie), panneauFinal = $('derniere-heure');
+  panneauFinal.hidden = !active;
+  if (!active) { derniereHeureScores = ''; return; }
+  $('dh-temps').textContent = duree(etat.derniereHeureFin - maintenant());
+  const cle = JSON.stringify(etat.scores);
+  if (cle === derniereHeureScores) return;
+  derniereHeureScores = cle;
+  const max = Math.max(1, ...etat.scores), l = etat.scores.map((score, i) => ({ score, i })).sort((a, b) => b.score - a.score);
+  $('dh-equipes').replaceChildren(...l.map(({ score, i }, rang) => {
+    const li = document.createElement('li'); li.style.setProperty('--dh-couleur', EQUIPES[i + 1].c);
+    const no = document.createElement('span'); no.textContent = String(rang + 1).padStart(2, '0');
+    const nom = document.createElement('b'); nom.textContent = EQUIPES[i + 1].nom;
+    const pts = document.createElement('strong'); pts.textContent = nb(score);
+    const barre = document.createElement('i'); barre.style.width = `${score / max * 100}%`;
+    li.append(no, nom, pts, barre); return li;
+  }));
+}
 function horloge() {
   if (!etat) return;
   const avant = etat.existe && !etat.commencee;
@@ -518,7 +536,7 @@ function horloge() {
   $('pret').textContent = !etat.existe ? 'Fermé' : avant ? 'Bientôt' : etat.finie ? 'Terminé' : etat.pause ? 'En pause' : a > 0 ? `${Math.ceil(a / 1000)} s` : 'Prêt';
   $('aide').textContent = !etat.existe ? 'Aucune guerre en cours' : avant ? 'La toile ouvre au début de la guerre' : etat.finie ? 'Regarde le timelapse' : etat.pause ? 'Le staff a mis la partie en pause' : a > 0 ? 'avant ton prochain pixel' : moi && moi.n ? `${nb(moi.n)} pixel${moi.n > 1 ? 's' : ''} posé${moi.n > 1 ? 's' : ''}` : 'Choisis une couleur, puis clique sur la toile';
   $('jauge').style.transform = `scaleX(${a > 0 ? 1 - Math.min(1, a / delai) : 1})`;
-  alertes(); if (!$('staff').hidden) panneauStaff();
+  afficherDerniereHeure(); alertes(); if (!$('staff').hidden) panneauStaff();
 }
 setInterval(() => { horloge(); }, 200);
 function alertes() {
@@ -586,6 +604,9 @@ function panneauStaff() {
   $('v-partie').querySelector('.col').hidden = !$('f-guerre').hidden; $('s-simules').hidden = !etat.dev;
   mettre('p-partie', !etat.existe ? 'Aucune guerre programmée.' : etat.finie ? 'La guerre est terminée.' : !etat.commencee ? `Début dans ${duree(etat.debut - maintenant())}.` : `${etat.pause ? 'En pause' : 'En cours'}, il reste ${duree(etat.fin - maintenant())}.`);
   mettre('s-pause', etat.pause ? 'Reprendre' : 'Mettre en pause');
+  mettre('s-derniere-heure', etat.derniereHeure ? 'Désactiver l’interface de la dernière heure' : 'Activer l’interface de la dernière heure');
+  $('s-derniere-heure').setAttribute('aria-pressed', !!etat.derniereHeure);
+  $('s-derniere-heure').disabled = !etat.existe || etat.finie;
   mettre('s-auto', etat.auto ? 'Couper les événements automatiques' : 'Activer les événements automatiques');
   mettre('s-zone', etat.zoneFermee ? 'Ouvrir la zone centrale' : 'Confiner la zone centrale');
   mettre('s-simules', etat.simules ? 'Couper les joueurs simulés' : 'Ajouter des joueurs simulés');
@@ -891,7 +912,7 @@ $('f-video').onclick = () => {
 function recevoir(e) {
   if (etat && e.evts.some((q) => q.type === 'frenesie') && !actif('frenesie')) pret = 0;
   if (etat && etat.couverte && !e.couverte && !cachee && !document.hidden && !dejaVue()) { marquerVue(); reveler(() => {}, () => {}); } // le staff voit aussi l'ouverture
-  etat = e; $('c-cache').hidden = !e.couverte; classement(); afficherSondage(e.sondage); afficherProtectionVote(e.protectionVote);
+  etat = e; $('c-cache').hidden = !e.couverte; classement(); afficherDerniereHeure(); afficherSondage(e.sondage); afficherProtectionVote(e.protectionVote);
   afficherProtections(e.protections); $('b-protection-annuler').hidden = !e.protectionVote;
   $('b-protection-terminer').hidden = !e.protectionVote;
   $('b-protection-terminer').disabled = !e.protectionVote || e.protectionVote.total < 1;

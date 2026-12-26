@@ -171,6 +171,19 @@ fieldset label:has(:focus-visible){outline:3px solid #fff;outline-offset:-10px}
 #protection-vote button{flex:1 1 50%;min-height:38px}
 #protection-vote button+button{margin-left:-1px}
 #protection-vote-resultat{margin-top:6px}
+#derniere-heure{position:fixed;top:clamp(112px,17vh,176px);left:50%;transform:translateX(-50%);z-index:2;width:min(560px,calc(100vw - 32px));padding:16px 20px 12px;background:linear-gradient(145deg,#211118f5,#11141cf5 70%);border:2px solid #F0525A;box-shadow:0 10px 40px #000b,6px 6px 0 #F0525A55;pointer-events:none}
+#s-derniere-heure[aria-pressed=true]{background:#F0525A;color:#14060A}
+#derniere-heure .dh-entete{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px}
+#derniere-heure .dh-entete span{grid-column:1/-1;color:#ff8b91;font-size:10px;font-weight:700;letter-spacing:.2em}
+#derniere-heure .dh-entete b{font-size:clamp(20px,4vw,30px);letter-spacing:.04em}
+#derniere-heure .dh-entete strong{font:700 clamp(24px,5vw,36px)/1 'Space Grotesk';font-variant-numeric:tabular-nums;color:#F0525A}
+#derniere-heure>p{margin:4px 0 10px;color:#c5c7d0;font-size:12px}
+#dh-equipes{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#dh-equipes li{position:relative;display:grid;grid-template-columns:auto 1fr;gap:2px 6px;padding:7px 7px 10px;background:#ffffff0a;overflow:hidden}
+#dh-equipes li>span{font:600 10px 'Space Grotesk';color:var(--dh-couleur)}
+#dh-equipes li>b{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dh-equipes li>strong{grid-column:1/-1;font:600 14px 'Space Grotesk';font-variant-numeric:tabular-nums}
+#dh-equipes li>i{position:absolute;bottom:0;left:0;height:3px;background:var(--dh-couleur)}
 #v-gens .outil-aide{padding:0 16px;color:var(--gris)}
 #f-save-dessin,#f-guide,#f-sondage{padding-top:10px!important}
 #f-guide .coord{display:grid;grid-template-columns:24px 1fr 24px 1fr;align-items:center;gap:4px}
@@ -199,6 +212,10 @@ fieldset label:has(:focus-visible){outline:3px solid #fff;outline-offset:-10px}
   #v-guide-opacity{width:48px;padding:0 3px;min-width:36px}
   #sondage{top:108px}
   #protection-vote{top:250px}
+  #derniere-heure{top:156px;padding:12px}
+  #dh-equipes{gap:4px}
+  #dh-equipes li{padding:5px 4px 8px}
+  #dh-equipes li>b{font-size:9px}
   body.annonce #alertes{display:none}
   #bandeau,#bandeau.info,#bandeau.staff{top:104px;height:auto;min-height:54px;padding:7px 12px 11px!important;gap:12px;justify-content:flex-start}#bandeau::after{height:4px}
   #ba-titre,#bandeau.info #ba-titre{font-size:18px;letter-spacing:0}#ba-texte,#bandeau.info #ba-texte{font-size:13px;line-height:1.25;margin-top:1px}#ba-sur{font-size:12px;line-height:1.2}
