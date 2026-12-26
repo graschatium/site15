@@ -508,6 +508,7 @@ function duree(ms) {
 }
 function afficherDerniereHeure() {
   const active = !!(etat?.derniereHeure && !etat.finie), panneauFinal = $('derniere-heure');
+  document.body.classList.toggle('derniere-heure', active);
   panneauFinal.hidden = !active;
   if (!active) { derniereHeureScores = ''; return; }
   $('dh-temps').textContent = duree(etat.derniereHeureFin - maintenant());
